@@ -1222,3 +1222,45 @@ describe('FD-03 proof of delivery review (P8-22)', () => {
     expect(h.body.data.kind).toBe('PROOF_REVIEW');
   });
 });
+
+describe('FD-21 buyer monthly spend in AED', () => {
+  it('counts paid orders in the Dubai month, nets refunds and is scoped to the buyer', async () => {
+    const s = await seller();
+    const b = await buyer();
+    const empty = (await b.client.get(`/buyer/workspaces/${b.ws}/spend`).expect(200)).body.data;
+    expect(empty).toMatchObject({ currency: 'AED', timezone: 'Asia/Dubai', total_net_fils: '0' });
+    expect(empty.months).toHaveLength(12);
+    const o = await paidOrder(s, b);
+    // An unpaid checkout never counts.
+    const p = await product(s, 500);
+    await addToCart(b, p.skuId, 10).expect(201);
+    await checkoutFor(b);
+    const now = new Date();
+    const thisMonth = new Date(Date.now() + 4 * 3_600_000).toISOString().slice(0, 7);
+    await prisma.checkout.update({ where: { id: o.checkoutId }, data: { paidAt: now } });
+    await prisma.order.update({ where: { id: o.id }, data: { refundedFils: 10_250n } });
+    const d = (await b.client.get(`/buyer/workspaces/${b.ws}/spend`).expect(200)).body.data;
+    const m = d.months.find((x: { month: string }) => x.month === thisMonth);
+    expect(m).toEqual({
+      month: thisMonth,
+      orders: 1,
+      gross_fils: o.totalFils.toString(),
+      refunded_fils: '10250',
+      net_fils: (o.totalFils - 10_250n).toString(),
+    });
+    expect(d.total_net_fils).toBe((o.totalFils - 10_250n).toString());
+    expect(d.months[11].month).toBe(thisMonth);
+
+    // 21:00 UTC on the last day of the previous month is already this month in Dubai.
+    const dubai = new Date(Date.now() + 4 * 3_600_000);
+    const lastDayUtc = new Date(Date.UTC(dubai.getUTCFullYear(), dubai.getUTCMonth(), 0, 21));
+    await prisma.checkout.update({ where: { id: o.checkoutId }, data: { paidAt: lastDayUtc } });
+    const d2 = (await b.client.get(`/buyer/workspaces/${b.ws}/spend`).expect(200)).body.data;
+    expect(d2.months[11]).toMatchObject({ month: thisMonth, orders: 1 });
+
+    // Other companies and the seller cannot read it.
+    const other = await buyer();
+    await other.client.get(`/buyer/workspaces/${b.ws}/spend`).expect(404);
+    await s.client.get(`/buyer/workspaces/${s.ws}/spend`).expect(404);
+  });
+});

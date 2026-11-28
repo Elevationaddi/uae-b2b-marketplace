@@ -193,6 +193,11 @@ export class BuyerCommerceController {
     return ok(r.items, r.next);
   }
 
+  @Get('spend')
+  async spend(@Auth() a: AuthContext, @Param('ws') ws: string) {
+    return ok(await this.orders.buyerSpend(a.user, ws));
+  }
+
   @Get('orders/:id')
   async order(@Auth() a: AuthContext, @Param('ws') ws: string, @Param('id') id: string) {
     return ok(await this.orders.buyerDetail(a.user, ws, id));

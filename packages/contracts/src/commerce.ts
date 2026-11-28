@@ -338,6 +338,22 @@ export const checkoutResponse = z.object({
   sandbox: z.boolean(),
   can_pay: z.boolean(),
 });
+/** FD-21 B: buyer spend per calendar month (Asia/Dubai) in AED, from paid orders. */
+export const buyerSpendResponse = z.object({
+  currency: z.literal('AED'),
+  timezone: z.literal('Asia/Dubai'),
+  months: z.array(
+    z.object({
+      month: z.string().regex(/^\d{4}-\d{2}$/),
+      orders: z.number().int(),
+      gross_fils: filsString,
+      refunded_fils: filsString,
+      net_fils: filsString,
+    }),
+  ),
+  total_net_fils: filsString,
+});
+export type BuyerSpend = z.infer<typeof buyerSpendResponse>;
 export const orderListQuery = z.object({
   state: z.enum(ORDER_STATES).optional(),
   cursor: z.string().max(200).optional(),

@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { useApp, useT } from '@/components/app-context';
 import {
+  ArabicMissing,
   CapabilityPills,
   MediaImg,
   Section,
@@ -147,7 +148,10 @@ function Supplier({ id }: { id: string }) {
             <div className="sf-grid">
               <Section id="sf-about" title={t('sup.about')}>
                 {s.description_en || s.description_ar ? (
-                  <p className="prewrap">{L(s.description_en, s.description_ar)}</p>
+                  <>
+                    <ArabicMissing ar={s.description_ar} en={s.description_en} />
+                    <p className="prewrap">{L(s.description_en, s.description_ar)}</p>
+                  </>
                 ) : null}
                 <DefinitionList
                   items={[

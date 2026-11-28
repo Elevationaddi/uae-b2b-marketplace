@@ -1986,3 +1986,16 @@ textarea {
   font: inherit;
   margin-block-start: var(--space-2);
 }
+
+/* FD-21 buyer spend: relative bar per month (figures are in the table cells). */
+.spend-bar-col {
+  inline-size: 30%;
+  min-inline-size: 6rem;
+}
+.spend-bar {
+  display: block;
+  block-size: 0.75rem;
+  border-radius: 999px;
+  background: var(--color-teal);
+  min-inline-size: 2px;
+}
