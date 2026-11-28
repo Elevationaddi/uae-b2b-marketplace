@@ -10,6 +10,9 @@ import { MAX_QUANTITY, MAX_UNIT_PRICE_FILS } from './money';
 
 export const RFQ_STATES = ['DRAFT', 'OPEN', 'AWARDED', 'CANCELLED', 'EXPIRED'] as const;
 export const RFQ_VISIBILITIES = ['POOL', 'INVITE'] as const;
+/** FD-13 B: a sample request is an RFQ type; suppliers answer free, paid or unavailable. */
+export const RFQ_KINDS = ['STANDARD', 'SAMPLE'] as const;
+export const SAMPLE_TERMS = ['FREE', 'PAID', 'UNAVAILABLE'] as const;
 export const QUOTE_STATES = [
   'DRAFT',
   'SUBMITTED',
@@ -64,11 +67,17 @@ export const rfqCreateRequest = z.object({
   budget_fils: money.nullable().optional(),
   deadline: isoDateTime,
   visibility: rfqVisibility.default('POOL'),
+  kind: z.enum(RFQ_KINDS).default('STANDARD'),
   invitee_storefront_ids: z.array(uuid).max(RFQ_LIMITS.maxInvites, 'max').default([]),
 });
-export const rfqUpdateRequest = rfqCreateRequest
-  .partial()
-  .extend({ expected_version: z.number().int().positive() });
+// partial() keeps zod defaults, so fields with a default are re-declared without one: a PATCH
+// that leaves them out must not reset them.
+export const rfqUpdateRequest = rfqCreateRequest.partial().extend({
+  expected_version: z.number().int().positive(),
+  visibility: rfqVisibility.optional(),
+  kind: z.enum(RFQ_KINDS).optional(),
+  invitee_storefront_ids: z.array(uuid).max(RFQ_LIMITS.maxInvites, 'max').optional(),
+});
 export const rfqCancelRequest = z.object({
   expected_version: z.number().int().positive(),
   reason: z.string().trim().max(1000).optional(),
@@ -96,6 +105,8 @@ export const quoteFields = z.object({
   delivery_date: isoDate,
   valid_until: isoDateTime,
   terms: optionalText(3000).nullable(),
+  /** Required on sample requests, refused on standard RFQs (FD-13 B). */
+  sample_terms: z.enum(SAMPLE_TERMS).nullable().optional(),
 });
 export const quoteDraftRequest = quoteFields;
 export const quoteUpdateRequest = quoteFields.partial().extend({
@@ -152,6 +163,7 @@ export const quoteVersionResponse = z.object({
   delivery_date: isoDate,
   valid_until: isoDateTime,
   terms: z.string().nullable(),
+  sample_terms: z.enum(SAMPLE_TERMS).nullable(),
   submitted_at: isoDateTime.nullable(),
   files: z.array(rfqFileItem),
 });
@@ -186,6 +198,7 @@ export const rfqSummary = z.object({
   title: z.string(),
   state: z.enum(RFQ_STATES),
   visibility: rfqVisibility,
+  kind: z.enum(RFQ_KINDS),
   category_id: uuid,
   category_name_en: z.string(),
   category_name_ar: z.string(),

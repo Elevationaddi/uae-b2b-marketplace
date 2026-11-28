@@ -286,6 +286,22 @@ export class QuoteService {
       throw new ApiError('VALIDATION_FAILED', 'common.validation_failed', errs);
   }
 
+  /** FD-13 B: sample requests need free, paid or unavailable terms that match the price. */
+  private assertSampleTerms(kind: string, f: Fields) {
+    const terms = f.sample_terms ?? null;
+    const price = BigInt(f.unit_price_fils);
+    const errs: Record<string, string> = {};
+    if (kind !== 'SAMPLE') {
+      if (terms) errs.sample_terms = 'not_allowed';
+    } else if (!terms) errs.sample_terms = 'required';
+    else if (terms === 'PAID' && price <= 0n) errs.unit_price_fils = 'min';
+    else if (terms === 'FREE' && price !== 0n) errs.unit_price_fils = 'sample_free';
+    else if (terms === 'UNAVAILABLE' && (price !== 0n || BigInt(f.shipping_fils) !== 0n))
+      errs.unit_price_fils = 'sample_unavailable';
+    if (Object.keys(errs).length)
+      throw new ApiError('VALIDATION_FAILED', 'common.validation_failed', errs);
+  }
+
   private versionData(f: Fields) {
     const unitPrice = BigInt(f.unit_price_fils);
     const shipping = BigInt(f.shipping_fils);
@@ -307,6 +323,7 @@ export class QuoteService {
       deliveryDate: dateOnly(f.delivery_date),
       validUntil: new Date(f.valid_until),
       terms: f.terms ?? null,
+      sampleTerms: f.sample_terms ?? null,
     };
   }
 
@@ -327,6 +344,7 @@ export class QuoteService {
     if (access.quoteId) throw new ApiError('CONFLICT', 'quote.exists');
     if (access.quoteBlocked) throw new ApiError('CONFLICT', access.quoteBlocked);
     this.validateFields(f);
+    this.assertSampleTerms(r.kind, f);
     try {
       await this.prisma.$transaction(async (tx) => {
         const q = await tx.quote.create({
@@ -387,7 +405,10 @@ export class QuoteService {
       delivery_date: b.delivery_date ?? cur.deliveryDate.toISOString().slice(0, 10),
       valid_until: b.valid_until ?? cur.validUntil.toISOString(),
       terms: b.terms !== undefined ? b.terms : cur.terms,
+      sample_terms:
+        b.sample_terms !== undefined ? b.sample_terms : (cur.sampleTerms as Fields['sample_terms']),
     };
+    this.assertSampleTerms(q.rfq.kind, merged);
     await this.prisma.$transaction(async (tx) => {
       const n = await tx.quote.updateMany({
         where: { id: q.id, version: b.expected_version, state: 'DRAFT' },
@@ -432,8 +453,10 @@ export class QuoteService {
       delivery_date: cur.deliveryDate.toISOString().slice(0, 10),
       valid_until: cur.validUntil.toISOString(),
       terms: cur.terms,
+      sample_terms: cur.sampleTerms as Fields['sample_terms'],
     };
     this.validateFields(fields);
+    this.assertSampleTerms(q.rfq.kind, fields);
     this.assertQuoteTax(ctx, fields.tax_code);
     if (cur.files.some((f) => f.file.scanState !== 'CLEAN'))
       throw new ApiError('CONFLICT', 'rfq.files_not_clean');
@@ -506,6 +529,7 @@ export class QuoteService {
     const q = await this.ownQuote(ctx, id);
     const { expected_version, ...fields } = b;
     this.validateFields(fields);
+    this.assertSampleTerms(q.rfq.kind, fields);
     this.assertQuoteTax(ctx, fields.tax_code);
     const events = await this.prisma.rfqEvent.findMany({
       where: { quoteId: q.id, kind: 'quote.revision_requested' },

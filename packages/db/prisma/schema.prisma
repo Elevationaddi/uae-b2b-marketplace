@@ -1037,6 +1037,8 @@ model Rfq {
   /// Quote submission deadline.
   deadline               DateTime      @db.Timestamptz(3)
   visibility             RfqVisibility @default(POOL)
+  /// FD-13: STANDARD quotation or SAMPLE request.
+  kind                   String        @default("STANDARD")
   state                  RfqState      @default(DRAFT)
   version                Int           @default(1)
   publishedAt            DateTime?     @map("published_at") @db.Timestamptz(3)
@@ -1140,6 +1142,8 @@ model QuoteVersion {
   deliveryDate  DateTime          @map("delivery_date") @db.Date
   validUntil    DateTime          @map("valid_until") @db.Timestamptz(3)
   terms         String?
+  /// FD-13: on sample requests, FREE, PAID or UNAVAILABLE.
+  sampleTerms   String?           @map("sample_terms")
   state         QuoteVersionState @default(DRAFT)
   submittedAt   DateTime?         @map("submitted_at") @db.Timestamptz(3)
   createdById   String            @map("created_by_id") @db.Uuid

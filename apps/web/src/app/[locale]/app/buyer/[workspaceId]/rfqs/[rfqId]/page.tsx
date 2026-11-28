@@ -37,6 +37,12 @@ type Dialog =
   | { kind: 'revision'; q: QuoteResponse }
   | null;
 
+/** A free sample award (total 0) has no order or checkout (P8-21). */
+function freeAward(d: RfqDetail) {
+  const v = d.quotes.find((q) => q.current?.id === d.accepted_quote_version_id)?.current;
+  return v?.total_fils === '0';
+}
+
 function newKey() {
   return `accept-${crypto.randomUUID()}`;
 }
@@ -105,12 +111,16 @@ function Detail({ ws, base }: { ws: Workspace; base: string }) {
           {d.admin_hidden ? <Alert kind="warning">{t('rfq.hidden_notice')}</Alert> : null}
           {d.state === 'AWARDED' ? (
             <Alert kind="success" title={t('rfq.awarded_title')}>
-              <p>
-                {t('rfq.awarded_body', {
-                  due: d.payment_due_at ? formatDubaiTime(d.payment_due_at, locale) : '',
-                })}
-              </p>
-              {d.award_order ? (
+              {freeAward(d) ? (
+                <p>{t('sample.free_award')}</p>
+              ) : (
+                <p>
+                  {t('rfq.awarded_body', {
+                    due: d.payment_due_at ? formatDubaiTime(d.payment_due_at, locale) : '',
+                  })}
+                </p>
+              )}
+              {freeAward(d) ? null : d.award_order ? (
                 <p>
                   <Link
                     className={

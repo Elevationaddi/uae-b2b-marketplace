@@ -34,6 +34,7 @@ export function RfqSummaryCard({
       <DefinitionList
         items={[
           [t('rfq.number'), <bdi key="n">{d.number}</bdi>],
+          [t('sample.rfq_kind'), t(`sample.kind.${d.kind}` as MessageKey)],
           [t('rfq.category'), L(d.category_name_en, d.category_name_ar)],
           [t('rfq.quantity'), `${d.quantity} × ${t(`unit.${d.unit}` as MessageKey)}`],
           [t('rfq.delivery_emirate'), t(`emirate.${d.emirate}` as MessageKey)],
@@ -72,6 +73,16 @@ export function QuoteFigures({ v }: { v: QuoteVersionResponse }) {
   return (
     <DefinitionList
       items={[
+        ...(v.sample_terms
+          ? [
+              [
+                t('sample.terms'),
+                <span key="st" className="badge">
+                  {t(`sample.terms.${v.sample_terms}` as MessageKey)}
+                </span>,
+              ] as [string, React.ReactNode],
+            ]
+          : []),
         [t('quote.quantity'), `${v.quantity} × ${t(`unit.${v.unit}` as MessageKey)}`],
         [t('quote.unit_price'), <Money key="u" fils={v.unit_price_fils} />],
         [t('quote.subtotal'), <Money key="s" fils={v.subtotal_fils} />],

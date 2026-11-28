@@ -11,9 +11,21 @@ Phases 0–7 are merged and were accepted by the founder on 2026-11-28 as comple
 | 5 | DONE (sandbox only) | Merged to `main` as 4575a7f (PR #7); CI green | Provisional decisions P5-1…P5-7; D05 for live refunds and payouts |
 | 6 | DONE | Merged to `main` as 2154837 (PR #8); CI green | Provisional decisions P6-1…P6-6; role-specific UAT with real staff not done |
 | 7 | DONE (sandbox-safe part; accepted 2026-11-28) | Merged to `main` as 2ccd947 (PR #9); CI green | Live integrations moved to Phase 8 workstreams |
-| 8 | IN PROGRESS (code only, nothing provisioned; sandbox) | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP and Vitest 4 (#18); Vercel-first architecture (#19). Founder answered all questions on 28 Nov 16:33 UTC (P8-1 to P8-14 approved). Then: scheduled weekly payouts and 30-day commission notice (P8-15, P8-16) (#20); protected staging profile and Vercel adaptations (C-20, C-21). 16 of 24 conflicts fixed in code | Remaining authorised code: C-14, C-18, C-19, sample requests; founder: Vercel plan and spend controls, then deployment authorisation; launch blockers in the readiness checklist |
+| 8 | IN PROGRESS (code only, nothing provisioned; sandbox) | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP and Vitest 4 (#18); Vercel-first architecture (#19). Founder answered all questions on 28 Nov 16:33 UTC (P8-1 to P8-14 approved). Then: scheduled weekly payouts and 30-day commission notice (P8-15, P8-16) (#20); protected staging profile and Vercel adaptations (C-20, C-21). 16 of 24 conflicts fixed in code | Remaining authorised code: C-14 (#24), C-18, C-19, FD-03 proof review, FD-21, FD-18; founder: Vercel plan and spend controls, then deployment authorisation; launch blockers in the readiness checklist |
 
 For each completed phase record date, commit, implemented routes, migrations, tests actually executed with pass/fail counts, commands, known bugs, security review, decisions changed, and next gate. Do not mark DONE if an acceptance test is missing or failing. Keep this file current.
+
+## Phase 8: sample requests (FD-13 B)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-sample-requests`.
+
+**Delivered** (decision P8-21)
+- Migration `20261213000000_phase8_sample_requests` (additive): `rfqs.kind` (STANDARD or SAMPLE, default STANDARD), `quote_versions.sample_terms` (FREE, PAID, UNAVAILABLE) with checks that tie the terms to the price; `sample_terms` added to the immutable columns of submitted versions.
+- `POST /buyer/workspaces/{ws}/rfqs` accepts `kind`; summaries and details return it. Quote drafts, updates, submissions and revisions require `sample_terms` on sample requests and refuse it on quotations (422).
+- Accepting an unavailable sample: 409 `quote.sample_unavailable`. Accepting a free sample with a total of 0 records the award without an order or checkout; paid samples create the checkout as usual.
+- Fixed: editing an RFQ draft without `visibility`, `kind` or `invitee_storefront_ids` no longer resets them to their defaults.
+- Web: request type choice on the RFQ form, sample terms on the quote form (price locked for free or unavailable), "Sample" badge in RFQ lists, sample terms in quote figures, free-sample award notice; EN/AR.
+
+**Tests:** 3 new integration tests in `apps/api/test/rfq.int.test.ts` (FD-13 block). Full API suite: 181 of 182 passed; the one failure was the scheduled-payout test picking a random week already used by an earlier local run (holiday 409). The test now skips used weeks and passed on re-run. Lint, Prettier, typecheck clean; OpenAPI regenerated.
 
 ## Phase 8: buyer cancellation before dispatch (FD-09)
 **Date:** 2026-11-28 (UTC). **Branch:** `phase-8-buyer-cancellation`.

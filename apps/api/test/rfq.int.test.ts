@@ -713,3 +713,105 @@ describe('admin RFQ moderation', () => {
     expect(audit.map((e) => e.action).sort()).toEqual(['admin.rfq.hidden', 'admin.rfq.unhidden']);
   }, 120_000);
 });
+
+describe('FD-13 sample requests (P8-21)', () => {
+  it('sample terms are required on sample requests, refused on quotations and priced consistently', async () => {
+    const b = await buyer();
+    const s = await seller();
+    const std = await openRfq(b);
+    // A standard RFQ refuses sample terms.
+    await s.client
+      .post(`/seller/workspaces/${s.ws}/rfqs/${std.id}/quote`, quoteBody({ sample_terms: 'FREE' }))
+      .expect(422);
+
+    const sample = await openRfq(b, { kind: 'SAMPLE', quantity: 2 });
+    expect(sample.kind).toBe('SAMPLE');
+    const list = (await b.client.get(`/buyer/workspaces/${b.ws}/rfqs`).expect(200)).body.data;
+    expect(list.find((r: { id: string }) => r.id === sample.id).kind).toBe('SAMPLE');
+    const path = `/seller/workspaces/${s.ws}/rfqs/${sample.id}/quote`;
+    // Missing terms, a free sample with a price, a paid sample without one: all refused.
+    await s.client.post(path, quoteBody({ quantity: 2 })).expect(422);
+    await s.client.post(path, quoteBody({ quantity: 2, sample_terms: 'FREE' })).expect(422);
+    await s.client
+      .post(path, quoteBody({ quantity: 2, sample_terms: 'PAID', unit_price_fils: '0' }))
+      .expect(422);
+    await s.client
+      .post(path, quoteBody({ quantity: 2, sample_terms: 'UNAVAILABLE', unit_price_fils: '0' }))
+      .expect(422);
+
+    // Unavailable (no charge at all) is a valid answer but cannot be accepted.
+    const q = await submittedQuote(s, sample.id, {
+      quantity: 2,
+      sample_terms: 'UNAVAILABLE',
+      unit_price_fils: '0',
+      shipping_fils: '0',
+    });
+    expect(q.current.total_fils).toBe('0');
+    await b.client
+      .post(`/buyer/workspaces/${b.ws}/quotes/${q.id}/accept`, { version_id: q.current.id })
+      .set('Idempotency-Key', key())
+      .expect(409)
+      .expect((r) => expect(r.body.error.message_key).toBe('quote.sample_unavailable'));
+    const v = await prisma.quoteVersion.findUniqueOrThrow({ where: { id: q.current.id } });
+    expect(v.sampleTerms).toBe('UNAVAILABLE');
+  });
+
+  it('a free sample is awarded without an order; a paid sample creates a checkout', async () => {
+    const b = await buyer();
+    const s = await seller();
+    const free = await openRfq(b, { kind: 'SAMPLE', quantity: 1 });
+    const fq = await submittedQuote(s, free.id, {
+      quantity: 1,
+      sample_terms: 'FREE',
+      unit_price_fils: '0',
+      shipping_fils: '0',
+    });
+    const fa = (
+      await b.client
+        .post(`/buyer/workspaces/${b.ws}/quotes/${fq.id}/accept`, { version_id: fq.current.id })
+        .set('Idempotency-Key', key())
+        .expect(200)
+    ).body.data;
+    expect(fa).toMatchObject({ state: 'AWARDED', total_fils: '0', order_id: null });
+    expect(await prisma.checkout.count({ where: { rfqId: free.id } })).toBe(0);
+    const detail = (await b.client.get(`/buyer/workspaces/${b.ws}/rfqs/${free.id}`).expect(200))
+      .body.data;
+    expect(detail.quotes[0].current.sample_terms).toBe('FREE');
+
+    const paid = await openRfq(b, { kind: 'SAMPLE', quantity: 1 });
+    const pq = await submittedQuote(s, paid.id, {
+      quantity: 1,
+      sample_terms: 'PAID',
+      unit_price_fils: '2500',
+    });
+    const pa = (
+      await b.client
+        .post(`/buyer/workspaces/${b.ws}/quotes/${pq.id}/accept`, { version_id: pq.current.id })
+        .set('Idempotency-Key', key())
+        .expect(200)
+    ).body.data;
+    expect(pa.checkout_id).toEqual(expect.any(String));
+  });
+
+  it('editing a draft without kind or visibility keeps them', async () => {
+    const b = await buyer();
+    const d = (
+      await b.client
+        .post(`/buyer/workspaces/${b.ws}/rfqs`, rfqBody({ kind: 'SAMPLE', visibility: 'POOL' }))
+        .expect(201)
+    ).body.data;
+    const u = (
+      await b.client
+        .patch(`/buyer/workspaces/${b.ws}/rfqs/${d.id}`, {
+          expected_version: d.version,
+          title: 'Sample of printed cartons',
+        })
+        .expect(200)
+    ).body.data;
+    expect(u).toMatchObject({
+      kind: 'SAMPLE',
+      visibility: 'POOL',
+      title: 'Sample of printed cartons',
+    });
+  });
+});
