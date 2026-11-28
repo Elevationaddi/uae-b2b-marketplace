@@ -74,7 +74,7 @@ test('buyer creates and publishes a request', async ({ browser }) => {
   await page
     .getByLabel('Specifications')
     .fill('Double-wall cartons 40x30x30 cm, two-colour print, 2,000 units.');
-  await page.getByLabel('Quantity').fill('2000');
+  await page.getByLabel('Quantity', { exact: true }).fill('2000');
   await page.getByLabel('Budget (AED)').fill('8000');
   await press(page.getByRole('button', { name: 'Save draft' }));
   await expect(page.getByText('Draft saved.')).toBeVisible();
