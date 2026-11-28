@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type {
+  BuyerSpend,
   InvoiceDraft,
   TaxTreatment,
   VatStatus,
@@ -165,6 +166,50 @@ export class OrderService {
     const ctx = await loadWorkspaceContext(this.prisma, user.id, ws, 'BUYER');
     requireCap(ctx, 'buyer.orders.read');
     return this.list({ buyerWorkspaceId: ctx.workspace.id }, q);
+  }
+
+  /**
+   * FD-21 B: monthly spend for the last 12 calendar months in Dubai time, including the current
+   * one. An order counts in the month its checkout was paid; refunds are shown as recorded so far
+   * (net = paid total minus refunded). Unpaid and expired checkouts never count.
+   */
+  async buyerSpend(user: User, ws: string): Promise<BuyerSpend> {
+    const ctx = await loadWorkspaceContext(this.prisma, user.id, ws, 'BUYER');
+    requireCap(ctx, 'buyer.orders.read');
+    const rows = await this.prisma.$queryRaw<
+      { month: string; orders: bigint; gross: bigint; refunded: bigint }[]
+    >`
+      SELECT to_char(date_trunc('month', c.paid_at AT TIME ZONE 'Asia/Dubai'), 'YYYY-MM') AS month,
+             count(*)::bigint AS orders,
+             coalesce(sum(o.total_fils), 0)::bigint AS gross,
+             coalesce(sum(o.refunded_fils), 0)::bigint AS refunded
+        FROM orders o
+        JOIN checkouts c ON c.id = o.checkout_id
+       WHERE o.buyer_workspace_id = ${ctx.workspace.id}::uuid
+         AND c.paid_at IS NOT NULL
+         AND c.paid_at >= (date_trunc('month', now() AT TIME ZONE 'Asia/Dubai')
+                            - interval '11 months') AT TIME ZONE 'Asia/Dubai'
+       GROUP BY 1`;
+    const byMonth = new Map(rows.map((r) => [r.month, r]));
+    const now = new Date(Date.now() + 4 * 3_600_000); // Asia/Dubai is UTC+4 all year
+    const months: BuyerSpend['months'] = [];
+    let total = 0n;
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+      const key = d.toISOString().slice(0, 7);
+      const r = byMonth.get(key);
+      const gross = r?.gross ?? 0n;
+      const refunded = r?.refunded ?? 0n;
+      total += gross - refunded;
+      months.push({
+        month: key,
+        orders: Number(r?.orders ?? 0n),
+        gross_fils: gross.toString(),
+        refunded_fils: refunded.toString(),
+        net_fils: (gross - refunded).toString(),
+      });
+    }
+    return { currency: 'AED', timezone: 'Asia/Dubai', months, total_net_fils: total.toString() };
   }
 
   async buyerDetail(user: User, ws: string, id: string) {

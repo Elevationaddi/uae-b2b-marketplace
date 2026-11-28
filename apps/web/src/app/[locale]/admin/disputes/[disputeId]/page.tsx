@@ -1,5 +1,10 @@
 'use client';
-import { DISPUTE_PROPOSALS, parseAedToFils, type DisputeDetail } from '@app/contracts';
+import {
+  DISPUTE_PROPOSALS,
+  PROOF_DECISIONS,
+  parseAedToFils,
+  type DisputeDetail,
+} from '@app/contracts';
 import { useParams } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { AdminShell, useAdmin } from '@/components/admin-shell';
@@ -43,6 +48,43 @@ function Actions({ d, onDone }: { d: DisputeDetail; onDone: (d: DisputeDetail) =
         </Button>
       ) : (
         <div className="stack">
+          {d.can_review_proof ? (
+            <form
+              className="subcard"
+              data-testid="proof-review-form"
+              noValidate
+              onSubmit={async (e: FormEvent<HTMLFormElement>) => {
+                e.preventDefault();
+                const fd = new FormData(e.currentTarget);
+                await post('proof-review', {
+                  decision: String(fd.get('decision') ?? ''),
+                  reason: String(fd.get('reason') ?? ''),
+                });
+              }}
+            >
+              <h3 className="h4">{t('proofrev.title')}</h3>
+              <p className="muted small">{t('proofrev.hint')}</p>
+              <SelectField
+                label={t('proofrev.decision')}
+                name="decision"
+                defaultValue="UPHELD"
+                options={PROOF_DECISIONS.map((v) => ({
+                  value: v,
+                  label: t(`proofrev.decision.${v}`),
+                }))}
+              />
+              <TextArea
+                label={t('dispute.note')}
+                name="reason"
+                required
+                rows={2}
+                error={fe('reason')}
+              />
+              <Button type="submit" variant="secondary" busy={m.busy}>
+                {t('proofrev.submit')}
+              </Button>
+            </form>
+          ) : null}
           {d.state === 'UNDER_REVIEW' || d.state === 'RESOLUTION_PROPOSED' ? (
             <form
               className="subcard"

@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useApp, useT } from '@/components/app-context';
 import {
+  ArabicMissing,
   AvailabilityBadge,
   CapabilityPills,
   MediaImg,
@@ -426,7 +427,13 @@ function Product({ id }: { id: string }) {
             </div>
 
             <Section id="pd-desc" title={t('pd.description')}>
-              <p className="prewrap">{L(d.description_en, d.description_ar)}</p>
+              <ArabicMissing ar={d.description_ar} en={d.description_en} />
+              <p
+                className="prewrap"
+                lang={d.description_ar || !d.description_en ? undefined : 'en'}
+              >
+                {L(d.description_en, d.description_ar)}
+              </p>
             </Section>
 
             {d.skus.length ? (

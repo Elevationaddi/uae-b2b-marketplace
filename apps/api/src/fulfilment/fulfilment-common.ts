@@ -122,6 +122,7 @@ export function buildFulfilment(
           delivery_note: s.deliveryNote,
           has_proof: !!s.proofFileId,
           has_dispatch_proof: !!s.dispatchProofFileId,
+          proof_rejected: !!s.proofRejectedAt,
           items: s.items.map((i) => ({ order_line_id: i.orderLineId, quantity: i.quantity })),
         }
       : null,

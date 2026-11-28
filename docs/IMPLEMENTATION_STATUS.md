@@ -11,9 +11,51 @@ Phases 0–7 are merged and were accepted by the founder on 2026-11-28 as comple
 | 5 | DONE (sandbox only) | Merged to `main` as 4575a7f (PR #7); CI green | Provisional decisions P5-1…P5-7; D05 for live refunds and payouts |
 | 6 | DONE | Merged to `main` as 2154837 (PR #8); CI green | Provisional decisions P6-1…P6-6; role-specific UAT with real staff not done |
 | 7 | DONE (sandbox-safe part; accepted 2026-11-28) | Merged to `main` as 2ccd947 (PR #9); CI green | Live integrations moved to Phase 8 workstreams |
-| 8 | IN PROGRESS (code only, nothing provisioned; sandbox) | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP and Vitest 4 (#18); Vercel-first architecture (#19). Founder answered all questions on 28 Nov 16:33 UTC (P8-1 to P8-14 approved). Then: scheduled weekly payouts and 30-day commission notice (P8-15, P8-16) (#20); protected staging profile and Vercel adaptations (C-20, C-21). delivery options C-10 (#22), buyer cancellation FD-09 (#23), counteroffers C-14 (#24). 18 of 24 conflicts fixed in code | Remaining authorised code: C-18, C-19, FD-03 proof review, FD-21, FD-18; founder: Vercel plan and spend controls, then deployment authorisation; launch blockers in the readiness checklist |
+| 8 | IN PROGRESS (code only, nothing provisioned; sandbox) | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP and Vitest 4 (#18); Vercel-first architecture (#19). Founder answered all questions on 28 Nov 16:33 UTC (P8-1 to P8-14 approved). Then: scheduled weekly payouts and 30-day commission notice (P8-15, P8-16) (#20); protected staging profile and Vercel adaptations (C-20, C-21). delivery options C-10 (#22), buyer cancellation FD-09 (#23), counteroffers C-14 (#24), sample requests FD-13 (#25). 20 of 24 conflicts fixed in code (C-18, C-19 in the open pull request) | Remaining authorised code: credit-note drafts; founder: Vercel plan and spend controls, then deployment authorisation; launch blockers in the readiness checklist |
 
 For each completed phase record date, commit, implemented routes, migrations, tests actually executed with pass/fail counts, commands, known bugs, security review, decisions changed, and next gate. Do not mark DONE if an acceptance test is missing or failing. Keep this file current.
+
+## Phase 8: Resend email adapter, prepared and not sending
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-data-rights`.
+
+- `apps/worker/src/resend.ts`: plain-text EN/AR emails posted to the Resend HTTP API with the outbox id as idempotency key; 429 and 5xx are retried by the outbox, other errors are permanent. Used only with `EMAIL_PROVIDER=live`, which needs `EMAIL_API_KEY` and `EMAIL_FROM`, is refused in staging, and has no key configured anywhere. Staging keeps the mail catcher. The existing EN/AR templates (`email-templates.ts`) are reused.
+- Tests: `apps/worker/test/resend.test.ts` (3, fake fetch, no network). Worker suite 15/15 passed.
+
+**Combined test run for this branch (2026-11-28, local):** full API suite 187 of 189 passed on the first run. The two failures were in this branch's own additions (an undocumented download route in the OpenAPI catalogue, and a compliance export test that reused a TOTP step already consumed); both were fixed and their files re-run: OpenAPI coverage 1/1, operations 10/10. API unit tests 32/32, contracts 62/62, web 15/15. Lint, Prettier and typecheck clean.
+
+## Phase 8: compliance exports and data rights (C-18, C-19)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-data-rights`.
+
+**Delivered** (decision P8-24)
+- C-18: report types `verification_cases` and `company_compliance` for COMPLIANCE (scope all, step-up TOTP, audited, 24 h); COMPLIANCE gains `admin.reports.export` but every other report stays refused for it.
+- Migration `20261215000000_phase8_data_rights` (additive): suspension kind `CLOSED`, `companies.closed_at`, `company_legal_holds`, `company_closure_requests` (one open request per company), `company_data_exports`.
+- Company routes: `GET /companies/{id}/data-rights`, `POST .../exports`, `GET .../exports/{id}/download`, `POST .../closure`, `POST .../closure/withdraw` (owners act; members 403; outsiders 404).
+- Admin routes (`admin.data_rights.manage`, COMPLIANCE): closure queue, company data-rights view with live blockers, place and release legal holds, decide closures. Reactivation refuses closed companies. The export cleanup task also clears company data files after 24 hours.
+- Web: "Company data and closure" card on the company page; "Legal holds and closure" card on the admin company page. EN/AR.
+- Not built: deletion or anonymisation of personal data after retention (needs legal advice on retention periods).
+
+**Tests:** `apps/api/test/data-rights.int.test.ts` (3 tests: export access and expiry, closure with legal hold and finality, withdraw and reject); compliance export checks added to `operations.int.test.ts` and `export.test.ts`. Only the legal-hold blocker is covered by an integration test; the order, dispute, funds and RFQ blockers are covered by code review only.
+
+## Phase 8: buyer monthly spend and missing Arabic text (FD-21, FD-18)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-buyer-spend`.
+
+**Delivered** (decision P8-23)
+- `GET /buyer/workspaces/{ws}/spend` (`buyer.orders.read`): 12 Dubai calendar months with paid orders, paid, refunded and net fils, plus the 12-month net total. Other tenants and seller workspaces get 404.
+- Web: "Spend" page in the buyer navigation (table with exact AED figures and relative bars; empty, loading and error states). EN/AR.
+- Arabic site: "Arabic description not provided by the supplier" note above product and supplier descriptions that only have English.
+
+**Tests:** new integration test in `apps/api/test/fulfilment.int.test.ts` (FD-21 block: empty months, paid order counted, unpaid checkout ignored, refunds netted, Dubai month boundary, tenant isolation) passed locally.
+
+## Phase 8: proof of delivery review (FD-03)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-proof-review`.
+
+**Delivered** (decision P8-22)
+- Migration `20261214000000_phase8_proof_review` (additive): hold kind `PROOF_REVIEW`; `disputes.contests_proof` and `proof_decision`, `proof_decision_reason`, `proof_decided_at`, `proof_decided_by_id` with a consistency check; `shipments.proof_rejected_at`.
+- `POST .../orders/{id}/disputes` accepts `contest_proof` (buyer only, proof must have verified delivery, else 409 `dispute.proof_not_contestable`).
+- `POST /admin/disputes/{id}/proof-review` (`admin.disputes.manage`, assigned admin, once): UPHELD or REJECTED with a reason; rejection clears verified delivery and the window, returns a delivered order to dispatched, audits `dispute.proof_reviewed` and adds an order event.
+- Views: dispute `contests_proof`, `proof_review`, `can_review_proof`; shipment `proof_rejected`. Web: contest checkbox on the buyer dispute form, review form on the admin dispute page, review section on dispute pages, "Rejected after review" badge on the proof, new hold kind. EN/AR.
+
+**Tests:** 2 new integration tests in `apps/api/test/fulfilment.int.test.ts` (FD-03 block); fulfilment suite 19/19 passed locally.
 
 ## Phase 8: sample requests (FD-13 B)
 **Date:** 2026-11-28 (UTC). **Branch:** `phase-8-sample-requests`.

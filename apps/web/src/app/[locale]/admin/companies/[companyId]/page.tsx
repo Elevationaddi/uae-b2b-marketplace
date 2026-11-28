@@ -5,6 +5,7 @@ import type { SupportLimitResponse } from '@app/contracts';
 import { useState } from 'react';
 import { AdminShell, useAdmin } from '@/components/admin-shell';
 import { useApp, useT } from '@/components/app-context';
+import { AdminDataRightsCard } from '@/components/data-rights-ui';
 import { Resource } from '@/components/resource';
 import {
   Alert,
@@ -287,6 +288,9 @@ function Body({ companyId }: { companyId: string }) {
           <VatStatus c={c} onDone={setData} />
           {me.capabilities.includes('admin.support.read') ? (
             <SupportLimit companyId={c.id} />
+          ) : null}
+          {me.capabilities.includes('admin.data_rights.manage') ? (
+            <AdminDataRightsCard companyId={c.id} />
           ) : null}
           <section className="card" aria-labelledby="members-heading">
             <h2 id="members-heading">{t('admin.members')}</h2>

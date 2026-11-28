@@ -15,6 +15,7 @@ export const ORDER_HOLD_KINDS = [
   'FRAUD',
   'RECONCILIATION',
   'PAYMENT_INVESTIGATION',
+  'PROOF_REVIEW',
 ] as const;
 export type OrderHoldKind = (typeof ORDER_HOLD_KINDS)[number];
 

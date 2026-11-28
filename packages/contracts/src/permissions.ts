@@ -172,6 +172,8 @@ export const ADMIN_CAPABILITIES = [
   'admin.holds.manage',
   'admin.commission.manage',
   'admin.reconciliation.resolve',
+  /** Phase 8 C-19: legal holds and company closure decisions. */
+  'admin.data_rights.manage',
 ] as const;
 export type AdminCapability = (typeof ADMIN_CAPABILITIES)[number];
 
@@ -194,6 +196,10 @@ const ADMIN_MATRIX: Record<AdminRole, readonly AdminCapability[]> = {
     'admin.reviews.moderate',
     // Compliance holds on an order's settlement (C-03).
     'admin.holds.manage',
+    // C-18: export verification and compliance records only (scoped in exportAllowed).
+    'admin.reports.export',
+    // C-19: legal holds and closure decisions.
+    'admin.data_rights.manage',
   ],
   SUPPORT: [
     'admin.companies.read',

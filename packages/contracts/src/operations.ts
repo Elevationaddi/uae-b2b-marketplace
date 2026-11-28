@@ -35,6 +35,9 @@ export const REPORT_TYPES = [
   'payouts',
   'disputes',
   'support_tickets',
+  /** C-18: compliance records (compliance roles only). */
+  'verification_cases',
+  'company_compliance',
 ] as const;
 export const EXPORT_SCOPES = ['assigned', 'all'] as const;
 export type SupportState = (typeof SUPPORT_STATES)[number];

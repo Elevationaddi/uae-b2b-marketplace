@@ -21,6 +21,7 @@ function BuyerFrame({ children }: { children: (ws: Workspace, base: string) => R
   const links: [string, MessageKey][] = [
     ...(purchase ? ([[`${base}/cart`, 'buyer.nav.cart']] as [string, MessageKey][]) : []),
     [`${base}/orders`, 'buyer.nav.orders'],
+    [`${base}/spend`, 'buyer.nav.spend'],
     [`${base}/disputes`, 'buyer.nav.disputes'],
     [`${base}/support`, 'buyer.nav.support'],
     [`${base}/rfqs`, 'buyer.nav.rfqs'],

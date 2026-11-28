@@ -80,9 +80,12 @@ export function FulfilmentCard({
           ? ([
               [
                 t('ful.proof'),
-                <a key="pf" href={`/api/v1${orderApi}/proof`}>
-                  {t('ful.download_proof')}
-                </a>,
+                <span key="pf">
+                  <a href={`/api/v1${orderApi}/proof`}>{t('ful.download_proof')}</a>
+                  {s.proof_rejected ? (
+                    <span className="badge"> {t('proofrev.rejected_badge')}</span>
+                  ) : null}
+                </span>,
               ],
             ] as Row[])
           : []),
@@ -223,7 +226,16 @@ export function FulfilmentCard({
           ) : null}
           {a.can_review ? <ReviewForm path={`${orderApi}/review`} onDone={onUpdated} /> : null}
           {a.can_dispute ? (
-            <OpenDisputeForm path={`${orderApi}/disputes`} disputesBase={disputesBase} />
+            <OpenDisputeForm
+              path={`${orderApi}/disputes`}
+              disputesBase={disputesBase}
+              canContest={
+                side === 'buyer' &&
+                f.delivery_verification === 'PROOF_OF_DELIVERY' &&
+                !!s?.has_proof &&
+                !s.proof_rejected
+              }
+            />
           ) : null}
         </div>
       ) : null}
@@ -540,7 +552,16 @@ function ReviewForm({ path, onDone }: { path: string; onDone: (o: OrderDetail) =
   );
 }
 
-function OpenDisputeForm({ path, disputesBase }: { path: string; disputesBase: string }) {
+function OpenDisputeForm({
+  path,
+  disputesBase,
+  canContest,
+}: {
+  path: string;
+  disputesBase: string;
+  /** FD-03: the buyer may contest the proof that verified delivery. */
+  canContest: boolean;
+}) {
   const t = useT();
   const router = useRouter();
   const m = useMutation();
@@ -550,7 +571,11 @@ function OpenDisputeForm({ path, disputesBase }: { path: string; disputesBase: s
     const fd = new FormData(e.currentTarget);
     const r = await m.run<DisputeDetail>(path, {
       method: 'POST',
-      body: { type: String(fd.get('type')), reason: String(fd.get('reason') ?? '') },
+      body: {
+        type: String(fd.get('type')),
+        reason: String(fd.get('reason') ?? ''),
+        contest_proof: canContest && fd.get('contest_proof') === 'on',
+      },
     });
     if (r.ok) router.push(`${disputesBase}/${r.data.id}`);
   }
@@ -572,6 +597,15 @@ function OpenDisputeForm({ path, disputesBase }: { path: string; disputesBase: s
           maxLength={2000}
           error={fe('reason')}
         />
+        {canContest ? (
+          <label className="check">
+            <input type="checkbox" name="contest_proof" />
+            <span>
+              {t('proofrev.contest')}
+              <span className="muted small"> · {t('proofrev.contest_hint')}</span>
+            </span>
+          </label>
+        ) : null}
         {m.error && Object.keys(m.error.fieldErrors).length === 0 ? (
           <ApiErrorAlert error={m.error} />
         ) : null}
@@ -771,6 +805,23 @@ export function DisputeView({
                 </li>
               ))}
             </ul>
+          </section>
+        ) : null}
+        {d.contests_proof ? (
+          <section className="card" aria-labelledby="dsp-proof" data-testid="proof-review">
+            <h2 id="dsp-proof" className="h3">
+              {t('proofrev.title')}
+            </h2>
+            {d.proof_review ? (
+              <p>
+                <strong>{t(`proofrev.decision.${d.proof_review.decision}`)}</strong> ·{' '}
+                {formatDubaiTime(d.proof_review.decided_at, locale)}
+                <br />
+                <span className="pre-wrap">{d.proof_review.reason}</span>
+              </p>
+            ) : (
+              <p className="muted">{t('proofrev.pending')}</p>
+            )}
           </section>
         ) : null}
         {d.resolution ? (
