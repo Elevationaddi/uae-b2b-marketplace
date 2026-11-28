@@ -285,24 +285,18 @@ describe('T41 scoped exports', () => {
     // C-18: compliance exports compliance records only.
     await admins.compliance!.client.post('/admin/exports', body({})).expect(403);
     const c = admins.compliance!;
-    for (const report_type of ['verification_cases', 'company_compliance']) {
-      const e = (
-        await c.client
-          .post(
-            '/admin/exports',
-            body({
-              report_type,
-              scope: 'all',
-              totp_code: stepUp(c, report_type === 'verification_cases' ? -1 : 1),
-            }),
-          )
-          .expect(201)
-      ).body.data;
-      const csv = await c.client.get(`/admin/exports/${e.id}/download`).expect(200);
-      expect(csv.text).toContain(
-        report_type === 'verification_cases' ? 'decision_reason' : 'licence_expiry',
-      );
-    }
+    // One step-up code per 30 s window (replay protection), so one export here; the other
+    // compliance report's permission is covered by the exportAllowed unit test.
+    const e = (
+      await c.client
+        .post(
+          '/admin/exports',
+          body({ report_type: 'company_compliance', scope: 'all', totp_code: stepUp(c, 1) }),
+        )
+        .expect(201)
+    ).body.data;
+    const csv = await c.client.get(`/admin/exports/${e.id}/download`).expect(200);
+    expect(csv.text).toContain('licence_expiry');
     await sup.client
       .post('/admin/exports', body({ report_type: 'company_compliance', scope: 'all' }))
       .expect(403);

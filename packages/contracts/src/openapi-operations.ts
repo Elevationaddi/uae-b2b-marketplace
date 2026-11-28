@@ -187,6 +187,16 @@ export const OPERATIONS_ROUTES: CatalogRoute[] = [
     errors: [403, 404, 409, 429],
   },
   {
+    method: 'get',
+    path: '/companies/{id}/data-rights/exports/{exportId}/download',
+    summary: 'Download a company data file (the owner who prepared it, within 24 hours; JSON)',
+    tag: 'Data rights',
+    security: 'company',
+    capability: 'company owner who prepared it',
+    binary: true,
+    errors: [404, 409],
+  },
+  {
     method: 'post',
     path: '/companies/{id}/data-rights/closure',
     summary: 'Ask to close the company (owner)',
