@@ -84,6 +84,11 @@ import { FulfilmentService } from './fulfilment/fulfilment.service';
 import { SettlementService } from './fulfilment/settlement.service';
 import { ExportService } from './operations/export.service';
 import { AdminOperationsController, SupportController } from './operations/operations.controller';
+import {
+  AdminDataRightsController,
+  CompanyDataRightsController,
+} from './data-rights/data-rights.controller';
+import { DataRightsService } from './data-rights/data-rights.service';
 import { OverviewService } from './operations/overview.service';
 import { SupportService } from './operations/support.service';
 
@@ -159,9 +164,12 @@ export class AppModule implements NestModule {
         SupportController,
         AdminOperationsController,
         StagingMailboxController,
+        CompanyDataRightsController,
+        AdminDataRightsController,
       ],
       providers: [
         { provide: APP_FILTER, useClass: ErrorEnvelopeFilter },
+        DataRightsService,
         CsrfMiddleware,
         KvStore,
         RateLimitService,

@@ -29,7 +29,8 @@ Severity levels:
 | C-10 | **Fixed in code** | Per-emirate fees and days, free buyer collection with instructions revealed after payment, method choice at checkout, method and terms snapshotted per order, quote orders use quote terms, optional proof of dispatch (P8-18). |
 | C-14 | **Fixed in code** | Structured counteroffers, at most 3 rounds per quote, version comparison, latest-only acceptance (P8-20). |
 | C-20, C-21 | **Fixed in code (PR #21; nothing deployed)** | Protected staging profile, mail catcher, PostgreSQL fallback for Redis, Vercel API entry and Vercel Blob driver (P8-17, `docs/phase-8/staging.md`). |
-| C-18, C-19, C-22 to C-24 | Open | C-18, C-19 in the next pull requests; C-22 stays a launch blocker; C-23, C-24 are provider questions. |
+| C-18, C-19 | Fixed in code (P8-24) | Compliance exports; data export, closure and legal hold. Personal-data deletion after retention waits for legal advice. |
+| C-22 to C-24 | Open | C-22 stays a launch blocker; C-23, C-24 are provider questions. |
 
 ## Money, payouts and order completion
 

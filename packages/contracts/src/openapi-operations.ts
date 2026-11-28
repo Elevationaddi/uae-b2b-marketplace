@@ -3,6 +3,7 @@
  * exports) for the generated OpenAPI document.
  */
 import { caughtEmailItem, stagingMailboxQuery } from './auth';
+import * as dr from './data-rights';
 import * as o from './operations';
 import type { CatalogRoute } from './openapi-catalog';
 
@@ -161,6 +162,97 @@ export const OPERATIONS_ROUTES: CatalogRoute[] = [
     'admin.reports.export',
     {
       binary: true,
+    },
+  ),
+
+  // C-19 data rights
+  {
+    method: 'get',
+    path: '/companies/{id}/data-rights',
+    summary: 'Company data exports and closure state (owners act; legal holds never shown)',
+    tag: 'Data rights',
+    security: 'company',
+    capability: 'company member',
+    response: dr.companyDataRights,
+    errors: [404],
+  },
+  {
+    method: 'post',
+    path: '/companies/{id}/data-rights/exports',
+    summary: 'Prepare a JSON file of the company data (owner; 3 a day; 24 h)',
+    tag: 'Data rights',
+    security: 'company',
+    capability: 'company owner',
+    response: dr.companyDataRights,
+    errors: [403, 404, 409, 429],
+  },
+  {
+    method: 'post',
+    path: '/companies/{id}/data-rights/closure',
+    summary: 'Ask to close the company (owner)',
+    tag: 'Data rights',
+    security: 'company',
+    capability: 'company owner',
+    body: dr.closureCreateRequest,
+    response: dr.companyDataRights,
+    errors: [403, 404, 409, 422],
+  },
+  {
+    method: 'post',
+    path: '/companies/{id}/data-rights/closure/withdraw',
+    summary: 'Withdraw the open closure request (owner)',
+    tag: 'Data rights',
+    security: 'company',
+    capability: 'company owner',
+    response: dr.companyDataRights,
+    errors: [403, 404, 409],
+  },
+  admin('get', '/closure-requests', 'Open closure requests', 'admin.data_rights.manage', {
+    response: dr.adminClosureQueueItem,
+    list: true,
+    tag: 'Data rights',
+  }),
+  admin(
+    'get',
+    '/companies/{id}/data-rights',
+    'Legal holds, closure requests and blockers',
+    'admin.data_rights.manage',
+    {
+      response: dr.adminDataRights,
+      tag: 'Data rights',
+    },
+  ),
+  admin(
+    'post',
+    '/companies/{id}/legal-holds',
+    'Place a legal hold (audited)',
+    'admin.data_rights.manage',
+    {
+      body: dr.legalHoldCreateRequest,
+      response: dr.adminDataRights,
+      tag: 'Data rights',
+    },
+  ),
+  admin(
+    'post',
+    '/legal-holds/{id}/release',
+    'Release a legal hold with a reason',
+    'admin.data_rights.manage',
+    {
+      body: dr.legalHoldReleaseRequest,
+      response: dr.adminDataRights,
+      tag: 'Data rights',
+    },
+  ),
+  admin(
+    'post',
+    '/closure-requests/{id}/decide',
+    'Approve (if nothing blocks it) or reject a closure',
+    'admin.data_rights.manage',
+    {
+      body: dr.closureDecisionRequest,
+      response: dr.adminDataRights,
+      tag: 'Data rights',
     },
   ),
 ];

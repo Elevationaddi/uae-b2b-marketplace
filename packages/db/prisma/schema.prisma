@@ -54,6 +54,8 @@ enum CompanyStatus {
 enum SuspensionKind {
   LICENCE_EXPIRED
   COMPLIANCE
+  /// C-19: closed at the owner's request after compliance approval; never reinstated.
+  CLOSED
 }
 
 enum Emirate {
@@ -345,6 +347,8 @@ model Company {
   suspensionKind         SuspensionKind?       @map("suspension_kind")
   /// Last 30-day licence expiry reminder sent for this expiry date (dedupe).
   licenceReminderFor     DateTime?             @map("licence_reminder_for") @db.Date
+  /// C-19: set when a closure request is approved. Records are kept, not deleted.
+  closedAt               DateTime?             @map("closed_at") @db.Timestamptz(3)
   contactEmail           String                @map("contact_email")
   contactPhone           String                @map("contact_phone")
   termsVersion           String?               @map("terms_version")
@@ -356,6 +360,9 @@ model Company {
   updatedAt              DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   workspaces        Workspace[]
+  legalHolds        CompanyLegalHold[]
+  closureRequests   CompanyClosureRequest[]
+  dataExports       CompanyDataExport[]
   verificationCases VerificationCase[]
   files             File[]
   products          Product[]
@@ -1799,30 +1806,30 @@ model ShipmentItem {
 }
 
 model Dispute {
-  id                 String           @id @default(uuid()) @db.Uuid
-  number             String           @unique
-  orderId            String           @map("order_id") @db.Uuid
-  openedById         String           @map("opened_by_id") @db.Uuid
-  openedSide         String           @map("opened_side")
-  type               DisputeType
-  state              DisputeState     @default(OPEN)
-  reason             String
-  assignedAdminId    String?          @map("assigned_admin_id") @db.Uuid
-  proposal           DisputeProposal?
-  proposalAmountFils BigInt?          @map("proposal_amount_fils")
-  proposalNote       String?          @map("proposal_note")
-  resolution         String?
-  closedAt           DateTime?        @map("closed_at") @db.Timestamptz(3)
+  id                  String           @id @default(uuid()) @db.Uuid
+  number              String           @unique
+  orderId             String           @map("order_id") @db.Uuid
+  openedById          String           @map("opened_by_id") @db.Uuid
+  openedSide          String           @map("opened_side")
+  type                DisputeType
+  state               DisputeState     @default(OPEN)
+  reason              String
+  assignedAdminId     String?          @map("assigned_admin_id") @db.Uuid
+  proposal            DisputeProposal?
+  proposalAmountFils  BigInt?          @map("proposal_amount_fils")
+  proposalNote        String?          @map("proposal_note")
+  resolution          String?
+  closedAt            DateTime?        @map("closed_at") @db.Timestamptz(3)
   /// FD-03 / P8-22: the buyer contests the supplier's proof of delivery; an admin decides.
-  contestsProof       Boolean   @default(false) @map("contests_proof")
+  contestsProof       Boolean          @default(false) @map("contests_proof")
   /// UPHELD or REJECTED.
-  proofDecision       String?   @map("proof_decision")
-  proofDecisionReason String?   @map("proof_decision_reason")
-  proofDecidedAt      DateTime? @map("proof_decided_at") @db.Timestamptz(3)
-  proofDecidedById    String?   @map("proof_decided_by_id") @db.Uuid
-  version            Int              @default(1)
-  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  proofDecision       String?          @map("proof_decision")
+  proofDecisionReason String?          @map("proof_decision_reason")
+  proofDecidedAt      DateTime?        @map("proof_decided_at") @db.Timestamptz(3)
+  proofDecidedById    String?          @map("proof_decided_by_id") @db.Uuid
+  version             Int              @default(1)
+  createdAt           DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   order    Order            @relation(fields: [orderId], references: [id], onDelete: Restrict)
   messages DisputeMessage[]
@@ -2181,4 +2188,59 @@ model CaughtEmail {
 
   @@index([createdAt])
   @@map("caught_emails")
+}
+
+/// C-19: compliance legal hold. While active the company cannot be closed and nothing about it may
+/// be purged. Never deleted; released once with a reason.
+model CompanyLegalHold {
+  id            String    @id @default(uuid()) @db.Uuid
+  companyId     String    @map("company_id") @db.Uuid
+  reason        String
+  placedById    String    @map("placed_by_id") @db.Uuid
+  placedAt      DateTime  @default(now()) @map("placed_at") @db.Timestamptz(3)
+  releasedById  String?   @map("released_by_id") @db.Uuid
+  releasedAt    DateTime? @map("released_at") @db.Timestamptz(3)
+  releaseReason String?   @map("release_reason")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@index([companyId])
+  @@map("company_legal_holds")
+}
+
+/// C-19: an owner asks to close the company; compliance approves or rejects it.
+model CompanyClosureRequest {
+  id             String    @id @default(uuid()) @db.Uuid
+  companyId      String    @map("company_id") @db.Uuid
+  requestedById  String    @map("requested_by_id") @db.Uuid
+  reason         String
+  /// REQUESTED, APPROVED, REJECTED or WITHDRAWN.
+  state          String    @default("REQUESTED")
+  decidedById    String?   @map("decided_by_id") @db.Uuid
+  decidedAt      DateTime? @map("decided_at") @db.Timestamptz(3)
+  decisionReason String?   @map("decision_reason")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@index([companyId])
+  @@map("company_closure_requests")
+}
+
+/// C-19: a company's own data (JSON), downloadable by the requesting owner for 24 hours.
+model CompanyDataExport {
+  id            String    @id @default(uuid()) @db.Uuid
+  companyId     String    @map("company_id") @db.Uuid
+  requestedById String    @map("requested_by_id") @db.Uuid
+  content       Bytes?
+  sha256        String
+  bytes         Int
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(3)
+  downloadedAt  DateTime? @map("downloaded_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, createdAt])
+  @@map("company_data_exports")
 }

@@ -11,9 +11,22 @@ Phases 0–7 are merged and were accepted by the founder on 2026-11-28 as comple
 | 5 | DONE (sandbox only) | Merged to `main` as 4575a7f (PR #7); CI green | Provisional decisions P5-1…P5-7; D05 for live refunds and payouts |
 | 6 | DONE | Merged to `main` as 2154837 (PR #8); CI green | Provisional decisions P6-1…P6-6; role-specific UAT with real staff not done |
 | 7 | DONE (sandbox-safe part; accepted 2026-11-28) | Merged to `main` as 2ccd947 (PR #9); CI green | Live integrations moved to Phase 8 workstreams |
-| 8 | IN PROGRESS (code only, nothing provisioned; sandbox) | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP and Vitest 4 (#18); Vercel-first architecture (#19). Founder answered all questions on 28 Nov 16:33 UTC (P8-1 to P8-14 approved). Then: scheduled weekly payouts and 30-day commission notice (P8-15, P8-16) (#20); protected staging profile and Vercel adaptations (C-20, C-21). delivery options C-10 (#22), buyer cancellation FD-09 (#23), counteroffers C-14 (#24). 18 of 24 conflicts fixed in code | Remaining authorised code: C-18, C-19, credit-note drafts, Resend templates (not sending); founder: Vercel plan and spend controls, then deployment authorisation; launch blockers in the readiness checklist |
+| 8 | IN PROGRESS (code only, nothing provisioned; sandbox) | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP and Vitest 4 (#18); Vercel-first architecture (#19). Founder answered all questions on 28 Nov 16:33 UTC (P8-1 to P8-14 approved). Then: scheduled weekly payouts and 30-day commission notice (P8-15, P8-16) (#20); protected staging profile and Vercel adaptations (C-20, C-21). delivery options C-10 (#22), buyer cancellation FD-09 (#23), counteroffers C-14 (#24). 18 of 24 conflicts fixed in code | Remaining authorised code: credit-note drafts, Resend templates (not sending); founder: Vercel plan and spend controls, then deployment authorisation; launch blockers in the readiness checklist |
 
 For each completed phase record date, commit, implemented routes, migrations, tests actually executed with pass/fail counts, commands, known bugs, security review, decisions changed, and next gate. Do not mark DONE if an acceptance test is missing or failing. Keep this file current.
+
+## Phase 8: compliance exports and data rights (C-18, C-19)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-data-rights`.
+
+**Delivered** (decision P8-24)
+- C-18: report types `verification_cases` and `company_compliance` for COMPLIANCE (scope all, step-up TOTP, audited, 24 h); COMPLIANCE gains `admin.reports.export` but every other report stays refused for it.
+- Migration `20261215000000_phase8_data_rights` (additive): suspension kind `CLOSED`, `companies.closed_at`, `company_legal_holds`, `company_closure_requests` (one open request per company), `company_data_exports`.
+- Company routes: `GET /companies/{id}/data-rights`, `POST .../exports`, `GET .../exports/{id}/download`, `POST .../closure`, `POST .../closure/withdraw` (owners act; members 403; outsiders 404).
+- Admin routes (`admin.data_rights.manage`, COMPLIANCE): closure queue, company data-rights view with live blockers, place and release legal holds, decide closures. Reactivation refuses closed companies. The export cleanup task also clears company data files after 24 hours.
+- Web: "Company data and closure" card on the company page; "Legal holds and closure" card on the admin company page. EN/AR.
+- Not built: deletion or anonymisation of personal data after retention (needs legal advice on retention periods).
+
+**Tests:** `apps/api/test/data-rights.int.test.ts` (3 tests: export access and expiry, closure with legal hold and finality, withdraw and reject); compliance export checks added to `operations.int.test.ts` and `export.test.ts`. Only the legal-hold blocker is covered by an integration test; the order, dispute, funds and RFQ blockers are covered by code review only.
 
 ## Phase 8: buyer monthly spend and missing Arabic text (FD-21, FD-18)
 **Date:** 2026-11-28 (UTC). **Branch:** `phase-8-buyer-spend`.

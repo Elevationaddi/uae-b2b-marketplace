@@ -499,6 +499,8 @@ export class AdminService {
       const c = await tx.company.findUnique({ where: { id: companyId } });
       if (!c) throw new ApiError('NOT_FOUND', 'common.not_found');
       if (c.status !== 'SUSPENDED') throw new ApiError('CONFLICT', 'common.stale_state');
+      // C-19: a closed company is never reinstated.
+      if (c.suspensionKind === 'CLOSED') throw new ApiError('CONFLICT', 'data_rights.closed');
       if (c.suspensionKind === 'LICENCE_EXPIRED' || isLicenceExpired(c.licenceExpiry)) {
         throw new ApiError('CONFLICT', 'company.renewal_required');
       }
