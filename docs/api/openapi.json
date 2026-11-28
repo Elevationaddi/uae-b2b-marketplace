@@ -122200,6 +122200,54 @@
                             "vat"
                           ]
                         },
+                        "credit_notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "refund_number": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "draft_not_tax_credit_note"
+                                ]
+                              },
+                              "amount_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
+                              "tax_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
+                              "net_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "completed_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "refund_number",
+                              "status",
+                              "amount_fils",
+                              "tax_fils",
+                              "net_fils",
+                              "reason",
+                              "completed_at"
+                            ]
+                          }
+                        },
                         "created_at": {
                           "type": "string",
                           "format": "date-time"
@@ -122222,6 +122270,7 @@
                         "tax_fils",
                         "total_fils",
                         "commission",
+                        "credit_notes",
                         "created_at"
                       ]
                     },
@@ -124270,6 +124319,54 @@
                             "vat"
                           ]
                         },
+                        "credit_notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "refund_number": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "draft_not_tax_credit_note"
+                                ]
+                              },
+                              "amount_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
+                              "tax_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
+                              "net_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "completed_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "refund_number",
+                              "status",
+                              "amount_fils",
+                              "tax_fils",
+                              "net_fils",
+                              "reason",
+                              "completed_at"
+                            ]
+                          }
+                        },
                         "created_at": {
                           "type": "string",
                           "format": "date-time"
@@ -124292,6 +124389,7 @@
                         "tax_fils",
                         "total_fils",
                         "commission",
+                        "credit_notes",
                         "created_at"
                       ]
                     },
@@ -127358,6 +127456,54 @@
                             "vat"
                           ]
                         },
+                        "credit_notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "refund_number": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "draft_not_tax_credit_note"
+                                ]
+                              },
+                              "amount_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
+                              "tax_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
+                              "net_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "completed_at": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "refund_number",
+                              "status",
+                              "amount_fils",
+                              "tax_fils",
+                              "net_fils",
+                              "reason",
+                              "completed_at"
+                            ]
+                          }
+                        },
                         "created_at": {
                           "type": "string",
                           "format": "date-time"
@@ -127380,6 +127526,7 @@
                         "tax_fils",
                         "total_fils",
                         "commission",
+                        "credit_notes",
                         "created_at"
                       ]
                     },

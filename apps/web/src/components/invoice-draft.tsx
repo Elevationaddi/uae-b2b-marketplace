@@ -72,6 +72,23 @@ export function InvoiceDraftCard({ url }: { url: string }) {
                 total={d.total_fils}
               />
               {d.provisional ? <p className="muted small">{t('tax.provisional_note')}</p> : null}
+              {d.credit_notes.length > 0 ? (
+                <>
+                  <h3 className="h3">{t('invoice.credit_title')}</h3>
+                  <p className="muted small">{t('invoice.credit_note')}</p>
+                  <ul className="plain-list" data-testid="credit-notes">
+                    {d.credit_notes.map((c) => (
+                      <li key={c.refund_number}>
+                        <bdi>{c.refund_number}</bdi> · <Money fils={c.amount_fils} /> (
+                        {t('invoice.credit_vat')} <Money fils={c.tax_fils} />)
+                        <span className="muted small block">
+                          {t('invoice.credit_reason')}: {c.reason}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
               {d.commission ? (
                 <>
                   <h3 className="h3">{t('invoice.commission_title')}</h3>

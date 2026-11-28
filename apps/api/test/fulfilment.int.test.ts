@@ -20,6 +20,7 @@ import {
   webhookSecret,
   type PrismaClient,
 } from '@app/db';
+import { refundTaxFils } from '@app/contracts';
 import { randomBytes } from 'node:crypto';
 import { authenticator } from 'otplib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -450,6 +451,18 @@ describe('T28–T30 refunds through the sandbox provider', () => {
         where: { kind: 'REFUND_FAILED', details: { path: ['refund_number'], equals: r.number } },
       }),
     ).toBe(0);
+    // Credit-note draft (FD-15, P8-25): only the succeeded refund, VAT share pro rata, never binding.
+    const inv = (await b.client.get(`${buyerOrder(b, o.id)}/invoice-draft`).expect(200)).body.data;
+    expect(inv.credit_notes).toHaveLength(1);
+    const cn = inv.credit_notes[0];
+    expect(cn).toMatchObject({
+      refund_number: r.number,
+      status: 'draft_not_tax_credit_note',
+      amount_fils: amount.toString(),
+      reason: 'Short shipment credit',
+    });
+    expect(BigInt(cn.tax_fils) + BigInt(cn.net_fils)).toBe(amount);
+    expect(cn.tax_fils).toBe(refundTaxFils(amount, o.taxFils, o.totalFils).toString());
   });
 });
 

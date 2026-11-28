@@ -11,9 +11,16 @@ Phases 0–7 are merged and were accepted by the founder on 2026-11-28 as comple
 | 5 | DONE (sandbox only) | Merged to `main` as 4575a7f (PR #7); CI green | Provisional decisions P5-1…P5-7; D05 for live refunds and payouts |
 | 6 | DONE | Merged to `main` as 2154837 (PR #8); CI green | Provisional decisions P6-1…P6-6; role-specific UAT with real staff not done |
 | 7 | DONE (sandbox-safe part; accepted 2026-11-28) | Merged to `main` as 2ccd947 (PR #9); CI green | Live integrations moved to Phase 8 workstreams |
-| 8 | IN PROGRESS (code only, nothing provisioned; sandbox) | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP and Vitest 4 (#18); Vercel-first architecture (#19). Founder answered all questions on 28 Nov 16:33 UTC (P8-1 to P8-14 approved). Then: scheduled weekly payouts and 30-day commission notice (P8-15, P8-16) (#20); protected staging profile and Vercel adaptations (C-20, C-21). delivery options C-10 (#22), buyer cancellation FD-09 (#23), counteroffers C-14 (#24), sample requests FD-13 (#25). 20 of 24 conflicts fixed in code (C-18, C-19 in the open pull request) | Remaining authorised code: credit-note drafts; founder: Vercel plan and spend controls, then deployment authorisation; launch blockers in the readiness checklist |
+| 8 | IN PROGRESS (code only, nothing provisioned; sandbox) | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP and Vitest 4 (#18); Vercel-first architecture (#19). Founder answered all questions on 28 Nov 16:33 UTC (P8-1 to P8-14 approved). Then: scheduled weekly payouts and 30-day commission notice (P8-15, P8-16) (#20); protected staging profile and Vercel adaptations (C-20, C-21). delivery options C-10 (#22), buyer cancellation FD-09 (#23), counteroffers C-14 (#24), sample requests FD-13 (#25), proof review, spend page, Arabic note, compliance exports, data rights and Resend adapter (#26), credit-note drafts, founder setup guide and Vercel environment list (#27). 22 of 24 conflicts fixed in code; C-23 and C-24 are provider questions | Remaining authorised code: none beyond fixes; founder: Vercel plan and spend controls, then deployment authorisation; launch blockers in the readiness checklist |
 
 For each completed phase record date, commit, implemented routes, migrations, tests actually executed with pass/fail counts, commands, known bugs, security review, decisions changed, and next gate. Do not mark DONE if an acceptance test is missing or failing. Keep this file current.
+
+## Phase 8: credit-note drafts (P8-25)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-credit-notes`. **Authority:** founder decisions of 2026-11-28 16:33 UTC ("credit-note drafts only; no binding invoices").
+- The non-binding invoice draft now lists one credit-note draft per refund that the provider reported as succeeded: refund number, amount, VAT share, net amount, reason and completion time. Pending, failed or rejected refunds are not shown.
+- The VAT share is the order's VAT in proportion to the refund (rounded half up to the nearest fils; a full refund returns all of it), so VAT plus net always equals the refund.
+- Every draft carries status `draft_not_tax_credit_note`, and the web card says they are not tax credit notes until the tax treatment is approved. No credit-note numbers are issued and nothing is stored as a binding document.
+- Tests run: contracts 63 passed (new `refundTaxFils` unit cases); the T30 integration test now checks the credit-note draft after a succeeded partial refund (passed). Lint, Prettier and typecheck clean.
 
 ## Phase 8: Resend email adapter, prepared and not sending
 **Date:** 2026-11-28 (UTC). **Branch:** `phase-8-data-rights`.
@@ -234,7 +241,7 @@ For each completed phase record date, commit, implemented routes, migrations, te
 
 **Still needed before VAT is used for real**
 - A UAE tax professional must approve the rules (standard rate, delivery charge treatment, zero-rated and exempt supplies, the commission invoice and its VAT). Then set `TAX_APPROVAL_REFERENCE`.
-- Binding invoices, invoice numbering, credit notes and statements are not built; they wait for that approval.
+- Binding invoices, invoice numbering, binding credit notes and statements are not built; they wait for that approval (credit-note drafts were added under P8-25).
 
 ## Phase 8: financial policy conflicts (C-01 to C-06)
 **Date:** 2026-11-28 (UTC). **Branch:** `phase-8-financial-conflicts`. **Authority:** founder message of 2026-11-28 09:28 UTC: code-only changes for the approved business policies, financial conflicts first. Nothing provisioned, no live service connected, still sandbox mode.
