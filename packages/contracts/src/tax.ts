@@ -91,6 +91,33 @@ export const invoiceDraft = z.object({
       vat: z.literal('pending_professional_advice'),
     })
     .nullable(),
+  /**
+   * Credit-note drafts (founder: credit note preparation, no binding documents): one per refund
+   * the provider confirmed. VAT is allocated pro rata to the order's VAT share; not a tax credit
+   * note until professional approval.
+   */
+  credit_notes: z.array(
+    z.object({
+      refund_number: z.string(),
+      status: z.literal('draft_not_tax_credit_note'),
+      amount_fils: filsString,
+      tax_fils: filsString,
+      net_fils: filsString,
+      reason: z.string(),
+      completed_at: isoDateTime.nullable(),
+    }),
+  ),
   created_at: isoDateTime,
 });
 export type InvoiceDraft = z.infer<typeof invoiceDraft>;
+
+/**
+ * VAT inside a refunded amount, allocated by the order's VAT share (order tax / order total),
+ * rounded half up to the nearest fils. Integer arithmetic only. A full refund always returns
+ * exactly the order's VAT.
+ */
+export function refundTaxFils(refund: bigint, orderTax: bigint, orderTotal: bigint): bigint {
+  if (orderTotal <= 0n || refund <= 0n || orderTax <= 0n) return 0n;
+  if (refund >= orderTotal) return orderTax;
+  return (refund * orderTax * 2n + orderTotal) / (orderTotal * 2n);
+}

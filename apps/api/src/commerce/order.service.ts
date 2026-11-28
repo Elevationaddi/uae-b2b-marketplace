@@ -9,7 +9,7 @@ import type {
   orderListQuery,
   reconciliationQuery,
 } from '@app/contracts';
-import { LEDGER_ACCOUNTS } from '@app/contracts';
+import { LEDGER_ACCOUNTS, refundTaxFils } from '@app/contracts';
 import type { Prisma, PrismaClient, User } from '@app/db';
 import type { z } from 'zod';
 import { assertUuid, decodeOffset, encodeOffset } from '../catalog/access';
@@ -85,7 +85,11 @@ export class OrderService {
   ): Promise<InvoiceDraft> {
     const o = await this.prisma.order.findFirst({
       where,
-      include: { checkout: true, lines: true },
+      include: {
+        checkout: true,
+        lines: true,
+        refunds: { where: { state: 'SUCCEEDED' }, orderBy: { createdAt: 'asc' } },
+      },
     });
     if (!o) throw new ApiError('NOT_FOUND', 'common.not_found');
     const companies = await this.prisma.company.findMany({
@@ -139,6 +143,18 @@ export class OrderService {
               commission_bps: o.commissionBps,
               vat: 'pending_professional_advice',
             },
+      credit_notes: o.refunds.map((r) => {
+        const tax = refundTaxFils(r.amountFils, o.taxFils, o.totalFils);
+        return {
+          refund_number: r.number,
+          status: 'draft_not_tax_credit_note' as const,
+          amount_fils: r.amountFils.toString(),
+          tax_fils: tax.toString(),
+          net_fils: (r.amountFils - tax).toString(),
+          reason: r.reason,
+          completed_at: r.completedAt?.toISOString() ?? null,
+        };
+      }),
       created_at: o.createdAt.toISOString(),
     };
   }

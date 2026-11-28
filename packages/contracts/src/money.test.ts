@@ -170,3 +170,16 @@ describe('catalog request contracts', () => {
     ).toBe(false);
   });
 });
+
+describe('refundTaxFils (credit-note drafts)', () => {
+  it('allocates VAT pro rata, half up, and returns the whole VAT on a full refund', async () => {
+    const { refundTaxFils } = await import('./tax');
+    // AED 1,102.50 order with AED 52.50 VAT (5% on 1,050.00).
+    expect(refundTaxFils(110_250n, 5_250n, 110_250n)).toBe(5_250n);
+    expect(refundTaxFils(10_250n, 5_250n, 110_250n)).toBe(488n); // 488.09…
+    expect(refundTaxFils(21n, 1n, 21n)).toBe(1n);
+    expect(refundTaxFils(1n, 5_250n, 110_250n)).toBe(0n); // 0.0476…
+    expect(refundTaxFils(11n, 5_250n, 110_250n)).toBe(1n); // 0.5238… rounds up
+    expect(refundTaxFils(500n, 0n, 1000n)).toBe(0n);
+  });
+});
