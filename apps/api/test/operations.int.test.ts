@@ -282,8 +282,30 @@ describe('T41 scoped exports', () => {
     expect(denied.length).toBe(4);
     expect(denied[0]!.reason).toBe('Monthly reconciliation');
     expect(await prisma.exportJob.count({ where: { requestedById: sup.id } })).toBe(0);
-    // Compliance has no export capability at all.
+    // C-18: compliance exports compliance records only.
     await admins.compliance!.client.post('/admin/exports', body({})).expect(403);
+    const c = admins.compliance!;
+    for (const report_type of ['verification_cases', 'company_compliance']) {
+      const e = (
+        await c.client
+          .post(
+            '/admin/exports',
+            body({
+              report_type,
+              scope: 'all',
+              totp_code: stepUp(c, report_type === 'verification_cases' ? -1 : 1),
+            }),
+          )
+          .expect(201)
+      ).body.data;
+      const csv = await c.client.get(`/admin/exports/${e.id}/download`).expect(200);
+      expect(csv.text).toContain(
+        report_type === 'verification_cases' ? 'decision_reason' : 'licence_expiry',
+      );
+    }
+    await sup.client
+      .post('/admin/exports', body({ report_type: 'company_compliance', scope: 'all' }))
+      .expect(403);
   });
 
   it('exports only the tickets assigned to the requesting agent, after step-up', async () => {

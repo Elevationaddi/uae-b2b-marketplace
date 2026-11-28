@@ -39,6 +39,14 @@ describe('export helpers', () => {
     expect(exportAllowed(['SUPPORT'], 'support_tickets', 'all')).toBe(false);
     expect(exportAllowed(['COMPLIANCE'], 'disputes', 'assigned')).toBe(false);
     expect(exportAllowed(['SUPER_ADMIN'], 'orders', 'all')).toBe(false);
+    // C-18: compliance exports compliance records only; others cannot export them.
+    expect(exportAllowed(['COMPLIANCE'], 'verification_cases', 'all')).toBe(true);
+    expect(exportAllowed(['COMPLIANCE'], 'company_compliance', 'all')).toBe(true);
+    expect(exportAllowed(['COMPLIANCE'], 'company_compliance', 'assigned')).toBe(false);
+    expect(exportAllowed(['COMPLIANCE'], 'orders', 'all')).toBe(false);
+    expect(exportAllowed(['COMPLIANCE'], 'support_tickets', 'assigned')).toBe(false);
+    expect(exportAllowed(['FINANCE'], 'verification_cases', 'all')).toBe(false);
+    expect(exportAllowed(['SUPPORT'], 'company_compliance', 'all')).toBe(false);
   });
 
   it('maps Dubai calendar dates to UTC instants', () => {

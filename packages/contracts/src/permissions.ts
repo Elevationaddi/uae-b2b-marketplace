@@ -194,6 +194,8 @@ const ADMIN_MATRIX: Record<AdminRole, readonly AdminCapability[]> = {
     'admin.reviews.moderate',
     // Compliance holds on an order's settlement (C-03).
     'admin.holds.manage',
+    // C-18: export verification and compliance records only (scoped in exportAllowed).
+    'admin.reports.export',
   ],
   SUPPORT: [
     'admin.companies.read',

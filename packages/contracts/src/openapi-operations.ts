@@ -151,7 +151,7 @@ export const OPERATIONS_ROUTES: CatalogRoute[] = [
     'post',
     '/exports',
     'Create a scoped CSV export (reason and TOTP step-up; denied attempts are audited)',
-    'admin.reports.export (finance types need admin.finance.read; support may export only assigned disputes and tickets)',
+    'admin.reports.export (finance types need admin.finance.read; support may export only assigned disputes and tickets; compliance exports verification cases and company compliance records)',
     { body: o.exportCreateRequest, response: o.exportItem, errors: [403, 422, 429] },
   ),
   admin(
