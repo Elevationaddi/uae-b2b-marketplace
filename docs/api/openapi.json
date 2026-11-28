@@ -81690,6 +81690,13 @@
                               "INVITE"
                             ]
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "STANDARD",
+                              "SAMPLE"
+                            ]
+                          },
                           "category_id": {
                             "type": "string",
                             "format": "uuid"
@@ -81751,6 +81758,7 @@
                           "title",
                           "state",
                           "visibility",
+                          "kind",
                           "category_id",
                           "category_name_en",
                           "category_name_ar",
@@ -82148,6 +82156,14 @@
                     ],
                     "default": "POOL"
                   },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "STANDARD",
+                      "SAMPLE"
+                    ],
+                    "default": "STANDARD"
+                  },
                   "invitee_storefront_ids": {
                     "type": "array",
                     "items": {
@@ -82207,6 +82223,13 @@
                           "enum": [
                             "POOL",
                             "INVITE"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
                           ]
                         },
                         "category_id": {
@@ -82602,6 +82625,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -82670,6 +82705,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -82771,6 +82807,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -82839,6 +82887,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -83044,6 +83093,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -83801,6 +83851,13 @@
                             "INVITE"
                           ]
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
+                          ]
+                        },
                         "category_id": {
                           "type": "string",
                           "format": "uuid"
@@ -84194,6 +84251,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -84262,6 +84331,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -84363,6 +84433,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -84431,6 +84513,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -84636,6 +84719,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -85053,8 +85137,14 @@
                     "enum": [
                       "POOL",
                       "INVITE"
-                    ],
-                    "default": "POOL"
+                    ]
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "STANDARD",
+                      "SAMPLE"
+                    ]
                   },
                   "invitee_storefront_ids": {
                     "type": "array",
@@ -85062,8 +85152,7 @@
                       "type": "string",
                       "format": "uuid"
                     },
-                    "maxItems": 20,
-                    "default": []
+                    "maxItems": 20
                   },
                   "expected_version": {
                     "type": "integer",
@@ -85113,6 +85202,13 @@
                           "enum": [
                             "POOL",
                             "INVITE"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
                           ]
                         },
                         "category_id": {
@@ -85508,6 +85604,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -85576,6 +85684,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -85677,6 +85786,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -85745,6 +85866,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -85950,6 +86072,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -86354,6 +86477,13 @@
                             "INVITE"
                           ]
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
+                          ]
+                        },
                         "category_id": {
                           "type": "string",
                           "format": "uuid"
@@ -86747,6 +86877,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -86815,6 +86957,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -86916,6 +87059,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -86984,6 +87139,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -87189,6 +87345,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -87597,6 +87754,13 @@
                             "INVITE"
                           ]
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
+                          ]
+                        },
                         "category_id": {
                           "type": "string",
                           "format": "uuid"
@@ -87990,6 +88154,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -88058,6 +88234,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -88159,6 +88336,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -88227,6 +88416,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -88432,6 +88622,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -88836,6 +89027,13 @@
                             "INVITE"
                           ]
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
+                          ]
+                        },
                         "category_id": {
                           "type": "string",
                           "format": "uuid"
@@ -89229,6 +89427,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -89297,6 +89507,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -89398,6 +89609,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -89466,6 +89689,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -89671,6 +89895,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -90169,6 +90394,13 @@
                             "INVITE"
                           ]
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
+                          ]
+                        },
                         "category_id": {
                           "type": "string",
                           "format": "uuid"
@@ -90562,6 +90794,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -90630,6 +90874,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -90731,6 +90976,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -90799,6 +91056,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -91004,6 +91262,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -91739,6 +91998,13 @@
                             "INVITE"
                           ]
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
+                          ]
+                        },
                         "category_id": {
                           "type": "string",
                           "format": "uuid"
@@ -92132,6 +92398,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -92200,6 +92478,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -92301,6 +92580,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -92369,6 +92660,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -92574,6 +92866,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -92982,6 +93275,13 @@
                             "INVITE"
                           ]
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
+                          ]
+                        },
                         "category_id": {
                           "type": "string",
                           "format": "uuid"
@@ -93375,6 +93675,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -93443,6 +93755,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -93544,6 +93857,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -93612,6 +93937,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -93817,6 +94143,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -94646,6 +94973,13 @@
                               "INVITE"
                             ]
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "STANDARD",
+                              "SAMPLE"
+                            ]
+                          },
                           "category_id": {
                             "type": "string",
                             "format": "uuid"
@@ -94728,6 +95062,7 @@
                           "title",
                           "state",
                           "visibility",
+                          "kind",
                           "category_id",
                           "category_name_en",
                           "category_name_ar",
@@ -95099,6 +95434,13 @@
                           "enum": [
                             "POOL",
                             "INVITE"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
                           ]
                         },
                         "category_id": {
@@ -95494,6 +95836,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -95562,6 +95916,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -95663,6 +96018,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -95731,6 +96098,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -95936,6 +96304,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -96672,6 +97041,18 @@
                       "null"
                     ],
                     "maxLength": 3000
+                  },
+                  "sample_terms": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "FREE",
+                      "PAID",
+                      "UNAVAILABLE",
+                      null
+                    ]
                   }
                 },
                 "required": [
@@ -96724,6 +97105,13 @@
                           "enum": [
                             "POOL",
                             "INVITE"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
                           ]
                         },
                         "category_id": {
@@ -97119,6 +97507,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -97187,6 +97587,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -97288,6 +97689,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -97356,6 +97769,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -97561,6 +97975,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -98435,6 +98850,18 @@
                     ],
                     "maxLength": 3000
                   },
+                  "sample_terms": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "FREE",
+                      "PAID",
+                      "UNAVAILABLE",
+                      null
+                    ]
+                  },
                   "expected_version": {
                     "type": "integer",
                     "exclusiveMinimum": 0
@@ -98483,6 +98910,13 @@
                           "enum": [
                             "POOL",
                             "INVITE"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
                           ]
                         },
                         "category_id": {
@@ -98878,6 +99312,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -98946,6 +99392,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -99047,6 +99494,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -99115,6 +99574,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -99320,6 +99780,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -99724,6 +100185,13 @@
                             "INVITE"
                           ]
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
+                          ]
+                        },
                         "category_id": {
                           "type": "string",
                           "format": "uuid"
@@ -100117,6 +100585,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -100185,6 +100665,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -100286,6 +100767,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -100354,6 +100847,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -100559,6 +101053,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -100980,6 +101475,18 @@
                     ],
                     "maxLength": 3000
                   },
+                  "sample_terms": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "FREE",
+                      "PAID",
+                      "UNAVAILABLE",
+                      null
+                    ]
+                  },
                   "expected_version": {
                     "type": "integer",
                     "exclusiveMinimum": 0
@@ -101036,6 +101543,13 @@
                           "enum": [
                             "POOL",
                             "INVITE"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
                           ]
                         },
                         "category_id": {
@@ -101431,6 +101945,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -101499,6 +102025,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -101600,6 +102127,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -101668,6 +102207,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -101873,6 +102413,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -102277,6 +102818,13 @@
                             "INVITE"
                           ]
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
+                          ]
+                        },
                         "category_id": {
                           "type": "string",
                           "format": "uuid"
@@ -102670,6 +103218,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -102738,6 +103298,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -102839,6 +103400,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -102907,6 +103480,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -103112,6 +103686,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -103516,6 +104091,13 @@
                             "INVITE"
                           ]
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
+                          ]
+                        },
                         "category_id": {
                           "type": "string",
                           "format": "uuid"
@@ -103909,6 +104491,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -103977,6 +104571,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -104078,6 +104673,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -104146,6 +104753,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -104351,6 +104959,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -104849,6 +105458,13 @@
                             "INVITE"
                           ]
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
+                          ]
+                        },
                         "category_id": {
                           "type": "string",
                           "format": "uuid"
@@ -105242,6 +105858,18 @@
                                       "null"
                                     ]
                                   },
+                                  "sample_terms": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "FREE",
+                                      "PAID",
+                                      "UNAVAILABLE",
+                                      null
+                                    ]
+                                  },
                                   "submitted_at": {
                                     "type": [
                                       "string",
@@ -105310,6 +105938,7 @@
                                   "delivery_date",
                                   "valid_until",
                                   "terms",
+                                  "sample_terms",
                                   "submitted_at",
                                   "files"
                                 ]
@@ -105411,6 +106040,18 @@
                                         "null"
                                       ]
                                     },
+                                    "sample_terms": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "FREE",
+                                        "PAID",
+                                        "UNAVAILABLE",
+                                        null
+                                      ]
+                                    },
                                     "submitted_at": {
                                       "type": [
                                         "string",
@@ -105479,6 +106120,7 @@
                                     "delivery_date",
                                     "valid_until",
                                     "terms",
+                                    "sample_terms",
                                     "submitted_at",
                                     "files"
                                   ]
@@ -105684,6 +106326,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -110188,6 +110831,13 @@
                               "INVITE"
                             ]
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "STANDARD",
+                              "SAMPLE"
+                            ]
+                          },
                           "category_id": {
                             "type": "string",
                             "format": "uuid"
@@ -110255,6 +110905,7 @@
                           "title",
                           "state",
                           "visibility",
+                          "kind",
                           "category_id",
                           "category_name_en",
                           "category_name_ar",
@@ -110618,6 +111269,13 @@
                             "INVITE"
                           ]
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
+                          ]
+                        },
                         "category_id": {
                           "type": "string",
                           "format": "uuid"
@@ -110791,6 +111449,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -111180,6 +111839,13 @@
                             "INVITE"
                           ]
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
+                          ]
+                        },
                         "category_id": {
                           "type": "string",
                           "format": "uuid"
@@ -111353,6 +112019,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",
@@ -111742,6 +112409,13 @@
                             "INVITE"
                           ]
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "STANDARD",
+                            "SAMPLE"
+                          ]
+                        },
                         "category_id": {
                           "type": "string",
                           "format": "uuid"
@@ -111915,6 +112589,7 @@
                         "title",
                         "state",
                         "visibility",
+                        "kind",
                         "category_id",
                         "category_name_en",
                         "category_name_ar",

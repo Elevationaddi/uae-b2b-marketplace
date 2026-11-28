@@ -64,6 +64,7 @@ export function mapVersion(v: VersionFull) {
     delivery_date: toIsoDate(v.deliveryDate),
     valid_until: v.validUntil.toISOString(),
     terms: v.terms,
+    sample_terms: (v.sampleTerms ?? null) as 'FREE' | 'PAID' | 'UNAVAILABLE' | null,
     submitted_at: v.submittedAt?.toISOString() ?? null,
     files: v.files.map((f) => mapFile(f.file)),
   };
@@ -180,6 +181,7 @@ export function mapSummary(
     title: r.title,
     state: r.state,
     visibility: r.visibility,
+    kind: r.kind as 'STANDARD' | 'SAMPLE',
     category_id: r.categoryId,
     category_name_en: r.category.nameEn,
     category_name_ar: r.category.nameAr,

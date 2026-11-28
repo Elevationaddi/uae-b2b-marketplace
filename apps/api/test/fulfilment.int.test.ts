@@ -834,8 +834,22 @@ describe('Phase 8: scheduled weekly payouts (Q9)', () => {
     await endDisputeWindow(o2.id);
 
     // A random far-future week keeps this run separate from real and repeated test runs.
-    const year = 2040 + Math.floor(Math.random() * 50);
-    const monday = dubaiWeekStart(new Date(Date.UTC(year, Math.floor(Math.random() * 11), 10)));
+    // Weeks used by earlier runs on the same database are skipped (holidays persist).
+    let monday: Date;
+    for (;;) {
+      const year = 2040 + Math.floor(Math.random() * 50);
+      const day = 1 + Math.floor(Math.random() * 330);
+      monday = dubaiWeekStart(new Date(Date.UTC(year, 0, day)));
+      const used = await prisma.payoutHoliday.count({
+        where: {
+          date: {
+            gte: new Date(monday.getTime() - 7 * 86_400_000),
+            lte: new Date(monday.getTime() + 14 * 86_400_000),
+          },
+        },
+      });
+      if (used === 0) break;
+    }
     const date = monday.toISOString().slice(0, 10);
     await approver
       .post('/admin/payouts/holidays', { date, name: 'Test public holiday' })

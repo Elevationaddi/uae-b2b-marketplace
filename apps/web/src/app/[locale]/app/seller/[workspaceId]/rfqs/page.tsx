@@ -103,6 +103,9 @@ function Inbox({ ws, base }: { ws: Workspace; base: string }) {
                       <tr key={r.id}>
                         <td>
                           <Link href={`${base}/rfqs/${r.id}`}>{r.title}</Link>
+                          {r.kind === 'SAMPLE' ? (
+                            <span className="badge">{t('sample.badge')}</span>
+                          ) : null}
                           <div className="muted small">
                             <bdi>{r.number}</bdi> · {L(r.category_name_en, r.category_name_ar)}
                             {r.invited ? (

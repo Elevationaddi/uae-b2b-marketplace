@@ -279,6 +279,7 @@ export class RfqService {
           budgetFils: b.budget_fils ? BigInt(b.budget_fils) : null,
           deadline: new Date(b.deadline),
           visibility: b.visibility,
+          kind: b.kind,
           invites: { create: sellers.map((s) => ({ sellerWorkspaceId: s })) },
         },
       });
@@ -341,6 +342,7 @@ export class RfqService {
           }),
           ...(b.deadline !== undefined && { deadline: new Date(b.deadline) }),
           ...(b.visibility !== undefined && { visibility: b.visibility }),
+          ...(b.kind !== undefined && { kind: b.kind }),
           version: { increment: 1 },
         },
       });
@@ -785,6 +787,9 @@ export class RfqService {
           throw new ApiError('CONFLICT', 'quote.expired');
         if (cur.sellerCompanyId === ctx.company.id)
           throw new ApiError('CONFLICT', 'rfq.self_dealing');
+        // FD-13 / P8-21: a supplier that cannot send a sample has nothing to award.
+        if (v.sampleTerms === 'UNAVAILABLE')
+          throw new ApiError('CONFLICT', 'quote.sample_unavailable');
         if (!(await isPublicSeller(tx, cur.sellerWorkspaceId)))
           throw new ApiError('CONFLICT', 'quote.seller_unavailable');
         const paymentDueAt = new Date(
@@ -808,7 +813,9 @@ export class RfqService {
         });
         // Phase 4: the award creates the unpaid order and its checkout (only while checkout is
         // enabled; otherwise the award is recorded and no order is pretended).
-        if (this.commerce.checkoutEnabled) {
+        // A free sample with no delivery charge (total 0) has nothing to pay: the award is
+        // recorded and no zero-value order or checkout is created (P8-21).
+        if (this.commerce.checkoutEnabled && v.totalFils > 0n) {
           const seller = await tx.company.findUniqueOrThrow({ where: { id: cur.sellerCompanyId } });
           await createQuoteCheckout(tx, {
             rfq: updated,
