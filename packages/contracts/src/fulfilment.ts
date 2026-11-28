@@ -118,6 +118,7 @@ export const shipmentView = z.object({
   has_proof: z.boolean(),
   /** C-10: the supplier attached a proof of dispatch (waybill or handover note). */
   has_dispatch_proof: z.boolean(),
+  proof_rejected: z.boolean(),
   items: z.array(z.object({ order_line_id: uuid, quantity: z.number().int() })),
 });
 
@@ -125,6 +126,13 @@ export const shipmentView = z.object({
 
 export const disputeOpenRequest = z.object({
   type: z.enum(DISPUTE_TYPES),
+  reason: text(2000),
+  /** FD-03: buyer contests the supplier's proof of delivery (only when it verified delivery). */
+  contest_proof: z.boolean().default(false),
+});
+export const PROOF_DECISIONS = ['UPHELD', 'REJECTED'] as const;
+export const adminProofReviewRequest = z.object({
+  decision: z.enum(PROOF_DECISIONS),
   reason: text(2000),
 });
 /** Multipart form field next to the optional `file` (evidence). */
@@ -179,6 +187,15 @@ export const disputeDetail = disputeSummary.extend({
   proposal_note: z.string().nullable(),
   resolution: z.string().nullable(),
   closed_at: isoDateTime.nullable(),
+  contests_proof: z.boolean(),
+  proof_review: z
+    .object({
+      decision: z.enum(PROOF_DECISIONS),
+      reason: z.string(),
+      decided_at: isoDateTime,
+    })
+    .nullable(),
+  can_review_proof: z.boolean(),
   messages: z.array(disputeMessage),
   refunds: z.array(
     z.object({

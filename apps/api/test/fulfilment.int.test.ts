@@ -1106,3 +1106,119 @@ describe('Phase 8: commission policy (C-05)', () => {
     expect(o.commissionFils).toBe((o.merchandiseFils * BigInt(bps)) / 10_000n);
   });
 });
+
+describe('FD-03 proof of delivery review (P8-22)', () => {
+  it('buyer contests proof; admin rejects it, delivery is unverified and the supplier delivers again', async () => {
+    const s = await seller();
+    const b = await buyer();
+    const o = await paidOrder(s, b);
+    // Nothing to contest before proof exists, and sellers can never contest.
+    await s.client
+      .post(`${sellerOrder(s, o.id)}/dispatch`, { carrier: 'Test Freight LLC' })
+      .expect(200);
+    const early = await b.client
+      .post(`${buyerOrder(b, o.id)}/disputes`, {
+        type: 'NOT_RECEIVED',
+        reason: 'x',
+        contest_proof: true,
+      })
+      .expect(409);
+    expect(early.body.error.message_key).toBe('dispute.proof_not_contestable');
+    await s.client
+      .upload(`${sellerOrder(s, o.id)}/deliver`, {}, { name: 'pod.pdf', content: SAMPLE_PDF })
+      .expect(200);
+    expect(
+      (await prisma.order.findUniqueOrThrow({ where: { id: o.id } })).deliveryVerification,
+    ).toBe('PROOF_OF_DELIVERY');
+    await s.client
+      .post(`${sellerOrder(s, o.id)}/disputes`, { type: 'OTHER', reason: 'x', contest_proof: true })
+      .expect(409);
+
+    const d = (
+      await b.client
+        .post(`${buyerOrder(b, o.id)}/disputes`, {
+          type: 'NOT_RECEIVED',
+          reason: 'The signature on this proof is not anyone at our company.',
+          contest_proof: true,
+        })
+        .expect(201)
+    ).body.data;
+    expect(d.contests_proof).toBe(true);
+    expect(d.proof_review).toBeNull();
+    const path = `/admin/disputes/${d.id}/proof-review`;
+    // Only the assigned admin decides.
+    await support.post(path, { decision: 'REJECTED', reason: 'x' }).expect(403);
+    const assigned = (await support.post(`/admin/disputes/${d.id}/assign`).expect(200)).body.data;
+    expect(assigned.can_review_proof).toBe(true);
+    await support.post(path, { decision: 'MAYBE', reason: 'x' }).expect(422);
+    const reviewed = (
+      await support
+        .post(path, { decision: 'REJECTED', reason: 'Signature does not match the consignee.' })
+        .expect(200)
+    ).body.data;
+    expect(reviewed.proof_review).toMatchObject({ decision: 'REJECTED' });
+    expect(reviewed.can_review_proof).toBe(false);
+    await support.post(path, { decision: 'UPHELD', reason: 'again' }).expect(409);
+
+    const order = await prisma.order.findUniqueOrThrow({
+      where: { id: o.id },
+      include: { shipment: true },
+    });
+    expect(order).toMatchObject({
+      state: 'DISPATCHED',
+      deliveryVerifiedAt: null,
+      deliveryVerification: null,
+      disputeWindowEndsAt: null,
+      settlementState: 'HELD',
+    });
+    expect(order.shipment!.proofRejectedAt).not.toBeNull();
+    const view = (await b.client.get(buyerOrder(b, o.id)).expect(200)).body.data;
+    expect(view.fulfilment.shipment.proof_rejected).toBe(true);
+    expect(
+      await prisma.auditEvent.count({
+        where: { resourceId: d.id, action: 'dispute.proof_reviewed' },
+      }),
+    ).toBe(1);
+
+    // The supplier delivers again with new proof: verified again, a new window starts.
+    await s.client
+      .upload(`${sellerOrder(s, o.id)}/deliver`, {}, { name: 'pod2.pdf', content: SAMPLE_PDF })
+      .expect(200);
+    const again = await prisma.order.findUniqueOrThrow({ where: { id: o.id } });
+    expect(again.deliveryVerification).toBe('PROOF_OF_DELIVERY');
+    expect(again.disputeWindowEndsAt).not.toBeNull();
+  });
+
+  it('an upheld proof changes nothing; suspicious proof can be held for review', async () => {
+    const s = await seller();
+    const b = await buyer();
+    const o = await paidOrder(s, b);
+    await deliverWithProof(s, o.id);
+    const before = await prisma.order.findUniqueOrThrow({ where: { id: o.id } });
+    const d = (
+      await b.client
+        .post(`${buyerOrder(b, o.id)}/disputes`, {
+          type: 'NOT_RECEIVED',
+          reason: 'Not ours.',
+          contest_proof: true,
+        })
+        .expect(201)
+    ).body.data;
+    await support.post(`/admin/disputes/${d.id}/assign`).expect(200);
+    await support
+      .post(`/admin/disputes/${d.id}/proof-review`, {
+        decision: 'UPHELD',
+        reason: 'Carrier confirmed delivery.',
+      })
+      .expect(200);
+    const after = await prisma.order.findUniqueOrThrow({ where: { id: o.id } });
+    expect(after.deliveryVerifiedAt).toEqual(before.deliveryVerifiedAt);
+    expect(after.disputeWindowEndsAt).toEqual(before.disputeWindowEndsAt);
+    expect(after.state).toBe('DELIVERED');
+
+    const h = await finance
+      .post('/admin/holds', { order_id: o.id, kind: 'PROOF_REVIEW', reason: 'Proof looks edited.' })
+      .expect(201);
+    expect(h.body.data.kind).toBe('PROOF_REVIEW');
+  });
+});

@@ -121085,6 +121085,9 @@
                                 "has_dispatch_proof": {
                                   "type": "boolean"
                                 },
+                                "proof_rejected": {
+                                  "type": "boolean"
+                                },
                                 "items": {
                                   "type": "array",
                                   "items": {
@@ -121116,6 +121119,7 @@
                                 "delivery_note",
                                 "has_proof",
                                 "has_dispatch_proof",
+                                "proof_rejected",
                                 "items"
                               ]
                             },
@@ -123151,6 +123155,9 @@
                                 "has_dispatch_proof": {
                                   "type": "boolean"
                                 },
+                                "proof_rejected": {
+                                  "type": "boolean"
+                                },
                                 "items": {
                                   "type": "array",
                                   "items": {
@@ -123182,6 +123189,7 @@
                                 "delivery_note",
                                 "has_proof",
                                 "has_dispatch_proof",
+                                "proof_rejected",
                                 "items"
                               ]
                             },
@@ -126244,6 +126252,9 @@
                                 "has_dispatch_proof": {
                                   "type": "boolean"
                                 },
+                                "proof_rejected": {
+                                  "type": "boolean"
+                                },
                                 "items": {
                                   "type": "array",
                                   "items": {
@@ -126275,6 +126286,7 @@
                                 "delivery_note",
                                 "has_proof",
                                 "has_dispatch_proof",
+                                "proof_rejected",
                                 "items"
                               ]
                             },
@@ -129048,6 +129060,9 @@
                                 "has_dispatch_proof": {
                                   "type": "boolean"
                                 },
+                                "proof_rejected": {
+                                  "type": "boolean"
+                                },
                                 "items": {
                                   "type": "array",
                                   "items": {
@@ -129079,6 +129094,7 @@
                                 "delivery_note",
                                 "has_proof",
                                 "has_dispatch_proof",
+                                "proof_rejected",
                                 "items"
                               ]
                             },
@@ -130144,6 +130160,9 @@
                                 "has_dispatch_proof": {
                                   "type": "boolean"
                                 },
+                                "proof_rejected": {
+                                  "type": "boolean"
+                                },
                                 "items": {
                                   "type": "array",
                                   "items": {
@@ -130175,6 +130194,7 @@
                                 "delivery_note",
                                 "has_proof",
                                 "has_dispatch_proof",
+                                "proof_rejected",
                                 "items"
                               ]
                             },
@@ -131268,6 +131288,9 @@
                                 "has_dispatch_proof": {
                                   "type": "boolean"
                                 },
+                                "proof_rejected": {
+                                  "type": "boolean"
+                                },
                                 "items": {
                                   "type": "array",
                                   "items": {
@@ -131299,6 +131322,7 @@
                                 "delivery_note",
                                 "has_proof",
                                 "has_dispatch_proof",
+                                "proof_rejected",
                                 "items"
                               ]
                             },
@@ -132488,6 +132512,9 @@
                                 "has_dispatch_proof": {
                                   "type": "boolean"
                                 },
+                                "proof_rejected": {
+                                  "type": "boolean"
+                                },
                                 "items": {
                                   "type": "array",
                                   "items": {
@@ -132519,6 +132546,7 @@
                                 "delivery_note",
                                 "has_proof",
                                 "has_dispatch_proof",
+                                "proof_rejected",
                                 "items"
                               ]
                             },
@@ -134324,6 +134352,9 @@
                                 "has_dispatch_proof": {
                                   "type": "boolean"
                                 },
+                                "proof_rejected": {
+                                  "type": "boolean"
+                                },
                                 "items": {
                                   "type": "array",
                                   "items": {
@@ -134355,6 +134386,7 @@
                                 "delivery_note",
                                 "has_proof",
                                 "has_dispatch_proof",
+                                "proof_rejected",
                                 "items"
                               ]
                             },
@@ -134904,6 +134936,10 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 2000
+                  },
+                  "contest_proof": {
+                    "type": "boolean",
+                    "default": false
                   }
                 },
                 "required": [
@@ -135036,6 +135072,39 @@
                           ],
                           "format": "date-time"
                         },
+                        "contests_proof": {
+                          "type": "boolean"
+                        },
+                        "proof_review": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "decision": {
+                              "type": "string",
+                              "enum": [
+                                "UPHELD",
+                                "REJECTED"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "decided_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "decision",
+                            "reason",
+                            "decided_at"
+                          ]
+                        },
+                        "can_review_proof": {
+                          "type": "boolean"
+                        },
                         "messages": {
                           "type": "array",
                           "items": {
@@ -135156,6 +135225,9 @@
                         "proposal_note",
                         "resolution",
                         "closed_at",
+                        "contests_proof",
+                        "proof_review",
+                        "can_review_proof",
                         "messages",
                         "refunds",
                         "can_message"
@@ -136041,6 +136113,39 @@
                           ],
                           "format": "date-time"
                         },
+                        "contests_proof": {
+                          "type": "boolean"
+                        },
+                        "proof_review": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "decision": {
+                              "type": "string",
+                              "enum": [
+                                "UPHELD",
+                                "REJECTED"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "decided_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "decision",
+                            "reason",
+                            "decided_at"
+                          ]
+                        },
+                        "can_review_proof": {
+                          "type": "boolean"
+                        },
                         "messages": {
                           "type": "array",
                           "items": {
@@ -136161,6 +136266,9 @@
                         "proposal_note",
                         "resolution",
                         "closed_at",
+                        "contests_proof",
+                        "proof_review",
+                        "can_review_proof",
                         "messages",
                         "refunds",
                         "can_message"
@@ -136631,6 +136739,39 @@
                           ],
                           "format": "date-time"
                         },
+                        "contests_proof": {
+                          "type": "boolean"
+                        },
+                        "proof_review": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "decision": {
+                              "type": "string",
+                              "enum": [
+                                "UPHELD",
+                                "REJECTED"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "decided_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "decision",
+                            "reason",
+                            "decided_at"
+                          ]
+                        },
+                        "can_review_proof": {
+                          "type": "boolean"
+                        },
                         "messages": {
                           "type": "array",
                           "items": {
@@ -136751,6 +136892,9 @@
                         "proposal_note",
                         "resolution",
                         "closed_at",
+                        "contests_proof",
+                        "proof_review",
+                        "can_review_proof",
                         "messages",
                         "refunds",
                         "can_message"
@@ -138510,6 +138654,9 @@
                                 "has_dispatch_proof": {
                                   "type": "boolean"
                                 },
+                                "proof_rejected": {
+                                  "type": "boolean"
+                                },
                                 "items": {
                                   "type": "array",
                                   "items": {
@@ -138541,6 +138688,7 @@
                                 "delivery_note",
                                 "has_proof",
                                 "has_dispatch_proof",
+                                "proof_rejected",
                                 "items"
                               ]
                             },
@@ -139626,6 +139774,9 @@
                                 "has_dispatch_proof": {
                                   "type": "boolean"
                                 },
+                                "proof_rejected": {
+                                  "type": "boolean"
+                                },
                                 "items": {
                                   "type": "array",
                                   "items": {
@@ -139657,6 +139808,7 @@
                                 "delivery_note",
                                 "has_proof",
                                 "has_dispatch_proof",
+                                "proof_rejected",
                                 "items"
                               ]
                             },
@@ -140746,6 +140898,9 @@
                                 "has_dispatch_proof": {
                                   "type": "boolean"
                                 },
+                                "proof_rejected": {
+                                  "type": "boolean"
+                                },
                                 "items": {
                                   "type": "array",
                                   "items": {
@@ -140777,6 +140932,7 @@
                                 "delivery_note",
                                 "has_proof",
                                 "has_dispatch_proof",
+                                "proof_rejected",
                                 "items"
                               ]
                             },
@@ -141940,6 +142096,10 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 2000
+                  },
+                  "contest_proof": {
+                    "type": "boolean",
+                    "default": false
                   }
                 },
                 "required": [
@@ -142072,6 +142232,39 @@
                           ],
                           "format": "date-time"
                         },
+                        "contests_proof": {
+                          "type": "boolean"
+                        },
+                        "proof_review": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "decision": {
+                              "type": "string",
+                              "enum": [
+                                "UPHELD",
+                                "REJECTED"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "decided_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "decision",
+                            "reason",
+                            "decided_at"
+                          ]
+                        },
+                        "can_review_proof": {
+                          "type": "boolean"
+                        },
                         "messages": {
                           "type": "array",
                           "items": {
@@ -142192,6 +142385,9 @@
                         "proposal_note",
                         "resolution",
                         "closed_at",
+                        "contests_proof",
+                        "proof_review",
+                        "can_review_proof",
                         "messages",
                         "refunds",
                         "can_message"
@@ -143077,6 +143273,39 @@
                           ],
                           "format": "date-time"
                         },
+                        "contests_proof": {
+                          "type": "boolean"
+                        },
+                        "proof_review": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "decision": {
+                              "type": "string",
+                              "enum": [
+                                "UPHELD",
+                                "REJECTED"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "decided_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "decision",
+                            "reason",
+                            "decided_at"
+                          ]
+                        },
+                        "can_review_proof": {
+                          "type": "boolean"
+                        },
                         "messages": {
                           "type": "array",
                           "items": {
@@ -143197,6 +143426,9 @@
                         "proposal_note",
                         "resolution",
                         "closed_at",
+                        "contests_proof",
+                        "proof_review",
+                        "can_review_proof",
                         "messages",
                         "refunds",
                         "can_message"
@@ -143667,6 +143899,39 @@
                           ],
                           "format": "date-time"
                         },
+                        "contests_proof": {
+                          "type": "boolean"
+                        },
+                        "proof_review": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "decision": {
+                              "type": "string",
+                              "enum": [
+                                "UPHELD",
+                                "REJECTED"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "decided_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "decision",
+                            "reason",
+                            "decided_at"
+                          ]
+                        },
+                        "can_review_proof": {
+                          "type": "boolean"
+                        },
                         "messages": {
                           "type": "array",
                           "items": {
@@ -143787,6 +144052,9 @@
                         "proposal_note",
                         "resolution",
                         "closed_at",
+                        "contests_proof",
+                        "proof_review",
+                        "can_review_proof",
                         "messages",
                         "refunds",
                         "can_message"
@@ -145287,6 +145555,39 @@
                           ],
                           "format": "date-time"
                         },
+                        "contests_proof": {
+                          "type": "boolean"
+                        },
+                        "proof_review": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "decision": {
+                              "type": "string",
+                              "enum": [
+                                "UPHELD",
+                                "REJECTED"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "decided_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "decision",
+                            "reason",
+                            "decided_at"
+                          ]
+                        },
+                        "can_review_proof": {
+                          "type": "boolean"
+                        },
                         "messages": {
                           "type": "array",
                           "items": {
@@ -145407,6 +145708,9 @@
                         "proposal_note",
                         "resolution",
                         "closed_at",
+                        "contests_proof",
+                        "proof_review",
+                        "can_review_proof",
                         "messages",
                         "refunds",
                         "can_message"
@@ -145844,6 +146148,39 @@
                           ],
                           "format": "date-time"
                         },
+                        "contests_proof": {
+                          "type": "boolean"
+                        },
+                        "proof_review": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "decision": {
+                              "type": "string",
+                              "enum": [
+                                "UPHELD",
+                                "REJECTED"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "decided_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "decision",
+                            "reason",
+                            "decided_at"
+                          ]
+                        },
+                        "can_review_proof": {
+                          "type": "boolean"
+                        },
                         "messages": {
                           "type": "array",
                           "items": {
@@ -145964,6 +146301,9 @@
                         "proposal_note",
                         "resolution",
                         "closed_at",
+                        "contests_proof",
+                        "proof_review",
+                        "can_review_proof",
                         "messages",
                         "refunds",
                         "can_message"
@@ -146421,6 +146761,39 @@
                           ],
                           "format": "date-time"
                         },
+                        "contests_proof": {
+                          "type": "boolean"
+                        },
+                        "proof_review": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "decision": {
+                              "type": "string",
+                              "enum": [
+                                "UPHELD",
+                                "REJECTED"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "decided_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "decision",
+                            "reason",
+                            "decided_at"
+                          ]
+                        },
+                        "can_review_proof": {
+                          "type": "boolean"
+                        },
                         "messages": {
                           "type": "array",
                           "items": {
@@ -146541,6 +146914,9 @@
                         "proposal_note",
                         "resolution",
                         "closed_at",
+                        "contests_proof",
+                        "proof_review",
+                        "can_review_proof",
                         "messages",
                         "refunds",
                         "can_message"
@@ -147011,6 +147387,39 @@
                           ],
                           "format": "date-time"
                         },
+                        "contests_proof": {
+                          "type": "boolean"
+                        },
+                        "proof_review": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "decision": {
+                              "type": "string",
+                              "enum": [
+                                "UPHELD",
+                                "REJECTED"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "decided_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "decision",
+                            "reason",
+                            "decided_at"
+                          ]
+                        },
+                        "can_review_proof": {
+                          "type": "boolean"
+                        },
                         "messages": {
                           "type": "array",
                           "items": {
@@ -147131,6 +147540,9 @@
                         "proposal_note",
                         "resolution",
                         "closed_at",
+                        "contests_proof",
+                        "proof_review",
+                        "can_review_proof",
                         "messages",
                         "refunds",
                         "can_message"
@@ -147588,6 +148000,39 @@
                           ],
                           "format": "date-time"
                         },
+                        "contests_proof": {
+                          "type": "boolean"
+                        },
+                        "proof_review": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "decision": {
+                              "type": "string",
+                              "enum": [
+                                "UPHELD",
+                                "REJECTED"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "decided_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "decision",
+                            "reason",
+                            "decided_at"
+                          ]
+                        },
+                        "can_review_proof": {
+                          "type": "boolean"
+                        },
                         "messages": {
                           "type": "array",
                           "items": {
@@ -147708,6 +148153,630 @@
                         "proposal_note",
                         "resolution",
                         "closed_at",
+                        "contests_proof",
+                        "proof_review",
+                        "can_review_proof",
+                        "messages",
+                        "refunds",
+                        "can_message"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "next_cursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "next_cursor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (or admin MFA not completed: message_key admin.mfa_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing capability, or CSRF check failed (common.csrf_origin / common.csrf_token)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller (cross-tenant access is always 404)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: stale version/state, duplicate, or business rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; field_errors maps field -> code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/disputes/{id}/proof-review": {
+      "post": {
+        "summary": "Uphold or reject contested proof of delivery (FD-03)",
+        "description": "Requires: admin.disputes.manage.",
+        "tags": [
+          "Admin disputes, refunds, payouts, reviews"
+        ],
+        "security": [
+          {
+            "adminSession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "UPHELD",
+                      "REJECTED"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "decision",
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "number": {
+                          "type": "string"
+                        },
+                        "order_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "order_number": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "NOT_RECEIVED",
+                            "DAMAGED",
+                            "WRONG_ITEMS",
+                            "QUANTITY_SHORT",
+                            "QUALITY",
+                            "OTHER"
+                          ]
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "OPEN",
+                            "UNDER_REVIEW",
+                            "AWAITING_EVIDENCE",
+                            "RESOLUTION_PROPOSED",
+                            "RESOLVING",
+                            "CLOSED"
+                          ]
+                        },
+                        "opened_side": {
+                          "type": "string",
+                          "enum": [
+                            "BUYER",
+                            "SELLER"
+                          ]
+                        },
+                        "buyer_company_name": {
+                          "type": "string"
+                        },
+                        "seller_company_name": {
+                          "type": "string"
+                        },
+                        "assigned_to_me": {
+                          "type": "boolean"
+                        },
+                        "assigned": {
+                          "type": "boolean"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "order_total_fils": {
+                          "type": "string",
+                          "pattern": "^\\d{1,15}$"
+                        },
+                        "order_refunded_fils": {
+                          "type": "string",
+                          "pattern": "^\\d{1,15}$"
+                        },
+                        "proposal": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "NO_ACTION",
+                            "REFUND",
+                            null
+                          ]
+                        },
+                        "proposal_amount_fils": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "pattern": "^\\d{1,15}$"
+                        },
+                        "proposal_note": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "resolution": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "closed_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "contests_proof": {
+                          "type": "boolean"
+                        },
+                        "proof_review": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "decision": {
+                              "type": "string",
+                              "enum": [
+                                "UPHELD",
+                                "REJECTED"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "decided_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "decision",
+                            "reason",
+                            "decided_at"
+                          ]
+                        },
+                        "can_review_proof": {
+                          "type": "boolean"
+                        },
+                        "messages": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "author_side": {
+                                "type": "string",
+                                "enum": [
+                                  "BUYER",
+                                  "SELLER",
+                                  "ADMIN",
+                                  "SYSTEM"
+                                ]
+                              },
+                              "author_name": {
+                                "type": "string"
+                              },
+                              "body": {
+                                "type": "string"
+                              },
+                              "file": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "name"
+                                ]
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "author_side",
+                              "author_name",
+                              "body",
+                              "file",
+                              "created_at"
+                            ]
+                          }
+                        },
+                        "refunds": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "number": {
+                                "type": "string"
+                              },
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "REQUESTED",
+                                  "APPROVED",
+                                  "REJECTED",
+                                  "SUBMITTED",
+                                  "SUCCEEDED",
+                                  "FAILED"
+                                ]
+                              },
+                              "amount_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "number",
+                              "state",
+                              "amount_fils"
+                            ]
+                          }
+                        },
+                        "can_message": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "number",
+                        "order_id",
+                        "order_number",
+                        "type",
+                        "state",
+                        "opened_side",
+                        "buyer_company_name",
+                        "seller_company_name",
+                        "assigned_to_me",
+                        "assigned",
+                        "created_at",
+                        "updated_at",
+                        "reason",
+                        "order_total_fils",
+                        "order_refunded_fils",
+                        "proposal",
+                        "proposal_amount_fils",
+                        "proposal_note",
+                        "resolution",
+                        "closed_at",
+                        "contests_proof",
+                        "proof_review",
+                        "can_review_proof",
                         "messages",
                         "refunds",
                         "can_message"
@@ -148165,6 +149234,39 @@
                           ],
                           "format": "date-time"
                         },
+                        "contests_proof": {
+                          "type": "boolean"
+                        },
+                        "proof_review": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "decision": {
+                              "type": "string",
+                              "enum": [
+                                "UPHELD",
+                                "REJECTED"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string"
+                            },
+                            "decided_at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "decision",
+                            "reason",
+                            "decided_at"
+                          ]
+                        },
+                        "can_review_proof": {
+                          "type": "boolean"
+                        },
                         "messages": {
                           "type": "array",
                           "items": {
@@ -148285,6 +149387,9 @@
                         "proposal_note",
                         "resolution",
                         "closed_at",
+                        "contests_proof",
+                        "proof_review",
+                        "can_review_proof",
                         "messages",
                         "refunds",
                         "can_message"
@@ -156775,7 +157880,8 @@
                               "COMPLIANCE",
                               "FRAUD",
                               "RECONCILIATION",
-                              "PAYMENT_INVESTIGATION"
+                              "PAYMENT_INVESTIGATION",
+                              "PROOF_REVIEW"
                             ]
                           },
                           "reason": {
@@ -157141,7 +158247,8 @@
                       "COMPLIANCE",
                       "FRAUD",
                       "RECONCILIATION",
-                      "PAYMENT_INVESTIGATION"
+                      "PAYMENT_INVESTIGATION",
+                      "PROOF_REVIEW"
                     ]
                   },
                   "reason": {
@@ -157190,7 +158297,8 @@
                             "COMPLIANCE",
                             "FRAUD",
                             "RECONCILIATION",
-                            "PAYMENT_INVESTIGATION"
+                            "PAYMENT_INVESTIGATION",
+                            "PROOF_REVIEW"
                           ]
                         },
                         "reason": {
@@ -157602,7 +158710,8 @@
                             "COMPLIANCE",
                             "FRAUD",
                             "RECONCILIATION",
-                            "PAYMENT_INVESTIGATION"
+                            "PAYMENT_INVESTIGATION",
+                            "PROOF_REVIEW"
                           ]
                         },
                         "reason": {

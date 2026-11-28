@@ -19,6 +19,7 @@ import {
   adminDisputeCloseRequest,
   adminDisputeEvidenceRequest,
   adminDisputeProposeRequest,
+  adminProofReviewRequest,
   disputeListQuery,
   disputeMessageRequest,
   disputeOpenRequest,
@@ -503,6 +504,25 @@ export class AdminFulfilmentController {
         a.user,
         id,
         parse(adminDisputeProposeRequest, b),
+        requestMeta(req),
+      ),
+    );
+  }
+
+  @Post('disputes/:id/proof-review')
+  @HttpCode(200)
+  @RequireAdmin('admin.disputes.manage')
+  async proofReview(
+    @Auth() a: AuthContext,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.disputes.reviewProof(
+        a.user,
+        id,
+        parse(adminProofReviewRequest, b),
         requestMeta(req),
       ),
     );

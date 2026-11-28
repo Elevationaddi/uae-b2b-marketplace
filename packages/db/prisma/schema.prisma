@@ -1775,6 +1775,8 @@ model Shipment {
   proofFileId          String?       @map("proof_file_id") @db.Uuid
   /// C-10: optional proof of dispatch (clean-scanned file).
   dispatchProofFileId  String?       @map("dispatch_proof_file_id") @db.Uuid
+  /// FD-03: set when an admin rejects the proof of delivery after review.
+  proofRejectedAt      DateTime?     @map("proof_rejected_at") @db.Timestamptz(3)
   createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt            DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -1811,6 +1813,13 @@ model Dispute {
   proposalNote       String?          @map("proposal_note")
   resolution         String?
   closedAt           DateTime?        @map("closed_at") @db.Timestamptz(3)
+  /// FD-03 / P8-22: the buyer contests the supplier's proof of delivery; an admin decides.
+  contestsProof       Boolean   @default(false) @map("contests_proof")
+  /// UPHELD or REJECTED.
+  proofDecision       String?   @map("proof_decision")
+  proofDecisionReason String?   @map("proof_decision_reason")
+  proofDecidedAt      DateTime? @map("proof_decided_at") @db.Timestamptz(3)
+  proofDecidedById    String?   @map("proof_decided_by_id") @db.Uuid
   version            Int              @default(1)
   createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -2055,6 +2064,8 @@ enum OrderHoldKind {
   FRAUD
   RECONCILIATION
   PAYMENT_INVESTIGATION
+  /// FD-03: suspicious proof of delivery under review.
+  PROOF_REVIEW
 }
 
 /// Versioned, append-only commission policy (C-05). The newest version prices new checkouts.

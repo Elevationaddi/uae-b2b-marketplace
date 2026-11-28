@@ -238,6 +238,13 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
     body: f.adminDisputeCloseRequest,
     response: f.disputeDetail,
   }),
+  admin(
+    'post',
+    '/disputes/{id}/proof-review',
+    'Uphold or reject contested proof of delivery (FD-03)',
+    'admin.disputes.manage',
+    { body: f.adminProofReviewRequest, response: f.disputeDetail },
+  ),
   admin('post', '/disputes/{id}/messages', 'Message both parties', 'admin.disputes.manage', {
     body: f.disputeMessageRequest,
     response: f.disputeDetail,

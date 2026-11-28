@@ -11,9 +11,20 @@ Phases 0–7 are merged and were accepted by the founder on 2026-11-28 as comple
 | 5 | DONE (sandbox only) | Merged to `main` as 4575a7f (PR #7); CI green | Provisional decisions P5-1…P5-7; D05 for live refunds and payouts |
 | 6 | DONE | Merged to `main` as 2154837 (PR #8); CI green | Provisional decisions P6-1…P6-6; role-specific UAT with real staff not done |
 | 7 | DONE (sandbox-safe part; accepted 2026-11-28) | Merged to `main` as 2ccd947 (PR #9); CI green | Live integrations moved to Phase 8 workstreams |
-| 8 | IN PROGRESS (code only, nothing provisioned; sandbox) | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP and Vitest 4 (#18); Vercel-first architecture (#19). Founder answered all questions on 28 Nov 16:33 UTC (P8-1 to P8-14 approved). Then: scheduled weekly payouts and 30-day commission notice (P8-15, P8-16) (#20); protected staging profile and Vercel adaptations (C-20, C-21). delivery options C-10 (#22), buyer cancellation FD-09 (#23), counteroffers C-14 (#24). 18 of 24 conflicts fixed in code | Remaining authorised code: C-18, C-19, FD-03 proof review, FD-21, FD-18; founder: Vercel plan and spend controls, then deployment authorisation; launch blockers in the readiness checklist |
+| 8 | IN PROGRESS (code only, nothing provisioned; sandbox) | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP and Vitest 4 (#18); Vercel-first architecture (#19). Founder answered all questions on 28 Nov 16:33 UTC (P8-1 to P8-14 approved). Then: scheduled weekly payouts and 30-day commission notice (P8-15, P8-16) (#20); protected staging profile and Vercel adaptations (C-20, C-21). delivery options C-10 (#22), buyer cancellation FD-09 (#23), counteroffers C-14 (#24). 18 of 24 conflicts fixed in code | Remaining authorised code: C-18, C-19, FD-21, FD-18; founder: Vercel plan and spend controls, then deployment authorisation; launch blockers in the readiness checklist |
 
 For each completed phase record date, commit, implemented routes, migrations, tests actually executed with pass/fail counts, commands, known bugs, security review, decisions changed, and next gate. Do not mark DONE if an acceptance test is missing or failing. Keep this file current.
+
+## Phase 8: proof of delivery review (FD-03)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-proof-review`.
+
+**Delivered** (decision P8-22)
+- Migration `20261214000000_phase8_proof_review` (additive): hold kind `PROOF_REVIEW`; `disputes.contests_proof` and `proof_decision`, `proof_decision_reason`, `proof_decided_at`, `proof_decided_by_id` with a consistency check; `shipments.proof_rejected_at`.
+- `POST .../orders/{id}/disputes` accepts `contest_proof` (buyer only, proof must have verified delivery, else 409 `dispute.proof_not_contestable`).
+- `POST /admin/disputes/{id}/proof-review` (`admin.disputes.manage`, assigned admin, once): UPHELD or REJECTED with a reason; rejection clears verified delivery and the window, returns a delivered order to dispatched, audits `dispute.proof_reviewed` and adds an order event.
+- Views: dispute `contests_proof`, `proof_review`, `can_review_proof`; shipment `proof_rejected`. Web: contest checkbox on the buyer dispute form, review form on the admin dispute page, review section on dispute pages, "Rejected after review" badge on the proof, new hold kind. EN/AR.
+
+**Tests:** 2 new integration tests in `apps/api/test/fulfilment.int.test.ts` (FD-03 block); fulfilment suite 19/19 passed locally.
 
 ## Phase 8: sample requests (FD-13 B)
 **Date:** 2026-11-28 (UTC). **Branch:** `phase-8-sample-requests`.
