@@ -1076,17 +1076,18 @@ B -->|No| D[Reconciliation case OPEN] --> E[Finance review ADM-30] --> F[Resolve
 2. Suppliers see it in SEL-20 with the "Sample" badge.
 3. Each supplier answers with sample terms (SEL-39): Free sample (unit price 0, delivery charge allowed), Paid sample (price) or Sample not available (all amounts 0).
 4. Buyer compares (BUY-10) and may request revisions (BUY-13). "Sample not available" cannot be accepted.
-5. Accepting a paid sample, or a free one with a delivery charge, creates the unpaid order and checkout as for any quote. A free sample with nothing to pay records the award only: no order, shipping agreed in messages.
+5. Accepting a paid sample, or a free one with a delivery charge, creates the unpaid order and checkout as for any quote.
+6. Accepting a free sample with nothing to pay creates no order. The supplier dispatches it (carrier, optional tracking) or makes it ready for collection (instructions), or cancels before dispatch with a reason (SEL-42); the buyer confirms it arrived (BUY-38). Every step is on the RFQ timeline and in the audit log, and the other side is notified.
 
 | Aspect | Detail |
 |---|---|
-| Required screens | BUY-03, BUY-32, SEL-20, SEL-22, SEL-39, BUY-10, BUY-12, BUY-17 |
+| Required screens | BUY-03, BUY-32, SEL-20, SEL-22, SEL-39, BUY-10, BUY-12, BUY-17, SEL-42, BUY-38 |
 | User decisions | Buyer: request type, accept or decline. Supplier: free, paid or unavailable. |
 | System responses | Reuses RFQ, quotation, checkout and order models (rfqs.kind, quote_versions.sample_terms); no separate payment module; no product-page sample button. |
-| Success outcome | Sample awarded: paid samples become an order; free samples without charges are recorded as awarded. |
-| Failure scenarios | Sample not available; RFQ expired; free sample has no order tracking or dispute. |
+| Success outcome | Sample awarded: paid samples become an order; free samples without charges are delivered and confirmed on the RFQ. |
+| Failure scenarios | Sample not available; RFQ expired; supplier cancels the free sample before dispatch (reason shown). |
 | Alternative pathways | Standard RFQ (BUY-03) or message the supplier (MSG-03). |
-| Permissions and restrictions | buyer.purchase; seller.catalog.edit. |
+| Permissions and restrictions | buyer.purchase, buyer.orders.act (confirm receipt); seller.catalog.edit, seller.inventory.ship (dispatch). |
 
 
 ```mermaid
@@ -1097,7 +1098,10 @@ D -->|Free| E[Unit price 0]
 D -->|Paid| F[Price quoted]
 D -->|Unavailable| G[Cannot be accepted]
 E --> H{Anything to pay?}
-H -->|No| I[Award recorded, no order]
+H -->|No| I[Award, no order]
+I --> K{Supplier SEL-42}
+K -->|Dispatch or ready for collection| L[Buyer confirms arrival BUY-38]
+K -->|Cancel with reason| M[Cancelled, buyer notified]
 H -->|Delivery charge| J[Order + checkout]
 F --> J
 ```

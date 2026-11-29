@@ -66,6 +66,9 @@ Copy marked **(existing)** is the current UI string; **(suggested)** is new copy
 | Cancellation already requested | BUY-31 | (existing) "A cancellation was already requested for this order." | — |
 | Collection not offered | BUY-35 | (existing) "This supplier does not offer collection." | Choose delivery |
 | Collection instructions pending | BUY-36 | (existing) "Collection instructions appear here once payment is confirmed." | — |
+| Free sample not sent yet | BUY-38 | (existing) "The supplier has not sent the sample yet." | — |
+| Free sample already sent | SEL-42 | (existing) "This sample has already been sent or cancelled." | — |
+| Staging password missing | All (staging) | (existing) "This staging site needs its access password." | — |
 | No spend yet | BUY-33 | (existing) "No paid orders in the last 12 months." | — |
 | Proof not contestable | BUY-27 | (existing) "This order has no proof of delivery that can be contested." | — |
 | Data file limit | ACC-16 | (existing) "You can prepare at most 3 data files a day. Try again tomorrow." | — |

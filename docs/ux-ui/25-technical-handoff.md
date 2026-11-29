@@ -1,6 +1,6 @@
 # 25. Technical handoff
 
-This section tells designers and engineers where each screen lives in the code, which API it calls and which database entities it reads or writes. It describes the code on `main` at commit `0de8496` (Phase 8 pull requests #13–#27 merged), checked on 29 November 2026. Screens marked Planned or Recommended are not built. Nothing in this package changes the application.
+This section tells designers and engineers where each screen lives in the code, which API it calls and which database entities it reads or writes. It describes the code on `main` at commit `d1fc621` (Phase 8 pull requests #13–#28 merged), checked on 29 November 2026. Screens marked Planned or Recommended are not built. Nothing in this package changes the application.
 
 ## 25.1 Stack
 
@@ -21,6 +21,7 @@ This section tells designers and engineers where each screen lives in the code, 
 - Company users: email and password (Argon2id), mandatory email verification, server-side sessions stored in PostgreSQL, `__Host-` session cookie (HttpOnly, Secure, SameSite=Lax), CSRF middleware on unsafe methods (`apps/api/src/common/csrf.middleware.ts`).
 - Platform admins: separate admin origin in production, separate `asid` cookie (SameSite=Strict), mandatory TOTP with recovery codes (`apps/api/src/admin/mfa.service.ts`), no public registration (admins are created with `apps/api/src/cli/create-admin.ts`). Exports and some finance actions ask for a fresh TOTP code (step-up).
 - Session expiry returns `error.auth.unauthenticated`; the web keeps the return URL and sends the user to sign in (AUTH-09).
+- In staging an HTTP Basic staging password guards the web, admin and every API route (PR #28); the design needs no screen for it beyond the browser prompt and the error "This staging site needs its access password."
 - Rate limits on sign-in, registration, password reset, messages and uploads (`apps/api/src/common/rate-limit.service.ts`) surface as `error.common.rate_limited`.
 
 ## 25.3 Permissions
@@ -56,7 +57,7 @@ This section tells designers and engineers where each screen lives in the code, 
 | Payment provider (FD-07; founder 29 Nov: a licensed payment processor will be considered separately before production) | Not chosen, not connected; sandbox only; no provider account for staging | FIN-01 is a sandbox page; keep payment screens provider-independent; real provider pages are external and not designed here |
 | Email provider | None authorised; Mailpit in development, in-app mail catcher in staging (ADM-60) | Email templates designed as HTML is new work; shown in the staging mailbox, never sent |
 | Malware scanner | Not connected; EICAR sandbox in development | Upload states must include Scanning and Blocked |
-| Hosting | Authorised platforms only: Vercel, Render, GitHub (plus Claude and ChatGPT); not deployed; no deployment, provisioning or spend without the founder's explicit approval | None for screens; the staging banner (SYS-03) and staging mailbox (ADM-60) exist |
+| Hosting | Staging architecture Option A approved by the founder on 29 Nov 2026 as architecture only: Vercel for the marketplace, the separate admin portal, the API and scheduled tasks; private Vercel Blob; Render PostgreSQL Free for temporary staging (fictional data, repeatable migrate, seed, export and restore); GitHub for code and CI; Frankfurt proposed as region. **Not deployed and not provisioned**; deployment waits for the founder's written authorisation | None for screens; the staging banner (SYS-03) and staging mailbox (ADM-60) exist |
 | Maps, address lookup, SMS, WhatsApp, e-invoicing, shipping carriers, third-party analytics | Not in the code; SMS and WhatsApp excluded (FD-20); first-party analytics only (FD-19) | Do not design as existing; collection addresses are plain text, not a paid map service |
 
 ## 25.8 Restrictions for design work
@@ -152,6 +153,7 @@ Route is the Next.js path, or the screen type for dialogs, drawers, sections and
 | BUY-10 | Quote comparison | `Section of BUY-05` | GET /buyer/workspaces/{ws}/rfqs/{id} | quotes, quote_versions | rfqs/[rfqId]/page.tsx | Implemented |
 | BUY-11 | Quote detail and version history | `Expandable within BUY-05` | GET /buyer/workspaces/{ws}/rfqs/{id}; GET /buyer/workspaces/{ws}/rfqs/{id}/files/{fileId} | quote_versions, quote_files | rfqs/[rfqId]/page.tsx | Implemented |
 | BUY-34 | Negotiation rounds and version changes | `Section of BUY-05 (per supplier)` | GET /buyer/workspaces/{ws}/rfqs/{rfqId} (quotes with versions and counteroffers) | quote_counteroffers, quote_versions | apps/web/src/components/rfq-ui.tsx | Implemented |
+| BUY-38 | Free sample delivery (buyer) | `Section of BUY-05 (awarded free sample)` | POST /seller/workspaces/{ws}/rfqs/{id}/sample/dispatch; POST /seller/workspaces/{ws}/rfqs/{id}/sample/cancel; POST /buyer/workspaces/{ws}/rfqs/{id}/sample/received (detail returns sample_fulfilment with can_dispatch, can_cancel, can_confirm_received) | sample_fulfilments, rfq_events, audit_events, notifications | apps/web/src/components/sample-fulfilment-ui.tsx (SampleFulfilmentCard) | Implemented |
 | BUY-12 | Accept quote dialog | `Dialog on BUY-05` | POST /buyer/workspaces/{ws}/quotes/{quoteId}/accept | quotes, rfqs, checkouts, orders | rfqs/[rfqId]/page.tsx | Implemented |
 | BUY-13 | Request revision (with optional counteroffer) | `Dialog on BUY-05` | POST /buyer/workspaces/{ws}/quotes/{quoteId}/request-revision (quoteRevisionRequest: version_id, reason?, unit_price_fils?, quantity?, delivery_date?) | quote_counteroffers, quote_versions, rfq_events | apps/web/src/components/rfq-ui.tsx; apps/api/src/rfq/rfq.service.ts | Implemented |
 | BUY-14 | Decline quote dialog | `Dialog on BUY-05` | POST /buyer/workspaces/{ws}/quotes/{quoteId}/decline | quotes | rfqs/[rfqId]/page.tsx | Implemented |
@@ -224,6 +226,7 @@ Route is the Next.js path, or the screen type for dialogs, drawers, sections and
 | SEL-35 | Seller analytics | `/{locale}/app/seller/[workspaceId]/analytics (proposed)` | — | New product_view_events; rfqs, quotes, orders | — | Planned |
 | SEL-36 | Supplier order cancellation | `Dialog on SEL-28` | POST /seller/workspaces/{ws}/orders/{id}/cancel | orders, refunds, order_events | apps/web/src/components/fulfilment-ui.tsx; apps/api/src/fulfilment/fulfilment.service.ts | Implemented |
 | SEL-41 | Accept or decline a buyer cancellation (custom goods) | `Dialog on SEL-28` | POST /seller/workspaces/{ws}/orders/{id}/buyer-cancel/decision (accept, reason?) | orders.buyer_cancel_*, refunds | apps/web/src/components/fulfilment-ui.tsx | Implemented |
+| SEL-42 | Free sample delivery (supplier) | `Section of SEL-21 (awarded free sample)` | POST /seller/workspaces/{ws}/rfqs/{id}/sample/dispatch; POST /seller/workspaces/{ws}/rfqs/{id}/sample/cancel; POST /buyer/workspaces/{ws}/rfqs/{id}/sample/received (detail returns sample_fulfilment with can_dispatch, can_cancel, can_confirm_received) | sample_fulfilments, rfq_events, audit_events, notifications | apps/web/src/components/sample-fulfilment-ui.tsx (SampleFulfilmentCard) | Implemented |
 | SEL-37 | Returns handling | `/{locale}/app/seller/[workspaceId]/returns (proposed)` | — | New returns | — | Planned |
 | SEL-38 | Production milestones (made to order) | `Section of SEL-28 (proposed)` | — | New order_milestones | — | Recommended |
 | ADM-01 | Admin overview and operations | `/{locale}/admin` | GET /admin/overview; GET /admin/operations/overview | companies, users, disputes, support_tickets, reconciliation_cases, refunds, payouts, ledger_entries | apps/web/src/app/[locale]/admin/page.tsx | Implemented |

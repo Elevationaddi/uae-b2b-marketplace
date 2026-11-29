@@ -2703,7 +2703,7 @@ Form fields:
 | 3. User permissions | admin.data_rights.manage (COMPLIANCE); card hidden for other roles |
 | 4. Screen layout | Block inside ADM-06 Company detail (admin) with its own heading and actions. Content: Card on company detail, holds table, reason textarea, decision radio, blockers alert. |
 | 5. Components | Card on company detail, holds table, reason textarea, decision radio, blockers alert |
-| 6. Displayed data | "Legal holds": list with reason, placed by and date, "Active" or "Released"; "Place legal hold" / "Place another legal hold"; "Release". Closure request (when one exists): reason, requested by and date, "Closure cannot be approved now:" with blockers "Active legal hold", "Orders in progress or within the dispute window", "Open disputes", "Supplier funds not yet paid out", "Open quotation requests"; "Decision" Approve closure / Decline closure; "Record decision". Hint: "Required for every hold, release and decision. Recorded in the audit log. The company never sees legal holds." |
+| 6. Displayed data | "Legal holds": list with reason, placed by and date, "Active" or "Released"; "Place legal hold" / "Place another legal hold"; "Release". Closure request (when one exists): reason, requested by and date, "Closure cannot be approved now:" with blockers "Active legal hold", "Orders in progress or within the dispute window", "Open disputes", "Supplier funds not yet paid out", "Open quotation requests"; "Decision" Approve closure / Decline closure; "Record decision". Hint: "Required for every hold, release and decision. Recorded in the audit log. The company never sees legal holds." Since PR #28 (P8-26) a further blocker: "Refunds or payouts not yet finished" (refunds requested, approved or submitted; payouts proposed, requested, approved or pending). |
 | 7. Buttons and actions | Primary: Record decision · Secondary: Place legal hold; Release |
 | 8. Form fields | Required: Reason, Decision · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
@@ -2906,7 +2906,7 @@ Form fields:
 | 3. User permissions | Shown from public config (sandbox / staging flags) |
 | 4. Screen layout | Rendered inside whichever shell the user is in (public, workspace or admin). Page header (title, status badge, primary action). Content: Global banner. |
 | 5. Components | Global banner |
-| 6. Displayed data | Development: sandbox banner. Staging (APP_ENV=staging, P8-17): "Staging: fictional companies and documents only. Never upload real or confidential documents. Payments are simulated and no email is sent." Production: no banner; production refuses to start with sandbox adapters. |
+| 6. Displayed data | Development: sandbox banner. Staging (APP_ENV=staging, P8-17): "Staging: fictional companies and documents only. Never upload real or confidential documents. Payments are simulated and no email is sent." Production: no banner; production refuses to start with sandbox adapters. Since PR #28 the staging password guards every API route too (including health, webhooks and files); a request without it gets "This staging site needs its access password." The scheduler keeps its own secret. |
 | 7. Buttons and actions | Primary: — · Secondary: — |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |

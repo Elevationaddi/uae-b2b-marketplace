@@ -1,22 +1,22 @@
 # 24. UI/UX design production checklist (Figma)
 
-350 checklist items in 19 groups. The same list, with tracking columns, is in **05 — Design Production Checklist.xlsx**.
+352 checklist items in 19 groups. The same list, with tracking columns, is in **05 — Design Production Checklist.xlsx**.
 
 ## 24.1 Totals
 
 | Measure | Total |
 |---|---|
-| Unique screens (section 4) | 216 |
-| …of which P0 / P1 / P2 | 130 / 62 / 24 |
+| Unique screens (section 4) | 218 |
+| …of which P0 / P1 / P2 | 130 / 64 / 24 |
 | Reusable components | 76 |
 | Component variants listed | 234 |
 | Screen state variations | 254 |
-| Estimated screen frames | 1073 |
+| Estimated screen frames | 1077 |
 | Tablet frames | 12 |
 | Component documentation frames | 152 |
 | Foundation frames | 15 |
 | Email frames (17 families × EN/AR) | 34 |
-| **Estimated Figma frames in total** | **1286** |
+| **Estimated Figma frames in total** | **1290** |
 | Prototype flows | 12 |
 | User journeys covered | 33 |
 
@@ -42,7 +42,7 @@
 | 7. Buyer dashboard | 14 |
 | 8. Manufacturer dashboard | 16 |
 | 9. Marketplace discovery | 13 |
-| 10. RFQ and quotation workflows | 25 |
+| 10. RFQ and quotation workflows | 27 |
 | 11. Order management | 20 |
 | 12. Financial workflows | 10 |
 | 13. Notifications and communication | 6 |
@@ -57,7 +57,7 @@
 | Priority | Items |
 |---|---|
 | P0 | 236 |
-| P1 | 86 |
+| P1 | 88 |
 | P2 | 28 |
 
 
@@ -310,6 +310,7 @@
 | ☐ | BUY-15 Counteroffer (fields of the revision request) (Section) | BUY-15 | P0 | To design | 7 |
 | ☐ | BUY-32 Sample request (RFQ request type) (Section) | BUY-32 | P1 | To design | 2 |
 | ☐ | BUY-34 Negotiation rounds and version changes (Section) | BUY-34 | P0 | To design | 9 |
+| ☐ | BUY-38 Free sample delivery (buyer) (Section) | BUY-38 | P1 | To design | 2 |
 | ☐ | SEL-20 Quotation requests inbox (Page) | SEL-20 | P0 | To design | 10 |
 | ☐ | SEL-21 Request detail (seller) (Page) | SEL-21 | P0 | To design | 20 |
 | ☐ | SEL-22 Quote form (Section) | SEL-22 | P0 | To design | 7 |
@@ -319,6 +320,7 @@
 | ☐ | SEL-26 Quotes list (seller) (Page) | SEL-26 | P1 | To design | 5 |
 | ☐ | SEL-39 Sample terms (quote form section) (Section) | SEL-39 | P1 | To design | 2 |
 | ☐ | SEL-40 Answer a revision request with counteroffer (Section) | SEL-40 | P0 | To design | 7 |
+| ☐ | SEL-42 Free sample delivery (supplier) (Section) | SEL-42 | P1 | To design | 2 |
 
 
 ## 11. Order management

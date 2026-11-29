@@ -1,6 +1,6 @@
 # 27. Founder decisions
 
-All 21 UX decisions (FD-01 to FD-21) were answered by the founder on 28 November 2026. **No UX decision is pending.** The answers are applied throughout this specification: the affected screens are listed with each answer, new screens were added for counteroffers, samples, delivery and collection, buyer cancellation, monthly spending, commission policy, settlement holds and delivery proof review, and gaps were re-classified in section 26. Earlier settled decisions (D01–D15, A01–A15 and F01–F13 in `docs/00-decisions.md`) still apply; engineering rules P8-1 to P8-25 are recorded in the decision register. Since 29 November 2026 the "Design impact" of each answer describes what is built on `main` (0de8496), not the earlier plan.
+All 21 UX decisions (FD-01 to FD-21) were answered by the founder on 28 November 2026. **No UX decision is pending.** The answers are applied throughout this specification: the affected screens are listed with each answer, new screens were added for counteroffers, samples, delivery and collection, buyer cancellation, monthly spending, commission policy, settlement holds and delivery proof review, and gaps were re-classified in section 26. Earlier settled decisions (D01–D15, A01–A15 and F01–F13 in `docs/00-decisions.md`) still apply; engineering rules P8-1 to P8-25 are recorded in the decision register. Since 29 November 2026 the "Design impact" of each answer describes what is built on `main` (d1fc621), not the earlier plan.
 
 ## 27.1 Answers
 

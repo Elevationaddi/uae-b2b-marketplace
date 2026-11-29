@@ -164,6 +164,7 @@ The code has a single **seller workspace** used by manufacturers, factories, who
   - **BUY-10** Quote comparison (section) — `Section of BUY-05` — Implemented
   - **BUY-11** Quote detail and version history (section) — `Expandable within BUY-05` — Implemented
   - **BUY-34** Negotiation rounds and version changes (section) — `Section of BUY-05 (per supplier)` — Implemented
+  - **BUY-38** Free sample delivery (buyer) (section) — `Section of BUY-05 (awarded free sample)` — Implemented
   - **BUY-12** Accept quote dialog (dialog) — `Dialog on BUY-05` — Implemented
   - **BUY-13** Request revision (with optional counteroffer) (dialog) — `Dialog on BUY-05` — Implemented
   - **BUY-14** Decline quote dialog (dialog) — `Dialog on BUY-05` — Implemented
@@ -245,6 +246,7 @@ The code has a single **seller workspace** used by manufacturers, factories, who
 - **SEL-35** Seller analytics — `/{locale}/app/seller/[workspaceId]/analytics (proposed)` — Planned
   - **SEL-36** Supplier order cancellation (dialog) — `Dialog on SEL-28` — Implemented
   - **SEL-41** Accept or decline a buyer cancellation (custom goods) (dialog) — `Dialog on SEL-28` — Implemented
+  - **SEL-42** Free sample delivery (supplier) (section) — `Section of SEL-21 (awarded free sample)` — Implemented
 - **SEL-37** Returns handling — `/{locale}/app/seller/[workspaceId]/returns (proposed)` — Planned
   - **SEL-38** Production milestones (made to order) (section) — `Section of SEL-28 (proposed)` — Recommended
 

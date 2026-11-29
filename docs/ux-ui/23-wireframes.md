@@ -307,7 +307,16 @@ LISTS: RFQ-231 {Sample}  ·  SUPPLIER QUOTE FORM (SEL-22) adds:
 │ stay at zero.                                                            │
 └──────────────────────────────────────────────────────────────────────────┘
 FREE + NOTHING TO PAY, after Accept: "This free sample was accepted. There is nothing to
-pay, so no order was created. Agree the shipping details in messages."
+pay, so no order was created…" and the card below (SEL-42 supplier / BUY-38 buyer):
+┌ Free sample delivery ────────────────────────────────────────────────────┐
+│ A free sample has no order or payment. Each step is recorded on the      │
+│ timeline and in the audit log.          Status {Waiting for the supplier}│
+│ SUPPLIER: How the sample reaches the buyer ◉ Delivery by the supplier or │
+│ a courier ◯ Buyer collects it · Carrier* [ Courier name ] Tracking [ TRK-001 ]   │
+│ [Mark as dispatched]  (Cancel the sample → Reason* 5–500 [Cancel the sample] (Back))│
+│ BUYER after dispatch: Carrier · Tracking · Sent or made ready 29 Nov     │
+│ [Confirm the sample arrived]                                             │
+└──────────────────────────────────────────────────────────────────────────┘
 NO "Request a sample" button on product or storefront pages.
 ```
 

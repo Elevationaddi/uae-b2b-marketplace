@@ -61,6 +61,7 @@ See section 11.12 for diagrams.
 | Quote version | + SUPERSEDED | Superseded | System on revision | X |
 | RFQ type (`rfqs.kind`) | STANDARD, SAMPLE | Quotation, Sample request (badge "Sample") | Buyer when creating (FD-13, P8-21) | N / I |
 | Sample terms (`quote_versions.sample_terms`) | FREE, PAID, UNAVAILABLE | Free sample, Paid sample, Sample not available | Supplier (SEL-39) | S, I, X |
+| Free sample fulfilment (`sample_fulfilments`) | AWAITING_DISPATCH, DISPATCHED, READY_FOR_COLLECTION, RECEIVED, CANCELLED | Waiting for the supplier, Dispatched, Ready for collection, Received, Cancelled by the supplier | Supplier (dispatch, ready, cancel), buyer (received) (P8-26) | P, I, I, S, X |
 | Negotiation round (`quote_counteroffers`) | open / answered | "Waiting for the supplier", "Answered with a new version"; "{used} of {max} negotiation rounds used" | Buyer opens (BUY-13), supplier answers with a version (FD-10, P8-20) | P, S |
 
 ## 16.5 Checkout, orders and payments

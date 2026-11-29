@@ -52,7 +52,7 @@ Email categories per user: **RFQs** (default on), **Quotes and orders** (default
 
 Order-related email notifications are sent through the generic "activity" email (subject = notification summary) when the recipient's category is enabled and their email is verified.
 
-Events added by PRs #20–#27 (in-app; email only through the staging mail catcher, since no email provider is authorised):
+Events added by PRs #20–#28 (in-app; email only through the staging mail catcher, since no email provider is authorised):
 
 | Event | Copy | Trigger | Recipients | Opens |
 |---|---|---|---|---|
@@ -63,6 +63,10 @@ Events added by PRs #20–#27 (in-app; email only through the staging mail catch
 | order.cancel_refund_review | "The supplier accepted your cancellation of {number}; the refund awaits approval" | Supplier accepts (SEL-41) | Buyer | BUY-24 |
 | order.cancel_declined | "Your cancellation of {number} was declined" | Supplier declines (SEL-41) or finance refuses the refund | Buyer | BUY-24 |
 | commission.change_scheduled | "The platform commission changes to {rate} from {date}. Orders placed before then keep their rate." | Finance approver records a new version (ADM-56) | Supplier OWNER, FINANCE | SEL-32 |
+
+| quote.sample_dispatched / quote.sample_ready | "The free sample for {number} has been dispatched" / "…is ready for collection" | Supplier dispatches or makes ready (SEL-42) | Buyer | BUY-38 |
+| quote.sample_received | "The buyer received the free sample for {number}" | Buyer confirms (BUY-38) | Supplier | SEL-42 |
+| quote.sample_cancelled | "The supplier cancelled the free sample for {number}" | Supplier cancels (SEL-42) | Buyer | BUY-38 |
 
 Sample requests use the existing RFQ notifications (rfq.invited, rfq.matched) with the "Sample" badge on the request. Proof-review decisions appear as order events ("Proof of delivery upheld after review" / "…rejected after review") and dispute messages. Re-acceptance of legal policies (FD-16) is not built.
 

@@ -1,6 +1,6 @@
 # 22. UX copy library
 
-The application already has 2069 English and 2069 Arabic strings (typed keys, parity tested). This library groups the existing copy for designers and flags strings that are stale or depend on pending decisions. Keep the tone: professional, plain, specific, in sentence case; say what happened and what to do next; never blame the user; use "supplier" for the seller side in buyer-facing copy and "buyer" for the buying company. Use Dubai time explicitly where a time is entered. Do not invent policy (rates, windows) in copy; reference the configured values.
+The application already has 2107 English and 2107 Arabic strings (typed keys, parity tested). This library groups the existing copy for designers and flags strings that are stale or depend on pending decisions. Keep the tone: professional, plain, specific, in sentence case; say what happened and what to do next; never blame the user; use "supplier" for the seller side in buyer-facing copy and "buyer" for the buying company. Use Dubai time explicitly where a time is entered. Do not invent policy (rates, windows) in copy; reference the configured values.
 
 ## 22.1 Voice and style rules
 
@@ -43,9 +43,9 @@ The application already has 2069 English and 2069 Arabic strings (typed keys, pa
 | Session expired with return | Your session has ended. Sign in again to continue where you left off. |
 
 
-## 22.3a Copy added by pull requests #20–#27 (now in the app)
+## 22.3a Copy added by pull requests #20–#28 (now in the app)
 
-These strings exist in the EN/AR catalogues on `main` (0de8496). Use them verbatim in designs; the earlier suggested copy for counteroffers, samples, cancellation, delivery, spend and commission notice is replaced by them.
+These strings exist in the EN/AR catalogues on `main` (d1fc621). Use them verbatim in designs; the earlier suggested copy for counteroffers, samples, cancellation, delivery, spend and commission notice is replaced by them.
 
 | Key | English | Arabic |
 |---|---|---|
@@ -259,13 +259,51 @@ These strings exist in the EN/AR catalogues on `main` (0de8496). Use them verbat
 | export.scope_hint | Finance reports cover all records. Support may export only disputes and tickets assigned to them. Compliance may export verification cases and company compliance records. | تشمل التقارير المالية جميع السجلات. يمكن لفريق الدعم تصدير النزاعات والتذاكر المُسندة إليه فقط. ويمكن لفريق الامتثال تصدير حالات التحقق وسجلات امتثال الشركات. |
 | commission.intro | The platform commission is a percentage of merchandise value, excluding VAT and delivery. A new rate applies to checkouts created from its effective date, at least 30 days after it is recorded, and every supplier is notified; existing orders keep the rate they were priced with. | عمولة المنصة نسبة من قيمة البضاعة دون ضريبة القيمة المضافة والتوصيل. تنطبق النسبة الجديدة على عمليات الدفع اعتباراً من تاريخ سريانها، بعد 30 يوماً على الأقل من تسجيلها، ويُشعَر كل مورد بها، وتحتفظ الطلبات الحالية بالنسبة التي سُعّرت بها. |
 | commission.saved | New commission rate recorded. Suppliers have been notified; it applies to checkouts from its effective date. | تم تسجيل نسبة العمولة الجديدة وإشعار الموردين. تنطبق على عمليات الدفع اعتباراً من تاريخ سريانها. |
+| error.common.staging_password | This staging site needs its access password. | يتطلب موقع الاختبار كلمة مرور الدخول. |
+| samplef.title | Free sample delivery | تسليم العيّنة المجانية |
+| samplef.intro | A free sample has no order or payment. Each step is recorded on the timeline and in the audit log. | لا يوجد طلب أو دفع للعيّنة المجانية. تُسجَّل كل خطوة في السجل الزمني وسجل التدقيق. |
+| samplef.state | Status | الحالة |
+| samplef.state.AWAITING_DISPATCH | Waiting for the supplier | بانتظار المورد |
+| samplef.state.DISPATCHED | Dispatched | تم الشحن |
+| samplef.state.READY_FOR_COLLECTION | Ready for collection | جاهزة للاستلام |
+| samplef.state.RECEIVED | Received | تم الاستلام |
+| samplef.state.CANCELLED | Cancelled by the supplier | ألغاها المورد |
+| samplef.method | How the sample reaches the buyer | طريقة وصول العيّنة إلى المشتري |
+| samplef.method.DELIVERY | Delivery by the supplier or a courier | توصيل من المورد أو شركة شحن |
+| samplef.method.COLLECTION | Buyer collects it | يستلمها المشتري بنفسه |
+| samplef.collection_instructions | Collection instructions | تعليمات الاستلام |
+| samplef.collection_hint | Address, opening hours and who to ask for. Shown to the buyer. | العنوان وأوقات العمل والشخص المسؤول. تظهر للمشتري. |
+| samplef.dispatched_at | Sent or made ready | تاريخ الإرسال أو التجهيز |
+| samplef.received_at | Received | تاريخ الاستلام |
+| samplef.cancel_reason | Reason for cancelling | سبب الإلغاء |
+| samplef.waiting_buyer | The supplier has not sent the sample yet. | لم يرسل المورد العيّنة بعد. |
+| samplef.dispatch | Mark as dispatched | تأكيد الشحن |
+| samplef.ready | Mark ready for collection | تأكيد الجاهزية للاستلام |
+| samplef.cancel | Cancel the sample | إلغاء العيّنة |
+| samplef.cancel_confirm | Cancel the sample | إلغاء العيّنة |
+| samplef.confirm_received | Confirm the sample arrived | تأكيد وصول العيّنة |
+| samplef.notice_dispatched | The sample is marked as dispatched. The buyer has been told. | تم تسجيل شحن العيّنة وإبلاغ المشتري. |
+| samplef.notice_ready | The sample is ready for collection. The buyer has been told. | العيّنة جاهزة للاستلام وتم إبلاغ المشتري. |
+| samplef.notice_cancelled | The sample is cancelled. The buyer has been told. | تم إلغاء العيّنة وإبلاغ المشتري. |
+| samplef.notice_received | Thank you. The supplier has been told the sample arrived. | شكرًا. تم إبلاغ المورد بوصول العيّنة. |
+| rfq.event.sample.dispatched | Free sample dispatched | تم شحن العيّنة المجانية |
+| rfq.event.sample.ready_for_collection | Free sample ready for collection | العيّنة المجانية جاهزة للاستلام |
+| rfq.event.sample.received | Free sample received | تم استلام العيّنة المجانية |
+| rfq.event.sample.cancelled | Free sample cancelled | تم إلغاء العيّنة المجانية |
+| notif.type.quote.sample_dispatched | The free sample for {number} has been dispatched | تم شحن العيّنة المجانية لطلب {number} |
+| notif.type.quote.sample_ready | The free sample for {number} is ready for collection | العيّنة المجانية لطلب {number} جاهزة للاستلام |
+| notif.type.quote.sample_received | The buyer received the free sample for {number} | استلم المشتري العيّنة المجانية لطلب {number} |
+| notif.type.quote.sample_cancelled | The supplier cancelled the free sample for {number} | ألغى المورد العيّنة المجانية لطلب {number} |
+| error.sample.not_awaiting | This sample has already been sent or cancelled. | تم إرسال هذه العيّنة أو إلغاؤها بالفعل. |
+| error.sample.not_sent | The supplier has not sent this sample yet. | لم يرسل المورد هذه العيّنة بعد. |
+| dr.blocker.pending_financial | Refunds or payouts not yet finished | مبالغ مستردة أو دفعات لم تكتمل بعد |
 
 
 ## 22.4 Existing copy by category
 
 Each key appears once, in the first matching category. Arabic is the current translation (native-speaker review pending).
 
-### Page titles and headings (115)
+### Page titles and headings (116)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
@@ -363,6 +401,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | seller.quote.title | Your quote | عرضك |  |
 | seller.quote.submit_title | Submit this quote? | تقديم هذا العرض؟ |  |
 | seller.quote.withdraw_title | Withdraw this quote? | سحب هذا العرض؟ |  |
+| samplef.title | Free sample delivery | تسليم العيّنة المجانية |  |
 | bcancel.request_title | Ask to cancel order {number}? | هل تريد طلب إلغاء الطلب {number}؟ |  |
 | bcancel.accept_title | Accept the buyer’s cancellation of {number}? | هل تقبل طلب المشتري إلغاء {number}؟ |  |
 | bcancel.decline_title | Decline the buyer’s cancellation of {number}? | هل ترفض طلب المشتري إلغاء {number}؟ |  |
@@ -451,7 +490,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | admin.nav.commission | Commission | العمولة |  |
 
 
-### Button labels (109)
+### Button labels (111)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
@@ -552,6 +591,8 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | notif.type.message.new | New message from {company} | رسالة جديدة من {company} |  |
 | admin.rfq.hide | Hide request | إخفاء الطلب |  |
 | admin.rfq.unhide | Restore request | استعادة الطلب |  |
+| samplef.dispatch | Mark as dispatched | تأكيد الشحن |  |
+| samplef.cancel | Cancel the sample | إلغاء العيّنة |  |
 | bcancel.request | Request cancellation | طلب الإلغاء |  |
 | bcancel.accept | Accept cancellation | قبول الإلغاء |  |
 | bcancel.decline | Decline cancellation | رفض الإلغاء |  |
@@ -644,7 +685,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | quote.po_reference | Your PO reference | مرجع أمر الشراء لديك |  |
 
 
-### Placeholder and hint text (40)
+### Placeholder and hint text (41)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
@@ -680,6 +721,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | seller.rfq.ask_hint | Only the buyer sees this conversation. | لا يرى هذه المحادثة إلا المشتري. |  |
 | settings.email_prefs_hint | In-app notifications are always kept. Security emails are always sent. | تبقى الإشعارات داخل التطبيق دائماً، وتُرسل رسائل الأمان دائماً. |  |
 | sample.terms_hint | A free sample has no unit price. If no sample is available, all amounts stay at zero. | العيّنة المجانية بلا سعر وحدة. إذا لم تتوفر عيّنة تبقى كل المبالغ صفرًا. |  |
+| samplef.collection_hint | Address, opening hours and who to ask for. Shown to the buyer. | العنوان وأوقات العمل والشخص المسؤول. تظهر للمشتري. |  |
 | storefront.return_policy_hint | Shown to buyers before they pay. Say whether change-of-mind returns are accepted, the time limit and the condition required. Customised goods are generally excluded. | تظهر للمشترين قبل الدفع. وضّح هل تقبل الإرجاع لتغيير الرأي، والمدة، وحالة البضاعة المطلوبة. تُستثنى البضائع المخصصة عادةً. |  |
 | refund.split_hint | Leave all three blank to spread the refund over merchandise, delivery and VAT in proportion. Commission is reversed only on the merchandise part. | اترك الحقول الثلاثة فارغة لتوزيع الاسترداد على البضاعة والتوصيل وضريبة القيمة المضافة بالتناسب. تُعكس العمولة على جزء البضاعة فقط. |  |
 | dr.export_hint | A JSON file with your company profile, members, addresses, orders, requests, quotes, disputes and support tickets. Only the owner who created it can download it, for 24 hours. | ملف JSON يتضمن ملف الشركة والأعضاء والعناوين والطلبات وطلبات العروض والعروض والنزاعات وتذاكر الدعم. لا يمكن تنزيله إلا للمالك الذي أنشأه، خلال 24 ساعة. |  |
@@ -714,7 +756,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | seller.quote.intro | Prepare a draft. The buyer sees it only after you submit. | جهّز مسودة. لا يراها المشتري إلا بعد تقديمها. |  |
 
 
-### Success messages (41)
+### Success messages (42)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
@@ -758,6 +800,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | seller.quote.withdrawn | Quote withdrawn. | تم سحب العرض. |  |
 | seller.quote.file_added | Attachment added. | تمت إضافة المرفق. |  |
 | seller.quote.file_removed | Attachment removed. | تمت إزالة المرفق. |  |
+| samplef.notice_cancelled | The sample is cancelled. The buyer has been told. | تم إلغاء العيّنة وإبلاغ المشتري. |  |
 | commission.saved | New commission rate recorded. Suppliers have been notified; it applies to checkouts from its effective date. | تم تسجيل نسبة العمولة الجديدة وإشعار الموردين. تنطبق على عمليات الدفع اعتباراً من تاريخ سريانها. |  |
 
 
@@ -981,7 +1024,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | order.reason.refunded_in_full | Refunded in full | تم الاسترداد بالكامل |  |
 
 
-### Status labels (65)
+### Status labels (70)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
@@ -1045,6 +1088,11 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | quote.state.WITHDRAWN | Withdrawn | مسحوب |  |
 | quote.state.EXPIRED | Expired | منتهي |  |
 | quote.state.SUPERSEDED | Superseded | نسخة سابقة |  |
+| samplef.state.AWAITING_DISPATCH | Waiting for the supplier | بانتظار المورد |  |
+| samplef.state.DISPATCHED | Dispatched | تم الشحن |  |
+| samplef.state.READY_FOR_COLLECTION | Ready for collection | جاهزة للاستلام |  |
+| samplef.state.RECEIVED | Received | تم الاستلام |  |
+| samplef.state.CANCELLED | Cancelled by the supplier | ألغاها المورد |  |
 | bcancel.state.SUPPLIER_REVIEW | The buyer asked to cancel on {date}: {reason}. Waiting for the supplier’s decision. | طلب المشتري الإلغاء في {date}: {reason}. بانتظار قرار المورد. |  |
 | bcancel.state.REFUND_REVIEW | The buyer asked to cancel on {date}: {reason}. A full refund is awaiting finance approval. | طلب المشتري الإلغاء في {date}: {reason}. الاسترداد الكامل بانتظار موافقة المالية. |  |
 | bcancel.state.DECLINED | The cancellation requested on {date} was declined. | رُفض طلب الإلغاء المقدم في {date}. |  |
@@ -1052,7 +1100,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | payout.state.PROPOSED | Proposed by the schedule | مقترح من الجدول |  |
 
 
-### Notification messages (36)
+### Notification messages (40)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
@@ -1086,6 +1134,10 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | notif.type.quote.declined | Your quote on {number} was declined | تم رفض عرضك على {number} |  |
 | notif.type.quote.accepted | Your quote on {number} was accepted | تم قبول عرضك على {number} |  |
 | notif.type.quote.expired | A quote on {number} expired | انتهت صلاحية عرض على {number} |  |
+| notif.type.quote.sample_dispatched | The free sample for {number} has been dispatched | تم شحن العيّنة المجانية لطلب {number} |  |
+| notif.type.quote.sample_ready | The free sample for {number} is ready for collection | العيّنة المجانية لطلب {number} جاهزة للاستلام |  |
+| notif.type.quote.sample_received | The buyer received the free sample for {number} | استلم المشتري العيّنة المجانية لطلب {number} |  |
+| notif.type.quote.sample_cancelled | The supplier cancelled the free sample for {number} | ألغى المورد العيّنة المجانية لطلب {number} |  |
 | notif.type.order.buyer_cancel_requested | The buyer asked to cancel {number}; a full refund is awaiting approval | طلب المشتري إلغاء {number}؛ والاسترداد الكامل بانتظار الموافقة |  |
 | notif.type.order.buyer_cancel_review | The buyer asked to cancel {number}; please decide | طلب المشتري إلغاء {number}؛ يرجى اتخاذ القرار |  |
 | notif.type.order.cancel_declined | Your cancellation of {number} was declined | رُفض طلب إلغاء {number} |  |
@@ -1094,7 +1146,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | notif.type.commission.change_scheduled | The platform commission changes to {rate} from {date}. Orders placed before then keep their rate. | تتغير عمولة المنصة إلى {rate} اعتباراً من {date}. تحتفظ الطلبات السابقة بنسبتها. |  |
 
 
-### Error messages (186)
+### Error messages (189)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
@@ -1106,6 +1158,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | error.common.rate_limited | Too many attempts. Wait a few minutes and try again. | محاولات كثيرة. انتظر بضع دقائق ثم أعد المحاولة. |  |
 | error.common.validation_failed | Check the highlighted fields. | راجع الحقول المحددة. |  |
 | error.common.not_found | Not found, or you do not have access. | غير موجود، أو ليست لديك صلاحية الوصول. |  |
+| error.common.staging_password | This staging site needs its access password. | يتطلب موقع الاختبار كلمة مرور الدخول. |  |
 | error.common.forbidden | You do not have permission for this action. | ليست لديك صلاحية لهذا الإجراء. |  |
 | error.common.stale_version | This record changed since you opened it. Reload and try again. | تغيّر هذا السجل منذ فتحه. أعد التحميل وحاول مرة أخرى. |  |
 | error.common.stale_state | This item changed state since you opened it. Reload and try again. | تغيّرت حالة هذا العنصر منذ فتحه. أعد التحميل وحاول مرة أخرى. |  |
@@ -1253,6 +1306,8 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | error.rfq.not_open | This request is not open for quotes. | هذا الطلب غير مفتوح للعروض. |  |
 | error.rfq.open_limit | Your workspace has reached the limit of open requests. | بلغت مساحة العمل الحد الأقصى للطلبات المفتوحة. |  |
 | error.rfq.self_dealing | You cannot invite or quote for your own company. | لا يمكنك دعوة شركتك أو تقديم عرض لها. |  |
+| error.sample.not_awaiting | This sample has already been sent or cancelled. | تم إرسال هذه العيّنة أو إلغاؤها بالفعل. |  |
+| error.sample.not_sent | The supplier has not sent this sample yet. | لم يرسل المورد هذه العيّنة بعد. |  |
 | error.quote.sample_unavailable | This supplier cannot provide a sample, so the response cannot be accepted. | لا يستطيع هذا المورد توفير عيّنة، لذلك لا يمكن قبول الرد. |  |
 | error.messages.counterpart_unavailable | The other company can no longer receive messages. | لم تعد الشركة الأخرى قادرة على استلام الرسائل. |  |
 | error.trading.not_eligible | Your company is not yet eligible to trade. | شركتك غير مؤهلة للتداول بعد. |  |
@@ -1286,7 +1341,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | error.quote.vat_not_registered | Your company is not registered for VAT, so the quote cannot charge standard-rate VAT. | شركتك غير مسجلة في ضريبة القيمة المضافة، لذا لا يمكن أن يتضمن العرض الضريبة بالنسبة الأساسية. |  |
 
 
-### Other UI strings (1138)
+### Other UI strings (1159)
 
 | Key | English | Arabic |
 |---|---|---|
@@ -2295,6 +2350,26 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | sample.terms.FREE | Free sample | عيّنة مجانية |
 | sample.terms.PAID | Paid sample | عيّنة مدفوعة |
 | sample.terms.UNAVAILABLE | Sample not available | العيّنة غير متوفرة |
+| samplef.intro | A free sample has no order or payment. Each step is recorded on the timeline and in the audit log. | لا يوجد طلب أو دفع للعيّنة المجانية. تُسجَّل كل خطوة في السجل الزمني وسجل التدقيق. |
+| samplef.state | Status | الحالة |
+| samplef.method | How the sample reaches the buyer | طريقة وصول العيّنة إلى المشتري |
+| samplef.method.DELIVERY | Delivery by the supplier or a courier | توصيل من المورد أو شركة شحن |
+| samplef.method.COLLECTION | Buyer collects it | يستلمها المشتري بنفسه |
+| samplef.collection_instructions | Collection instructions | تعليمات الاستلام |
+| samplef.dispatched_at | Sent or made ready | تاريخ الإرسال أو التجهيز |
+| samplef.received_at | Received | تاريخ الاستلام |
+| samplef.cancel_reason | Reason for cancelling | سبب الإلغاء |
+| samplef.waiting_buyer | The supplier has not sent the sample yet. | لم يرسل المورد العيّنة بعد. |
+| samplef.ready | Mark ready for collection | تأكيد الجاهزية للاستلام |
+| samplef.cancel_confirm | Cancel the sample | إلغاء العيّنة |
+| samplef.confirm_received | Confirm the sample arrived | تأكيد وصول العيّنة |
+| samplef.notice_dispatched | The sample is marked as dispatched. The buyer has been told. | تم تسجيل شحن العيّنة وإبلاغ المشتري. |
+| samplef.notice_ready | The sample is ready for collection. The buyer has been told. | العيّنة جاهزة للاستلام وتم إبلاغ المشتري. |
+| samplef.notice_received | Thank you. The supplier has been told the sample arrived. | شكرًا. تم إبلاغ المورد بوصول العيّنة. |
+| rfq.event.sample.dispatched | Free sample dispatched | تم شحن العيّنة المجانية |
+| rfq.event.sample.ready_for_collection | Free sample ready for collection | العيّنة المجانية جاهزة للاستلام |
+| rfq.event.sample.received | Free sample received | تم استلام العيّنة المجانية |
+| rfq.event.sample.cancelled | Free sample cancelled | تم إلغاء العيّنة المجانية |
 | sample.free_award | This free sample was accepted. There is nothing to pay, so no order was created. Agree the shipping details in messages. | تم قبول هذه العيّنة المجانية. لا يوجد مبلغ للدفع، لذلك لم يُنشأ طلب شراء. اتفقوا على تفاصيل الشحن في الرسائل. |
 | bcancel.reason | Reason | السبب |
 | bcancel.note | Note for the buyer | ملاحظة للمشتري |
@@ -2364,6 +2439,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | dr.blocker.open_disputes | Open disputes | نزاعات مفتوحة |
 | dr.blocker.unsettled_funds | Supplier funds not yet paid out | مبالغ للمورد لم تُصرف بعد |
 | dr.blocker.open_rfqs | Open quotation requests | طلبات عروض أسعار مفتوحة |
+| dr.blocker.pending_financial | Refunds or payouts not yet finished | مبالغ مستردة أو دفعات لم تكتمل بعد |
 | dr.decision | Decision | القرار |
 | dr.decision_submit | Record decision | تسجيل القرار |
 | hold.filter.active | Active | نشط |

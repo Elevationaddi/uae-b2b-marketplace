@@ -1,6 +1,6 @@
 # 15. Forms and data requirements
 
-104 forms, taken from the zod contracts in `packages/contracts/src/*.ts` (validated identically on the server) and the screens in section 4. All text inputs are trimmed; money is entered in AED with up to 2 decimals and stored as integer fils; dates/times are entered in Dubai time and stored in UTC. Uploads: documents and attachments PDF/PNG/JPEG up to `UPLOAD_MAX_BYTES` (10 MB default); product/storefront images PNG/JPEG/WebP ≥200×200 px, ≤10 MB, re-encoded with metadata removed. Every file is malware-scanned (Pending → Clean / Blocked) and private files are only served after authorisation.
+105 forms, taken from the zod contracts in `packages/contracts/src/*.ts` (validated identically on the server) and the screens in section 4. All text inputs are trimmed; money is entered in AED with up to 2 decimals and stored as integer fils; dates/times are entered in Dubai time and stored in UTC. Uploads: documents and attachments PDF/PNG/JPEG up to `UPLOAD_MAX_BYTES` (10 MB default); product/storefront images PNG/JPEG/WebP ≥200×200 px, ≤10 MB, re-encoded with metadata removed. Every file is malware-scanned (Pending → Clean / Blocked) and private files are only served after authorisation.
 
 ## 15.1 Shared field validation messages (existing copy)
 
@@ -261,7 +261,7 @@
 
 **Submission behaviour:** Always responds 202 (no enumeration) and moves to AUTH-02.
 
-**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`, `error.common.internal_error`
+**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.staging_password`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`
 
 ### AUTH-04 · Sign in
 
@@ -279,7 +279,7 @@
 
 **Submission behaviour:** Session cookie rotates on sign-in.
 
-**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`, `error.common.internal_error`
+**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.staging_password`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`
 
 ### AUTH-05 · Forgot password
 
@@ -296,7 +296,7 @@
 
 **Submission behaviour:** Always 202.
 
-**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`, `error.common.internal_error`
+**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.staging_password`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`
 
 ### AUTH-06 · Reset password
 
@@ -313,7 +313,7 @@
 
 **Submission behaviour:** Token read from fragment.
 
-**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`, `error.common.internal_error`
+**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.staging_password`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`
 
 ### AUTH-10 · Admin sign in
 
@@ -331,7 +331,7 @@
 
 **Submission behaviour:** Response says which MFA step is required.
 
-**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`, `error.common.internal_error`
+**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.staging_password`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`
 
 ### AUTH-11 · Admin MFA enrolment
 
@@ -348,7 +348,7 @@
 
 **Submission behaviour:** —
 
-**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`, `error.common.internal_error`
+**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.staging_password`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`
 
 ### AUTH-12 · Admin recovery codes
 
@@ -365,7 +365,7 @@
 
 **Submission behaviour:** —
 
-**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`, `error.common.internal_error`
+**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.staging_password`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`
 
 ### AUTH-13 · Admin MFA verification
 
@@ -383,7 +383,7 @@
 
 **Submission behaviour:** Replay-protected; session rotates.
 
-**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`, `error.common.internal_error`
+**Possible server errors (existing copy keys):** `error.auth.invalid_credentials`, `error.auth.unauthenticated`, `error.auth.email_not_verified`, `error.auth.token_invalid`, `error.auth.current_password_wrong`, `error.common.rate_limited`, `error.common.validation_failed`, `error.common.not_found`, `error.common.staging_password`, `error.common.forbidden`, `error.common.stale_version`, `error.common.stale_state`, `error.common.csrf_origin`, `error.common.csrf_token`
 
 ### ACC-02 · Register a company (onboarding)
 
@@ -1012,7 +1012,7 @@
 
 **Validation:** As BUY-03. Editing a draft keeps its type.
 
-**Submission behaviour:** Suppliers answer with sample terms in the quote form (SEL-39): free, paid or unavailable. Accepting a paid sample, or a free one with a delivery charge, creates the unpaid order and checkout like any quote. Accepting a free sample with nothing to pay records the award only: no order, no tracking, no dispute; shipping is agreed in messages.
+**Submission behaviour:** Suppliers answer with sample terms in the quote form (SEL-39): free, paid or unavailable. Accepting a paid sample, or a free one with a delivery charge, creates the unpaid order and checkout like any quote. Accepting a free sample with nothing to pay creates no order; since PR #28 its delivery is tracked on the RFQ in the "Free sample delivery" card (BUY-38, SEL-42): the supplier dispatches it or makes it ready for collection, or cancels with a reason, and the buyer confirms it arrived. No dispute or refund applies to free samples.
 
 **Possible server errors (existing copy keys):** `error.address.limit_reached`, `error.cart.self_trade`, `error.cart.not_cart_eligible`, `error.cart.insufficient_stock`, `error.cart.limit_reached`, `error.checkout.payments_disabled`, `error.checkout.changed`, `error.checkout.blocked`, `error.checkout.insufficient_stock`, `error.checkout.not_payable`, `error.checkout.expired`, `error.checkout.address_emirate_mismatch`, `error.checkout.too_many_attempts`, `error.checkout.quote_cancel_unsupported`
 
@@ -1266,7 +1266,7 @@
 
 **Validation:** Terms required on sample requests and refused on ordinary quotations; amounts must match the terms (enforced by the database).
 
-**Submission behaviour:** The buyer sees the terms in BUY-10 and BUY-05. "Sample not available" answers cannot be accepted.
+**Submission behaviour:** The buyer sees the terms in BUY-10 and BUY-05. "Sample not available" answers cannot be accepted. An accepted free sample with nothing to pay is delivered through the "Free sample delivery" card (SEL-42).
 
 **Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.catalog.pending_review_locked`, `error.catalog.product_locked`, `error.catalog.sku_exists`, `error.catalog.sku_identity_locked`, `error.catalog.media_limit`, `error.catalog.pricing_invalid`, `error.catalog.submission_incomplete`, `error.catalog.restricted_term`, `error.catalog.invalid_transition`
 
@@ -1439,6 +1439,27 @@
 **Validation:** Request waiting for the supplier; order Confirmed or Processing.
 
 **Submission behaviour:** Accept: refund request goes to finance (ADM-32/ADM-34); the order is cancelled when the provider confirms the refund. Decline: buyer notified ("Your cancellation of {number} was declined"); fulfilment continues.
+
+**Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.catalog.pending_review_locked`, `error.catalog.product_locked`, `error.catalog.sku_exists`, `error.catalog.sku_identity_locked`, `error.catalog.media_limit`, `error.catalog.pricing_invalid`, `error.catalog.submission_incomplete`, `error.catalog.restricted_term`, `error.catalog.invalid_transition`
+
+### SEL-42 · Free sample delivery (supplier)
+
+**Roles / permissions:** Seller OWNER or WAREHOUSE (seller.inventory.ship); trading-gated.
+
+**Submits to:** POST /seller/workspaces/{ws}/rfqs/{id}/sample/dispatch; POST /seller/workspaces/{ws}/rfqs/{id}/sample/cancel; POST /buyer/workspaces/{ws}/rfqs/{id}/sample/received (detail returns sample_fulfilment with can_dispatch, can_cancel, can_confirm_received) · **Stores in:** sample_fulfilments, rfq_events, audit_events, notifications
+
+| Field | Type | Required | Rules / options |
+|---|---|---|---|
+| How the sample reaches the buyer | radio | Required | Delivery by the supplier or a courier / Buyer collects it |
+| Carrier | text | Required | 2–100; required for delivery |
+| Tracking reference | text | Optional | 1–100; optional |
+| Collection instructions | textarea | Required | 5–1000; required for collection ("Address, opening hours and who to ask for. Shown to the buyer.") |
+| Reason for cancelling | textarea | Required | 5–500 |
+
+
+**Validation:** Only while waiting for dispatch ("This sample has already been sent or cancelled."); carrier or instructions required by method.
+
+**Submission behaviour:** Each step locks the record, adds an RFQ timeline event ("Free sample dispatched" / "…ready for collection" / "…cancelled") and an audit event, and notifies the buyer. Notices: "The sample is marked as dispatched. The buyer has been told." / "The sample is ready for collection. The buyer has been told." / "The sample is cancelled. The buyer has been told." Like orders, the steps check the role only, not current trading eligibility.
 
 **Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.catalog.pending_review_locked`, `error.catalog.product_locked`, `error.catalog.sku_exists`, `error.catalog.sku_identity_locked`, `error.catalog.media_limit`, `error.catalog.pricing_invalid`, `error.catalog.submission_incomplete`, `error.catalog.restricted_term`, `error.catalog.invalid_transition`
 
@@ -2046,6 +2067,7 @@
 | error.common.rate_limited | Too many attempts. Wait a few minutes and try again. | محاولات كثيرة. انتظر بضع دقائق ثم أعد المحاولة. |
 | error.common.validation_failed | Check the highlighted fields. | راجع الحقول المحددة. |
 | error.common.not_found | Not found, or you do not have access. | غير موجود، أو ليست لديك صلاحية الوصول. |
+| error.common.staging_password | This staging site needs its access password. | يتطلب موقع الاختبار كلمة مرور الدخول. |
 | error.common.forbidden | You do not have permission for this action. | ليست لديك صلاحية لهذا الإجراء. |
 | error.common.stale_version | This record changed since you opened it. Reload and try again. | تغيّر هذا السجل منذ فتحه. أعد التحميل وحاول مرة أخرى. |
 | error.common.stale_state | This item changed state since you opened it. Reload and try again. | تغيّرت حالة هذا العنصر منذ فتحه. أعد التحميل وحاول مرة أخرى. |
@@ -2193,6 +2215,8 @@
 | error.rfq.not_open | This request is not open for quotes. | هذا الطلب غير مفتوح للعروض. |
 | error.rfq.open_limit | Your workspace has reached the limit of open requests. | بلغت مساحة العمل الحد الأقصى للطلبات المفتوحة. |
 | error.rfq.self_dealing | You cannot invite or quote for your own company. | لا يمكنك دعوة شركتك أو تقديم عرض لها. |
+| error.sample.not_awaiting | This sample has already been sent or cancelled. | تم إرسال هذه العيّنة أو إلغاؤها بالفعل. |
+| error.sample.not_sent | The supplier has not sent this sample yet. | لم يرسل المورد هذه العيّنة بعد. |
 | error.quote.sample_unavailable | This supplier cannot provide a sample, so the response cannot be accepted. | لا يستطيع هذا المورد توفير عيّنة، لذلك لا يمكن قبول الرد. |
 | error.messages.counterpart_unavailable | The other company can no longer receive messages. | لم تعد الشركة الأخرى قادرة على استلام الرسائل. |
 | error.trading.not_eligible | Your company is not yet eligible to trade. | شركتك غير مؤهلة للتداول بعد. |

@@ -14,7 +14,7 @@ A UAE business-to-business procurement marketplace that connects **verified buyi
 
 Suppliers manage a public storefront, a versioned product catalogue (every content change is moderated), inventory, pricing, quotations, order fulfilment and a settlement view. The platform team operates verification, catalogue moderation, RFQ oversight, disputes, refunds and payouts with dual control, support, reports and an append-only audit log, from a **separate admin origin** with mandatory TOTP MFA (D02, D03).
 
-Source of truth used for this document: code on `main` at commit `0de8496` (Phases 0–7 and the Phase 8 pull requests #10 and #12–#27 merged; first audited at `2ccd947`, re-checked screen by screen on 29 November 2026), the founder's answers to the 21 UX decisions of 28 November 2026, the founder's platform restriction of 29 November 2026 (only Claude, ChatGPT, Vercel, GitHub and Render; all payments in sandbox), `docs/00-decisions.md`, `docs/01-product.md`, `docs/13-roadmap.md`, `docs/IMPLEMENTATION_STATUS.md`, the founder's Phase 8 decisions of 2026-11-28, and the screenshots in the project files (phase-1 … phase-6).
+Source of truth used for this document: code on `main` at commit `d1fc621` (Phases 0–7 and the Phase 8 pull requests #10 and #12–#28 merged; first audited at `2ccd947`, re-checked screen by screen on 29 November 2026), the founder's answers to the 21 UX decisions of 28 November 2026, the founder's platform restriction of 29 November 2026 (only Claude, ChatGPT, Vercel, GitHub and Render; all payments in sandbox), `docs/00-decisions.md`, `docs/01-product.md`, `docs/13-roadmap.md`, `docs/IMPLEMENTATION_STATUS.md`, the founder's Phase 8 decisions of 2026-11-28, and the screenshots in the project files (phase-1 … phase-6).
 
 ## 1.2 Business model
 
@@ -85,8 +85,8 @@ This document never assumes a commission rate, tax rule or payment policy beyond
 | 5 | Fulfilment, disputes, refunds, payouts, reviews (P5-1…P5-7) | Merged (PR #7) |
 | 6 | Support, operations overview, scoped exports (P6-1…P6-6) | Merged (PR #8) |
 | 7 | Sandbox-safe hardening, restore drill, production refusal, security review | Merged (PR #9) |
-| 8 | Financial policy (PR #13), VAT configuration (PR #14), PostgreSQL scheduler for Vercel Cron (PR #15), support, quote and review policies (PR #16), supplier cancellation and return policy (PR #17), security hardening (PR #18), Vercel-first architecture at no added cost (PR #19), scheduled weekly payouts and commission notice (PR #20), staging profile (PR #21), per-emirate delivery and collection (PR #22), buyer cancellation (PR #23), counteroffers (PR #24), sample requests (PR #25), proof review, monthly spend, compliance exports and data rights (PR #26), credit-note drafts (PR #27) | Merged (`main` 0de8496) |
-| 8 (open) | Buyer dashboard with counts (BUY-01); staging on the founder's authorised platforms only (Vercel, Render, GitHub), not deployed | Not built / waiting for founder authorisation |
+| 8 | Financial policy (PR #13), VAT configuration (PR #14), PostgreSQL scheduler for Vercel Cron (PR #15), support, quote and review policies (PR #16), supplier cancellation and return policy (PR #17), security hardening (PR #18), Vercel-first architecture at no added cost (PR #19), scheduled weekly payouts and commission notice (PR #20), staging profile (PR #21), per-emirate delivery and collection (PR #22), buyer cancellation (PR #23), counteroffers (PR #24), sample requests (PR #25), proof review, monthly spend, compliance exports and data rights (PR #26), credit-note drafts (PR #27), founder review items: free sample fulfilment, staging password on every API route, closure blocker for unfinished refunds and payouts, staging database tooling (PR #28) | Merged (`main` d1fc621); Phase 8 accepted by the founder as complete within the authorised code scope |
+| 8 (open) | Buyer dashboard with counts (BUY-01); staging on Option A (Vercel + Render PostgreSQL, Frankfurt), approved as architecture only, not deployed | Not built / waiting for written deployment authorisation |
 | Launch | Licensed payment processor, production email provider, legal texts, public registration | Not authorised: only Claude, ChatGPT, Vercel, GitHub and Render are approved platforms; all payments stay in sandbox |
 
 Test evidence (Phase 7 report): 219 unit/integration tests and 76 browser E2E tests, axe-core WCAG 2.1 A/AA checks with no serious or critical findings on tested pages. The app runs only in sandbox mode; production refuses to start without required integrations.
@@ -115,6 +115,7 @@ Test evidence (Phase 7 report): 219 unit/integration tests and 76 browser E2E te
 | Commission policy (versioned, 30-day notice) | Implemented (PR #13, #20) | |
 | Reconciliation resolution | Implemented (PR #13) | |
 | Company data file, closure request, legal hold, compliance exports | Implemented (PR #26) | Personal-data deletion and retention periods wait for the legal adviser |
-| Staging profile and staging mailbox | Implemented (PR #21, #26) | Not deployed; deployment needs founder authorisation |
+| Free sample delivery tracking | Implemented (PR #28) | Dispatch, collection, cancellation and receipt on the RFQ |
+| Staging profile and staging mailbox | Implemented (PR #21, #26, #28) | Not deployed; deployment needs founder authorisation |
 | Public information and legal pages | Recommended / Blocked | Legal drafting |
 | Native mobile apps | Not planned | Responsive web only |

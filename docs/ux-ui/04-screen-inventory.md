@@ -2,7 +2,7 @@
 
 Status legend: **Implemented** (on `main`, tested) · **Partial** (works but incomplete or conflicts with a founder decision) · **Planned** (approved or required, not built) · **Recommended** (proposed by this audit) · **Blocked** (needs external approval, provider or legal input). Priority: **P0** essential for launch · **P1** important for launch · **P2** post-launch.
 
-**216 individually numbered screens**, organised by experience: Part A business buyers (40), Part B manufacturers and suppliers (41), Part C platform administrators (66) and Part D shared, public and system screens (69) used by more than one experience. Each screen appears once here. The standalone experience documents in `experiences/` repeat the full specification of every screen a role uses, including shared ones, so each experience can be designed independently. IDs are stable and used across the sitemap, journeys, checklist, handoff map and spreadsheets. Routes are prefixed with `/{locale}` (`/en` or `/ar`); admin routes are served from the separate admin origin. "Recommended", "Planned" and "Blocked" screens are included so the designer can plan them, but they do not exist in the code.
+**218 individually numbered screens**, organised by experience: Part A business buyers (41), Part B manufacturers and suppliers (42), Part C platform administrators (66) and Part D shared, public and system screens (69) used by more than one experience. Each screen appears once here. The standalone experience documents in `experiences/` repeat the full specification of every screen a role uses, including shared ones, so each experience can be designed independently. IDs are stable and used across the sitemap, journeys, checklist, handoff map and spreadsheets. Routes are prefixed with `/{locale}` (`/en` or `/ar`); admin routes are served from the separate admin origin. "Recommended", "Planned" and "Blocked" screens are included so the designer can plan them, but they do not exist in the code.
 
 Each screen is specified with the 19 items the founder asked for on 28 November 2026 (numbered 1–19 in every table), plus route, status, data entities, source files and decisions. Loading, empty, error, success and confirmation behaviour follows the shared contract in section 18; where a screen has its own copy, it is quoted. Arabic and RTL rules follow section 20. Interactions with other roles name the screens where the other side sees or acts on the same record.
 
@@ -10,14 +10,14 @@ Each screen is specified with the 19 items the founder asked for on 28 November 
 
 | Measure | Count |
 |---|---|
-| Unique screens | 216 |
-| Status: Implemented | 180 |
+| Unique screens | 218 |
+| Status: Implemented | 182 |
 | Status: Partial | 2 |
 | Status: Planned | 6 |
 | Status: Recommended | 16 |
 | Status: Blocked | 12 |
 | Priority: P0 | 130 |
-| Priority: P1 | 62 |
+| Priority: P1 | 64 |
 | Priority: P2 | 24 |
 | Type: Action | 2 |
 | Type: Dialog | 43 |
@@ -25,9 +25,9 @@ Each screen is specified with the 19 items the founder asked for on 28 November 
 | Type: External page | 1 |
 | Type: Overlay | 3 |
 | Type: Page | 132 |
-| Type: Section | 34 |
-| Screens used by business buyers (incl. shared) | 108 |
-| Screens used by manufacturers and suppliers (incl. shared) | 109 |
+| Type: Section | 36 |
+| Screens used by business buyers (incl. shared) | 109 |
+| Screens used by manufacturers and suppliers (incl. shared) | 110 |
 | Screens used by platform administrators (incl. shared) | 70 |
 
 
@@ -39,17 +39,17 @@ Each screen is specified with the 19 items the founder asked for on 28 November 
 | Authentication (admin) | 4 |
 | Account management | 18 |
 | Communication | 5 |
-| Buyer workspace | 37 |
+| Buyer workspace | 38 |
 | Shared (buyer + seller) | 6 |
 | Payment | 3 |
-| Seller workspace | 41 |
+| Seller workspace | 42 |
 | Admin portal | 62 |
 | System | 4 |
 
 
 ## 4.2 Screens added or changed since the founder decisions of 28 November 2026
 
-Every row below was checked against the code on `main` at 0de8496 (PRs #13–#27) on 29 November 2026. Where an earlier draft proposed a different design (for example a product-page sample button or a separate counteroffer dialog), the specification now describes what is built.
+Every row below was checked against the code on `main` at d1fc621 (PRs #13–#28) on 29 November 2026. Where an earlier draft proposed a different design (for example a product-page sample button or a separate counteroffer dialog), the specification now describes what is built.
 
 | ID | Screen | Experience | Status | Decision |
 |---|---|---|---|---|
@@ -69,6 +69,7 @@ Every row below was checked against the code on `main` at 0de8496 (PRs #13–#27
 | BUY-05 | Request for quotation detail (buyer) | Business buyers | Implemented · P0 | P3-4, P3-5 |
 | BUY-10 | Quote comparison | Business buyers | Implemented · P0 | Gap G-21 |
 | BUY-34 | Negotiation rounds and version changes | Business buyers | Implemented · P0 | FD-10 answered (C); P8-20 |
+| BUY-38 | Free sample delivery (buyer) | Business buyers | Implemented · P1 | FD-13 answered (B); P8-21, P8-26 |
 | BUY-12 | Accept quote dialog | Business buyers | Implemented · P0 | D05 |
 | BUY-13 | Request revision (with optional counteroffer) | Business buyers | Implemented · P0 | FD-10 answered (C); P8-20 |
 | BUY-15 | Counteroffer (fields of the revision request) | Business buyers | Implemented · P0 | FD-10 answered (C); P8-20 |
@@ -101,6 +102,7 @@ Every row below was checked against the code on `main` at 0de8496 (PRs #13–#27
 | SEL-33 | Payout account onboarding | Manufacturers and suppliers | Blocked · P0 | Licensed payment processor (to be chosen before production) |
 | SEL-34 | Statements and commission invoices | Manufacturers and suppliers | Blocked · P1 | Tax approval; D06 |
 | SEL-41 | Accept or decline a buyer cancellation (custom goods) | Manufacturers and suppliers | Implemented · P0 | FD-09 answered (A); P8-19 |
+| SEL-42 | Free sample delivery (supplier) | Manufacturers and suppliers | Implemented · P1 | FD-13 answered (B); P8-21, P8-26 |
 | ADM-01 | Admin overview and operations | Platform administrators | Implemented · P0 | — |
 | ADM-06 | Company detail (admin) | Platform administrators | Implemented · P0 | — |
 | ADM-54 | Confirm VAT status dialog | Platform administrators | Implemented · P0 | P8-10 |
@@ -204,6 +206,7 @@ Every row below was checked against the code on `main` at 0de8496 (PRs #13–#27
 | BUY-10 | Quote comparison | Part A | Buyer OWNER, PROCUREMENT, VIEWER | `Section of BUY-05` | Section | Implemented | P0 |
 | BUY-11 | Quote detail and version history | Part A | Buyer OWNER, PROCUREMENT, VIEWER | `Expandable within BUY-05` | Section | Implemented | P0 |
 | BUY-34 | Negotiation rounds and version changes | Part A | Buyer OWNER, PROCUREMENT, VIEWER | `Section of BUY-05 (per supplier)` | Section | Implemented | P0 |
+| BUY-38 | Free sample delivery (buyer) | Part A | Buyer OWNER, PROCUREMENT (act); VIEWER (view) | `Section of BUY-05 (awarded free sample)` | Section | Implemented | P1 |
 | BUY-12 | Accept quote dialog | Part A | Buyer OWNER, PROCUREMENT | `Dialog on BUY-05` | Dialog | Implemented | P0 |
 | BUY-13 | Request revision (with optional counteroffer) | Part A | Buyer OWNER, PROCUREMENT | `Dialog on BUY-05` | Dialog | Implemented | P0 |
 | BUY-14 | Decline quote dialog | Part A | Buyer OWNER, PROCUREMENT | `Dialog on BUY-05` | Dialog | Implemented | P0 |
@@ -276,6 +279,7 @@ Every row below was checked against the code on `main` at 0de8496 (PRs #13–#27
 | SEL-35 | Seller analytics | Part B | Seller OWNER, SALES, FINANCE | `/{locale}/app/seller/[workspaceId]/analytics (proposed)` | Page | Planned | P2 |
 | SEL-36 | Supplier order cancellation | Part B | Seller OWNER, WAREHOUSE | `Dialog on SEL-28` | Dialog | Implemented | P0 |
 | SEL-41 | Accept or decline a buyer cancellation (custom goods) | Part B | Seller OWNER, WAREHOUSE | `Dialog on SEL-28` | Dialog | Implemented | P0 |
+| SEL-42 | Free sample delivery (supplier) | Part B | Seller OWNER, WAREHOUSE (act); other members (view) | `Section of SEL-21 (awarded free sample)` | Section | Implemented | P1 |
 | SEL-37 | Returns handling | Part B | Seller OWNER, SALES, WAREHOUSE | `/{locale}/app/seller/[workspaceId]/returns (proposed)` | Page | Planned | P2 |
 | SEL-38 | Production milestones (made to order) | Part B | Seller OWNER, SALES, WAREHOUSE | `Section of SEL-28 (proposed)` | Section | Recommended | P2 |
 | ADM-01 | Admin overview and operations | Part C | All admin roles (content varies by capability) | `/{locale}/admin` | Page | Implemented | P0 |
@@ -572,7 +576,7 @@ Form fields:
 | 3. User permissions | Any member of the buyer workspace (buyer.orders.read). Actions need buyer.purchase. |
 | 4. Screen layout | Workspace shell: top bar (text logo placeholder, workspace switcher, notifications, language EN/AR, account) and the buyer sub-nav; sandbox banner on money screens. Page header (title, status badge, primary action). Content: Page header with status badge, description list, attachment list with scan state, invitee chips, alert (hidden, awarded, cancelled reason), comparison table, timeline, action bar. |
 | 5. Components | Page header with status badge, description list, attachment list with scan state, invitee chips, alert (hidden, awarded, cancelled reason), comparison table, timeline, action bar |
-| 6. Displayed data | Header with reference, title, state badge, deadline (Dubai); request summary (category, quantity/unit, emirate, needed by, budget or "Not stated", visibility); specifications; attachments; invited suppliers; hidden-by-platform notice; awarded panel (accepted total, payment due by …); quote comparison (BUY-10); history timeline with actor side (Buyer/Supplier/System/Platform). Since PR #24 (P8-20): "Negotiation" panel per supplier quote: "{used} of {max} negotiation rounds used", each round "Round {round} on version {version}" with the counteroffer values and "Waiting for the supplier" or "Answered with a new version", and "Changes in version {version}" comparison (BUY-34). Sample requests show the "Sample" badge and the supplier's sample terms; an accepted free sample shows "This free sample was accepted. There is nothing to pay, so no order was created. Agree the shipping details in messages." |
+| 6. Displayed data | Header with reference, title, state badge, deadline (Dubai); request summary (category, quantity/unit, emirate, needed by, budget or "Not stated", visibility); specifications; attachments; invited suppliers; hidden-by-platform notice; awarded panel (accepted total, payment due by …); quote comparison (BUY-10); history timeline with actor side (Buyer/Supplier/System/Platform). Since PR #24 (P8-20): "Negotiation" panel per supplier quote: "{used} of {max} negotiation rounds used", each round "Round {round} on version {version}" with the counteroffer values and "Waiting for the supplier" or "Answered with a new version", and "Changes in version {version}" comparison (BUY-34). Sample requests show the "Sample" badge and the supplier's sample terms; an accepted free sample shows "This free sample was accepted. There is nothing to pay, so no order was created. Agree the shipping details in messages." Since PR #28: awarded free samples show the "Free sample delivery" card (BUY-38). |
 | 7. Buttons and actions | Primary: Depends on state: Publish (DRAFT), Accept a quote (OPEN), Pay for this order (AWARDED) · Secondary: Edit draft; Cancel request; Invite suppliers; View order; Message supplier |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
@@ -873,6 +877,46 @@ Form fields:
 | Behaviour | Only the latest version shows Accept. At the limit: "All negotiation rounds are used. You can accept or decline the latest version." |
 | Related screens | BUY-05, BUY-12, BUY-15, SEL-40 |
 | Dependencies and decisions | FD-10 answered (C); P8-20 |
+
+Form fields:
+
+  - None
+
+#### BUY-38 · Free sample delivery (buyer)
+
+| Item | Specification |
+|---|---|
+| Screen ID | BUY-38 |
+| Screen name | Free sample delivery (buyer) |
+| Experience | Business buyers |
+| User roles | Buyer OWNER, PROCUREMENT (act); VIEWER (view) |
+| Route / URL | `Section of BUY-05 (awarded free sample)` |
+| Implementation status | Implemented · P1 |
+| 1. Purpose | P8-26 (founder review, 29 Nov 2026): a free sample award with nothing to pay creates no order, but its delivery is tracked and auditable. The buyer follows the supplier's steps and confirms the sample arrived. |
+| 2. Navigation location | Buyer → RFQs → awarded sample request → "Free sample delivery" card |
+| 3. User permissions | Buyer OWNER or PROCUREMENT (capability buyer.orders.act). VIEWER read-only. |
+| 4. Screen layout | Block inside BUY-05 Request for quotation detail (buyer) with its own heading and actions. Content: Card with definition list, status badge, info alert, primary button. |
+| 5. Components | Card with definition list, status badge, info alert, primary button |
+| 6. Displayed data | Card "Free sample delivery": intro "A free sample has no order or payment. Each step is recorded on the timeline and in the audit log."; Status ("Waiting for the supplier", "Dispatched", "Ready for collection", "Received", "Cancelled by the supplier"); "How the sample reaches the buyer" ("Delivery by the supplier or a courier" / "Buyer collects it"); carrier and tracking reference, or "Collection instructions"; "Sent or made ready"; "Received"; "Reason for cancelling". Before dispatch: "The supplier has not sent the sample yet." |
+| 7. Buttons and actions | Primary: Confirm the sample arrived · Secondary: — |
+| 8. Form fields | Required: — · Optional: — (details below) |
+| Filters · sorting · search | — · — · — |
+| 9. Validation rules | Only after dispatch or ready for collection ("The supplier has not sent this sample yet."). |
+| 10. API dependencies | POST /seller/workspaces/{ws}/rfqs/{id}/sample/dispatch; POST /seller/workspaces/{ws}/rfqs/{id}/sample/cancel; POST /buyer/workspaces/{ws}/rfqs/{id}/sample/received (detail returns sample_fulfilment with can_dispatch, can_cancel, can_confirm_received) |
+| Database entities | sample_fulfilments, rfq_events, audit_events, notifications |
+| Source files | apps/web/src/components/sample-fulfilment-ui.tsx (SampleFulfilmentCard) |
+| 11. Loading state | Skeleton block of the final size inside the host page; the rest of the page stays usable; `aria-busy` on the block. |
+| 12. Empty state | Before the supplier acts: "The supplier has not sent the sample yet." Hidden on paid samples (they become orders) and on ordinary RFQs. |
+| 13. Error states | "The supplier has not sent this sample yet." / standard error panel with Retry. |
+| 14. Success state | "Thank you. The supplier has been told the sample arrived." Status becomes Received; timeline event "Free sample received". |
+| 15. Confirmation dialogs | None: confirming arrival is a single safe action recorded with time and user. |
+| 16. Mobile layout (360px) | Bottom sheet with sticky action row; primary action last in reading order; 44px targets. |
+| 17. Desktop layout (1440px) | Centred modal (≈480px), focus trapped, Escape and Cancel close, destructive action styled as danger. |
+| 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
+| 19. Interactions with other user roles | Supplier: dispatches, makes ready or cancels in SEL-42 and is notified when the buyer confirms; Platform administrator: steps are in the audit log (ADM-45). |
+| Behaviour | Confirm records the receipt on the RFQ timeline ("Free sample received") and in the audit log, and notifies the supplier ("The buyer received the free sample for {number}"). Success: "Thank you. The supplier has been told the sample arrived." No dispute, refund or rating exists for free samples. |
+| Related screens | BUY-05, BUY-32, SEL-42 |
+| Dependencies and decisions | FD-13 answered (B); P8-21, P8-26 |
 
 Form fields:
 
@@ -1847,8 +1891,8 @@ Form fields:
 | 17. Desktop layout (1440px) | Centred modal (≈480px), focus trapped, Escape and Cancel close, destructive action styled as danger. |
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
 | 19. Interactions with other user roles | Supplier: receives it in SEL-20 with the "Sample" badge and answers with sample terms (SEL-39). |
-| Behaviour | Suppliers answer with sample terms in the quote form (SEL-39): free, paid or unavailable. Accepting a paid sample, or a free one with a delivery charge, creates the unpaid order and checkout like any quote. Accepting a free sample with nothing to pay records the award only: no order, no tracking, no dispute; shipping is agreed in messages. |
-| Related screens | BUY-03, BUY-05, BUY-10, BUY-12, SEL-20, SEL-22, SEL-39 |
+| Behaviour | Suppliers answer with sample terms in the quote form (SEL-39): free, paid or unavailable. Accepting a paid sample, or a free one with a delivery charge, creates the unpaid order and checkout like any quote. Accepting a free sample with nothing to pay creates no order; since PR #28 its delivery is tracked on the RFQ in the "Free sample delivery" card (BUY-38, SEL-42): the supplier dispatches it or makes it ready for collection, or cancels with a reason, and the buyer confirms it arrived. No dispute or refund applies to free samples. |
+| Related screens | BUY-03, BUY-05, BUY-10, BUY-12, BUY-38, SEL-20, SEL-22, SEL-39, SEL-42 |
 | Dependencies and decisions | FD-13 answered (B); P8-21 |
 
 Form fields:
@@ -2614,7 +2658,7 @@ Form fields:
 | 17. Desktop layout (1440px) | Section in the product editor. |
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
 | 19. Interactions with other user roles | Buyer: sees the terms in BUY-10 and BUY-05; "Sample not available" cannot be accepted (BUY-12). |
-| Behaviour | The buyer sees the terms in BUY-10 and BUY-05. "Sample not available" answers cannot be accepted. |
+| Behaviour | The buyer sees the terms in BUY-10 and BUY-05. "Sample not available" answers cannot be accepted. An accepted free sample with nothing to pay is delivered through the "Free sample delivery" card (SEL-42). |
 | Related screens | SEL-20, SEL-21, SEL-22, BUY-32 |
 | Dependencies and decisions | FD-13 answered (B); P8-21 |
 
@@ -2880,7 +2924,7 @@ Form fields:
 | 3. User permissions | Any member of the seller workspace (seller.catalog.read / seller.orders.read). Quote actions: seller.catalog.edit. 404 when not visible. |
 | 4. Screen layout | Workspace shell: top bar (text logo placeholder, workspace switcher, notifications, language EN/AR, account) and the seller centre sub-nav; sandbox banner on money screens. Page header (title, status badge, primary action). Content: Description list, attachments, quote panel, alerts. |
 | 5. Components | Description list, attachments, quote panel, alerts |
-| 6. Displayed data | Request summary, specifications, attachments, deadline, own quote panel by state (none, draft, submitted, revision requested, accepted, declined, withdrawn, expired). Since PRs #24–#25: sample terms (SEL-39) and the negotiation panel (SEL-40). |
+| 6. Displayed data | Request summary, specifications, attachments, deadline, own quote panel by state (none, draft, submitted, revision requested, accepted, declined, withdrawn, expired). Since PRs #24–#25: sample terms (SEL-39) and the negotiation panel (SEL-40). Since PR #28: awarded free samples show the "Free sample delivery" card (SEL-42). |
 | 7. Buttons and actions | Primary: Prepare quote / Submit / Revise · Secondary: Ask the buyer a question; Withdraw; download attachment |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
@@ -2898,7 +2942,7 @@ Form fields:
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
 | 19. Interactions with other user roles | Business buyer: sees questions, quotes and revisions in BUY-05 and BUY-34. |
 | Behaviour | — |
-| Related screens | SEL-22, SEL-23, SEL-24, SEL-25, SEL-40 |
+| Related screens | SEL-22, SEL-23, SEL-24, SEL-25, SEL-40, SEL-42 |
 | Dependencies and decisions | Stale copy seller.quote.accepted_body (G-27) |
 
 Form fields:
@@ -3600,6 +3644,50 @@ Form fields:
 
   - Note for the buyer (textarea, Optional): optional on accept, ≤ 1000
   - Reason for the buyer (textarea, Required): required on decline, ≤ 1000
+
+#### SEL-42 · Free sample delivery (supplier)
+
+| Item | Specification |
+|---|---|
+| Screen ID | SEL-42 |
+| Screen name | Free sample delivery (supplier) |
+| Experience | Manufacturers and suppliers |
+| User roles | Seller OWNER, WAREHOUSE (act); other members (view) |
+| Route / URL | `Section of SEL-21 (awarded free sample)` |
+| Implementation status | Implemented · P1 |
+| 1. Purpose | P8-26: the supplier dispatches an awarded free sample (carrier, optional tracking), makes it ready for collection (instructions), or cancels it before dispatch with a reason. |
+| 2. Navigation location | Seller → RFQs → awarded sample request → "Free sample delivery" card |
+| 3. User permissions | Seller OWNER or WAREHOUSE (seller.inventory.ship); trading-gated. |
+| 4. Screen layout | Block inside SEL-21 Request detail (seller) with its own heading and actions. Content: Card with radio (method), text inputs, textarea, primary and secondary buttons, inline cancel form. |
+| 5. Components | Card with radio (method), text inputs, textarea, primary and secondary buttons, inline cancel form |
+| 6. Displayed data | Card "Free sample delivery": intro "A free sample has no order or payment. Each step is recorded on the timeline and in the audit log."; Status ("Waiting for the supplier", "Dispatched", "Ready for collection", "Received", "Cancelled by the supplier"); "How the sample reaches the buyer" ("Delivery by the supplier or a courier" / "Buyer collects it"); carrier and tracking reference, or "Collection instructions"; "Sent or made ready"; "Received"; "Reason for cancelling". |
+| 7. Buttons and actions | Primary: Mark as dispatched / Mark ready for collection · Secondary: Cancel the sample; Back |
+| 8. Form fields | Required: How the sample reaches the buyer, Carrier, Collection instructions, Reason for cancelling · Optional: Tracking reference (details below) |
+| Filters · sorting · search | — · — · — |
+| 9. Validation rules | Only while waiting for dispatch ("This sample has already been sent or cancelled."); carrier or instructions required by method. |
+| 10. API dependencies | POST /seller/workspaces/{ws}/rfqs/{id}/sample/dispatch; POST /seller/workspaces/{ws}/rfqs/{id}/sample/cancel; POST /buyer/workspaces/{ws}/rfqs/{id}/sample/received (detail returns sample_fulfilment with can_dispatch, can_cancel, can_confirm_received) |
+| Database entities | sample_fulfilments, rfq_events, audit_events, notifications |
+| Source files | apps/web/src/components/sample-fulfilment-ui.tsx (SampleFulfilmentCard) |
+| 11. Loading state | Skeleton block of the final size inside the host page; the rest of the page stays usable; `aria-busy` on the block. |
+| 12. Empty state | Hidden on paid samples and ordinary RFQs. After dispatch the form is replaced by the read-only details. |
+| 13. Error states | "This sample has already been sent or cancelled." / field errors (carrier required for delivery, instructions required for collection, reason 5–500 characters). |
+| 14. Success state | "The sample is marked as dispatched. The buyer has been told." / "The sample is ready for collection. The buyer has been told." / "The sample is cancelled. The buyer has been told." |
+| 15. Confirmation dialogs | Cancel opens an inline form with the reason and "Cancel the sample" / "Back". |
+| 16. Mobile layout (360px) | Bottom sheet with sticky action row; primary action last in reading order; 44px targets. |
+| 17. Desktop layout (1440px) | Centred modal (≈480px), focus trapped, Escape and Cancel close, destructive action styled as danger. |
+| 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
+| 19. Interactions with other user roles | Buyer: sees each step on BUY-38 with in-app notifications and confirms arrival; Platform administrator: steps are in the audit log (ADM-45). |
+| Behaviour | Each step locks the record, adds an RFQ timeline event ("Free sample dispatched" / "…ready for collection" / "…cancelled") and an audit event, and notifies the buyer. Notices: "The sample is marked as dispatched. The buyer has been told." / "The sample is ready for collection. The buyer has been told." / "The sample is cancelled. The buyer has been told." Like orders, the steps check the role only, not current trading eligibility. |
+| Related screens | SEL-21, SEL-39, BUY-38 |
+| Dependencies and decisions | FD-13 answered (B); P8-21, P8-26 |
+
+Form fields:
+
+  - How the sample reaches the buyer (radio, Required): Delivery by the supplier or a courier / Buyer collects it
+  - Carrier (text, Required): 2–100; required for delivery
+  - Tracking reference (text, Optional): 1–100; optional
+  - Collection instructions (textarea, Required): 5–1000; required for collection ("Address, opening hours and who to ask for. Shown to the buyer.")
+  - Reason for cancelling (textarea, Required): 5–500
 
 #### SEL-37 · Returns handling
 
@@ -6267,7 +6355,7 @@ Form fields:
 | 3. User permissions | admin.data_rights.manage (COMPLIANCE); card hidden for other roles |
 | 4. Screen layout | Block inside ADM-06 Company detail (admin) with its own heading and actions. Content: Card on company detail, holds table, reason textarea, decision radio, blockers alert. |
 | 5. Components | Card on company detail, holds table, reason textarea, decision radio, blockers alert |
-| 6. Displayed data | "Legal holds": list with reason, placed by and date, "Active" or "Released"; "Place legal hold" / "Place another legal hold"; "Release". Closure request (when one exists): reason, requested by and date, "Closure cannot be approved now:" with blockers "Active legal hold", "Orders in progress or within the dispute window", "Open disputes", "Supplier funds not yet paid out", "Open quotation requests"; "Decision" Approve closure / Decline closure; "Record decision". Hint: "Required for every hold, release and decision. Recorded in the audit log. The company never sees legal holds." |
+| 6. Displayed data | "Legal holds": list with reason, placed by and date, "Active" or "Released"; "Place legal hold" / "Place another legal hold"; "Release". Closure request (when one exists): reason, requested by and date, "Closure cannot be approved now:" with blockers "Active legal hold", "Orders in progress or within the dispute window", "Open disputes", "Supplier funds not yet paid out", "Open quotation requests"; "Decision" Approve closure / Decline closure; "Record decision". Hint: "Required for every hold, release and decision. Recorded in the audit log. The company never sees legal holds." Since PR #28 (P8-26) a further blocker: "Refunds or payouts not yet finished" (refunds requested, approved or submitted; payouts proposed, requested, approved or pending). |
 | 7. Buttons and actions | Primary: Record decision · Secondary: Place legal hold; Release |
 | 8. Form fields | Required: Reason, Decision · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
@@ -8527,7 +8615,7 @@ Form fields:
 | 3. User permissions | Company OWNER only (company.manage); other members see "Only company owners can download company data or ask to close the company." |
 | 4. Screen layout | Block inside ACC-03 Company profile and verification with its own heading and actions. Content: Card with two blocks, file list, textarea, danger button, confirmation dialog, status badge. |
 | 5. Components | Card with two blocks, file list, textarea, danger button, confirmation dialog, status badge |
-| 6. Displayed data | Title "Company data and closure". Download block: "Download your company data", hint "A JSON file with your company profile, members, addresses, orders, requests, quotes, disputes and support tickets. Only the owner who created it can download it…"; list of prepared files (created, available until, Download / Expired / Created by another owner). Closure block: "Close the company", hint "Closing stops all trading for good. The marketplace team checks that no orders, disputes, payments or open requests remain. Records are kept, not deleted."; current request state "Closure requested, waiting for review" / "Closure approved" / "Closure request declined" (with reason) / "Closure request withdrawn". Closed company: "This company was closed on {date}. It cannot trade. Its records are kept as the law requires." Legal holds are never shown. |
+| 6. Displayed data | Title "Company data and closure". Download block: "Download your company data", hint "A JSON file with your company profile, members, addresses, orders, requests, quotes, disputes and support tickets. Only the owner who created it can download it…"; list of prepared files (created, available until, Download / Expired / Created by another owner). Closure block: "Close the company", hint "Closing stops all trading for good. The marketplace team checks that no orders, disputes, payments or open requests remain. Records are kept, not deleted."; current request state "Closure requested, waiting for review" / "Closure approved" / "Closure request declined" (with reason) / "Closure request withdrawn". Closed company: "This company was closed on {date}. It cannot trade. Its records are kept as the law requires." Legal holds are never shown. Closure is also blocked while refunds or payouts are not yet finished (PR #28). |
 | 7. Buttons and actions | Primary: Prepare data file · Secondary: Download; Ask to close the company; Withdraw closure request |
 | 8. Form fields | Required: Why do you want to close the company? · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
@@ -8888,7 +8976,7 @@ Form fields:
 | 3. User permissions | Shown from public config (sandbox / staging flags) |
 | 4. Screen layout | Rendered inside whichever shell the user is in (public, workspace or admin). Page header (title, status badge, primary action). Content: Global banner. |
 | 5. Components | Global banner |
-| 6. Displayed data | Development: sandbox banner. Staging (APP_ENV=staging, P8-17): "Staging: fictional companies and documents only. Never upload real or confidential documents. Payments are simulated and no email is sent." Production: no banner; production refuses to start with sandbox adapters. |
+| 6. Displayed data | Development: sandbox banner. Staging (APP_ENV=staging, P8-17): "Staging: fictional companies and documents only. Never upload real or confidential documents. Payments are simulated and no email is sent." Production: no banner; production refuses to start with sandbox adapters. Since PR #28 the staging password guards every API route too (including health, webhooks and files); a request without it gets "This staging site needs its access password." The scheduler keeps its own secret. |
 | 7. Buttons and actions | Primary: — · Secondary: — |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |

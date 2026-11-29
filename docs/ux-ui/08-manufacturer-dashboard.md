@@ -56,7 +56,7 @@ Storefront "production capacity" (free text) and per-product lead time min/max a
 Scopes All, Invited, Matching, Quoted; search by title or reference; deadline; invited badge; own quote state; "Sample" badge on sample requests (FD-13). Public requests are labelled "Matching suppliers" (FD-11).
 
 ## 8.11 Quotation creation and management (SEL-22…SEL-26)
-Draft → submit (immutable version) → revise (new version supersedes) → withdraw. Validity defaults to 7 days, minimum 1, maximum 90 (FD-12). Buyer revision requests may carry a counteroffer (unit price, quantity, delivery date); the supplier answers each round with a new version, three rounds at most, and there is no decline action for a round (SEL-40, FD-10). Sample requests need sample terms: free, paid or unavailable (SEL-39). See section 11.
+Draft → submit (immutable version) → revise (new version supersedes) → withdraw. Validity defaults to 7 days, minimum 1, maximum 90 (FD-12). Buyer revision requests may carry a counteroffer (unit price, quantity, delivery date); the supplier answers each round with a new version, three rounds at most, and there is no decline action for a round (SEL-40, FD-10). Sample requests need sample terms: free, paid or unavailable (SEL-39). An awarded free sample with nothing to pay is dispatched, made ready for collection or cancelled with a reason in the "Free sample delivery" card (SEL-42, PR #28; OWNER and WAREHOUSE). See section 11.
 
 ## 8.12 Customer communication (MSG-01…MSG-03, SEL-25)
 OWNER and SALES only. Sellers cannot start a conversation from nothing; they reply to buyers or ask a question on an RFQ.

@@ -1,6 +1,6 @@
 # 26. Missing features and UX gaps
 
-41 findings from the audit, with their status after the code merged on `main` up to 0de8496 (pull requests #13 to #27), the founder answers of 28 November 2026 and the platform restriction of 29 November 2026. Severity: **Critical** blocks launch or creates legal/financial risk; **High** major journey gap; **Medium** noticeable friction or inconsistency; **Low** polish or post-launch. Design priority uses P0/P1/P2. Code conflicts with the founder decisions are tracked for engineering as C-01…C-24 in `docs/phase-8/contradictions.md`; the gaps below describe their effect on screens.
+41 findings from the audit, with their status after the code merged on `main` up to d1fc621 (pull requests #13 to #28), the founder answers of 28 November 2026 and the platform restriction of 29 November 2026. Severity: **Critical** blocks launch or creates legal/financial risk; **High** major journey gap; **Medium** noticeable friction or inconsistency; **Low** polish or post-launch. Design priority uses P0/P1/P2. Code conflicts with the founder decisions are tracked for engineering as C-01…C-24 in `docs/phase-8/contradictions.md`; the gaps below describe their effect on screens.
 
 ## 26.1 Status
 
@@ -14,7 +14,7 @@
 | Open | 17 |
 
 
-Resolved in code means the behaviour exists on `main` (0de8496) and its screens are specified as Implemented; design work is still needed.
+Resolved in code means the behaviour exists on `main` (d1fc621) and its screens are specified as Implemented; design work is still needed.
 
 | Severity | Count |
 |---|---|
