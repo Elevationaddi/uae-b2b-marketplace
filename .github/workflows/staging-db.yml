@@ -1,0 +1,56 @@
+name: Staging database (manual)
+
+# Manual only. Runs scripts/staging-db.mjs against the temporary Render PostgreSQL Free staging
+# database (fictional data only). Nothing runs until the founder has authorised staging, created
+# the GitHub environment "staging" with a required reviewer, and entered the secret
+# STAGING_DATABASE_URL there in GitHub's own settings (never in chat or in a file).
+# See docs/phase-8/staging-database.md.
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'status, migrate, check or export'
+        required: true
+        type: choice
+        options: [status, check, migrate, export]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-db
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: PostgreSQL 16 client (matches the staging server's major version)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-16
+      - name: Run ${{ inputs.operation }}
+        env:
+          STAGING_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          if [ "$OPERATION" = "export" ]; then
+            mkdir -p staging-export
+            node scripts/staging-db.mjs export "staging-export/staging-$(date -u +%Y%m%dT%H%M%SZ).dump"
+          else
+            node scripts/staging-db.mjs "$OPERATION"
+          fi
+      - name: Keep the export for 7 days (fictional data only)
+        if: inputs.operation == 'export'
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-db-export
+          path: staging-export/
+          retention-days: 7

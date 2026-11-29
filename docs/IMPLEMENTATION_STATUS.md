@@ -1,5 +1,5 @@
 # Implementation status
-Phases 0–7 are merged and were accepted by the founder on 2026-11-28 as complete within the sandbox development scope. Phase 3 is 8517725 (PR #5); Phase 4 5f543bb (PR #6); Phase 5 4575a7f (PR #7); Phase 6 2154837 (PR #8); Phase 7 (sandbox-safe hardening) 2ccd947 (PR #9). On 2026-11-28 the founder decided the production architecture and commercial model (F01–F13 in `docs/00-decisions.md`) and authorised Phase 8 preparation and staging development only, starting with 8A. Paid services, infrastructure charges, live payments, production credentials and public launch are not authorised; the application stays in sandbox mode. Conflicts between those decisions and the current code are listed in `docs/phase-8/contradictions.md` and have not been changed silently.
+Phases 0–7 are merged and were accepted by the founder on 2026-11-28 as complete within the sandbox development scope. Phase 3 is 8517725 (PR #5); Phase 4 5f543bb (PR #6); Phase 5 4575a7f (PR #7); Phase 6 2154837 (PR #8); Phase 7 (sandbox-safe hardening) 2ccd947 (PR #9). On 2026-11-28 the founder decided the production architecture and commercial model (F01–F13 in `docs/00-decisions.md`) and authorised Phase 8 preparation and staging development only, starting with 8A. Paid services, infrastructure charges, live payments, production credentials and public launch are not authorised; the application stays in sandbox mode. Conflicts between those decisions and the current code are listed in `docs/phase-8/contradictions.md` and have not been changed silently. On 2026-11-29 05:39 UTC the founder restricted the platforms to Claude, ChatGPT, Vercel, GitHub and Render; the staging plan is now `docs/phase-8/staging-architecture.md`. **Phase 8 is complete within the authorised code-development scope; it is not launch complete.**
 
 | Phase | Status | Evidence | Blockers |
 |---|---|---|---|
@@ -11,9 +11,38 @@ Phases 0–7 are merged and were accepted by the founder on 2026-11-28 as comple
 | 5 | DONE (sandbox only) | Merged to `main` as 4575a7f (PR #7); CI green | Provisional decisions P5-1…P5-7; D05 for live refunds and payouts |
 | 6 | DONE | Merged to `main` as 2154837 (PR #8); CI green | Provisional decisions P6-1…P6-6; role-specific UAT with real staff not done |
 | 7 | DONE (sandbox-safe part; accepted 2026-11-28) | Merged to `main` as 2ccd947 (PR #9); CI green | Live integrations moved to Phase 8 workstreams |
-| 8 | IN PROGRESS (code only, nothing provisioned; sandbox) | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP and Vitest 4 (#18); Vercel-first architecture (#19). Founder answered all questions on 28 Nov 16:33 UTC (P8-1 to P8-14 approved). Then: scheduled weekly payouts and 30-day commission notice (P8-15, P8-16) (#20); protected staging profile and Vercel adaptations (C-20, C-21). delivery options C-10 (#22), buyer cancellation FD-09 (#23), counteroffers C-14 (#24), sample requests FD-13 (#25), proof review, spend page, Arabic note, compliance exports, data rights and Resend adapter (#26), credit-note drafts, founder setup guide and Vercel environment list (#27). 22 of 24 conflicts fixed in code; C-23 and C-24 are provider questions | Remaining authorised code: none beyond fixes; founder: Vercel plan and spend controls, then deployment authorisation; launch blockers in the readiness checklist |
+| 8 | **COMPLETE within the authorised code-development scope** (2026-11-29). Not launch complete: nothing deployed or provisioned; sandbox only | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP (#18), Vercel docs (#19), scheduled payouts (#20), staging profile (#21), delivery options (#22), buyer cancellation (#23), counteroffers (#24), sample requests (#25), proof review, spend, compliance exports and data rights (#26), credit-note drafts and guides (#27), founder review of 2026-11-29: Vercel, GitHub and Render only (#28) | Founder's written staging authorisation; launch blockers in `docs/phase-8/production-readiness-checklist.md` |
 
 For each completed phase record date, commit, implemented routes, migrations, tests actually executed with pass/fail counts, commands, known bugs, security review, decisions changed, and next gate. Do not mark DONE if an acceptance test is missing or failing. Keep this file current.
+
+## Phase 8: founder review of 2026-11-29 (Vercel, GitHub and Render only)
+**Date:** 2026-11-29 (UTC). **Branch:** `phase-8-render-staging` (PR #28). Code and documents only; nothing deployed, provisioned, subscribed or connected. Decision P8-26.
+
+**Delivered**
+- **Platforms:** Neon, Upstash and Resend removed from the architecture, setup guide and variable list. New [staging-architecture.md](phase-8/staging-architecture.md) (diagram, Option A/B, exact resources, free-tier limits, cost, hard limit vs pause vs alert, access control, ClamAV evaluation, deployment configuration), new [founder-setup-guide.md](phase-8/founder-setup-guide.md) (steps 1 to 9), [staging-database.md](phase-8/staging-database.md) (expiry and recovery plan). Recommendation: **Option A**, Vercel Functions and Render PostgreSQL Free in Frankfurt; no code change needed.
+- **Staging password on every API route** (`apps/api/src/common/staging-guard.ts`), including health, webhooks and file downloads; the web server sends it on its own API calls. Scheduler keeps `CRON_SECRET`. Private Blob is read only through the API.
+- **Closure blockers:** new `pending_financial` blocker (unfinished refunds and payouts); integration tests for every blocker: unfinished order and open window, open dispute, unsettled funds, pending refund, payout not yet paid, open RFQ (plus the existing legal hold test).
+- **Verification-case export test:** finance and support refused, compliance with assigned scope refused, wrong TOTP refused, exact CSV columns, no file keys, file names, IDs, emails, licence numbers or TRNs, another compliance admin gets 404, audit of creation and download with the reason, expiry clears the content.
+- **Free sample fulfilment:** migration `20261216000000_phase8_sample_fulfilment` (additive; table `sample_fulfilments` with state checks), three routes (supplier dispatch or collection, supplier cancel with reason, buyer confirm receipt), RFQ timeline events, audit records, bilingual notifications, card on both RFQ pages.
+- **Staging seed and database tool:** seed works in staging (no development admins, `STAGING_SEED_PASSWORD`, refuses production); `scripts/staging-db.mjs` (status, migrate, check, export, restore into an empty database only); shared invariant checks in `scripts/lib/db-checks.mjs` with three new ones (self-dealing orders, negative stock, refunds above payment); manual GitHub workflow `.github/workflows/staging-db.yml` (environment `staging`, required reviewer).
+- **CI runs without Redis** (Redis service and `REDIS_URL` removed from `.github/workflows/ci.yml`).
+
+**Commands actually run (local, PostgreSQL 16, Redis container stopped, `REDIS_URL` removed with `scripts/with-env.mjs --except REDIS_URL`)**
+| Command | Result |
+|---|---|
+| API integration suite (`vitest run`, 23 files) | 197 of 198 passed. The failure was test set-up: a registration rate-limit bucket for a fixed test IP survived earlier runs in PostgreSQL (Redis used to be flushed). Fixed by clearing that bucket; the file re-run passed 4 of 4. Earlier run of the same day: 196 of 198, two other test set-up issues fixed and their files re-run (19 of 19) |
+| Worker suite | 15 of 15 |
+| Web unit suite | 15 of 15 |
+| Config suite | 26 of 26 |
+| Contracts suite (including the OpenAPI check) | 63 of 63 |
+| `pnpm db:restore-check` | all checks PASS |
+| Staging database drill (`staging-db.mjs` migrate, staging `admin:create` and seed, export, restore, refusal into non-empty database) | passed; drill databases and dump deleted |
+| `pnpm lint`, `pnpm format:check`, `pnpm typecheck` | clean |
+| Browser E2E | not run locally; runs in CI (now Redis-free) |
+
+Redis-free behaviour covered by those suites: auth rate limiting, TOTP replay, background tasks and leases, sandbox payment events, reservation expiry, quote expiry, licence expiry, notifications, order completion, refunds and payouts.
+
+**Not done (by instruction):** no deployment, no Render or Vercel resource, no account on any other platform, no restore drill on Render (needs authorisation), no production email, no live scanner, no live payments.
 
 ## Phase 8: credit-note drafts (P8-25)
 **Date:** 2026-11-28 (UTC). **Branch:** `phase-8-credit-notes`. **Authority:** founder decisions of 2026-11-28 16:33 UTC ("credit-note drafts only; no binding invoices").
@@ -23,6 +52,8 @@ For each completed phase record date, commit, implemented routes, migrations, te
 - Tests run: contracts 63 passed (new `refundTaxFils` unit cases); the T30 integration test now checks the credit-note draft after a succeeded partial refund (passed). Lint, Prettier and typecheck clean.
 
 ## Phase 8: Resend email adapter, prepared and not sending
+> **Superseded 2026-11-29:** Resend is removed from the plan (only Vercel, GitHub and Render). The adapter stays in the code, inactive and not required.
+
 **Date:** 2026-11-28 (UTC). **Branch:** `phase-8-data-rights`.
 
 - `apps/worker/src/resend.ts`: plain-text EN/AR emails posted to the Resend HTTP API with the outbox id as idempotency key; 429 and 5xx are retried by the outbox, other errors are permanent. Used only with `EMAIL_PROVIDER=live`, which needs `EMAIL_API_KEY` and `EMAIL_FROM`, is refused in staging, and has no key configured anywhere. Staging keeps the mail catcher. The existing EN/AR templates (`email-templates.ts`) are reused.
@@ -119,6 +150,8 @@ For each completed phase record date, commit, implemented routes, migrations, te
 - Full API suite 163 passed (18 files) before merging main; web 12 passed. Lint, Prettier, typecheck clean.
 
 ## Phase 8: protected staging profile and Vercel adaptations (C-20, C-21)
+> **Partly superseded 2026-11-29:** API routes are no longer exempt from the staging password; Upstash is no longer an option (`REDIS_URL` unset).
+
 **Date:** 2026-11-28 (UTC). **Branch:** `phase-8-staging-vercel`. Code only; nothing deployed, provisioned or connected.
 
 **Delivered** (details in `docs/phase-8/staging.md`)
@@ -154,6 +187,8 @@ For each completed phase record date, commit, implemented routes, migrations, te
 - Full API suite 163 passed (18 files); config 23, web 12, worker 10. Lint, Prettier, typecheck clean.
 
 ## Phase 8: Vercel-first architecture at zero added cost (founder message 2026-11-28 09:28 UTC)
+> **Superseded 2026-11-29** by `docs/phase-8/staging-architecture.md` (Vercel, GitHub and Render only).
+
 **Date:** 2026-11-28 (UTC). **Branch:** `phase-8-vercel-docs`. Documentation only; nothing provisioned, connected or subscribed.
 
 **Delivered**
@@ -402,7 +437,7 @@ PASS (p95 < 500 ms, no errors)
 
 ### Not done (needs founder decisions, real services or people)
 - Live PSP, payout rail, production email provider, live malware scanner (D05, email provider, A14): not connected, by instruction.
-- Hosting, region, TLS, secret manager, WAF, monitoring and alerting, backups and a timed restore drill on production infrastructure (D12).
+- Hosting, region, TLS, secret manager, WAF, monitoring and alerting, backups and a timed restore drill on production infrastructure (D12). (Staging hosting decided 2026-11-29: Vercel and Render; production hosting still open.)
 - Independent penetration test; manual accessibility and real-device testing; staff UAT; native-speaker Arabic review.
 - Legal, tax and policy approvals (D06, D08, D09, D14, D15) and the launch checklist in docs/13-roadmap.md.
 
@@ -479,7 +514,7 @@ Fixed during verification: commerce money figures clipped on overview cards (now
 
 ### Known issues and limitations
 - No marketing campaigns exist; only consent is stored.
-- Resolved tickets do not auto-close; no SLA timers or agent workload balancing.
+- ~~Resolved tickets do not auto-close~~ **Superseded:** they close after 7 days (P8-13). No SLA timers or agent workload balancing.
 - Tickets have no attachments (customers describe the issue in text).
 - Exports are synchronous (fine up to 50,000 rows); larger reports would need a background job.
 - Automated accessibility checks do not replace manual keyboard and screen-reader testing.
@@ -659,9 +694,9 @@ Fixed during verification: a stale Phase 3 assertion that awards create no order
 | CSRF | All state changes require the CSRF token except the signed webhook path |
 
 ### Known issues and limitations
-- Fulfilment after CONFIRMED (dispatch, delivery, receipt), disputes, refunds and payouts are Phase 5.
+- ~~Fulfilment after CONFIRMED (dispatch, delivery, receipt), disputes, refunds and payouts are Phase 5.~~ **Superseded:** built in Phase 5.
 - Sandbox only: no live PSP, payout or refund; D05 and D06 stay open.
-- Delivery is a flat fee per supplier order (P4-1); no weight- or distance-based pricing or carrier integration.
+- ~~Delivery is a flat fee per supplier order (P4-1)~~ **Superseded:** per-emirate fees and buyer collection (P8-18). No weight- or distance-based pricing or carrier integration.
 - Seeded data has one approved buyer company, so the long browser journey runs on one browser project to avoid racing the shared cart.
 - Arabic copy needs native-speaker review.
 - Integration and E2E tests add fictional checkouts and orders to the development database.
@@ -743,11 +778,11 @@ Every trading action additionally needs an approved company with an unexpired li
 | Notifications | In-app links accept only internal `/app/...` paths written by the server |
 
 ### Known issues and limitations
-- Orders, checkout, stock reservation and payment are Phase 4; an award records the decision and the payment deadline only.
+- ~~Orders, checkout, stock reservation and payment are Phase 4; an award records the decision and the payment deadline only.~~ **Superseded:** built in Phase 4; free sample awards have their own fulfilment record (P8-26).
 - Message attachments are not built (the column is reserved); messages refresh by polling, no realtime channel.
 - Expiry notifications are in-app only (no email).
 - Delivery address is not captured at acceptance; it arrives with checkout.
-- Tax rate is configuration pending D06; the UI says tax is computed by the platform, not that it is legally correct.
+- ~~Tax rate is configuration pending D06~~ **Superseded in part:** configurable tax treatment and supplier VAT status (P8-9, P8-10); production tax rules still need professional approval.
 - Arabic copy needs native-speaker review.
 - Integration and E2E tests add fictional RFQs to the development database.
 

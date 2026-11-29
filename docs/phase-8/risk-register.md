@@ -1,6 +1,6 @@
 # Security and delivery risk register (updated for Phase 8)
 
-**Date:** 2026-11-28 (UTC). **Supersedes** the "Required before launch" list in `docs/security-review.md` (SR-1 to SR-5 are carried in below).
+**Date:** 2026-11-28 (UTC), updated 2026-11-29 for the Vercel, GitHub and Render restriction. **Supersedes** the "Required before launch" list in `docs/security-review.md` (SR-1 to SR-5 are carried in below).
 
 **Status:**
 - This register comes from internal review and automated testing only. It is **not** an independent security assessment or certification.
@@ -25,7 +25,7 @@
 | R-14 | Webhook spoofing or replay | 1 | 5 | 5 | Signed events (HMAC), exactly-once processing, quarantine | Provider signature verification (Stripe scheme), secret rotation, IP allowlist on the webhook path | 8C | Treated (sandbox) |
 | R-15 | Ledger out of balance with the provider | 2 | 5 | 10 | Balanced append-only journals, restore consistency check | Daily reconciliation against provider balance transactions, alert on mismatch | 8C | Open |
 | R-16 | Infrastructure cost overrun | 3 | 2 | 6 | Not provisioned | Budgets with alerts at 50/80/100% and forecast. Staging scaled to zero outside test windows. | 8A/8B | Treated in design |
-| R-17 | Data protection non-compliance (PDPL): retention, data subject rights, cross-border transfer | 3 | 4 | 12 | Configurable retention, deletion disabled, consent stored | Legal documents (D15), DSAR, export, closure and legal hold workflows (C-19), DPAs with Resend and Stripe | 8E/8F + legal | Open |
+| R-17 | Data protection non-compliance (PDPL): retention, data subject rights, cross-border transfer | 3 | 4 | 12 | Configurable retention, deletion disabled, consent stored | Legal documents (D15), DSAR, export, closure and legal hold workflows (C-19), DPAs with the approved email route and payment provider | 8E/8F + legal | Open |
 | R-18 | "Escrow" or similar regulated terminology used without approval | 2 | 4 | 8 | Term not used in the product | Copy review in 8E. Legal approval of payment wording. | 8E | Treated |
 | R-19 | Accessibility barriers for keyboard or screen-reader users | 3 | 3 | 9 | axe automated checks: no serious findings | Manual accessibility testing (8F) | 8F | Open |
 | R-20 | Arabic copy errors that change meaning (prices, policies) | 3 | 3 | 9 | Bilingual UI, bidi fixes | Native Arabic review of all copy and templates (8F) | 8F | Open |
@@ -39,3 +39,8 @@
 | R-28 | Free tiers suspend, throttle or change terms, so staging is unavailable or its limits are exceeded | 3 | 2 | 6 | n/a | Health checks, a PostgreSQL fallback for rate limits, limits re-checked when each service is chosen; never use free tiers for production money | 8B | Open |
 | R-29 | Lower cron frequency on the Vercel plan delays follow-up work (emails, settlement sweeps) | 2 | 3 | 6 | Scheduler leases and idempotent tasks; user actions never wait for cron | Opportunistic task runs after webhook intake; confirm the plan | 8B | Open |
 | R-30 | 15-minute RPO not achievable or not proven on the chosen database | 3 | 5 | 15 | `pnpm db:restore-check` drill exists (development only) | Paid database plan with point-in-time recovery, and a timed restore drill. **Launch blocker until proven.** | 8B/8G | Open |
+| R-31 | Staging database is deleted when Render Free expires (30 days, then 14 days' grace), with no backups | 5 | 1 | 5 | Fictional data only; `scripts/staging-db.mjs` export and restore, drilled locally | Weekly export; recreate before day 30 with founder approval; never upgrade to keep it ([staging-database.md](staging-database.md)) | 8B | Open (accepted for staging) |
+| R-32 | Staging database reachable from any IP address (Vercel Functions have no fixed IP) | 2 | 3 | 6 | TLS required, long random password, credentials only in dashboards, fictional data only | Keep fictional data; production database host decided separately with private networking | 8B | Open (accepted for staging) |
+| R-33 | Vercel usage charges accrue between the budget being reached and the pause taking effect | 2 | 2 | 4 | Nothing provisioned | Project budgets with pause on each project plus a team budget; smallest allowed amounts; light testing only | 8B | Open (explained to founder) |
+| R-34 | Render Free suspends all free services for the month after 5 GB bandwidth (database traffic from Vercel counts) | 2 | 2 | 4 | No payment method, so suspension instead of charges | Monitor Render usage page; keep testing light | 8B | Open |
+| R-35 | Scheduler runs only every 15 minutes if the Vercel plan is Hobby | 2 | 2 | 4 | Leased, idempotent tasks; user actions never wait for cron | Change the schedule to `*/15 * * * *` on Hobby; Pro keeps every minute | 8B | Open (depends on plan) |

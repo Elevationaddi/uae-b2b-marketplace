@@ -124,6 +124,32 @@ export const RFQ_ROUTES: CatalogRoute[] = [
     'Award: accept the exact current version (header Idempotency-Key required). 409 quote.superseded, quote.expired, rfq.already_awarded. Creates the unpaid order and checkout (Phase 4).',
     { body: r.quoteAcceptRequest, response: r.awardResponse, capability: buyerEdit },
   ),
+  buyer(
+    'post',
+    '/rfqs/{id}/sample/received',
+    'Free sample award: confirm the sample arrived (409 sample.not_sent)',
+    { response: r.sampleFulfilmentView, capability: 'buyer.orders.act (role only)' },
+  ),
+  seller(
+    'post',
+    '/rfqs/{id}/sample/dispatch',
+    'Free sample award: dispatch it (carrier) or make it ready for collection (instructions)',
+    {
+      body: r.sampleDispatchRequest,
+      response: r.sampleFulfilmentView,
+      capability: 'seller.inventory.ship (role only; winning supplier)',
+    },
+  ),
+  seller(
+    'post',
+    '/rfqs/{id}/sample/cancel',
+    'Free sample award: cancel before dispatch with a reason',
+    {
+      body: r.sampleCancelRequest,
+      response: r.sampleFulfilmentView,
+      capability: 'seller.inventory.ship (role only; winning supplier)',
+    },
+  ),
 
   seller('get', '/rfqs', "Eligible pool and invitations (never another seller's quote)", {
     query: r.sellerRfqListQuery,

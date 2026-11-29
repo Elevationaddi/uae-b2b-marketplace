@@ -1,15 +1,24 @@
 # Environment variable inventory (no secret values)
 
-**Rewritten 2026-11-28 for the Vercel-first plan.** The earlier Azure version is replaced; Azure material is archived in [archive/azure](archive/azure/README.md).
+**Revised 2026-11-29 for Vercel, GitHub and Render only** (founder message of 2026-11-29 05:39 UTC). Neon, Upstash and Resend are removed: the database is Render PostgreSQL Free, `REDIS_URL` stays unset, and email uses the mail catcher. Azure material is archived in [archive/azure](archive/azure/README.md).
 
-**Source of truth:** `packages/config/src/env.ts` (`rawEnvSchema`, `stagingIssues()`, `productionIssues()`). The API, the worker and the cron entry validate the whole list at start-up and refuse to run if a rule fails. **No secret value appears here or anywhere in git.** Secrets are entered by the founder in the Vercel project settings (Environment Variables, marked Sensitive), never in a file.
+**Source of truth:** `packages/config/src/env.ts` (`rawEnvSchema`, `stagingIssues()`, `productionIssues()`). The API, the worker and the cron entry validate the whole list at start-up and refuse to run if a rule fails. **No secret value appears here or anywhere in git.** Secrets are pasted by the founder from one provider dashboard into another (Render to Vercel or GitHub; Vercel Environment Variables marked Sensitive), never in chat, email or a file.
 
 Columns:
 - **Secret:** yes means it goes into Vercel as a Sensitive variable and is never shared in chat or email.
 - **Staging:** the value or rule for `APP_ENV=staging` (fictional data, free tiers, nothing sent, no real money).
 - **Production:** the rule production enforces. Production is not authorised yet.
 
-Nothing is deployed. Staging waits for the founder to confirm the Vercel plan, spending controls and deployment authorisation (see [founder-setup-guide.md](founder-setup-guide.md)).
+Nothing is deployed. Staging waits for the founder's written authorisation (see [founder-setup-guide.md](founder-setup-guide.md), step 8).
+
+## Which project needs what (Option A)
+
+| Vercel project | Needs |
+|---|---|
+| `marketplace-web`, `marketplace-admin` | Profile and origins, `API_INTERNAL_ORIGIN`, `STAGING_ACCESS_USER`, `STAGING_ACCESS_PASSWORD`, `UPLOAD_MAX_BYTES` |
+| `marketplace-api` | Everything below except `CRON_SECRET`; `BLOB_READ_WRITE_TOKEN` is added by Vercel when the private Blob store is connected |
+| `marketplace-scheduler` | Profile and origins, `DATABASE_URL`, security, integrations and policy settings (it validates the same environment), `CRON_SECRET`, `BLOB_READ_WRITE_TOKEN` (connect the Blob store to this project too if tasks touch files) |
+| GitHub environment `staging` | `STAGING_DATABASE_URL` only (manual "Staging database" workflow) |
 
 ## Profile and origins
 
@@ -31,8 +40,9 @@ Nothing is deployed. Staging waits for the founder to confirm the Vercel plan, s
 
 | Variable | Secret | Staging | Production | Notes |
 |---|---|---|---|---|
-| `DATABASE_URL` | **yes** | Neon Free pooled connection string, `sslmode=require` | paid database (needs founder approval: 15-minute RPO / 4-hour RTO is not met by a free tier) | Migrations use the direct (non-pooled) string, run once by the operator |
-| `REDIS_URL` | **yes** | optional: Upstash Free `rediss://` URL | optional | When unset, rate limits and TOTP replay markers use PostgreSQL (`rate_limit_buckets`). The worker never needs Redis |
+| `DATABASE_URL` | **yes** | Render PostgreSQL Free **External Database URL** + `?sslmode=require&connection_limit=3` (Render has no pooling and allows 100 connections) | an approved paid database (15-minute RPO / 4-hour RTO is not met by a free tier) | Migrations are never run by a deployment: the operator runs `scripts/staging-db.mjs migrate` |
+| `STAGING_DATABASE_URL` | **yes** | the same External URL + `?sslmode=require`; GitHub environment `staging` secret, or set in the operator's terminal for one command | not used | Read only by `scripts/staging-db.mjs`; never printed |
+| `REDIS_URL` | **yes** | **unset** | unset | Rate limits and TOTP replay markers use PostgreSQL (`rate_limit_buckets`); the worker uses the PostgreSQL scheduler. The Redis adapter remains in the code, inactive. CI runs without it |
 | `STORAGE_DRIVER` | no | `vercel-blob` | `vercel-blob` or `s3` | C-21 |
 | `BLOB_READ_WRITE_TOKEN` | **yes** | added by Vercel when a **private** Blob store is connected to the project | same | Or use `BLOB_STORE_ID` with the project's OIDC token |
 | `BLOB_STORE_ID` | no | optional | optional | |
@@ -47,8 +57,9 @@ Nothing is deployed. Staging waits for the founder to confirm the Vercel plan, s
 | `SESSION_SECRET` | **yes** | random, at least 32 characters | same rule | Placeholders refused |
 | `MFA_ENCRYPTION_KEY` | **yes** | 32 random bytes, base64 | same rule | Encrypts admin TOTP secrets. Rotating it needs re-encryption; keep it unchanged once set |
 | `CRON_SECRET` | **yes** | required, at least 32 characters | at least 32 characters | Vercel Cron sends it as a bearer token to `apps/worker/api/cron.ts`; unset means the endpoint refuses every call |
-| `STAGING_ACCESS_USER` | no | default `staging` | not used | HTTP Basic user in front of every web and admin page |
-| `STAGING_ACCESS_PASSWORD` | **yes** | required, at least 16 characters | not used | Shared only with the founder's testers |
+| `STAGING_ACCESS_USER` | no | default `staging` | not used | HTTP Basic user in front of every web, admin and API route |
+| `STAGING_ACCESS_PASSWORD` | **yes** | required, at least 16 characters; the **same value** on the web, admin and API projects | not used | The web server sends it on its own API calls. Shared only with the founder's testers |
+| `STAGING_SEED_PASSWORD` | **yes** | operator's terminal only, at least 16 characters, for `pnpm db:seed` in staging | not used | Password of the fictional seeded users; never stored in Vercel |
 | `STAGING_ALLOWED_EMAIL_DOMAINS` | no | required, for example `example.test` | not used | Only fictional addresses can register. Public registration stays off |
 | `RATE_LIMIT_SCALE` | no | unset | ignored | Development and test only |
 | `ADMIN_INITIAL_PASSWORD` | **yes** | one-off, operator's own terminal | one-off | Read only by `pnpm --filter @app/api admin:create`; never stored in Vercel |
@@ -60,7 +71,7 @@ Nothing is deployed. Staging waits for the founder to confirm the Vercel plan, s
 | `PAYMENT_MODE` | no | `mock` (labelled sandbox) | `disabled` until live payments are approved | Staging refuses `live`; production refuses `mock` |
 | `PSP_API_KEY` / `PSP_WEBHOOK_SECRET` | **yes** | not set | only after Stripe Connect (or Mamo) and live payments are approved | Required when `PAYMENT_MODE=live` |
 | `EMAIL_PROVIDER` | no | `catcher` (stored 7 days, shown in the admin Staging mailbox, never sent) | `live` | Production requires `live` because email verification is mandatory |
-| `EMAIL_API_KEY` | **yes** | not set | Resend sending key, after the founder approves sending and a domain exists | The Resend adapter is built and tested with a fake transport only |
+| `EMAIL_API_KEY` | **yes** | not set | provider key, once the founder approves a production email route and a domain exists | No email platform is approved. The Resend adapter stays in the code, inactive and not required. Production email is a launch blocker |
 | `EMAIL_FROM` | no | not set | `no-reply@<domain>` | Required with `live` |
 | `SMTP_URL` | no | not used | not used | Local Mailpit only (`smtp-dev`) |
 | `FILE_SCANNER` | no | `sandbox-eicar` (labelled; no real confidential uploads) | `live` | No live scanner exists yet (C-22, production blocker) |
@@ -86,4 +97,4 @@ Nothing is deployed. Staging waits for the founder to confirm the Vercel plan, s
 
 ## CI
 
-GitHub Actions uses only the throwaway PostgreSQL, Redis and SeaweedFS service containers defined in `.github/workflows/ci.yml`. No cloud secret is stored in GitHub. Deployment secrets live only in Vercel.
+GitHub Actions CI uses only throwaway PostgreSQL, SeaweedFS and Mailpit containers defined in `.github/workflows/ci.yml`, **without Redis** (the staging configuration). The only secret in GitHub is `STAGING_DATABASE_URL` in the `staging` environment, protected by a required reviewer, for the manual workflow `.github/workflows/staging-db.yml`. Deployment secrets live only in Vercel.

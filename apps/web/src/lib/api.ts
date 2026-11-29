@@ -1,4 +1,5 @@
 import { readinessSchema, successSchema, type Readiness } from '@app/contracts';
+import { stagingApiHeaders } from './staging-auth';
 
 export type ReadinessResult =
   | { kind: 'ok'; readiness: Readiness }
@@ -10,6 +11,7 @@ export async function fetchReadiness(): Promise<ReadinessResult> {
   try {
     const res = await fetch(`${base}/api/v1/health/ready`, {
       cache: 'no-store',
+      headers: stagingApiHeaders(process.env),
       signal: AbortSignal.timeout(3_000),
     });
     const parsed = successSchema(readinessSchema).safeParse(await res.json());

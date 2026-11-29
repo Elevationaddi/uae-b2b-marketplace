@@ -5,10 +5,11 @@
 import type { INestApplication } from '@nestjs/common';
 import type { AppEnv } from '@app/config';
 import type { PrismaClient } from '@app/db';
+import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AuthService } from '../src/auth/auth.service';
 import { ApiError } from '../src/common/api-error';
-import { Client, loggedInAdmin, makeApp, uniqueEmail } from './helpers';
+import { Client, makeApp, uniqueEmail } from './helpers';
 
 describe('without Redis (PostgreSQL rate limits)', () => {
   let app: INestApplication;
@@ -47,8 +48,6 @@ describe('without Redis (PostgreSQL rate limits)', () => {
   });
 
   it('blocks TOTP replay with the PostgreSQL store', async () => {
-    const admin = await loggedInAdmin(app, env, prisma, ['SUPPORT']);
-    expect(admin.client).toBeDefined();
     const key = `totp-used:test:${Date.now()}`;
     const { KvStore } = await import('../src/common/kv-store');
     const kv = app.get(KvStore);
@@ -87,6 +86,8 @@ describe('staging profile (C-20)', () => {
   it('accepts registrations only from the fictional domains', async () => {
     const auth = app.get(AuthService);
     const meta = { requestId: 'test', ip: '203.0.113.9', userAgent: null };
+    // PostgreSQL buckets persist between runs (no Redis to flush): start this IP's window empty.
+    await prisma.rateLimitBucket.deleteMany({ where: { key: 'rl:register_ip:203.0.113.9' } });
     const real = auth.register(
       {
         email: 'buyer@real-company.ae',
@@ -104,5 +105,36 @@ describe('staging profile (C-20)', () => {
       meta,
     );
     expect(await prisma.user.count({ where: { email } })).toBe(1);
+  });
+  it('requires the staging password on every API route, including webhooks and files', async () => {
+    const server = app.getHttpServer();
+    const basic = (v: string) => `Basic ${Buffer.from(v).toString('base64')}`;
+    for (const path of [
+      '/api/v1/health',
+      '/api/v1/public/config',
+      '/api/v1/auth/login',
+      '/api/v1/payments/webhooks/sandbox',
+      '/api/v1/files/00000000-0000-0000-0000-000000000000',
+      '/api/v1/admin/operations/overview',
+    ]) {
+      const none = await request(server).get(path);
+      expect(none.status, path).toBe(401);
+      expect(none.headers['www-authenticate']).toContain('Basic');
+      expect(none.body.error.message_key).toBe('common.staging_password');
+      const wrong = await request(server)
+        .get(path)
+        .set('authorization', basic('staging:wrong-password-123456'));
+      expect(wrong.status, path).toBe(401);
+    }
+    const ok = await request(server)
+      .get('/api/v1/health')
+      .set('authorization', basic('staging:Fictional-Staging-Pass-91'));
+    expect(ok.status).toBe(200);
+    // The same credentials pass the guard; the route's own checks still apply.
+    const admin = await request(server)
+      .get('/api/v1/admin/operations/overview')
+      .set('authorization', basic('staging:Fictional-Staging-Pass-91'));
+    expect(admin.status).toBe(401);
+    expect(admin.body.error.message_key).not.toBe('common.staging_password');
   });
 });

@@ -46,6 +46,22 @@ const SUMMARY: Record<
     en: (p) => `${p.rfq_number} was awarded to another supplier`,
     ar: (p) => `تمت ترسية ${p.rfq_number} على مورد آخر`,
   },
+  'quote.sample_dispatched': {
+    en: (p) => `The free sample for ${p.rfq_number} has been dispatched`,
+    ar: (p) => `تم شحن العينة المجانية لطلب ${p.rfq_number}`,
+  },
+  'quote.sample_ready': {
+    en: (p) => `The free sample for ${p.rfq_number} is ready for collection`,
+    ar: (p) => `العينة المجانية لطلب ${p.rfq_number} جاهزة للاستلام`,
+  },
+  'quote.sample_received': {
+    en: (p) => `The buyer confirmed receipt of the free sample for ${p.rfq_number}`,
+    ar: (p) => `أكد المشتري استلام العينة المجانية لطلب ${p.rfq_number}`,
+  },
+  'quote.sample_cancelled': {
+    en: (p) => `The supplier cancelled the free sample for ${p.rfq_number}`,
+    ar: (p) => `ألغى المورد العينة المجانية لطلب ${p.rfq_number}`,
+  },
   'quote.submitted': {
     en: (p) => `New quotation on ${p.rfq_number} from ${p.company}`,
     ar: (p) => `عرض سعر جديد على ${p.rfq_number} من ${p.company}`,

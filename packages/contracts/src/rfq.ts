@@ -249,6 +249,44 @@ export const rfqSummary = z.object({
   created_at: isoDateTime,
 });
 
+/** Free sample award (total 0): fulfilment without an order (founder review 2026-11-29). */
+export const SAMPLE_FULFILMENT_STATES = [
+  'AWAITING_DISPATCH',
+  'DISPATCHED',
+  'READY_FOR_COLLECTION',
+  'RECEIVED',
+  'CANCELLED',
+] as const;
+export const sampleFulfilmentView = z.object({
+  state: z.enum(SAMPLE_FULFILMENT_STATES),
+  method: z.enum(['DELIVERY', 'COLLECTION']).nullable(),
+  carrier: z.string().nullable(),
+  tracking_code: z.string().nullable(),
+  collection_instructions: z.string().nullable(),
+  cancel_reason: z.string().nullable(),
+  dispatched_at: isoDateTime.nullable(),
+  received_at: isoDateTime.nullable(),
+  cancelled_at: isoDateTime.nullable(),
+  can_dispatch: z.boolean(),
+  can_confirm_received: z.boolean(),
+  can_cancel: z.boolean(),
+});
+export type SampleFulfilmentView = z.infer<typeof sampleFulfilmentView>;
+export const sampleDispatchRequest = z
+  .object({
+    method: z.enum(['DELIVERY', 'COLLECTION']),
+    carrier: z.string().trim().min(2).max(100).optional(),
+    tracking_code: z.string().trim().min(1).max(100).optional(),
+    collection_instructions: z.string().trim().min(5).max(1000).optional(),
+  })
+  .superRefine((v, c) => {
+    if (v.method === 'DELIVERY' && !v.carrier)
+      c.addIssue({ code: 'custom', path: ['carrier'], message: 'required' });
+    if (v.method === 'COLLECTION' && !v.collection_instructions)
+      c.addIssue({ code: 'custom', path: ['collection_instructions'], message: 'required' });
+  });
+export const sampleCancelRequest = z.object({ reason: z.string().trim().min(5).max(500) });
+
 export const rfqDetail = rfqSummary.extend({
   version: z.number().int(),
   specs: z.string(),
@@ -275,6 +313,8 @@ export const rfqDetail = rfqSummary.extend({
   quote_blocked_reason: z.string().nullable(),
   /** Seller view only: the caller's workspace was invited. */
   invited: z.boolean().optional(),
+  /** Free sample award only (total 0): its fulfilment status. Buyer and winning seller. */
+  sample_fulfilment: sampleFulfilmentView.nullable().optional(),
   /** Buyer view only (Phase 4): the order created by the award and its checkout. */
   award_order: z
     .object({
@@ -384,6 +424,10 @@ export const NOTIFICATION_TYPES = [
   'rfq.cancelled',
   'rfq.expired',
   'rfq.awarded_other',
+  'quote.sample_dispatched',
+  'quote.sample_ready',
+  'quote.sample_received',
+  'quote.sample_cancelled',
   'quote.submitted',
   'quote.revised',
   'quote.withdrawn',

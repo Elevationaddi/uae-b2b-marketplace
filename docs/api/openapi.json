@@ -83059,6 +83059,103 @@
                         "invited": {
                           "type": "boolean"
                         },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
+                        },
                         "award_order": {
                           "type": [
                             "object",
@@ -84685,6 +84782,103 @@
                         "invited": {
                           "type": "boolean"
                         },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
+                        },
                         "award_order": {
                           "type": [
                             "object",
@@ -86038,6 +86232,103 @@
                         "invited": {
                           "type": "boolean"
                         },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
+                        },
                         "award_order": {
                           "type": [
                             "object",
@@ -87310,6 +87601,103 @@
                         },
                         "invited": {
                           "type": "boolean"
+                        },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
                         },
                         "award_order": {
                           "type": [
@@ -88588,6 +88976,103 @@
                         "invited": {
                           "type": "boolean"
                         },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
+                        },
                         "award_order": {
                           "type": [
                             "object",
@@ -89860,6 +90345,103 @@
                         },
                         "invited": {
                           "type": "boolean"
+                        },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
                         },
                         "award_order": {
                           "type": [
@@ -91227,6 +91809,103 @@
                         },
                         "invited": {
                           "type": "boolean"
+                        },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
                         },
                         "award_order": {
                           "type": [
@@ -92832,6 +93511,103 @@
                         "invited": {
                           "type": "boolean"
                         },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
+                        },
                         "award_order": {
                           "type": [
                             "object",
@@ -94109,6 +94885,103 @@
                         "invited": {
                           "type": "boolean"
                         },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
+                        },
                         "award_order": {
                           "type": [
                             "object",
@@ -94581,6 +95454,1326 @@
                         "payment_due_at",
                         "order_id",
                         "checkout_id"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "next_cursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "next_cursor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (or admin MFA not completed: message_key admin.mfa_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing capability, or CSRF check failed (common.csrf_origin / common.csrf_token)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller (cross-tenant access is always 404)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: stale version/state, duplicate, or business rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; field_errors maps field -> code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/buyer/workspaces/{ws}/rfqs/{id}/sample/received": {
+      "post": {
+        "summary": "Free sample award: confirm the sample arrived (409 sample.not_sent)",
+        "description": "Requires: buyer.orders.act (role only).",
+        "tags": [
+          "Buyer RFQs"
+        ],
+        "security": [
+          {
+            "companySession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "ws",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "AWAITING_DISPATCH",
+                            "DISPATCHED",
+                            "READY_FOR_COLLECTION",
+                            "RECEIVED",
+                            "CANCELLED"
+                          ]
+                        },
+                        "method": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "DELIVERY",
+                            "COLLECTION",
+                            null
+                          ]
+                        },
+                        "carrier": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "tracking_code": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "collection_instructions": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "cancel_reason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "dispatched_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "received_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "cancelled_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "can_dispatch": {
+                          "type": "boolean"
+                        },
+                        "can_confirm_received": {
+                          "type": "boolean"
+                        },
+                        "can_cancel": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "method",
+                        "carrier",
+                        "tracking_code",
+                        "collection_instructions",
+                        "cancel_reason",
+                        "dispatched_at",
+                        "received_at",
+                        "cancelled_at",
+                        "can_dispatch",
+                        "can_confirm_received",
+                        "can_cancel"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "next_cursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "next_cursor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (or admin MFA not completed: message_key admin.mfa_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing capability, or CSRF check failed (common.csrf_origin / common.csrf_token)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller (cross-tenant access is always 404)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: stale version/state, duplicate, or business rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; field_errors maps field -> code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/seller/workspaces/{ws}/rfqs/{id}/sample/dispatch": {
+      "post": {
+        "summary": "Free sample award: dispatch it (carrier) or make it ready for collection (instructions)",
+        "description": "Requires: seller.inventory.ship (role only; winning supplier).",
+        "tags": [
+          "Seller RFQs and quotes"
+        ],
+        "security": [
+          {
+            "companySession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "ws",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "DELIVERY",
+                      "COLLECTION"
+                    ]
+                  },
+                  "carrier": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "tracking_code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "collection_instructions": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "method"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "AWAITING_DISPATCH",
+                            "DISPATCHED",
+                            "READY_FOR_COLLECTION",
+                            "RECEIVED",
+                            "CANCELLED"
+                          ]
+                        },
+                        "method": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "DELIVERY",
+                            "COLLECTION",
+                            null
+                          ]
+                        },
+                        "carrier": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "tracking_code": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "collection_instructions": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "cancel_reason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "dispatched_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "received_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "cancelled_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "can_dispatch": {
+                          "type": "boolean"
+                        },
+                        "can_confirm_received": {
+                          "type": "boolean"
+                        },
+                        "can_cancel": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "method",
+                        "carrier",
+                        "tracking_code",
+                        "collection_instructions",
+                        "cancel_reason",
+                        "dispatched_at",
+                        "received_at",
+                        "cancelled_at",
+                        "can_dispatch",
+                        "can_confirm_received",
+                        "can_cancel"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "next_cursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "next_cursor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (or admin MFA not completed: message_key admin.mfa_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing capability, or CSRF check failed (common.csrf_origin / common.csrf_token)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller (cross-tenant access is always 404)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict: stale version/state, duplicate, or business rule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed; field_errors maps field -> code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/seller/workspaces/{ws}/rfqs/{id}/sample/cancel": {
+      "post": {
+        "summary": "Free sample award: cancel before dispatch with a reason",
+        "description": "Requires: seller.inventory.ship (role only; winning supplier).",
+        "tags": [
+          "Seller RFQs and quotes"
+        ],
+        "security": [
+          {
+            "companySession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "ws",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "AWAITING_DISPATCH",
+                            "DISPATCHED",
+                            "READY_FOR_COLLECTION",
+                            "RECEIVED",
+                            "CANCELLED"
+                          ]
+                        },
+                        "method": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "DELIVERY",
+                            "COLLECTION",
+                            null
+                          ]
+                        },
+                        "carrier": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "tracking_code": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "collection_instructions": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "cancel_reason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "dispatched_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "received_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "cancelled_at": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "can_dispatch": {
+                          "type": "boolean"
+                        },
+                        "can_confirm_received": {
+                          "type": "boolean"
+                        },
+                        "can_cancel": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "method",
+                        "carrier",
+                        "tracking_code",
+                        "collection_instructions",
+                        "cancel_reason",
+                        "dispatched_at",
+                        "received_at",
+                        "cancelled_at",
+                        "can_dispatch",
+                        "can_confirm_received",
+                        "can_cancel"
                       ]
                     },
                     "meta": {
@@ -96270,6 +98463,103 @@
                         "invited": {
                           "type": "boolean"
                         },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
+                        },
                         "award_order": {
                           "type": [
                             "object",
@@ -97940,6 +100230,103 @@
                         },
                         "invited": {
                           "type": "boolean"
+                        },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
                         },
                         "award_order": {
                           "type": [
@@ -99746,6 +102133,103 @@
                         "invited": {
                           "type": "boolean"
                         },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
+                        },
                         "award_order": {
                           "type": [
                             "object",
@@ -101018,6 +103502,103 @@
                         },
                         "invited": {
                           "type": "boolean"
+                        },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
                         },
                         "award_order": {
                           "type": [
@@ -102379,6 +104960,103 @@
                         "invited": {
                           "type": "boolean"
                         },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
+                        },
                         "award_order": {
                           "type": [
                             "object",
@@ -103652,6 +106330,103 @@
                         "invited": {
                           "type": "boolean"
                         },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
+                        },
                         "award_order": {
                           "type": [
                             "object",
@@ -104924,6 +107699,103 @@
                         },
                         "invited": {
                           "type": "boolean"
+                        },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
                         },
                         "award_order": {
                           "type": [
@@ -106291,6 +109163,103 @@
                         },
                         "invited": {
                           "type": "boolean"
+                        },
+                        "sample_fulfilment": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "AWAITING_DISPATCH",
+                                "DISPATCHED",
+                                "READY_FOR_COLLECTION",
+                                "RECEIVED",
+                                "CANCELLED"
+                              ]
+                            },
+                            "method": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "DELIVERY",
+                                "COLLECTION",
+                                null
+                              ]
+                            },
+                            "carrier": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "tracking_code": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "collection_instructions": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "cancel_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "dispatched_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "received_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "cancelled_at": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "can_dispatch": {
+                              "type": "boolean"
+                            },
+                            "can_confirm_received": {
+                              "type": "boolean"
+                            },
+                            "can_cancel": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "method",
+                            "carrier",
+                            "tracking_code",
+                            "collection_instructions",
+                            "cancel_reason",
+                            "dispatched_at",
+                            "received_at",
+                            "cancelled_at",
+                            "can_dispatch",
+                            "can_confirm_received",
+                            "can_cancel"
+                          ]
                         },
                         "award_order": {
                           "type": [
@@ -171268,7 +174237,8 @@
                               "orders_in_progress",
                               "open_disputes",
                               "unsettled_funds",
-                              "open_rfqs"
+                              "open_rfqs",
+                              "pending_financial"
                             ]
                           }
                         }
@@ -171734,7 +174704,8 @@
                               "orders_in_progress",
                               "open_disputes",
                               "unsettled_funds",
-                              "open_rfqs"
+                              "open_rfqs",
+                              "pending_financial"
                             ]
                           }
                         }
@@ -172200,7 +175171,8 @@
                               "orders_in_progress",
                               "open_disputes",
                               "unsettled_funds",
-                              "open_rfqs"
+                              "open_rfqs",
+                              "pending_financial"
                             ]
                           }
                         }
@@ -172670,7 +175642,8 @@
                               "orders_in_progress",
                               "open_disputes",
                               "unsettled_funds",
-                              "open_rfqs"
+                              "open_rfqs",
+                              "pending_financial"
                             ]
                           }
                         }
