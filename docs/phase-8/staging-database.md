@@ -37,7 +37,7 @@ Two ways to run it, both without sharing the connection string in chat:
 
 ## 3. First set-up (after written staging authorisation)
 
-1. Create the Render PostgreSQL Free database (setup guide step 5).
+1. Confirm from the founder's Render screenshot that the workspace's one free database slot is not used by another application. If it is, stop: never delete, replace or modify an existing database. Then create the Render PostgreSQL Free database (setup guide step 5).
 2. Copy its **External Database URL** from the Render dashboard directly into:
    - GitHub, environment `staging`, secret `STAGING_DATABASE_URL`, with `?sslmode=require` added;
    - Vercel, projects `marketplace-api` and `marketplace-scheduler`, variable `DATABASE_URL` (Sensitive), with `?sslmode=require&connection_limit=3` added.
