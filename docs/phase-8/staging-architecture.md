@@ -1,6 +1,6 @@
 # Staging architecture on Vercel, GitHub and Render only
 
-**Date:** 2026-11-29 (UTC). **Status:** proposal for founder review. **Nothing has been deployed, provisioned, subscribed or connected.**
+**Date:** 2026-11-29 (UTC), corrected 11:30 Dubai time after the founder's review. **Status:** Option A **approved by the founder as the staging architecture (2026-11-29 07:03 UTC); this is not deployment authorisation.** **Nothing has been deployed, provisioned, subscribed or connected.**
 
 **Governing decision:** the founder's message of 2026-11-29 05:39 UTC. It replaces the free-tier approvals of 2026-11-28 16:33 UTC.
 - The only platforms are **Claude, ChatGPT, Vercel, GitHub and Render**. No account on any other platform is needed, even a free one.
@@ -11,7 +11,8 @@ This document replaces [vercel-architecture.md](vercel-architecture.md) (kept fo
 
 **How facts were checked (2026-11-29):**
 - Render: `render.com/docs/free`, `render.com/pricing`, `render.com/docs/regions`, `render.com/docs/postgresql-creating-connecting` and `render.com/docs/build-pipeline`.
-- Vercel: Vercel's documentation search for spend management, budgets (`vercel billing budgets`), project pause, cron jobs, function regions and private Blob.
+- Vercel (re-read 2026-11-29 after the founder's correction): `vercel.com/docs/cron-jobs/usage-and-pricing`, `vercel.com/docs/plans/hobby`, `vercel.com/docs/git`, `vercel.com/docs/vercel-blob`, `vercel.com/docs/vercel-blob/usage-and-pricing`, `vercel.com/docs/regions`, `vercel.com/docs/spend-management`, `vercel.com/docs/plans/pro-plan` and `vercel.com/docs/plans/pro-plan/trials`.
+- **Correction:** the first version of this document said Hobby cron jobs can run every 15 minutes. That came from the documentation of Vercel's newer *Schedules* product (`vercel schedules`), not Cron Jobs. For **Cron Jobs** (what this project uses), Hobby is limited to **once per day**, with timing anywhere within the hour, and a more frequent expression **fails the deployment**. Pro and Enterprise allow once per minute. See section 4a.
 - Anything marked **confirm** was not stated on those pages, or depends on the founder's own plan. It must be read in the founder's dashboard before the step that relies on it. Free tiers change.
 
 ## 1. Architecture (recommended: Option A)
@@ -26,7 +27,7 @@ flowchart LR
     CRON[Scheduler project<br/>Vercel Cron to /api/cron<br/>CRON_SECRET bearer token]
     BLOB[(Vercel Blob<br/>private store<br/>read only through the API)]
   end
-  subgraph RENDER[Render: Hobby workspace, no payment method]
+  subgraph RENDER[Render: founder's existing workspace]
     PG[(Render PostgreSQL Free<br/>Frankfurt, 1 GB, TLS only<br/>fictional data, expires after 30 days)]
   end
   subgraph GITHUB[GitHub]
@@ -70,11 +71,11 @@ Nothing below exists yet. Each is created by the founder only after the written 
 | Vercel | Project `marketplace-admin` (root `apps/web`, same build) | Same | Separate admin host (decision 3); no admin registration |
 | Vercel | Project `marketplace-api` (root `apps/api`) | Same, fra1 | NestJS API as one function |
 | Vercel | Project `marketplace-scheduler` (root `apps/worker`) | Same, fra1 | Vercel Cron calls `/api/cron`; no other route |
-| Vercel | One Blob store, **private** | Within plan (**confirm** Blob is included) | Documents and product images; connected to `marketplace-api` only |
-| Vercel | Spend management budget, with pause | See section 6 | Cost control |
-| Render | Hobby workspace, **no payment method** | USD 0 per month plus compute (none used) | Holds the database |
+| Vercel | One Blob store, **private**, region **fra1 (Frankfurt), chosen at creation and permanent** | Within plan | Documents and product images; connected to `marketplace-api` only |
+| Vercel | One project budget with pause per marketplace project | See section 6; no team-wide change | Cost control without affecting `elevation-platform` |
+| Render | The founder's **existing** workspace (no new workspace) | Unchanged | Holds the database. Render allows **one free database per workspace**: if one already exists for another application, it is **not** touched, and the marketplace database is not created until the founder decides |
 | Render | One PostgreSQL **Free** instance, region **Frankfurt** | Free (1 GB storage, 256 MB RAM, 100 connections) | Staging database, fictional data only |
-| Render | Build pipeline spend limit | USD 0 | Belt and braces; Option A runs no builds on Render |
+| Render | Build pipeline spend limit | USD 0 if not already set and if it does not affect other services (workspace-wide; founder decides) | Option A runs no builds on Render |
 | GitHub | Existing repository and Actions | Spending limit USD 0 | CI only. No cloud secret is stored in GitHub |
 
 Not created: no Render web service, background worker, cron job or disk; no Vercel domain, Edge Config, KV, Postgres or Marketplace integration.
@@ -98,9 +99,25 @@ Not created: no Render web service, background worker, cron job or disk; no Verc
 **Render Hobby workspace without a payment method:** if the workspace exceeds its included **5 GB** bandwidth, Render **suspends all free services until the next month** (no charge). If it exceeds **500 build minutes**, builds are disabled.
 
 **Vercel** (depends on the founder's plan, **confirm** in Settings, Billing):
-- **Hobby** is for non-commercial use, and cron jobs there run **at most once every 15 minutes**. `apps/worker/vercel.json` runs the scheduler every minute, which needs Pro. On Hobby, change the schedule to `*/15 * * * *` before deploying (one-line change, needs founder approval). Effect: stock reservations, quote expiries and notifications run up to 15 minutes late. Financial correctness is unchanged because every task is idempotent and leased.
-- **Pro:** included usage, then on-demand charges unless a budget pauses the projects (section 6).
-- **Private Blob:** **confirm** it is included in the plan and the included storage and transfer.
+- **Hobby:** cron jobs **once per day** only (section 4a). Spend Management is not available ("N/A"); instead, when a Hobby limit is exceeded the feature stops until 30 days have passed, and Blob says "You will not pay for any additional usage". Hobby cannot deploy from a private repository owned by a GitHub **organisation**; this repository is private and owned by a **personal** GitHub account, so that rule does not block it, but Vercel also requires the commit author to be the owner of the Hobby team, otherwise "the deployment will be prevented". Vercel positions Hobby for personal, non-commercial projects; the exact Terms of Service wording could not be fetched in this session and must be read before any Hobby deployment.
+- **Pro:** USD 20 per month platform fee, which includes USD 20 of monthly usage credit (expires each month). Usage above the credit is billed on demand unless a budget pauses the project (section 6). Spend Management is available on Pro and Enterprise only.
+- **Blob:** available on all plans. Hobby includes 1 GB storage, 10,000 simple and 2,000 advanced operations and 10 GB transfer per month; Pro is usage-based against the credit. The store's **region is chosen when it is created and cannot be changed afterwards**; Frankfurt (`fra1`) is in Vercel's region list. **The store must be created in fra1**: the CLI default is `iad1` (Washington, D.C., USA). Vercel's region list has no Dubai region.
+
+### 4a. Scheduler on each Vercel plan
+
+The scheduler is not optional housekeeping. These tasks run only through it: `outbox.dispatch` (every email, including verification emails into the mail catcher, and in-app notifications), `payments.process` and `sandbox.webhooks` (sandbox payment confirmation), `checkout.expiry` (releasing 15-minute stock holds), `quote.expired`, `rfq.expiry`, `licence.expiry`, `settlement.sweep` and `settlement.submit`, `payouts.weekly_proposal`, `support.auto_close`, `export.cleanup`.
+
+| Plan | What runs | Effect on staging |
+|---|---|---|
+| **Pro or Enterprise** | `apps/worker/vercel.json` as it is: every minute | Fully functional. Each run is one short function call (about 43,200 per month), inside the included credit for light testing (**confirm** in the founder's usage page). |
+| **Hobby** | At most once a day; the current file would **fail to deploy** | Not a functional staging: a new user would wait up to a day for the verification email, sandbox payments would stay pending until the daily run, and stock holds would not be released. |
+
+If the plan is Hobby, the choices are below. **None is taken without the founder's approval**, and none involves a new platform:
+1. **Upgrade the Vercel team to Pro** (USD 20 per month). A cost; needs approval. Not recommended or done by us.
+2. **GitHub Actions schedule** calling `/api/cron` with `CRON_SECRET`. GitHub's shortest interval is 5 minutes and runs can be delayed. Each run is billed as at least one Actions minute on a private repository: hourly is about 720 minutes a month, every 15 minutes about 2,880, which competes with CI for the free allowance (a USD 0 budget stops both when it runs out). Small configuration change.
+3. **Run due tasks after API requests** (in the API function, after the response). A code change, so new development; only on the founder's request.
+
+**Recommendation:** confirm the plan first (setup guide step 1). On Pro nothing changes.
 
 **GitHub Actions:** private repositories get a monthly allowance of free minutes (**confirm** the figure on the account's billing page). With a USD 0 spending limit, CI stops when the minutes run out; nothing is charged.
 
@@ -115,7 +132,11 @@ Not created: no Render web service, background worker, cron job or disk; no Verc
 | Email, payments, scanning, analytics, rate limits | AED 0 | None: all run inside the app (mail catcher, sandbox adapters, PostgreSQL) | No external account exists |
 | Domain | AED 0 | None: `*.vercel.app` addresses | No purchase authorised |
 
-**Can AED 0 be guaranteed?** On Render and GitHub, yes in practice: with no payment method on Render and a USD 0 limit on GitHub, both stop the service instead of billing. **On a paid Vercel plan it cannot be strictly guaranteed.** Vercel budgets are checked after usage is measured, so a small amount can accrue between crossing the budget and the pause taking effect. Setting the budget to the smallest allowed amount keeps that exposure small but not zero. This is the one limitation the founder asked to have explained before proceeding.
+**Can AED 0 be guaranteed?**
+- **Render:** a hard limit only if the workspace has **no payment method**. If your existing workspace already has a card for another application (we will not ask you to remove it), Render can bill overage: bandwidth above 5 GB at USD 0.15 per GB and build minutes above 500 (capped by the build spend limit). Option A runs no Render builds, and database traffic for light testing should stay far below 5 GB, but bandwidth has no spend cap. This depends on your Render screenshot.
+- **GitHub:** a hard limit with a USD 0 Actions budget set to stop usage.
+- **Vercel Hobby:** no charges are possible (features stop instead), but the scheduler does not work there (section 4a).
+- **Vercel Pro:** **not strictly guaranteed.** The USD 20 monthly credit is shared by every project in the team, including your existing project `elevation-platform`, which uses it first. Usage above the credit is billed. A project budget with pause stops the marketplace projects only after the budget is reached and measured, so the exposure is the budget amount you choose plus any usage measured late. Vercel's documentation does not state a minimum budget amount; it must be read on your Spend Management screen. We will give you the exact figure for approval once we see your plan and remaining credit.
 
 ## 6. Spending controls: hard limit, pause or alert
 
@@ -130,7 +151,7 @@ Not created: no Render web service, background worker, cron job or disk; no Verc
 | Render **build pipeline spend limit** USD 0 | Workspace Settings, Build Pipeline | **Hard limit (builds only)** | Builds stop at the included minutes. |
 | GitHub Actions spending limit USD 0 | Settings, Billing and plans | **Hard limit** | Workflows stop at the free allowance. |
 
-**Recommended Vercel set-up:** one project budget with pause on each of the four projects (the smallest amount the screen allows), plus a team budget with pause as a backstop. Read the exact amounts available in the founder's dashboard; this session could not see the founder's Vercel team.
+**Recommended Vercel set-up (no team-wide change):** a **project budget with pause** on each of the four marketplace projects, at the smallest amount the screen allows. A project budget pauses only that project, so your existing application `elevation-platform` is never affected. We do **not** recommend changing the team budget, team spend settings or payment methods, because that could disrupt your other project (founder instruction of 2026-11-29). Spend Management exists on Pro and Enterprise only.
 
 ## 7. Access control on every staging surface
 
@@ -179,7 +200,7 @@ Sandbox only: `PAYMENT_MODE=mock`, labelled in the UI. No Stripe or Mamo account
 |---|---|---|---|---|---|
 | `marketplace-web` and `marketplace-admin` | `apps/web` | Next.js defaults (pnpm workspace) | Next.js; `/api/v1/*` rewritten to `API_INTERNAL_ORIGIN` | fra1 | none |
 | `marketplace-api` | `apps/api` | `apps/api/vercel.json`: `pnpm install --frozen-lockfile`, build contracts, config, db, then the API | All paths rewritten to the function `apps/api/api/index.js` | fra1 | none |
-| `marketplace-scheduler` | `apps/worker` | Worker build | `apps/worker/api/cron.ts`, 60 s maximum duration | fra1 | `apps/worker/vercel.json`: every minute (Pro). Hobby: `*/15 * * * *` |
+| `marketplace-scheduler` | `apps/worker` | Worker build | `apps/worker/api/cron.ts`, 60 s maximum duration | fra1 | `apps/worker/vercel.json`: every minute (Pro or Enterprise only; Hobby fails to deploy it, see section 4a) |
 
 Migrations are never run by a deployment. The operator runs `node scripts/staging-db.mjs migrate` from a terminal (see [staging-database.md](staging-database.md)).
 
@@ -189,6 +210,7 @@ Approved wording for staging: "Staging runs on Vercel and Render infrastructure 
 
 ## 14. Questions for the founder
 
-1. Which Vercel plan does the team use (Hobby, Pro or Enterprise), and is private Blob included? (Setup guide step 1.)
-2. Is the residual Vercel risk in section 5 acceptable, given budgets pause after detection?
-3. Approve Option A with Frankfurt as the staging region?
+1. Which Vercel plan does the team use? (Setup guide step 1, from your screenshots.) On Hobby, which scheduler choice in section 4a, if any?
+2. After the plan is confirmed: the exact budget amounts and the remaining exposure (section 5) for your approval.
+
+Answered on 2026-11-29: Option A and Frankfurt approved as the architecture (not deployment).

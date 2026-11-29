@@ -35,7 +35,10 @@
 - [ ] Founder: Vercel, GitHub and Render spending controls set (steps 2 to 4)
 - [ ] Founder: written staging authorisation (step 8)
 - [ ] Staging deployed; restore drill and tenant-isolation checks repeated on Render (step 9)
-- [ ] If the Vercel plan is Hobby: scheduler changed to every 15 minutes before deploying
+- [x] Option A and Frankfurt approved as the staging architecture (2026-11-29; not deployment authorisation)
+- [ ] Scheduler confirmed for the plan: every minute needs Pro or Enterprise; Hobby allows once a day only (founder chooses an option if Hobby)
+- [ ] Render: free database slot confirmed free in the existing workspace; existing databases untouched
+- [ ] Blob store created as private in fra1 and its location recorded
 
 ## Launch blockers (must be cleared before any real customer data or money)
 - [ ] **Restore drill proving RPO 15 minutes** on the production database (approved RPO; until proven it blocks launch)

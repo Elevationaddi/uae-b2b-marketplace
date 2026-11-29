@@ -235,6 +235,18 @@ Full text in the build thread. Summary:
 |---|---|---|---|
 | P8-26 | **Founder review items (2026-11-29).** (a) In staging, the HTTP Basic staging password guards **every API route**, including health, webhooks and files; the web server sends it on its own API calls; the scheduler keeps its `CRON_SECRET`. (b) A new account-closure blocker `pending_financial`: refunds requested, approved or submitted, and payouts proposed, requested, approved or pending. (c) A free sample award (total 0) creates a **sample fulfilment** record: the supplier (role `seller.inventory.ship`) dispatches it with a carrier and optional tracking, or makes it ready for collection with instructions, or cancels it before dispatch with a reason (5 to 500 characters); the buyer (role `buyer.orders.act`) confirms receipt. Each step locks the row, is recorded on the RFQ timeline and in the audit log, and notifies the other side. Like orders, these steps check the role only, not current trading eligibility. (d) The seed in staging creates no development admins, needs `STAGING_SEED_PASSWORD` and an existing platform admin, and refuses production. (e) CI runs without Redis. | Founder message of 2026-11-29 | `staging-guard.ts`, `data-rights.service.ts`, `sample-fulfilment.service.ts`, `cli/seed.ts`, `.github/workflows/ci.yml` |
 
+### Founder decisions of 29 November 2026, 07:03 UTC (architecture approval, existing accounts)
+| Topic | Decision |
+|---|---|
+| Architecture | **Option A approved** as the staging architecture: Vercel for frontend, admin portal, API and scheduled tasks; private Vercel Blob; Render PostgreSQL for temporary staging; GitHub for code and tests; Frankfurt for compute and database. **Not deployment authorisation.** Blob storage location to be confirmed separately. |
+| Accounts | Use the founder's existing Vercel, GitHub and Render accounts. No new accounts, workspaces, subscriptions or other platforms. |
+| Spending | AED 0 beyond existing subscriptions. No accepted exposure yet. Before deployment: confirm plan, remaining included usage, minimum budget, charge exposure; project-specific controls; GitHub and Render billing confirmed. Do not change team-wide spending settings or remove payment methods where that could disrupt other projects. |
+| Scheduler | Corrected: Hobby Cron Jobs are once a day; Pro and Enterprise once a minute. No plan upgrade without approval. |
+| Render | Check for an existing free database first; never delete, replace, modify or interfere with existing databases. Export before expiry. Fictional data only. |
+| Phase 8 | Accepted as complete within the authorised code-development scope. Conflict register kept at 15 / 5 / 1 / 3. No unnecessary new phases. |
+| UX/UI | PR #11 to reflect everything through PR #28; name and logo pending; visual design approved before final frontend styling. |
+| Staging | No deployment until plan, usage, spending controls, Render capacity, GitHub restrictions and scheduler are confirmed and the founder gives explicit authorisation. |
+
 ### Still open
 - D01 (mobile launch scope).
 - D02 category-specific documentation rules.
@@ -243,5 +255,4 @@ Full text in the build thread. Summary:
 - D14 final restricted-product policy.
 - Every confirmation listed in the "Conditions" column above.
 - **Founder's written staging authorisation** (`docs/phase-8/founder-setup-guide.md`, step 8) and, later, production.
-- Approval of Option A and Frankfurt as the staging region.
 - Professional review of the P8-25 proportional VAT method before production.
