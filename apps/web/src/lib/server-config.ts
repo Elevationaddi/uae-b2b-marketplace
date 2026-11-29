@@ -1,4 +1,5 @@
 import { publicConfigResponse, successSchema } from '@app/contracts';
+import { stagingApiHeaders } from './staging-auth';
 
 export type ServerConfig = {
   appName: string;
@@ -22,6 +23,7 @@ export async function loadServerConfig(): Promise<ServerConfig> {
   try {
     const res = await fetch(`${base}/api/v1/public/config`, {
       cache: 'no-store',
+      headers: stagingApiHeaders(process.env),
       signal: AbortSignal.timeout(2_000),
     });
     const parsed = successSchema(publicConfigResponse).safeParse(await res.json());

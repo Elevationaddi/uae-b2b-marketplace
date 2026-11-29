@@ -243,12 +243,19 @@ describe('CSRF protection', () => {
 describe('rate limiting', () => {
   it('locks out repeated login attempts for an account with 429', async () => {
     const strict = await makeApp({ RATE_LIMIT_SCALE: '1' });
-    // Counters are shared in Redis with the relaxed test app; start this policy from zero.
-    const Redis = (await import('ioredis')).default;
-    const redis = new Redis(strict.env.REDIS_URL!);
-    const keys = await redis.keys('rl:login_*');
-    if (keys.length) await redis.del(...keys);
-    await redis.quit();
+    // Counters are shared (Redis, or PostgreSQL when REDIS_URL is unset) with the relaxed test
+    // apps; start this policy from zero.
+    if (strict.env.REDIS_URL) {
+      const Redis = (await import('ioredis')).default;
+      const redis = new Redis(strict.env.REDIS_URL);
+      const keys = await redis.keys('rl:login_*');
+      if (keys.length) await redis.del(...keys);
+      await redis.quit();
+    } else {
+      await strict.prisma.rateLimitBucket.deleteMany({
+        where: { key: { startsWith: 'rl:login_' } },
+      });
+    }
     try {
       const email = uniqueEmail('brute');
       const c = await new Client(strict.app, strict.env.WEB_ORIGIN).init();

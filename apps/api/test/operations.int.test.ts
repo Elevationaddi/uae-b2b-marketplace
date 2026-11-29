@@ -70,6 +70,7 @@ beforeAll(async () => {
     ['finance', ['FINANCE']],
     ['finance2', ['FINANCE']],
     ['compliance', ['COMPLIANCE']],
+    ['compliance2', ['COMPLIANCE']],
   ] as const)
     admins[name] = await loggedInAdmin(app, env, prisma, [...roles]);
 }, 180_000);
@@ -553,5 +554,89 @@ describe('Phase 8 support rules (C-16, C-17)', () => {
       where: { action: 'support.auto_closed', resourceId: silent.id },
     });
     expect(audit?.actorType).toBe('system');
+  });
+});
+
+describe('C-18 verification-case export (founder review 2026-11-29)', () => {
+  it('compliance only, all scope, step-up, creator-only download, audited, expires, no sensitive fields', async () => {
+    const s = await seller();
+    const company = await prisma.company.findUniqueOrThrow({ where: { id: s.companyId } });
+    const vcase = await prisma.verificationCase.findFirstOrThrow({
+      where: { companyId: s.companyId },
+      include: { documents: { include: { file: true } } },
+    });
+    expect(vcase.documents.length).toBeGreaterThan(0);
+    const owner = await prisma.membership.findFirstOrThrow({
+      where: { workspace: { companyId: s.companyId } },
+      include: { user: true },
+    });
+    const body = {
+      report_type: 'verification_cases',
+      scope: 'all',
+      from: '2026-01-01',
+      to: '2026-12-31',
+      reason: 'Quarterly verification review (test)',
+      totp_code: '000000',
+    };
+
+    // Permissions: finance and support are refused and audited; compliance cannot use "assigned".
+    for (const a of [admins.finance!, admins.support!]) {
+      const r = await a.client.post('/admin/exports', body).expect(403);
+      expect(r.body.error.message_key).toBe('export.scope_forbidden');
+    }
+    await admins
+      .compliance2!.client.post('/admin/exports', { ...body, scope: 'assigned' })
+      .expect(403);
+    expect(
+      await prisma.auditEvent.count({
+        where: { actorId: admins.finance!.id, action: 'export.denied' },
+      }),
+    ).toBeGreaterThanOrEqual(1);
+    // A wrong step-up code is refused.
+    await admins.compliance2!.client.post('/admin/exports', body).expect(422);
+
+    const c = admins.compliance2!;
+    const e = (
+      await c.client.post('/admin/exports', { ...body, totp_code: stepUp(c, 1) }).expect(201)
+    ).body.data;
+    expect(e.row_count).toBeGreaterThan(0);
+    const csv = await c.client.get(`/admin/exports/${e.id}/download`).expect(200);
+    const [header] = csv.text.replace(/^\uFEFF/, '').split('\r\n');
+    expect(header).toBe(
+      'company,kind,state,documents,assigned,submitted_at_utc,decided_at_utc,decision_reason,created_at_utc',
+    );
+    expect(csv.text).toContain(company.displayName);
+    // Sensitive fields never leave: no file keys or names, no ids, no personal contact data,
+    // no licence or VAT numbers, no proposed profile changes.
+    for (const doc of vcase.documents) {
+      expect(csv.text).not.toContain(doc.file.objectKey);
+      expect(csv.text).not.toContain(doc.file.originalName);
+      expect(csv.text).not.toContain(doc.fileId);
+    }
+    expect(csv.text).not.toContain(vcase.id);
+    expect(csv.text).not.toContain(s.companyId);
+    expect(csv.text).not.toContain(owner.user.email);
+    expect(csv.text).not.toContain(company.licenceNumber);
+    if (company.trn) expect(csv.text).not.toContain(company.trn);
+
+    // Only the creator downloads; other compliance staff get 404.
+    await admins.compliance!.client.get(`/admin/exports/${e.id}/download`).expect(404);
+    const audits = await prisma.auditEvent.findMany({
+      where: { resourceId: e.id },
+      orderBy: { createdAt: 'asc' },
+    });
+    expect(audits.map((a) => a.action)).toEqual(['export.created', 'export.downloaded']);
+    expect(audits[0]!.reason).toBe('Quarterly verification review (test)');
+    expect(audits[0]!.actorId).toBe(c.id);
+
+    // Expiry: the download stops and the bytes are deleted; the record and audit stay.
+    await prisma.exportJob.update({
+      where: { id: e.id },
+      data: { expiresAt: new Date(Date.now() - 1000) },
+    });
+    const expired = await c.client.get(`/admin/exports/${e.id}/download`).expect(409);
+    expect(expired.body.error.message_key).toBe('export.expired');
+    await expireExports(prisma);
+    expect((await prisma.exportJob.findUniqueOrThrow({ where: { id: e.id } })).content).toBeNull();
   });
 });

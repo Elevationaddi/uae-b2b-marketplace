@@ -11,7 +11,7 @@ The application stays in sandbox mode. Phase 8 is not complete until every launc
 
 | Workstream | Scope | Status |
 |---|---|---|
-| **8A** | Infrastructure architecture, infrastructure as code, cost estimates | Azure proposal **rejected** (2026-11-28) and archived. Replaced by the **Vercel-first, zero added cost** proposal: [vercel-architecture.md](vercel-architecture.md) |
+| **8A** | Infrastructure architecture, infrastructure as code, cost estimates | Azure rejected (2026-11-28). Vercel-first proposal superseded on 2026-11-29 by **Vercel, GitHub and Render only**: [staging-architecture.md](staging-architecture.md) |
 | 8B | Staging deployment, monitoring, backups, disaster recovery | Not started (needs provisioning approval) |
 | 8C | Payment provider integration with test credentials | Not started (needs provider eligibility answers) |
 | 8D | Transactional email and production malware scanning | Not started |
@@ -20,12 +20,20 @@ The application stays in sandbox mode. Phase 8 is not complete until every launc
 | 8G | Controlled pilot readiness | Not started |
 | 8H | Production launch (explicit founder approval) | Not started |
 
-## Current deliverables (Vercel-first revision, 2026-11-28)
+## Current deliverables (Vercel, GitHub and Render only, 2026-11-29)
 | Deliverable | File |
 |---|---|
-| Vercel-first architecture, diagram, services in the four cost categories, spend protection, worker, database, storage and residency plans, limits and questions | [vercel-architecture.md](vercel-architecture.md) |
+| **Architecture with approved platforms only, Option A/B comparison, exact resources, free-tier restrictions, cost estimate, spending controls, access control, ClamAV evaluation, deployment configuration** | [staging-architecture.md](staging-architecture.md) |
+| **Founder setup guide (Vercel, GitHub, Render; steps 1 to 9)** | [founder-setup-guide.md](founder-setup-guide.md) |
+| **Staging database expiry and recovery plan** | [staging-database.md](staging-database.md) |
+| Environment variables | [environment-variables.md](environment-variables.md) |
+| Conflict register with reconciled counts | [contradictions.md](contradictions.md) |
+
+## Earlier deliverables (Vercel-first revision, 2026-11-28; partly superseded)
+| Deliverable | File |
+|---|---|
+| Vercel-first architecture (superseded 2026-11-29) | [vercel-architecture.md](vercel-architecture.md) |
 | Domain and DNS requirements; third-party integration requirements (Azure parts superseded) | [domains-and-integrations.md](domains-and-integrations.md) |
-| **Founder setup guide:** Vercel plan check, spend controls, free-service sign-up with no card, staging checklist, data location wording | [founder-setup-guide.md](founder-setup-guide.md) |
 | Protected staging profile (C-20) | [staging.md](staging.md) |
 | Environment variable inventory for Vercel (no secret values) | [environment-variables.md](environment-variables.md) |
 | Payment provider comparison and eligibility checklist | [payment-providers.md](payment-providers.md) |

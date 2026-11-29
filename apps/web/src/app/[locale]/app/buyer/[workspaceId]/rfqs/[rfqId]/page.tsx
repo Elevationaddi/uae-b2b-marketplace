@@ -9,6 +9,7 @@ import { buyerApi, BuyerShell } from '@/components/buyer-shell';
 import { Money } from '@/components/catalog-ui';
 import { Resource } from '@/components/resource';
 import { RfqForm } from '@/components/rfq-form';
+import { SampleFulfilmentCard } from '@/components/sample-fulfilment-ui';
 import {
   Negotiation,
   QuoteComparison,
@@ -158,6 +159,17 @@ function Detail({ ws, base }: { ws: Workspace; base: string }) {
           ) : null}
           {d.state === 'CANCELLED' && d.cancel_reason ? (
             <Alert kind="info">{t('rfq.cancelled_reason', { reason: d.cancel_reason })}</Alert>
+          ) : null}
+          {d.sample_fulfilment ? (
+            <SampleFulfilmentCard
+              f={d.sample_fulfilment}
+              rfqApi={api}
+              side="buyer"
+              onChange={(_, msg) => {
+                setNotice(msg);
+                reload();
+              }}
+            />
           ) : null}
 
           {editing ? (

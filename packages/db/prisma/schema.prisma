@@ -1069,6 +1069,7 @@ model Rfq {
   quotes               Quote[]
   events               RfqEvent[]
   conversations        Conversation[]
+  sampleFulfilment     SampleFulfilment?
 
   @@index([buyerWorkspaceId, state])
   @@index([categoryId, state, deadline])
@@ -1122,6 +1123,7 @@ model Quote {
   versions        QuoteVersion[]      @relation("QuoteVersions")
   events          RfqEvent[]
   counteroffers   QuoteCounteroffer[]
+  sampleFulfilments SampleFulfilment[]
 
   @@unique([rfqId, sellerWorkspaceId])
   @@index([sellerWorkspaceId, state])
@@ -2243,4 +2245,31 @@ model CompanyDataExport {
 
   @@index([companyId, createdAt])
   @@map("company_data_exports")
+}
+
+/// Free sample award (total 0, no order): auditable fulfilment status (founder review 2026-11-29).
+/// state: AWAITING_DISPATCH, DISPATCHED, READY_FOR_COLLECTION, RECEIVED, CANCELLED (checked in SQL).
+model SampleFulfilment {
+  id                     String    @id @default(uuid()) @db.Uuid
+  rfqId                  String    @unique @map("rfq_id") @db.Uuid
+  quoteId                String    @map("quote_id") @db.Uuid
+  sellerWorkspaceId      String    @map("seller_workspace_id") @db.Uuid
+  buyerWorkspaceId       String    @map("buyer_workspace_id") @db.Uuid
+  state                  String    @default("AWAITING_DISPATCH")
+  method                 String?
+  carrier                String?
+  trackingCode           String?   @map("tracking_code")
+  collectionInstructions String?   @map("collection_instructions")
+  cancelReason           String?   @map("cancel_reason")
+  dispatchedAt           DateTime? @map("dispatched_at") @db.Timestamptz(3)
+  receivedAt             DateTime? @map("received_at") @db.Timestamptz(3)
+  cancelledAt            DateTime? @map("cancelled_at") @db.Timestamptz(3)
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  rfq   Rfq   @relation(fields: [rfqId], references: [id], onDelete: Restrict)
+  quote Quote @relation(fields: [quoteId], references: [id], onDelete: Restrict)
+
+  @@index([sellerWorkspaceId, state])
+  @@map("sample_fulfilments")
 }

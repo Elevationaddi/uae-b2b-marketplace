@@ -17,6 +17,7 @@ export const CLOSURE_BLOCKERS = [
   'open_disputes',
   'unsettled_funds',
   'open_rfqs',
+  'pending_financial',
 ] as const;
 export type ClosureBlocker = (typeof CLOSURE_BLOCKERS)[number];
 

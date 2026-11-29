@@ -27,12 +27,6 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U marketplace -d marketplace"
           --health-interval 5s --health-timeout 3s --health-retries 20
-      redis:
-        image: redis:7.4.6-alpine
-        ports: ['6379:6379']
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 5s --health-timeout 3s --health-retries 20
       # Local mail catcher: emails never leave the runner.
       mail:
         image: axllent/mailpit:v1.27
@@ -40,7 +34,9 @@ jobs:
     env:
       NODE_ENV: test
       DATABASE_URL: postgresql://marketplace:marketplace-ci@localhost:5432/marketplace
-      REDIS_URL: redis://localhost:6379
+      # No REDIS_URL: CI runs the Redis-free configuration used by staging (founder review
+      # 2026-11-29). Rate limits and TOTP replay markers use PostgreSQL; the worker uses the
+      # PostgreSQL scheduler.
       SESSION_SECRET: ci-only-session-secret-not-a-secret
       MFA_ENCRYPTION_KEY: ZGV2LW9ubHktbWZhLWtleS0zMi1ieXRlcy1sb25nISE=
       WEB_ORIGIN: http://localhost:3000

@@ -59,6 +59,7 @@ import {
   SellerRfqController,
 } from './rfq/rfq.controller';
 import { RfqService } from './rfq/rfq.service';
+import { SampleFulfilmentService } from './rfq/sample-fulfilment.service';
 import { AddressService } from './commerce/address.service';
 import { CartService } from './commerce/cart.service';
 import { CheckoutService } from './commerce/checkout.service';
@@ -196,6 +197,7 @@ export class AppModule implements NestModule {
         AttachmentService,
         RfqService,
         QuoteService,
+        SampleFulfilmentService,
         ConversationService,
         NotificationService,
         AdminRfqService,

@@ -793,6 +793,108 @@ describe('FD-13 sample requests (P8-21)', () => {
     expect(pa.checkout_id).toEqual(expect.any(String));
   });
 
+  it('a free sample award has an auditable dispatch, collection, receipt and cancellation', async () => {
+    const b = await buyer();
+    const s = await seller();
+    const other = await seller();
+    const award = async () => {
+      const r = await openRfq(b, { kind: 'SAMPLE', quantity: 1 });
+      const q = await submittedQuote(s, r.id, {
+        quantity: 1,
+        sample_terms: 'FREE',
+        unit_price_fils: '0',
+        shipping_fils: '0',
+      });
+      await b.client
+        .post(`/buyer/workspaces/${b.ws}/quotes/${q.id}/accept`, { version_id: q.current.id })
+        .set('Idempotency-Key', key())
+        .expect(200);
+      return r;
+    };
+    const r = await award();
+    const sp = `/seller/workspaces/${s.ws}/rfqs/${r.id}`;
+    const bp = `/buyer/workspaces/${b.ws}/rfqs/${r.id}`;
+    const sv = (await s.client.get(sp).expect(200)).body.data.sample_fulfilment;
+    expect(sv).toMatchObject({ state: 'AWAITING_DISPATCH', can_dispatch: true, can_cancel: true });
+    const bv = (await b.client.get(bp).expect(200)).body.data.sample_fulfilment;
+    expect(bv).toMatchObject({ state: 'AWAITING_DISPATCH', can_confirm_received: false });
+
+    // Nobody else can act: another supplier and another buyer get 404.
+    await other.client
+      .post(`/seller/workspaces/${other.ws}/rfqs/${r.id}/sample/dispatch`, {
+        method: 'DELIVERY',
+        carrier: 'Test Freight LLC',
+      })
+      .expect(404);
+    const outsider = await buyer();
+    await outsider.client
+      .post(`/buyer/workspaces/${outsider.ws}/rfqs/${r.id}/sample/received`)
+      .expect(404);
+    // The buyer cannot confirm before it is sent; delivery needs a carrier.
+    await b.client.post(`${bp}/sample/received`).expect(409);
+    await s.client.post(`${sp}/sample/dispatch`, { method: 'DELIVERY' }).expect(422);
+
+    const d = (
+      await s.client
+        .post(`${sp}/sample/dispatch`, {
+          method: 'DELIVERY',
+          carrier: 'Test Freight LLC',
+          tracking_code: 'TF-77',
+        })
+        .expect(200)
+    ).body.data;
+    expect(d).toMatchObject({
+      state: 'DISPATCHED',
+      carrier: 'Test Freight LLC',
+      can_dispatch: false,
+    });
+    await s.client.post(`${sp}/sample/cancel`, { reason: 'Too late now.' }).expect(409);
+    const got = (await b.client.post(`${bp}/sample/received`).expect(200)).body.data;
+    expect(got.state).toBe('RECEIVED');
+    await b.client.post(`${bp}/sample/received`).expect(409);
+    const events = (await b.client.get(bp).expect(200)).body.data.events.map(
+      (e: { kind: string }) => e.kind,
+    );
+    expect(events).toEqual(expect.arrayContaining(['sample.dispatched', 'sample.received']));
+    const row = await prisma.sampleFulfilment.findUniqueOrThrow({ where: { rfqId: r.id } });
+    expect(
+      (
+        await prisma.auditEvent.findMany({
+          where: { resourceType: 'sample_fulfilment', resourceId: row.id },
+        })
+      )
+        .map((a) => a.action)
+        .sort(),
+    ).toEqual(['sample.dispatched', 'sample.received']);
+    expect(await prisma.checkout.count({ where: { rfqId: r.id } })).toBe(0);
+
+    // Collection: instructions are required and shown to the buyer.
+    const r2 = await award();
+    await s.client
+      .post(`/seller/workspaces/${s.ws}/rfqs/${r2.id}/sample/dispatch`, { method: 'COLLECTION' })
+      .expect(422);
+    await s.client
+      .post(`/seller/workspaces/${s.ws}/rfqs/${r2.id}/sample/dispatch`, {
+        method: 'COLLECTION',
+        collection_instructions: 'Warehouse 4, Al Quoz, 9am to 5pm, ask for reception.',
+      })
+      .expect(200);
+    const b2 = (await b.client.get(`/buyer/workspaces/${b.ws}/rfqs/${r2.id}`).expect(200)).body.data
+      .sample_fulfilment;
+    expect(b2).toMatchObject({
+      state: 'READY_FOR_COLLECTION',
+      collection_instructions: 'Warehouse 4, Al Quoz, 9am to 5pm, ask for reception.',
+      can_confirm_received: true,
+    });
+
+    // Cancellation before dispatch needs a reason.
+    const r3 = await award();
+    const cp = `/seller/workspaces/${s.ws}/rfqs/${r3.id}/sample/cancel`;
+    await s.client.post(cp, { reason: '' }).expect(422);
+    const c = (await s.client.post(cp, { reason: 'Out of sample stock.' }).expect(200)).body.data;
+    expect(c).toMatchObject({ state: 'CANCELLED', cancel_reason: 'Out of sample stock.' });
+  });
+
   it('editing a draft without kind or visibility keeps them', async () => {
     const b = await buyer();
     const d = (

@@ -37,6 +37,8 @@ import {
   rfqCreateRequest,
   rfqListQuery,
   rfqUpdateRequest,
+  sampleCancelRequest,
+  sampleDispatchRequest,
   sellerQuoteListQuery,
   sellerRfqListQuery,
   uuid,
@@ -62,6 +64,7 @@ import { ConversationService } from './conversation.service';
 import { NotificationService } from './notification.service';
 import { QuoteService } from './quote.service';
 import { RfqService } from './rfq.service';
+import { SampleFulfilmentService } from './sample-fulfilment.service';
 
 const ok = <T>(data: T, next: string | null = null) => ({ data, meta: { next_cursor: next } });
 const ATTACHMENT_MAX = 10 * 1024 * 1024;
@@ -88,6 +91,7 @@ export class BuyerRfqController {
   constructor(
     private readonly rfqs: RfqService,
     @Inject(PRISMA) private readonly prisma: PrismaClient,
+    private readonly samples: SampleFulfilmentService,
   ) {}
 
   @Get('rfqs')
@@ -248,13 +252,63 @@ export class BuyerRfqController {
       ),
     );
   }
+  /** Free sample award: the buyer confirms the sample arrived (founder review 2026-11-29). */
+  @Post('rfqs/:id/sample/received')
+  @HttpCode(200)
+  async sampleReceived(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Req() req: Request,
+  ) {
+    return ok(await this.samples.received(a.user, ws, id, requestMeta(req)));
+  }
 }
 
 /** Seller RFQ inbox and quotes (docs/03-seller.md). */
 @Controller('seller/workspaces/:ws')
 @UseGuards(CompanyAuthGuard)
 export class SellerRfqController {
-  constructor(private readonly quotes: QuoteService) {}
+  constructor(
+    private readonly quotes: QuoteService,
+    private readonly samples: SampleFulfilmentService,
+  ) {}
+
+  /** Free sample award: dispatch it or make it ready for collection. */
+  @Post('rfqs/:id/sample/dispatch')
+  @HttpCode(200)
+  async sampleDispatch(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.samples.dispatch(
+        a.user,
+        ws,
+        id,
+        parse(sampleDispatchRequest, b),
+        requestMeta(req),
+      ),
+    );
+  }
+
+  /** Free sample award: the supplier cancels it before dispatch, with a reason. */
+  @Post('rfqs/:id/sample/cancel')
+  @HttpCode(200)
+  async sampleCancel(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.samples.cancel(a.user, ws, id, parse(sampleCancelRequest, b), requestMeta(req)),
+    );
+  }
 
   @Get('rfqs')
   async list(@Auth() a: AuthContext, @Param('ws') ws: string, @Query() q: unknown) {
