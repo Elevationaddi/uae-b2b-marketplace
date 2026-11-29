@@ -14,7 +14,7 @@ A UAE business-to-business procurement marketplace that connects **verified buyi
 
 Suppliers manage a public storefront, a versioned product catalogue (every content change is moderated), inventory, pricing, quotations, order fulfilment and a settlement view. The platform team operates verification, catalogue moderation, RFQ oversight, disputes, refunds and payouts with dual control, support, reports and an append-only audit log, from a **separate admin origin** with mandatory TOTP MFA (D02, D03).
 
-Source of truth used for this document: code on `main` at commit `9df2f0e` (Phases 0–7 and the Phase 8 pull requests #10 and #12–#19 merged; first audited at `2ccd947`), the founder's answers to the 21 UX decisions of 28 November 2026, `docs/00-decisions.md`, `docs/01-product.md`, `docs/13-roadmap.md`, `docs/IMPLEMENTATION_STATUS.md`, the founder's Phase 8 decisions of 2026-11-28, and the screenshots in the project files (phase-1 … phase-6).
+Source of truth used for this document: code on `main` at commit `0de8496` (Phases 0–7 and the Phase 8 pull requests #10 and #12–#27 merged; first audited at `2ccd947`, re-checked screen by screen on 29 November 2026), the founder's answers to the 21 UX decisions of 28 November 2026, the founder's platform restriction of 29 November 2026 (only Claude, ChatGPT, Vercel, GitHub and Render; all payments in sandbox), `docs/00-decisions.md`, `docs/01-product.md`, `docs/13-roadmap.md`, `docs/IMPLEMENTATION_STATUS.md`, the founder's Phase 8 decisions of 2026-11-28, and the screenshots in the project files (phase-1 … phase-6).
 
 ## 1.2 Business model
 
@@ -58,10 +58,10 @@ This document never assumes a commission rate, tax rule or payment policy beyond
 
 | Stream | Status |
 |---|---|
-| Supplier commission on merchandise (10% founder decision, configurable) | Partial: computed per order from an env variable; admin setting planned |
+| Supplier commission on merchandise (10% founder decision, configurable) | Implemented: versioned policy set by a finance approver with 30 days' notice (ADM-56), snapshotted per order |
 | Subscriptions / plans | Not offered (founder decision) |
 | Paid promotion / advertising | Not offered; featured is editorial |
-| Payment fees pass-through | Not decided (provider not connected) |
+| Payment fees pass-through | Not decided (no payment provider; a licensed payment processor will be considered before production) |
 
 ## 1.7 Key competitive advantages (from the build, not aspirations)
 
@@ -85,9 +85,9 @@ This document never assumes a commission rate, tax rule or payment policy beyond
 | 5 | Fulfilment, disputes, refunds, payouts, reviews (P5-1…P5-7) | Merged (PR #7) |
 | 6 | Support, operations overview, scoped exports (P6-1…P6-6) | Merged (PR #8) |
 | 7 | Sandbox-safe hardening, restore drill, production refusal, security review | Merged (PR #9) |
-| 8 | Financial policy (PR #13), VAT configuration (PR #14), PostgreSQL scheduler for Vercel Cron (PR #15), support, quote and review policies (PR #16), supplier cancellation and return policy (PR #17), security hardening (PR #18), Vercel-first architecture at no added cost (PR #19; Azure proposal rejected and archived) | Merged |
-| 8 (open) | Per-emirate delivery and collection (C-10), counteroffers (C-14), buyer cancellation requests, sample requests, buyer dashboard and spending, staging profile | Approved, being built |
-| Launch | Live payments, production email, legal texts, public registration | Not authorised: no paid services, live services or launch without founder approval |
+| 8 | Financial policy (PR #13), VAT configuration (PR #14), PostgreSQL scheduler for Vercel Cron (PR #15), support, quote and review policies (PR #16), supplier cancellation and return policy (PR #17), security hardening (PR #18), Vercel-first architecture at no added cost (PR #19), scheduled weekly payouts and commission notice (PR #20), staging profile (PR #21), per-emirate delivery and collection (PR #22), buyer cancellation (PR #23), counteroffers (PR #24), sample requests (PR #25), proof review, monthly spend, compliance exports and data rights (PR #26), credit-note drafts (PR #27) | Merged (`main` 0de8496) |
+| 8 (open) | Buyer dashboard with counts (BUY-01); staging on the founder's authorised platforms only (Vercel, Render, GitHub), not deployed | Not built / waiting for founder authorisation |
+| Launch | Licensed payment processor, production email provider, legal texts, public registration | Not authorised: only Claude, ChatGPT, Vercel, GitHub and Render are approved platforms; all payments stay in sandbox |
 
 Test evidence (Phase 7 report): 219 unit/integration tests and 76 browser E2E tests, axe-core WCAG 2.1 A/AA checks with no serious or critical findings on tested pages. The app runs only in sandbox mode; production refuses to start without required integrations.
 
@@ -101,18 +101,20 @@ Test evidence (Phase 7 report): 219 unit/integration tests and 76 browser E2E te
 | Admin portal with MFA, staff roles | Implemented | |
 | Catalogue, storefronts, moderation, categories, restricted terms, featured | Implemented | |
 | Search, filters, suggestions, saved, compare, recently viewed, preferences | Implemented | |
-| RFQs, versioned quotes, comparison, award | Implemented | Counteroffers (FD-10) and sample requests (FD-13) approved, to build |
-| Messaging (text) and notifications (in-app + email) | Implemented | Attachments planned; production email blocked; no SMS or WhatsApp (FD-20) |
-| Cart, checkout, orders, sandbox payment | Implemented (sandbox) | Live provider blocked (FD-07); per-emirate delivery and free collection approved (FD-08) |
-| Fulfilment, verified delivery, auto-completion, reviews | Implemented (PR #13, #16) | Delivery proof review planned (FD-03) |
-| Disputes, refunds, payouts (dual control), holds, weekly payout run | Implemented (sandbox) | Configurable payout schedule screen planned (FD-04) |
-| Supplier cancellation, return policies | Implemented (PR #17) | Buyer cancellation requests approved, to build (founder Q12) |
+| RFQs, versioned quotes, comparison, award | Implemented | Counteroffers in revision requests, 3 rounds (PR #24); sample requests as a request type (PR #25) |
+| Messaging (text) and notifications (in-app + email) | Implemented | Attachments planned; no email provider authorised (staging mail catcher, ADM-60); no SMS or WhatsApp (FD-20) |
+| Cart, checkout, orders, sandbox payment | Implemented (sandbox) | No payment provider for staging (founder, 29 Nov); per-emirate delivery and free collection built (PR #22) |
+| Fulfilment, verified delivery, auto-completion, reviews | Implemented (PR #13, #16) | Optional proof of dispatch (PR #22); proof review on contested disputes (PR #26) |
+| Disputes, refunds, payouts (dual control), holds, weekly payout run | Implemented (sandbox) | Weekly proposed payouts Monday 10:00 Dubai with UAE holidays (PR #20); schedule set by deployment variables |
+| Supplier and buyer cancellation, return policies | Implemented (PR #17, #23) | |
 | Support tickets, operations overview, exports | Implemented | |
-| Buyer dashboard with monthly spending | Planned | FD-21 |
-| Invoice drafts (non-binding) | Implemented (PR #14) | |
+| Monthly spend page | Implemented (PR #26) | FD-21; table only |
+| Buyer dashboard with counts | Planned | FD-21 |
+| Invoice and credit-note drafts (non-binding) | Implemented (PR #14, #27) | |
 | Invoices, credit notes, statements | Blocked | Tax adviser (FD-06) |
-| Commission policy (versioned) | Implemented (PR #13) | 30-day supplier notice to add (FD-05) |
+| Commission policy (versioned, 30-day notice) | Implemented (PR #13, #20) | |
 | Reconciliation resolution | Implemented (PR #13) | |
-| Account closure, DSAR, legal hold | Planned | Founder decision |
+| Company data file, closure request, legal hold, compliance exports | Implemented (PR #26) | Personal-data deletion and retention periods wait for the legal adviser |
+| Staging profile and staging mailbox | Implemented (PR #21, #26) | Not deployed; deployment needs founder authorisation |
 | Public information and legal pages | Recommended / Blocked | Legal drafting |
 | Native mobile apps | Not planned | Responsive web only |

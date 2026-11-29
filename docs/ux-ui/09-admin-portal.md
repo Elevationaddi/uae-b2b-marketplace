@@ -23,25 +23,26 @@ Common admin patterns:
 | RFQ management / quotation management | ADM-25…ADM-27 | Implemented (metadata only) | RFQs table; detail with quote states (never quote contents); hide/unhide | rfqs.read / moderate |
 | Order management | ADM-28, ADM-29 | Implemented | Orders table; full detail incl. commission and payable | orders.read |
 | Transaction management | ADM-30 | Implemented (read-only) | Payment attempts, ledger balances | finance.read |
-| Commission management | ADM-56 | Implemented (PR #13) | Current rate and version, history with reason and actor; planned effective date and 30-day supplier notice | FINANCE_APPROVER with TOTP step-up and reason (FD-05) |
-| Settlement holds | ADM-57, ADM-58 | Implemented (PR #13) | Place and release Compliance, Fraud, Reconciliation and Payment investigation holds per order | COMPLIANCE, FINANCE, FINANCE_APPROVER |
+| Commission management | ADM-56 | Implemented (PR #13, #20) | Current rate and version, history with reason and actor; "Effective from" at least 30 days ahead, "Scheduled" versions, in-app supplier notice | FINANCE_APPROVER with TOTP step-up and reason (FD-05) |
+| Settlement holds | ADM-57, ADM-58 | Implemented (PR #13) | Place and release Compliance, Fraud, Reconciliation, Payment investigation and Suspicious proof of delivery holds per order | COMPLIANCE, FINANCE, FINANCE_APPROVER |
 | VAT status confirmation | ADM-54 | Implemented (PR #14) | Confirm a company's declared VAT status and TRN with a reason | verification.review |
 | Support limit exceptions | ADM-55 | Implemented (PR #16) | Per-company limit (1–100) with reason; default 10 open tickets | support.manage |
-| Delivery proof review | ADM-59 | Planned (FD-03) | Queue of contested or suspicious delivery claims; accept, reject or ask for evidence | Proposed admin.delivery.review (SUPPORT, COMPLIANCE) |
+| Delivery proof review | ADM-59 (section of ADM-39) | Implemented (PR #26) | When the buyer contests the proof in a dispute: Decision Proof upheld / Proof rejected with a reason. No separate queue; suspicious proof without a complaint uses a hold (ADM-57) | disputes.manage (assigned SUPPORT) |
 | Refund management | ADM-32…ADM-34 | Implemented (sandbox); request form Partial | Refunds table; request; approve/reject | refunds.request / approve |
-| Payout management | ADM-35…ADM-37 | Implemented (sandbox; weekly run, PR #13) | This week's run (Monday–Sunday, Dubai), eligible suppliers, available provider balance; request; approve/reject with hold and balance re-checks | payouts.request / approve (two different people, FD-01) |
+| Payout management | ADM-35…ADM-37, ADM-61, ADM-62 | Implemented (sandbox; weekly run PR #13, schedule PR #20) | Schedule status, payouts "Proposed by the schedule" with Confirm / Withdraw, UAE public holidays, eligible suppliers, available provider balance; manual request; approve/reject with hold and balance re-checks | payouts.request / approve (two different people, FD-01) |
 | Dual-approval workflows | ADM-34, ADM-37, ADM-31 | Implemented for refunds, payouts and reconciliation resolution | Requester ≠ approver enforced by server | FD-01 answered: one requester and one different approver, no self-approval |
 | Dispute management | ADM-38…ADM-40 | Implemented | Queue (all, assigned to me), detail, assign, request evidence, propose, close, message | disputes.read / manage |
 | Support tickets | ADM-42, ADM-43 | Implemented | Queue; take, reply, resolve, reopen | support.read / manage |
-| Financial reporting | ADM-44, ADM-30 | Implemented | Scoped CSV exports with reason + TOTP; 24-hour download | reports.export |
+| Financial reporting | ADM-44, ADM-30 | Implemented | Scoped CSV exports with reason + TOTP; 24-hour download; compliance exports verification cases and company compliance records (PR #26) | reports.export (scoped by role) |
 | Reconciliation | ADM-30, ADM-31 | Implemented (PR #13) | Cases by kind; Resolve with reason; held orders re-evaluated | FINANCE_APPROVER resolves |
 | Audit logs | ADM-45 | Implemented | Time, actor, action, resource, reason, request ID | audit.read |
 | Role management / permission management | ADM-46 | Implemented (roles only) | Staff table; edit roles with reason; last super-admin protected | staff.manage |
-| Platform settings | ADM-47, ADM-48 | Planned | Payout schedule (Monday 10:00 Dubai, holidays, minimum 0), dispute window 14 days, ticket auto-close 7 days; delivery settings live with each supplier (SEL-04) | Proposed: FINANCE_APPROVER with TOTP for payout settings; SUPER_ADMIN for windows |
+| Platform settings | ADM-47, ADM-48 | Recommended (not built, not requested) | Payout schedule comes from deployment variables (PAYOUT_WEEKDAY, PAYOUT_TIME); holidays are recorded in ADM-62; dispute window 14 days and ticket auto-close 7 days are fixed rules; delivery settings live with each supplier (SEL-04) | — |
 | Security controls | AUTH-10…AUTH-13, ADM-09, ADM-46, ADM-44 | Implemented | MFA, recovery codes, session revocation, step-up for exports | — |
 | System health and webhooks | ADM-49 (background tasks on ADM-01) | Recommended; task health implemented (PR #15) | Integrations, quarantined webhooks; background tasks with last run, next run, Overdue and Failing states | New capability needed (proposed: SUPER_ADMIN; FINANCE for payment webhooks) |
 | Tax configuration | ADM-50 | Blocked (TAX_TREATMENT is a deployment setting since PR #14) | VAT, supplier TRN status, invoicing | Tax adviser (FD-06) |
-| Data requests, closure, legal hold | ADM-51 | Planned | DSAR queue, closure, holds | Legal |
+| Data rights: closure and legal holds | ADM-51 (section of ADM-06) | Implemented (PR #26) | Legal holds (place, release, reason); closure decision with blockers. A list page of all closure requests is not built (API only); deletion and retention wait for the legal adviser | data_rights.manage (COMPLIANCE) |
+| Staging mailbox | ADM-60 | Implemented (PR #26; staging only) | Emails the platform would have sent, kept 7 days; recipient filter | support.read |
 | Supplier review moderation | ADM-41 | Implemented | Reviews table; hide/unhide with reason; admin sees buyer identity | reviews.moderate |
 
 ## 9.1 Admin overview (ADM-01) detail

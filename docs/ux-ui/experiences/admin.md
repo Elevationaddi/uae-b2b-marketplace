@@ -12,9 +12,9 @@ Admin roles: SUPER_ADMIN, COMPLIANCE, MODERATOR, SUPPORT, FINANCE, FINANCE_APPRO
 
 | Measure | Count |
 |---|---|
-| Screens in this experience | 67 |
-| Implemented / Partial / Planned / Recommended / Blocked | 58 / 0 / 5 / 3 / 1 |
-| P0 / P1 / P2 | 35 / 21 / 11 |
+| Screens in this experience | 70 |
+| Implemented / Partial / Planned / Recommended / Blocked | 63 / 0 / 1 / 5 / 1 |
+| P0 / P1 / P2 | 36 / 22 / 12 |
 | Shared with another experience | 4 |
 
 
@@ -45,7 +45,7 @@ Journeys in section 5 of the full specification that involve this experience: J-
 | AUTH-13 | Admin MFA verification | Page | Implemented | P0 |  |
 | SYS-01 | Not found / not available | Page | Implemented | P0 | Yes |
 | SYS-02 | Error with retry and reference | Page | Implemented | P0 | Yes |
-| SYS-03 | Sandbox environment banner | Page | Implemented | P0 | Yes |
+| SYS-03 | Sandbox and staging banner | Page | Implemented | P0 | Yes |
 | SYS-04 | Trading unavailable / maintenance | Page | Recommended | P2 | Yes |
 | ADM-01 | Admin overview and operations | Page | Implemented | P0 |  |
 | ADM-02 | Verification queue | Page | Implemented | P0 |  |
@@ -84,26 +84,29 @@ Journeys in section 5 of the full specification that involve this experience: J-
 | ADM-33 | Request refund form | Section | Implemented | P0 |  |
 | ADM-34 | Approve or reject refund dialog | Dialog | Implemented | P0 |  |
 | ADM-35 | Payouts | Page | Implemented | P0 |  |
+| ADM-61 | Confirm or withdraw a proposed payout | Dialog | Implemented | P0 |  |
+| ADM-62 | UAE public holidays (payout section) | Section | Implemented | P1 |  |
+| ADM-60 | Staging mailbox | Page | Implemented | P1 |  |
 | ADM-36 | Request payout dialog | Dialog | Implemented | P0 |  |
 | ADM-37 | Approve or reject payout dialog | Dialog | Implemented | P0 |  |
 | ADM-38 | Disputes queue | Page | Implemented | P0 |  |
 | ADM-39 | Dispute detail (admin) | Page | Implemented | P0 |  |
 | ADM-40 | Dispute action dialogs | Dialog | Implemented | P0 |  |
-| ADM-59 | Delivery proof review | Page | Planned | P1 |  |
+| ADM-59 | Proof of delivery review (dispute section) | Section | Implemented | P1 |  |
 | ADM-41 | Supplier reviews moderation | Page | Implemented | P2 |  |
 | ADM-42 | Support queue | Page | Implemented | P1 |  |
 | ADM-43 | Ticket detail (admin) | Page | Implemented | P1 |  |
 | ADM-44 | Reports (scoped CSV exports) | Page | Implemented | P1 |  |
 | ADM-45 | Audit log | Page | Implemented | P1 |  |
 | ADM-46 | Staff and roles | Page | Implemented | P1 |  |
-| ADM-47 | Platform settings: payout schedule and policy windows | Page | Planned | P1 |  |
+| ADM-47 | Platform settings (not built) | Page | Recommended | P2 |  |
 | ADM-56 | Commission policy | Page | Implemented | P0 |  |
 | ADM-57 | Settlement holds | Page | Implemented | P0 |  |
 | ADM-58 | Release hold dialog | Dialog | Implemented | P0 |  |
-| ADM-48 | Logistics and delivery settings | Page | Planned | P2 |  |
+| ADM-48 | Logistics and delivery settings | Page | Recommended | P2 |  |
 | ADM-49 | System health and webhooks | Page | Recommended | P2 |  |
 | ADM-50 | Tax configuration and invoicing | Page | Blocked | P1 |  |
-| ADM-51 | Data requests, account closure and legal hold | Page | Planned | P1 |  |
+| ADM-51 | Legal holds and closure (company detail section) | Section | Implemented | P1 |  |
 | ADM-52 | Executive analytics | Page | Recommended | P2 |  |
 | ADM-53 | Sandbox provider simulator | Action | Implemented | P2 |  |
 
@@ -293,7 +296,7 @@ Form fields:
 | 3. User permissions | admin.companies.read for counts; commerce needs admin.finance.read. |
 | 4. Screen layout | Admin shell on the separate admin origin: capability-filtered admin nav, environment and sandbox labels, signed-in staff member and role. Page header (title, status badge, primary action). Content: Admin shell, KPI tiles, queue list with links, date range form (Dubai dates), sandbox alert, "Commerce figures are shown to finance roles only." note. |
 | 5. Components | Admin shell, KPI tiles, queue list with links, date range form (Dubai dates), sandbox alert, "Commerce figures are shown to finance roles only." note |
-| 6. Displayed data | Signed-in roles, recovery codes remaining; company KPIs (Draft, Submitted, Under review, Needs info, Approved, Suspended, Licences expiring, Unverified users, Company users); queues (open/unassigned disputes, open/unassigned tickets, open reconciliation cases, quarantined webhooks 7 days, refunds/payouts awaiting approval); commerce (paid orders, gross order value, refunded, net of refunds, platform fees net, owed to sellers now, paid out to sellers) with sandbox note; generated at. Since PR #15: "Background tasks" panel (task, last finished, next run, Running / Not run yet / Overdue / Failing ({count} in a row)). |
+| 6. Displayed data | Signed-in roles, recovery codes remaining; company KPIs (Draft, Submitted, Under review, Needs info, Approved, Suspended, Licences expiring, Unverified users, Company users); queues (open/unassigned disputes, open/unassigned tickets, open reconciliation cases, quarantined webhooks 7 days, refunds/payouts awaiting approval); commerce (paid orders, gross order value, refunded, net of refunds, platform fees net, owed to sellers now, paid out to sellers) with sandbox note; generated at. Since PR #15: "Background tasks" panel (task, last finished, next run, Running / Not run yet / Overdue / Failing ({count} in a row)). Task "payouts.weekly_proposal" appears in the background tasks panel. |
 | 7. Buttons and actions | Primary: Show (apply period) · Secondary: Open queue links |
 | 8. Form fields | Required: — · Optional: From, To (details below) |
 | Filters · sorting · search | Period · — · — |
@@ -495,7 +498,7 @@ Form fields:
 | 3. User permissions | admin.companies.read; suspend/reactivate admin.companies.suspend |
 | 4. Screen layout | Admin shell on the separate admin origin: capability-filtered admin nav, environment and sandbox labels, signed-in staff member and role. Page header (title, status badge, primary action). Content: Description list, members table, cases list, action bar. |
 | 5. Components | Description list, members table, cases list, action bar |
-| 6. Displayed data | Status, suspension kind, details, workspaces and status, members with roles, cases. Since PR #14: VAT registration with "Confirm VAT status" (ADM-54). Since PR #16: support ticket limit with exception (ADM-55). |
+| 6. Displayed data | Status, suspension kind, details, workspaces and status, members with roles, cases. Since PR #14: VAT registration with "Confirm VAT status" (ADM-54). Since PR #16: support ticket limit with exception (ADM-55). Since PR #26: "Legal holds and closure" card (ADM-51) for compliance. |
 | 7. Buttons and actions | Primary: Suspend / Reactivate (COMPLIANCE) · Secondary: Open case; open user |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
@@ -513,7 +516,7 @@ Form fields:
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
 | 19. Interactions with other user roles | None outside the platform team: this screen is internal to staff; its effects on companies are described on the action dialogs. |
 | Behaviour | — |
-| Related screens | ADM-07, ADM-54, ADM-55 |
+| Related screens | ADM-07, ADM-51, ADM-54, ADM-55 |
 | Dependencies and decisions | — |
 
 Form fields:
@@ -1763,26 +1766,147 @@ Form fields:
 | 3. User permissions | admin.finance.read; request/approve capabilities |
 | 4. Screen layout | Admin shell on the separate admin origin: capability-filtered admin nav, environment and sandbox labels, signed-in staff member and role. Page header (title, status badge, primary action). Content: Eligible table, payouts table, row actions, sandbox completion. |
 | 5. Components | Eligible table, payouts table, row actions, sandbox completion |
-| 6. Displayed data | Eligible suppliers with order count and amount; payouts list with state (Awaiting approval, Approved, Rejected, Sent to provider, Paid by provider, Failed), paid at. Since PR #13: "This week's payout run" (week of {start} to {end}, Dubai), payouts and amount requested this week, available provider balance ("SANDBOX: worked out from the ledger…"). FD-04: the run is created on Monday 10:00 Dubai, next working day on UAE public holidays; the scheduler only creates requests, finance approval is never bypassed. |
-| 7. Buttons and actions | Primary: Request payout (FINANCE) · Secondary: Approve; Reject (FINANCE_APPROVER) |
+| 6. Displayed data | Eligible suppliers with order count and amount; payouts list with state (Awaiting approval, Approved, Rejected, Sent to provider, Paid by provider, Failed), paid at. Since PR #13: "This week's payout run" (week of {start} to {end}, Dubai), payouts and amount requested this week, available provider balance ("SANDBOX: worked out from the ledger…"). FD-04: the run is created on Monday 10:00 Dubai, next working day on UAE public holidays; the scheduler only creates requests, finance approval is never bypassed. Since PR #20 (P8-15): "Schedule" block ("{count} payouts proposed on {date}" or "Not proposed yet"; "Scheduled run"; "Next week's run"). Payouts created by the schedule have the state "Proposed by the schedule" and the source "Weekly schedule", with Confirm and Withdraw (ADM-61). "UAE public holidays" section (ADM-62). |
+| 7. Buttons and actions | Primary: Request payout (FINANCE) · Secondary: Confirm / Withdraw proposed payout (FINANCE); Approve; Reject (FINANCE_APPROVER) |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
 | 9. Validation rules | — |
-| 10. API dependencies | GET /admin/payouts/eligible; GET/POST /admin/payouts; POST /approve, /reject |
+| 10. API dependencies | GET /admin/payouts/eligible; GET/POST /admin/payouts; POST /admin/payouts/{id}/confirm, /withdraw, /approve, /reject; GET/POST /admin/payouts/holidays; DELETE /admin/payouts/holidays/{date} |
 | Database entities | payouts, settlements |
 | Source files | apps/web/src/app/[locale]/admin/payouts/page.tsx |
 | 11. Loading state | Skeleton rows or cards matching the final layout; header and filters render first; `aria-busy` on the results region; no spinner-only page. |
 | 12. Empty state | (suggested) "No payouts yet." with a one-line explanation and the action "Request payout (FINANCE)". Filtered empty: "Nothing matches these filters." with Clear filters. |
 | 13. Error states | Load failure: error panel with the message for the error code, "Reference: {id}" and Retry (SYS-02). No access or missing record: the same not-found copy (SYS-01), never revealing whether the record exists. Session ended: AUTH-09 keeps the return URL. |
-| 14. Success state | Each action confirms on its own screen (ADM-36, ADM-37); afterwards this page reloads from the server and shows the new state and timeline event. |
-| 15. Confirmation dialogs | Opens: ADM-36 Request payout dialog; ADM-37 Approve or reject payout dialog. |
+| 14. Success state | Each action confirms on its own screen (ADM-61, ADM-36, ADM-37); afterwards this page reloads from the server and shows the new state and timeline event. |
+| 15. Confirmation dialogs | Opens: ADM-61 Confirm or withdraw a proposed payout; ADM-36 Request payout dialog; ADM-37 Approve or reject payout dialog. |
 | 16. Mobile layout (360px) | Admin is desktop-first; at ≤720px tables become stacked cards, filters collapse behind a "Filter" button, actions move to an overflow menu. |
 | 17. Desktop layout (1440px) | Admin shell: capability-filtered left/top nav, page header, filters row, data table, right detail panel or full detail page. |
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Table columns flip (first column on the right, actions column on the left); filter sheet opens from the right edge on mobile. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
 | 19. Interactions with other user roles | Supplier: payout status and dates on SEL-32. |
 | Behaviour | — |
-| Related screens | ADM-36, ADM-37, SEL-32 |
-| Dependencies and decisions | P8-5 weekly payout run (PR #13); FD-01 and FD-04 answered; earlier conflict P5-5 resolved |
+| Related screens | ADM-36, ADM-37, ADM-61, ADM-62, ADM-57 |
+| Dependencies and decisions | FD-01 and FD-04 answered; P8-5, P8-15 |
+
+Form fields:
+
+  - None
+
+### ADM-61 · Confirm or withdraw a proposed payout
+
+| Item | Specification |
+|---|---|
+| Screen ID | ADM-61 |
+| Screen name | Confirm or withdraw a proposed payout |
+| Experience | Platform administrators |
+| User roles | FINANCE (admin.payouts.request) |
+| Route / URL | `Dialog on ADM-35` |
+| Implementation status | Implemented · P0 |
+| 1. Purpose | P8-15: a payout proposed by the weekly schedule has no requester. A finance user confirms it (becoming the requester) or withdraws it with a reason; a different finance approver still approves it (ADM-37). |
+| 2. Navigation location | Opened from ADM-35 Payouts |
+| 3. User permissions | admin.payouts.request (FINANCE) |
+| 4. Screen layout | Dialog over ADM-35 Payouts: title, context text, fields, footer with secondary action then primary action. Content: Confirmation dialog; danger dialog with reason textarea. |
+| 5. Components | Confirmation dialog; danger dialog with reason textarea |
+| 6. Displayed data | Confirm: title "Confirm payout {number}?", body "Confirming makes you the requester. A different finance approver must still approve it before anything is sent to the provider." Withdraw: title "Withdraw proposed payout {number}?" with a reason; its orders are released for the next run or a manual request. |
+| 7. Buttons and actions | Primary: Confirm / Withdraw · Secondary: Cancel |
+| 8. Form fields | Required: Reason · Optional: — (details below) |
+| Filters · sorting · search | — · — · — |
+| 9. Validation rules | Only PROPOSED payouts; orders still eligible and not held. |
+| 10. API dependencies | POST /admin/payouts/{id}/confirm; POST /admin/payouts/{id}/withdraw |
+| Database entities | payouts, payout_orders, audit_events |
+| Source files | apps/web/src/app/[locale]/admin/payouts/page.tsx |
+| 11. Loading state | Opens with data already loaded on the host. On submit the primary button reads "Confirm…", is disabled to prevent double submission and inputs are locked; Escape is ignored while saving. |
+| 12. Empty state | Not applicable: always opened for an existing record. |
+| 13. Error states | Submit failure: "Check the highlighted fields." with inline messages, first invalid field focused, inputs kept. Stale record: "This record changed since you opened it. Reload and try again." Rules enforced by the server: Only PROPOSED payouts; orders still eligible and not held. |
+| 14. Success state | Confirm: payout moves to Awaiting approval with you as requester. Withdraw: payout shows Rejected with the reason and its orders are released. |
+| 15. Confirmation dialogs | This screen is the confirmation step ("Confirm / Withdraw" / "Cancel"). Consequence stated in plain words; destructive or irreversible actions styled as danger; initial focus on the safe option. |
+| 16. Mobile layout (360px) | Admin is desktop-first; at 360px tables become stacked cards, filters move to a sheet, actions to a sticky bar. |
+| 17. Desktop layout (1440px) | Admin shell: capability-filtered left/top nav, page header, filters row, data table, right detail panel or full detail page. |
+| 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. Footer order mirrors (primary action on the left). AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
+| 19. Interactions with other user roles | Supplier: payout status on SEL-32; a different finance approver decides in ADM-37 (FD-01). |
+| Behaviour | Confirm: payout becomes Awaiting approval with the confirming user as requester; orders are checked again. Withdraw: payout recorded as Rejected with the reason, orders released. Sandbox only: no payment provider account is needed for staging; a licensed payment processor will be chosen before production. |
+| Related screens | ADM-35, ADM-37, SEL-32 |
+| Dependencies and decisions | FD-01, FD-04 answered; P8-15 |
+
+Form fields:
+
+  - Reason (textarea, Required): required to withdraw, ≤ 1000
+
+### ADM-62 · UAE public holidays (payout section)
+
+| Item | Specification |
+|---|---|
+| Screen ID | ADM-62 |
+| Screen name | UAE public holidays (payout section) |
+| Experience | Platform administrators |
+| User roles | FINANCE (admin.payouts.request); FINANCE_APPROVER view |
+| Route / URL | `Section of ADM-35` |
+| Implementation status | Implemented · P1 |
+| 1. Purpose | FD-04 (P8-15): a payout run due on a weekend or a recorded UAE public holiday moves to the next working day. Finance records each holiday once it is announced. |
+| 2. Navigation location | Opened from ADM-35 Payouts |
+| 3. User permissions | admin.payouts.request (FINANCE) |
+| 4. Screen layout | Block inside ADM-35 Payouts with its own heading and actions. Content: Inline form (date picker, text input, button), table, confirm dialog. |
+| 5. Components | Inline form (date picker, text input, button), table, confirm dialog |
+| 6. Displayed data | Title "UAE public holidays"; note "A payout run due on a weekend or a recorded holiday moves to the next working day. Record each public holiday once it is announced."; table Date, Holiday name, Remove; empty "No holidays recorded." |
+| 7. Buttons and actions | Primary: Add holiday · Secondary: Remove |
+| 8. Form fields | Required: Date, Holiday name · Optional: — (details below) |
+| Filters · sorting · search | — · — · — |
+| 9. Validation rules | Unique date. |
+| 10. API dependencies | GET/POST /admin/payouts/holidays; DELETE /admin/payouts/holidays/{date} |
+| Database entities | payout_holidays |
+| Source files | apps/web/src/app/[locale]/admin/payouts/page.tsx |
+| 11. Loading state | Skeleton block of the final size inside the host page; the rest of the page stays usable; `aria-busy` on the block. |
+| 12. Empty state | "No holidays recorded." |
+| 13. Error states | "A holiday is already recorded on that date." |
+| 14. Success state | The holiday appears in the table and the next scheduled run date updates. |
+| 15. Confirmation dialogs | "Remove the holiday on {date}?" |
+| 16. Mobile layout (360px) | Admin is desktop-first; at 360px tables become stacked cards, filters move to a sheet, actions to a sticky bar. |
+| 17. Desktop layout (1440px) | Admin shell: capability-filtered left/top nav, page header, filters row, data table, right detail panel or full detail page. |
+| 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
+| 19. Interactions with other user roles | Supplier: the next payout date on SEL-32 moves to the next working day. |
+| Behaviour | Remove asks "Remove the holiday on {date}?". The next scheduled run date on ADM-35 updates. |
+| Related screens | ADM-35, ADM-61 |
+| Dependencies and decisions | FD-04 answered; P8-15 |
+
+Form fields:
+
+  - Date (date, Required): Dubai date; one per date ("A holiday is already recorded on that date.")
+  - Holiday name (text, Required): 1–100
+
+### ADM-60 · Staging mailbox
+
+| Item | Specification |
+|---|---|
+| Screen ID | ADM-60 |
+| Screen name | Staging mailbox |
+| Experience | Platform administrators |
+| User roles | SUPPORT and roles with admin.support.read |
+| Route / URL | `/{locale}/admin/staging-mailbox` |
+| Implementation status | Implemented · P1 |
+| 1. Purpose | P8-17: in staging no email leaves the platform. The in-app mail catcher keeps for 7 days every email the platform would have sent, so testers can follow verification and invitation links. The page exists only while EMAIL_PROVIDER=catcher, which production refuses. |
+| 2. Navigation location | Admin navigation → "Staging mailbox" (staging only) |
+| 3. User permissions | admin.support.read; 404 outside staging |
+| 4. Screen layout | Admin shell on the separate admin origin: capability-filtered admin nav, environment and sandbox labels, signed-in staff member and role. Page header (title, status badge, primary action). Content: Filter input, paged list of expandable cards, staging banner. |
+| 5. Components | Filter input, paged list of expandable cards, staging banner |
+| 6. Displayed data | Intro "Staging only: emails the platform would have sent, kept for 7 days. Nothing is sent outside staging."; filter "Recipient contains"; list of emails (received at, recipient, subject, template, language) with the body expandable; empty "No emails caught yet." |
+| 7. Buttons and actions | Primary: — · Secondary: Load more |
+| 8. Form fields | Required: — · Optional: — (details below) |
+| Filters · sorting · search | Recipient contains · Newest first · Recipient |
+| 9. Validation rules | — |
+| 10. API dependencies | GET /admin/staging/emails?to=&cursor= |
+| Database entities | caught_emails (deleted after 7 days) |
+| Source files | apps/web/src/app/[locale]/admin/staging-mailbox/page.tsx; apps/api/src/operations/staging-mailbox.controller.ts |
+| 11. Loading state | Skeleton list rows. |
+| 12. Empty state | "No emails caught yet." (or no match for the recipient filter). |
+| 13. Error states | Outside staging the page is not found (SYS-01). |
+| 14. Success state | Not applicable (read-only). |
+| 15. Confirmation dialogs | None. |
+| 16. Mobile layout (360px) | Admin is desktop-first; at 360px tables become stacked cards, filters move to a sheet, actions to a sticky bar. |
+| 17. Desktop layout (1440px) | Admin shell: capability-filtered left/top nav, page header, filters row, data table, right detail panel or full detail page. |
+| 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Table columns flip (first column on the right, actions column on the left); filter sheet opens from the right edge on mobile. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
+| 19. Interactions with other user roles | Every role: emails they would have received (verification, invitations, notifications) appear here for testers instead of being sent. |
+| Behaviour | Links inside a caught email open as normal (verification, invitation, password reset). |
+| Related screens | AUTH-02, AUTH-06, ACC-10, SYS-03 |
+| Dependencies and decisions | P8-17; founder platform restriction (no external email provider) |
 
 Form fields:
 
@@ -1923,7 +2047,7 @@ Form fields:
 | 3. User permissions | admin.disputes.read; actions admin.disputes.manage |
 | 4. Screen layout | Admin shell on the separate admin origin: capability-filtered admin nav, environment and sandbox labels, signed-in staff member and role. Page header (title, status badge, primary action). Content: Thread, evidence list, action bar. |
 | 5. Components | Thread, evidence list, action bar |
-| 6. Displayed data | "Support reviews evidence and proposes an outcome. Refunds go to finance for dual approval…"; parties, order, messages/evidence, proposal, refunds. |
+| 6. Displayed data | "Support reviews evidence and proposes an outcome. Refunds go to finance for dual approval…"; parties, order, messages/evidence, proposal, refunds. Since PR #26 (P8-22): "Proof of delivery review" section when the buyer contested the proof: "Decision" (Proof upheld / Proof rejected), reason, "Record decision"; hint "Rejecting the proof means it no longer verifies delivery…" (ADM-59). |
 | 7. Buttons and actions | Primary: Assign to me · Secondary: Request evidence; Propose resolution; Close dispute; Message both parties |
 | 8. Form fields | Required: — · Optional: Note to both parties (details below) |
 | Filters · sorting · search | — · — · — |
@@ -1941,7 +2065,7 @@ Form fields:
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
 | 19. Interactions with other user roles | Business buyer and supplier: decision and reason on SHR-02, order and settlement updated on BUY-24/SEL-28. |
 | Behaviour | — |
-| Related screens | ADM-40, ADM-32 |
+| Related screens | ADM-40, ADM-59, SHR-02 |
 | Dependencies and decisions | — |
 
 Form fields:
@@ -1990,46 +2114,46 @@ Form fields:
   - Amount (AED) (money, Optional): required for REFUND
   - Note (textarea, Required)
 
-### ADM-59 · Delivery proof review
+### ADM-59 · Proof of delivery review (dispute section)
 
 | Item | Specification |
 |---|---|
 | Screen ID | ADM-59 |
-| Screen name | Delivery proof review |
+| Screen name | Proof of delivery review (dispute section) |
 | Experience | Platform administrators |
-| User roles | SUPPORT, COMPLIANCE (proposed capability admin.delivery.review) |
-| Route / URL | `/{locale}/admin/deliveries (proposed)` |
-| Implementation status | Planned · P1 |
-| 1. Purpose | FD-03 (answer A): supplier-uploaded delivery evidence is validated, with a review mechanism for contested or suspicious delivery claims. |
-| 2. Navigation location | Admin nav → Deliveries |
-| 3. User permissions | Proposed new capability; decisions audited. |
-| 4. Screen layout | Admin shell on the separate admin origin: capability-filtered admin nav, environment and sandbox labels, signed-in staff member and role. Page header (title, status badge, primary action). Content: Queue table, detail with file preview, decision dialog. |
-| 5. Components | Queue table, detail with file preview, decision dialog |
-| 6. Displayed data | Queue of deliveries flagged by the buyer ("I did not receive this"), by rules (proof uploaded long after dispatch, file reused, mismatch with tracking) or by support; proof file preview (scanned), dispatch and tracking data, buyer statement, timeline; decision: Accept proof / Reject proof (window does not start from it) / Ask for more evidence. |
-| 7. Buttons and actions | Primary: Record decision · Secondary: Ask supplier for evidence; Open dispute view |
+| User roles | SUPPORT (admin.disputes.manage, assigned) |
+| Route / URL | `Section of ADM-39` |
+| Implementation status | Implemented · P1 |
+| 1. Purpose | FD-03 (P8-22): when a buyer contests the supplier's proof while opening a dispute, the assigned support admin records one decision with a reason. Suspicious proof without a complaint is handled with a "Suspicious proof of delivery" hold (ADM-57). There is no separate delivery review queue. |
+| 2. Navigation location | Admin → Disputes → dispute detail (ADM-39) → "Proof of delivery review" |
+| 3. User permissions | admin.disputes.manage (assigned SUPPORT) |
+| 4. Screen layout | Block inside ADM-39 Dispute detail (admin) with its own heading and actions. Content: Section card, file preview, decision radio, reason textarea. |
+| 5. Components | Section card, file preview, decision radio, reason textarea |
+| 6. Displayed data | "Proof of delivery review"; "The buyer contests the proof of delivery. The marketplace team has not decided yet."; proof file preview; "Decision" Proof upheld / Proof rejected; reason; hint "Rejecting the proof means it no longer verifies delivery: the supplier must deliver again with new proof, or the buyer confirms receipt. Payouts stay on hold…"; afterwards "Rejected after review" badge or "Proof upheld". |
+| 7. Buttons and actions | Primary: Record decision · Secondary: — |
 | 8. Form fields | Required: Decision, Reason · Optional: — (details below) |
 | Filters · sorting · search | Flag source; age · Oldest first · — |
-| 9. Validation rules | — |
-| 10. API dependencies | New: GET /admin/deliveries; POST /admin/deliveries/{orderId}/decision |
-| Database entities | orders (delivery_verified_at, source), shipments, delivery_reviews (new), audit_events |
-| Source files | Not built yet |
-| 11. Loading state | Skeleton rows or cards matching the final layout; header and filters render first; `aria-busy` on the results region; no spinner-only page. On submit the button reads "Record decision…" and is disabled. |
-| 12. Empty state | "No delivery claims need review." |
-| 13. Error states | Load failure: error panel with the message for the error code, "Reference: {id}" and Retry (SYS-02). No access or missing record: the same not-found copy (SYS-01), never revealing whether the record exists. Session ended: AUTH-09 keeps the return URL. Submit failure: "Check the highlighted fields." with inline messages, first invalid field focused, inputs kept. Stale record: "This record changed since you opened it. Reload and try again." |
-| 14. Success state | "Decision recorded." Buyer and supplier notified; the dispute window recalculates if proof was rejected. |
-| 15. Confirmation dialogs | Reject asks: "The dispute window will no longer start from this proof. The supplier and buyer will be told." |
+| 9. Validation rules | Only once per contested proof. |
+| 10. API dependencies | POST /admin/disputes/{id}/proof-review |
+| Database entities | disputes.contests_proof, disputes.proof_decision*, shipments.proof_rejected_at |
+| Source files | apps/web/src/app/[locale]/admin/disputes/[disputeId]/page.tsx |
+| 11. Loading state | Skeleton block of the final size inside the host page; the rest of the page stays usable; `aria-busy` on the block. |
+| 12. Empty state | Hidden unless the buyer contested the proof. |
+| 13. Error states | Load failure: error panel with the message for the error code, "Reference: {id}" and Retry (SYS-02). Submit failure: "Check the highlighted fields." with inline messages, first invalid field focused, inputs kept. Stale record: "This record changed since you opened it. Reload and try again." Rules enforced by the server: Only once per contested proof. |
+| 14. Success state | Decision recorded; badge "Proof upheld" or "Rejected after review"; order event added; buyer and supplier notified. |
+| 15. Confirmation dialogs | This form is the confirmation; the hint states the effect of rejecting. |
 | 16. Mobile layout (360px) | Admin is desktop-first; at 360px tables become stacked cards, filters move to a sheet, actions to a sticky bar. |
 | 17. Desktop layout (1440px) | Admin shell: capability-filtered left/top nav, page header, filters row, data table, right detail panel or full detail page. |
-| 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Table columns flip (first column on the right, actions column on the left); filter sheet opens from the right edge on mobile. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
-| 19. Interactions with other user roles | Supplier: asked for more evidence on SEL-28; Buyer: told the outcome on BUY-24. |
-| Behaviour | Rejecting proof clears delivery verification from proof; the window then starts at buyer receipt or accepted new proof. Buyer and supplier notified. |
-| Related screens | SEL-30, BUY-24, ADM-29, ADM-39 |
-| Dependencies and decisions | FD-03 answered (A) |
+| 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
+| 19. Interactions with other user roles | Supplier: sees the outcome on SEL-28 (deliver again with new proof if rejected); Buyer: outcome on BUY-24 and SHR-02. |
+| Behaviour | Upheld: nothing changes; the dispute continues. Rejected: a delivered order returns to dispatched with no dispute window; if the buyer had confirmed receipt, that confirmation verifies delivery from the decision date. Events "Proof of delivery upheld after review" / "Proof of delivery rejected after review". |
+| Related screens | ADM-39, BUY-27, SEL-30, ADM-57 |
+| Dependencies and decisions | FD-03 answered (A); P8-22 |
 
 Form fields:
 
-  - Decision (radio, Required): ACCEPT, REJECT, MORE_EVIDENCE
-  - Reason (textarea, Required)
+  - Decision (radio, Required): UPHELD / REJECTED
+  - Reason (textarea, Required): 1–1000
 
 ### ADM-41 · Supplier reviews moderation
 
@@ -2159,15 +2283,15 @@ Form fields:
 | Screen ID | ADM-44 |
 | Screen name | Reports (scoped CSV exports) |
 | Experience | Platform administrators |
-| User roles | SUPPORT, FINANCE, FINANCE_APPROVER |
+| User roles | SUPPORT, FINANCE, FINANCE_APPROVER, COMPLIANCE |
 | Route / URL | `/{locale}/admin/reports` |
 | Implementation status | Implemented · P1 |
 | 1. Purpose | Create audited CSV exports with reason and TOTP step-up; downloads expire after 24 hours. |
 | 2. Navigation location | Admin nav |
-| 3. User permissions | admin.reports.export; scope by role (P6-4) |
+| 3. User permissions | admin.reports.export; report types scoped by role (P6-4, P8-24) |
 | 4. Screen layout | Admin shell on the separate admin origin: capability-filtered admin nav, environment and sandbox labels, signed-in staff member and role. Page header (title, status badge, primary action). Content: Form, TOTP input, exports table. |
 | 5. Components | Form, TOTP input, exports table |
-| 6. Displayed data | "Each export needs a reason and a current authenticator code, is recorded in the audit log and can be downloaded only by you for 24 hours."; own exports with report, period, rows, available until, downloaded, state (Ready, Expired). |
+| 6. Displayed data | "Each export needs a reason and a current authenticator code, is recorded in the audit log and can be downloaded only by you for 24 hours."; own exports with report, period, rows, available until, downloaded, state (Ready, Expired). Since PR #26 (P8-24, C-18): COMPLIANCE can export "Verification cases" and "Company compliance records" (status, licence, VAT status) and nothing else. Scope hint: "Finance reports cover all records. Support may export only disputes and tickets assigned to them. Compliance may export verification cases and company compliance records." |
 | 7. Buttons and actions | Primary: Create export · Secondary: Download |
 | 8. Form fields | Required: Report, Scope, From (Dubai date), To (Dubai date), Reason, Authenticator code · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
@@ -2186,14 +2310,14 @@ Form fields:
 | 19. Interactions with other user roles | None outside the platform team: this screen is internal to staff; its effects on companies are described on the action dialogs. |
 | Behaviour | — |
 | Related screens | ADM-45 |
-| Dependencies and decisions | Founder: compliance may export verification records (P6-4 conflict) |
+| Dependencies and decisions | P6-4; P8-24 |
 
 Form fields:
 
-  - Report (select, Required): orders, refunds, payouts, disputes, support_tickets (scoped by role)
-  - Scope (radio, Required): assigned (Assigned to me) or all (All records); support only assigned
+  - Report (select, Required): orders, refunds, payouts, disputes, support tickets, verification cases, company compliance records (scoped by role)
+  - Scope (radio, Required): assigned or all; support only assigned
   - From (Dubai date) (date, Required)
-  - To (Dubai date) (date, Required): ≤366 days
+  - To (Dubai date) (date, Required): ≤ 366 days
   - Reason (textarea, Required): 1–500
   - Authenticator code (otp, Required): 6 digits
 
@@ -2278,50 +2402,45 @@ Form fields:
   - Roles (checkboxes, Optional): COMPLIANCE, SUPPORT, FINANCE, FINANCE_APPROVER, SUPER_ADMIN
   - Reason (textarea, Required)
 
-### ADM-47 · Platform settings: payout schedule and policy windows
+### ADM-47 · Platform settings (not built)
 
 | Item | Specification |
 |---|---|
 | Screen ID | ADM-47 |
-| Screen name | Platform settings: payout schedule and policy windows |
+| Screen name | Platform settings (not built) |
 | Experience | Platform administrators |
 | User roles | SUPER_ADMIN or finance approver (to be decided) |
 | Route / URL | `/{locale}/admin/settings (proposed)` |
-| Implementation status | Planned · P1 |
-| 1. Purpose | FD-04: configurable payout schedule (default Monday 10:00 Dubai, next working day after UAE public holidays, no minimum at launch subject to provider limits) and the policy windows (dispute window 14 days, auto-close 7 days). Commission moved to ADM-56 (built). |
+| Implementation status | Recommended · P2 |
+| 1. Purpose | Not built. The payout schedule is set by deployment variables (PAYOUT_WEEKDAY, PAYOUT_TIME; default Monday 10:00 Dubai) and the commission notice by COMMISSION_NOTICE_DAYS. UAE public holidays are recorded in the payouts screen (ADM-62). A settings screen is only recommended if the founder wants these changed without a deployment. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | New restricted capability with dual control |
 | 4. Screen layout | Admin shell on the separate admin origin: capability-filtered admin nav, environment and sandbox labels, signed-in staff member and role. Page header (title, status badge, primary action). Content: Settings form with effective-from, change log, dual-control confirmation. |
 | 5. Components | Settings form with effective-from, change log, dual-control confirmation |
-| 6. Displayed data | Payout day and time (Dubai), UAE public holiday calendar (dates entered by finance), minimum payout (0 at launch), dispute window days, ticket auto-close days; change history with actor and reason. |
-| 7. Buttons and actions | Primary: Schedule change · Secondary: View history |
-| 8. Form fields | Required: Payout day, Payout time (Dubai), Reason for change, Authenticator code · Optional: Public holidays, Minimum payout (AED) (details below) |
+| 6. Displayed data | Read-only view of the current schedule and policy windows (recommended): payout day and time (Dubai), dispute window 14 days, ticket auto-close 7 days, commission notice 30 days. |
+| 7. Buttons and actions | Primary: — · Secondary: — |
+| 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
 | 9. Validation rules | — |
 | 10. API dependencies | — |
 | Database entities | New platform_settings with history; orders.commission snapshot |
-| Source files | — |
-| 11. Loading state | Skeleton header and content blocks in the final layout; actions disabled until data loads; `aria-busy` on the main region. On submit the button reads "Schedule change…" and is disabled. |
-| 12. Empty state | Not applicable: the form starts blank with defaults or prefilled from the saved record. |
-| 13. Error states | Load failure: error panel with the message for the error code, "Reference: {id}" and Retry (SYS-02). No access or missing record: the same not-found copy (SYS-01), never revealing whether the record exists. Session ended: AUTH-09 keeps the return URL. Submit failure: "Check the highlighted fields." with inline messages, first invalid field focused, inputs kept. Stale record: "This record changed since you opened it. Reload and try again." |
-| 14. Success state | Shown only after the server confirms (no optimistic success); message announced with `role="status"`. Inline "Changes saved." and the screen shows the saved values. |
-| 15. Confirmation dialogs | Save asks for TOTP: "Payout runs will be created on {day} at {time} (Dubai). Finance approval is still needed for each payout." |
+| Source files | Not built |
+| 11. Loading state | Skeleton header and content blocks in the final layout; actions disabled until data loads; `aria-busy` on the main region. |
+| 12. Empty state | Not applicable: opened for an existing record; a missing or inaccessible record shows SYS-01. |
+| 13. Error states | Load failure: error panel with the message for the error code, "Reference: {id}" and Retry (SYS-02). No access or missing record: the same not-found copy (SYS-01), never revealing whether the record exists. Session ended: AUTH-09 keeps the return URL. |
+| 14. Success state | Not applicable: read-only screen. Data shown is the server response. |
+| 15. Confirmation dialogs | Not built. |
 | 16. Mobile layout (360px) | Admin is desktop-first; at ≤720px tables become stacked cards, filters collapse behind a "Filter" button, actions move to an overflow menu. |
 | 17. Desktop layout (1440px) | Admin shell: capability-filtered left/top nav, page header, filters row, data table, right detail panel or full detail page. |
-| 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
+| 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
 | 19. Interactions with other user roles | Supplier: next payout date shown on SEL-32. |
 | Behaviour | — |
 | Related screens | SEL-28, ADM-30 |
-| Dependencies and decisions | FD-04 answered; P8-5 |
+| Dependencies and decisions | FD-04 answered; P8-15 (schedule from environment); not requested |
 
 Form fields:
 
-  - Payout day (select, Required): Monday–Sunday (default Monday)
-  - Payout time (Dubai) (time, Required): default 10:00
-  - Public holidays (date list, Optional): UAE public holidays entered by finance
-  - Minimum payout (AED) (money, Optional): default 0
-  - Reason for change (textarea, Required)
-  - Authenticator code (totp, Required): step-up
+  - None
 
 ### ADM-56 · Commission policy
 
@@ -2333,31 +2452,31 @@ Form fields:
 | User roles | FINANCE, FINANCE_APPROVER (view); FINANCE_APPROVER (change) |
 | Route / URL | `/{locale}/admin/commission` |
 | Implementation status | Implemented · P0 |
-| 1. Purpose | Versioned commission rate on merchandise value (excluding VAT and delivery). Only a finance approver records a new version, with reason and TOTP (P8-6, PR #13). FD-05 adds 30 days' advance supplier notice (planned). |
+| 1. Purpose | Versioned commission rate on merchandise value (excluding VAT and delivery). Only a finance approver records a new version, with reason and TOTP (P8-6, PR #13), and an effective date at least 30 days ahead with in-app supplier notice (FD-05, P8-16, PR #20). |
 | 2. Navigation location | Admin nav → Commission |
 | 3. User permissions | View: FINANCE, FINANCE_APPROVER; change: admin.commission.manage (FINANCE_APPROVER) with TOTP step-up and reason. |
 | 4. Screen layout | Admin shell on the separate admin origin: capability-filtered admin nav, environment and sandbox labels, signed-in staff member and role. Page header (title, status badge, primary action). Content: Summary card, form, history table. |
 | 5. Components | Summary card, form, history table |
-| 6. Displayed data | Current rate and source ("Policy version {version}" or "From configuration…"); history (version, rate, reason, actor, date); "Only a finance approver can change the rate."; planned: effective date at least 30 days ahead and supplier notice status. |
+| 6. Displayed data | Current rate and source ("Policy version {version}" or "From configuration…"); history (version, rate, reason, actor, date); "Only a finance approver can change the rate.". Since PR #20 (P8-16): "Effective from" date with "Suppliers get at least {days} days' notice. Earliest: {date} (Dubai)."; future versions show "Scheduled"; supplier owners and finance users are notified in the app ("The platform commission changes to {rate} from {date}. Orders placed before then keep their rate."). |
 | 7. Buttons and actions | Primary: Save new rate · Secondary: — |
-| 8. Form fields | Required: Rate (%), Reason for the change, Authenticator code · Optional: Effective from (planned) (details below) |
+| 8. Form fields | Required: Rate (%), Reason for the change, Authenticator code, Effective from · Optional: Effective from (planned) (details below) |
 | Filters · sorting · search | — · Version descending · — |
 | 9. Validation rules | Rate bounds; TOTP valid; reason required. |
 | 10. API dependencies | GET/POST /admin/finance/commission |
 | Database entities | commission_policies (append-only), checkouts, orders |
 | Source files | apps/web/src/app/[locale]/admin/commission/page.tsx |
 | 11. Loading state | Skeleton rows or cards matching the final layout; header and filters render first; `aria-busy` on the results region; no spinner-only page. On submit the button reads "Save new rate…" and is disabled. |
-| 12. Empty state | No versions yet: "From configuration: 10%" with "No commission versions recorded yet." |
-| 13. Error states | "Only a finance approver can change the rate." / "The authenticator code is not valid." / rate outside 0–50%. |
-| 14. Success state | Shown only after the server confirms (no optimistic success); message announced with `role="status"`. Copy: "New commission rate saved. It applies to new checkouts.". |
-| 15. Confirmation dialogs | Save asks for TOTP and shows "New checkouts will use {rate}%. Existing orders keep their rate." Planned: "Suppliers will be notified 30 days before {date}." |
+| 12. Empty state | No versions yet: "From configuration: 10%" with no history rows. |
+| 13. Error states | "Only a finance approver can change the rate." / "The authenticator code is not valid." / "The effective date must give suppliers the full notice period." / rate outside 0–50%. |
+| 14. Success state | Shown only after the server confirms (no optimistic success); message announced with `role="status"`. Copy: "New commission rate recorded. Suppliers have been notified; it applies to checkouts from its effective date.". |
+| 15. Confirmation dialogs | Save asks for the authenticator code and shows the effective date. Success: "New commission rate recorded. Suppliers have been notified; it applies to checkouts from its effective date." |
 | 16. Mobile layout (360px) | Admin is desktop-first; at 360px tables become stacked cards, filters move to a sheet, actions to a sticky bar. |
 | 17. Desktop layout (1440px) | Admin shell: capability-filtered left/top nav, page header, filters row, data table, right detail panel or full detail page. |
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Table columns flip (first column on the right, actions column on the left); filter sheet opens from the right edge on mobile. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
-| 19. Interactions with other user roles | Supplier: commission rate and version on invoice drafts and payouts (SEL-28, SEL-32); planned 30-day notice in-app and by email. |
-| Behaviour | "New commission rate saved. It applies to new checkouts."; existing orders keep their snapshot; planned: suppliers notified 30 days before the effective date. |
+| 19. Interactions with other user roles | Supplier: in-app notice "The platform commission changes to {rate} from {date}…"; rate and version on invoice drafts and payouts (SEL-28, SEL-32). |
+| Behaviour | "New commission rate recorded. Suppliers have been notified; it applies to checkouts from its effective date." Existing orders keep their snapshot. |
 | Related screens | ADM-30, SEL-32, BUY-37 |
-| Dependencies and decisions | FD-05 answered (A); P8-6 |
+| Dependencies and decisions | FD-05 answered (A); P8-6, P8-16 |
 
 Form fields:
 
@@ -2365,6 +2484,7 @@ Form fields:
   - Reason for the change (textarea, Required)
   - Authenticator code (totp, Required): 6 digits
   - Effective from (planned) (date, Optional): ≥ today + 30 days (FD-05)
+  - Effective from (date, Required): at least 30 days ahead (COMMISSION_NOTICE_DAYS); "The effective date must give suppliers the full notice period."
 
 ### ADM-57 · Settlement holds
 
@@ -2381,7 +2501,7 @@ Form fields:
 | 3. User permissions | admin.holds.manage (COMPLIANCE, FINANCE, FINANCE_APPROVER). |
 | 4. Screen layout | Admin shell on the separate admin origin: capability-filtered admin nav, environment and sandbox labels, signed-in staff member and role. Page header (title, status badge, primary action). Content: Form, filter tabs, table, release dialog (ADM-58). |
 | 5. Components | Form, filter tabs, table, release dialog (ADM-58) |
-| 6. Displayed data | Intro text; place-hold form; list with order, type, reason, placed by, released by, dates; filter Active / Released; empty "No holds." |
+| 6. Displayed data | Intro text; place-hold form; list with order, type, reason, placed by, released by, dates; filter Active / Released; empty "No holds." Hold kinds include "Suspicious proof of delivery" (PROOF_REVIEW, P8-22) for staff who find a proof suspicious without a buyer complaint. |
 | 7. Buttons and actions | Primary: Place a hold · Secondary: Release |
 | 8. Form fields | Required: Order ID, Type, Reason · Optional: — (details below) |
 | Filters · sorting · search | Active / Released · Newest first · — |
@@ -2457,8 +2577,8 @@ Form fields:
 | Experience | Platform administrators |
 | User roles | SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/logistics (proposed)` |
-| Implementation status | Planned · P2 |
-| 1. Purpose | Founder: supplier-arranged, courier, collection, per-order charges, proof of delivery. Nothing platform-side exists beyond seller delivery terms. |
+| Implementation status | Recommended · P2 |
+| 1. Purpose | Platform-wide logistics settings are not needed for the current scope: delivery fees, emirates, typical days and collection are set per supplier (SEL-04, P8-18) and quote orders use quoted delivery. A platform screen is only recommended if the marketplace later arranges couriers itself. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | No capability exists yet (new screen). Proposed: a new admin capability granted to the roles listed above; to be defined with the founder (see section 27). |
 | 4. Screen layout | Admin shell on the separate admin origin: capability-filtered admin nav, environment and sandbox labels, signed-in staff member and role. Page header (title, status badge, primary action). Content: Settings form. |
@@ -2482,7 +2602,7 @@ Form fields:
 | 19. Interactions with other user roles | Manufacturers and supplier: SEL-04 Delivery terms |
 | Behaviour | — |
 | Related screens | SEL-04 |
-| Dependencies and decisions | Logistics decision |
+| Dependencies and decisions | FD-08 answered (A); P8-18 |
 
 Form fields:
 
@@ -2568,45 +2688,46 @@ Form fields:
 
   - None
 
-### ADM-51 · Data requests, account closure and legal hold
+### ADM-51 · Legal holds and closure (company detail section)
 
 | Item | Specification |
 |---|---|
 | Screen ID | ADM-51 |
-| Screen name | Data requests, account closure and legal hold |
+| Screen name | Legal holds and closure (company detail section) |
 | Experience | Platform administrators |
-| User roles | COMPLIANCE |
-| Route / URL | `/{locale}/admin/data-requests (proposed)` |
-| Implementation status | Planned · P1 |
-| 1. Purpose | Founder: configurable retention, account closure, DSAR and legal-hold workflows. None exist. |
-| 2. Navigation location | Admin nav |
-| 3. User permissions | New capability |
-| 4. Screen layout | Admin shell on the separate admin origin: capability-filtered admin nav, environment and sandbox labels, signed-in staff member and role. Page header (title, status badge, primary action). Content: Queue, detail, actions. |
-| 5. Components | Queue, detail, actions |
-| 6. Displayed data | Request type, subject, due date, state, legal hold flag. |
-| 7. Buttons and actions | Primary: Process request · Secondary: Place legal hold |
-| 8. Form fields | Required: — · Optional: — (details below) |
+| User roles | COMPLIANCE (admin.data_rights.manage) |
+| Route / URL | `Section of ADM-06` |
+| Implementation status | Implemented · P1 |
+| 1. Purpose | C-19 (P8-24): compliance places and releases legal holds and decides closure requests. The company never sees legal holds. A list page of all closure requests is not built (the API exists: GET /admin/closure-requests). |
+| 2. Navigation location | Admin → Companies → company detail (ADM-06) → "Legal holds and closure" |
+| 3. User permissions | admin.data_rights.manage (COMPLIANCE); card hidden for other roles |
+| 4. Screen layout | Block inside ADM-06 Company detail (admin) with its own heading and actions. Content: Card on company detail, holds table, reason textarea, decision radio, blockers alert. |
+| 5. Components | Card on company detail, holds table, reason textarea, decision radio, blockers alert |
+| 6. Displayed data | "Legal holds": list with reason, placed by and date, "Active" or "Released"; "Place legal hold" / "Place another legal hold"; "Release". Closure request (when one exists): reason, requested by and date, "Closure cannot be approved now:" with blockers "Active legal hold", "Orders in progress or within the dispute window", "Open disputes", "Supplier funds not yet paid out", "Open quotation requests"; "Decision" Approve closure / Decline closure; "Record decision". Hint: "Required for every hold, release and decision. Recorded in the audit log. The company never sees legal holds." |
+| 7. Buttons and actions | Primary: Record decision · Secondary: Place legal hold; Release |
+| 8. Form fields | Required: Reason, Decision · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
-| 9. Validation rules | — |
-| 10. API dependencies | — |
-| Database entities | — |
-| Source files | — |
-| 11. Loading state | Skeleton header and content blocks in the final layout; actions disabled until data loads; `aria-busy` on the main region. |
-| 12. Empty state | Not applicable: opened for an existing record; a missing or inaccessible record shows SYS-01. |
-| 13. Error states | Load failure: error panel with the message for the error code, "Reference: {id}" and Retry (SYS-02). No access or missing record: the same not-found copy (SYS-01), never revealing whether the record exists. Session ended: AUTH-09 keeps the return URL. |
-| 14. Success state | Not applicable: actions open other screens. |
-| 15. Confirmation dialogs | None: actions are simple saves or navigation and can be undone. |
+| 9. Validation rules | "The closure cannot be approved yet." while any blocker remains; "This legal hold was already released." |
+| 10. API dependencies | GET /admin/closure-requests; POST /admin/closure-requests/{id}/decide; POST /admin/companies/{id}/legal-holds; POST /admin/legal-holds/{id}/release |
+| Database entities | company_legal_holds, company_closure_requests, companies.closed_at |
+| Source files | apps/web/src/components/data-rights-ui.tsx (AdminDataRightsCard) |
+| 11. Loading state | Skeleton block of the final size inside the host page; the rest of the page stays usable; `aria-busy` on the block. |
+| 12. Empty state | No holds: "Place legal hold" only. No closure request: the decision block is hidden. |
+| 13. Error states | "The closure cannot be approved yet." with the blocker list / "This legal hold was already released." |
+| 14. Success state | Hold listed as Active / Released; closure decision recorded and shown to the owner on ACC-16. |
+| 15. Confirmation dialogs | Approve closure asks to confirm (cannot be undone: the company can never trade again). |
 | 16. Mobile layout (360px) | Admin is desktop-first; at ≤720px tables become stacked cards, filters collapse behind a "Filter" button, actions move to an overflow menu. |
 | 17. Desktop layout (1440px) | Admin shell: capability-filtered left/top nav, page header, filters row, data table, right detail panel or full detail page. |
-| 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
-| 19. Interactions with other user roles | None outside the platform team: this screen is internal to staff; its effects on companies are described on the action dialogs. |
-| Behaviour | — |
+| 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
+| 19. Interactions with other user roles | Company owner: sees the closure decision and reason on ACC-16; legal holds are never shown to the company. |
+| Behaviour | Approve suspends the company for good (kind CLOSED, cannot be reactivated); members keep read access and nothing is deleted. Decline returns the reason to the owner (ACC-16). |
 | Related screens | ACC-16 |
-| Dependencies and decisions | Legal drafts; Gap G-15 |
+| Dependencies and decisions | P8-24 |
 
 Form fields:
 
-  - None
+  - Reason (textarea, Required): 1–1000; required for every hold, release and decision
+  - Decision (radio, Required): Approve closure / Decline closure
 
 ### ADM-52 · Executive analytics
 
@@ -2770,22 +2891,22 @@ Form fields:
 
   - None
 
-### SYS-03 · Sandbox environment banner
+### SYS-03 · Sandbox and staging banner
 
 | Item | Specification |
 |---|---|
 | Screen ID | SYS-03 |
-| Screen name | Sandbox environment banner |
+| Screen name | Sandbox and staging banner |
 | Experience | Business buyers, Manufacturers and suppliers, Platform administrators |
 | User roles | All |
 | Route / URL | `Global (top of every page)` |
 | Implementation status | Implemented · P0 |
 | 1. Purpose | Make sandbox mode unmistakable: "Sandbox environment: test adapters only. No real payments, and emails go to the local mail catcher." |
 | 2. Navigation location | — |
-| 3. User permissions | Shown when public config sandbox=true |
+| 3. User permissions | Shown from public config (sandbox / staging flags) |
 | 4. Screen layout | Rendered inside whichever shell the user is in (public, workspace or admin). Page header (title, status badge, primary action). Content: Global banner. |
 | 5. Components | Global banner |
-| 6. Displayed data | Banner text. |
+| 6. Displayed data | Development: sandbox banner. Staging (APP_ENV=staging, P8-17): "Staging: fictional companies and documents only. Never upload real or confidential documents. Payments are simulated and no email is sent." Production: no banner; production refuses to start with sandbox adapters. |
 | 7. Buttons and actions | Primary: — · Secondary: — |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |

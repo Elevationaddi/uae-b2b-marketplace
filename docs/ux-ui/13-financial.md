@@ -1,6 +1,6 @@
 # 13. Financial experience
 
-> **Everything financial runs in sandbox mode.** The only payment adapter is the labelled sandbox (`PAYMENT_MODE=mock`): "Sandbox payments: no real money. Payments in this environment use a labelled test adapter. No card is charged and no money moves." Production refuses to start without a configured live provider. Live payments (Stripe Connect preferred, Mamo fallback), payout onboarding, bank transfer, invoices and production email are **blocked** pending founder approval of Phase 8 and professional tax approval. Designers must show the sandbox label on every money screen in non-production builds and design the live states as separate variants.
+> **Everything financial runs in sandbox mode.** The only payment adapter is the labelled sandbox (`PAYMENT_MODE=mock`): "Sandbox payments: no real money. Payments in this environment use a labelled test adapter. No card is charged and no money moves." Production refuses to start without a configured live provider. Founder instruction of 29 November 2026: keep all payments in sandbox mode, do not require Stripe, Mamo or any other payment provider account for staging, and do not collect real funds or connect supplier bank accounts; a licensed payment processor will be considered separately before production. Live payments, payout onboarding, bank transfer, binding invoices and production email are therefore **blocked** (processor not chosen, tax adviser and legal adviser not appointed). Designers must show the sandbox label on every money screen in non-production builds and design the live states as separate variants.
 
 Money rules (CLAUDE.md): integer **fils** with currency **AED**; the server is authoritative for every price, tax and total; display uses `formatFils` with `en-AE` / `ar-AE` (e.g. "AED 1,234.50" and "‏1,234.50 د.إ.‏"). Never show computed client totals.
 
@@ -10,28 +10,31 @@ Money rules (CLAUDE.md): integer **fils** with currency **AED**; the server is a
 |---|---|---|
 | Checkout | BUY-17 | Implemented (sandbox) |
 | Order pricing breakdown | BUY-24 (buyer), SEL-28 (seller), ADM-29 (admin) | Implemented |
-| Platform commission | SEL-28, SEL-32, ADM-29, ADM-30, ADM-56 | Implemented (versioned policy, PR #13); 30-day supplier notice planned (FD-05) |
+| Platform commission | SEL-28, SEL-32, ADM-29, ADM-30, ADM-56 | Implemented (versioned policy PR #13; 30-day notice and in-app supplier notice PR #20) |
 | Payment processing | BUY-18, FIN-01 (sandbox), FIN-02 (live, blocked), FIN-03 (bank transfer, blocked) | Implemented / Blocked |
 | Payment confirmations | BUY-18 "Payment confirmed" | Implemented |
 | Failed payments | BUY-18 "The last payment attempt did not go through ({code}). You can try again." | Implemented |
 | Payment history | BUY-18 (per checkout); BUY-29 consolidated | Implemented / Recommended |
-| Invoice drafts | BUY-37 (also SEL-28, ADM-29) | Implemented (non-binding, PR #14) |
+| Invoice and credit-note drafts | BUY-37 (also SEL-28, ADM-29) | Implemented (non-binding, PR #14; credit-note drafts PR #27) |
 | Invoices, receipts | BUY-28, SEL-34, ACC-17, ADM-50 | Blocked (tax adviser, FD-06) |
 | Manufacturer earnings, pending and available balances | SEL-32 | Implemented as settlement buckets; payout day Monday 10:00 Dubai (FD-04) |
-| Payout requests and approvals | ADM-35, ADM-36, ADM-37 | Implemented (sandbox; weekly run, PR #13) |
+| Payout requests and approvals | ADM-35, ADM-36, ADM-37, ADM-61 | Implemented (sandbox; weekly run PR #13; proposed payouts with Confirm / Withdraw PR #20) |
+| UAE public holidays | ADM-62 | Implemented (PR #20) |
 | Settlement holds | ADM-57, ADM-58 | Implemented (PR #13) |
-| Payout schedule settings | ADM-47 | Planned (FD-04) |
-| Payout account | SEL-33 | Blocked |
+| Payout schedule settings | ADM-47 | Recommended only (schedule set by deployment variables) |
+| Payout account | SEL-33 | Blocked (no payment processor; no supplier bank accounts may be connected) |
 | Refund requests and approvals | ADM-32, ADM-33, ADM-34 | Implemented (sandbox) |
 | Financial exports | ADM-44 | Implemented |
 | Transaction history | ADM-30 payments; ledger | Implemented (read-only) |
 | Financial audit trails | ADM-45, order/dispute timelines | Implemented |
 | Reconciliation | ADM-30 (cases), ADM-31 (resolution) | Implemented (PR #13) |
 | Tax and VAT presentation | BUY-17, BUY-24, SEL-22, ACC-19, ADM-54 | Implemented by confirmed supplier VAT status (PR #14); professional approval pending (FD-06) |
-| Delivery charges | SEL-04, BUY-35 | Partial (flat fee today; per emirate being built, FD-08) |
+| Delivery charges | SEL-04, BUY-35, BUY-36 | Implemented (fee per emirate, free collection, quoted delivery; PR #22) |
+| Buyer cancellation refunds | BUY-31, SEL-41, ADM-32, ADM-34 | Implemented (PR #23; full refund only) |
+| Monthly spend | BUY-33 | Implemented (PR #26) |
 
 ## 13.2 Checkout pricing breakdown (BUY-17)
-Per supplier group: Items (merchandise), Delivery (today a flat fee per order; with FD-08 the fee for the address emirate, AED 0 for collection, or the charge agreed in the quotation, BUY-35), Tax, Total, return policy; grand total for all suppliers; "This creates {count} order(s), one per supplier, paid in one payment."; "Stock is held for 15 minutes while you pay." Tax is computed by the server per supplier on merchandise + delivery using the tax code. Since PR #14 the VAT line follows the supplier's confirmed VAT status: "Standard rate (supplier VAT registered)", "No VAT (supplier not registered)" or, in development, "Provisional standard rate"; suppliers whose VAT status is not confirmed block checkout with "This supplier's VAT registration has not been confirmed yet…". The buyer also accepts the current terms version (FD-16, ACC-18). Do not hardcode a rate in the design; show the server value.
+Per supplier group: Items (merchandise), Delivery (the supplier's fee for the address emirate, AED 0 for collection, or the charge agreed in the quotation, BUY-35), Tax, Total, return policy; grand total for all suppliers; "This creates {count} order(s), one per supplier, paid in one payment."; "Stock is held for 15 minutes while you pay." Tax is computed by the server per supplier on merchandise + delivery using the tax code. Since PR #14 the VAT line follows the supplier's confirmed VAT status: "Standard rate (supplier VAT registered)", "No VAT (supplier not registered)" or, in development, "Provisional standard rate"; suppliers whose VAT status is not confirmed block checkout with "This supplier's VAT registration has not been confirmed yet…". Clickwrap acceptance of the terms (FD-16, ACC-18) is not built yet; it waits for the legal texts. Do not hardcode a rate in the design; show the server value.
 
 ## 13.3 Order breakdown by role
 - **Buyer (BUY-24):** lines, delivery, tax, total, refunded so far. No commission figures (API omits them).
@@ -39,7 +42,7 @@ Per supplier group: Items (merchandise), Delivery (today a flat fee per order; w
 - **Admin (ADM-29):** all of the above plus payments, refunds, payouts.
 
 ## 13.4 Platform commission presentation
-Commission is a versioned policy (PR #13, P8-6): 10% by default of merchandise value excluding VAT and delivery, snapshotted on each order with its policy version. Only a finance approver can record a new rate, with a reason and an authenticator code (ADM-56); FD-05 adds 30 days' advance notice to suppliers before a new rate takes effect (planned: effective date and notice status on ADM-56, notice in-app and by email). Sellers see "Platform commission", the rate and the version on order detail and the invoice draft; buyers never see commission. Refunds reverse commission on the merchandise part only.
+Commission is a versioned policy (PR #13, P8-6): 10% by default of merchandise value excluding VAT and delivery, snapshotted on each order with its policy version. Only a finance approver can record a new rate, with a reason and an authenticator code (ADM-56); Since PR #20 (FD-05, P8-16) each version has an "Effective from" date at least 30 days ahead; supplier owners and finance users are notified in the app ("The platform commission changes to {rate} from {date}. Orders placed before then keep their rate."). Sellers see "Platform commission", the rate and the version on order detail and the invoice draft; buyers never see commission. Refunds reverse commission on the merchandise part only.
 
 ## 13.5 Payment processing states (BUY-18, `CheckoutState` and `PaymentState`)
 - Checkout: Awaiting payment (PENDING_PAYMENT), Paid (PAID), Expired (EXPIRED), Cancelled (CANCELLED), Under finance review (RECONCILIATION_REQUIRED).
@@ -48,13 +51,13 @@ Commission is a versioned policy (PR #13, P8-6): 10% by default of merchandise v
 - Max 5 payment attempts per checkout.
 
 ## 13.6 Seller earnings and balances (SEL-32)
-Tiles: Paid order value, Platform commission, Refunded to buyers, Net payable. Buckets: Not yet eligible (awaiting verified delivery and the end of the dispute window), Eligible for payout, Held (dispute, hold, reconciliation or pending refund), In payout, Paid out. Payouts table: number, amount, state, paid at. Show "Next payout run: Monday {date}, 10:00 (Dubai time)" (next working day after UAE public holidays) and "Payouts are approved by our finance team. Nothing is paid automatically." No minimum payout at launch (FD-04).
+Tiles: Paid order value, Platform commission, Refunded to buyers, Net payable. Buckets: Not yet eligible (awaiting verified delivery and the end of the dispute window), Eligible for payout, Held (dispute, hold, reconciliation or pending refund), In payout, Paid out. Payouts table: number, amount, state, paid at. Show "Next payout run: Monday {date}, 10:00 (Dubai time)" (next working day after UAE public holidays) and "Payouts are approved by our finance team. Nothing is paid automatically." No minimum payout at launch (FD-04). Payouts proposed by the schedule show "Proposed by the schedule" until finance confirms them.
 
 ## 13.7 Refunds (ADM-32…ADM-34)
 Flow: request (FINANCE) → approve/reject (FINANCE_APPROVER, a different person) → Sent to provider → Refunded / Failed. Amount ≤ remaining refundable; if linked to a dispute, ≤ proposed amount and dispute must be in Resolution proposed with a Refund proposal. Ledger changes only on provider confirmation. Commission share is reversed and shown per refund ("Commission share"). Full refund before dispatch cancels the order.
 
 ## 13.8 Payouts (ADM-35…ADM-37) and holds (ADM-57)
-Weekly run (PR #13, FD-04): every Monday at 10:00 Dubai time, or the next working day after a UAE public holiday, the scheduler opens the run for the previous Monday–Sunday week; it only creates the run, finance approval is never bypassed. FINANCE requests one payout per supplier (all eligible orders); a different FINANCE_APPROVER approves after re-checking holds, order changes and the available provider balance (FD-01) → Sent to provider → Paid by provider / Failed (creates a PAYOUT_FAILED case). No minimum payout at launch, subject to provider limits. Holds of type Compliance, Fraud, Reconciliation or Payment investigation stop a single order's payout until released with a reason.
+Weekly run (PR #13 and PR #20, FD-04, P8-15): every Monday at 10:00 Dubai time (`PAYOUT_WEEKDAY`, `PAYOUT_TIME`), or the next working day after a weekend or a UAE public holiday recorded in ADM-62, the scheduler **proposes** one payout per supplier with eligible orders. A FINANCE user confirms each proposal (becoming its requester) or withdraws it with a reason (ADM-61); manual requests still work between runs; a different FINANCE_APPROVER approves after re-checking holds, order changes and the available provider balance (FD-01) → Sent to provider → Paid by provider / Failed (creates a PAYOUT_FAILED case). No minimum payout at launch, subject to provider limits. Holds of type Compliance, Fraud, Reconciliation, Payment investigation or Suspicious proof of delivery stop a single order's payout until released with a reason.
 
 ## 13.9 Ledger and transaction history (ADM-30)
 "Operational ledger for marketplace balances, not statutory accounting." Accounts: Payment provider clearing, Payable to suppliers, Platform commission, Unallocated receipts (suspense); debits and credits. Payment attempts table with buyer, checkout, created, amount, state, sandbox pill.

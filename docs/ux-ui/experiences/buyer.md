@@ -13,7 +13,7 @@ Buyer workspace roles: OWNER (everything, including team and company), PROCUREME
 | Measure | Count |
 |---|---|
 | Screens in this experience | 108 |
-| Implemented / Partial / Planned / Recommended / Blocked | 76 / 2 / 11 / 10 / 9 |
+| Implemented / Partial / Planned / Recommended / Blocked | 84 / 2 / 3 / 10 / 9 |
 | P0 / P1 / P2 | 72 / 28 / 8 |
 | Shared with another experience | 68 |
 
@@ -27,7 +27,7 @@ Journeys in section 5 of the full specification that involve this experience: J-
 | FD-02 | A. Confirm receipt records delivery only. The dispute period remains active. | BUY-24, BUY-25 |
 | FD-03 | A. Verified delivery proof or buyer confirmation, whichever is first. Supplier-uploaded evidence must be validated, with a review mechanism for contested or suspicious delivery claims. | BUY-24 |
 | FD-06 | A. Disclosed-intermediary model. Tax adviser pending. | BUY-17, BUY-37, BUY-28 |
-| FD-07 | A. Stripe Connect remains the preferred candidate. Keep the payment interface provider-independent. No live activation or additional subscription is approved. | FIN-01, FIN-02, BUY-18 |
+| FD-07 | A. Stripe Connect remains the preferred candidate. Keep the payment interface provider-independent. No live activation or additional subscription is approved. Updated by the founder on 29 Nov 2026: keep all payments in sandbox; no Stripe, Mamo or other provider account for staging; a licensed payment processor will be considered separately before production. | FIN-01, FIN-02, BUY-18 |
 | FD-08 | A. Support free buyer collection and configurable delivery fees for each emirate. | BUY-35, BUY-36 |
 | FD-09 | A. Supplier cancellation, supplier-specific return policies, disputes and buyer cancellation requests before dispatch. | BUY-31 |
 | FD-10 | C. Structured counteroffers with a maximum of three rounds per supplier negotiation. | BUY-15, BUY-34, BUY-12 |
@@ -97,7 +97,7 @@ Journeys in section 5 of the full specification that involve this experience: J-
 | ACC-13 | Account settings | Page | Implemented | P0 | Yes |
 | ACC-14 | Notification centre | Page | Implemented | P0 | Yes |
 | ACC-15 | Workspace switcher | Page | Implemented | P0 | Yes |
-| ACC-16 | Account closure and data requests | Page | Planned | P1 | Yes |
+| ACC-16 | Company data and closure (company page section) | Section | Implemented | P1 | Yes |
 | ACC-17 | Billing, invoices and statements | Page | Blocked | P0 | Yes |
 | ACC-18 | Policy acceptance and re-acceptance (clickwrap) | Dialog | Blocked | P0 | Yes |
 | MSG-01 | Conversations list | Page | Implemented | P0 | Yes |
@@ -106,10 +106,10 @@ Journeys in section 5 of the full specification that involve this experience: J-
 | MSG-04 | Message attachments | Section | Planned | P1 | Yes |
 | SYS-01 | Not found / not available | Page | Implemented | P0 | Yes |
 | SYS-02 | Error with retry and reference | Page | Implemented | P0 | Yes |
-| SYS-03 | Sandbox environment banner | Page | Implemented | P0 | Yes |
+| SYS-03 | Sandbox and staging banner | Page | Implemented | P0 | Yes |
 | SYS-04 | Trading unavailable / maintenance | Page | Recommended | P2 | Yes |
 | BUY-01 | Buyer dashboard | Page | Planned | P0 |  |
-| BUY-33 | Monthly spending (buyer dashboard section) | Section | Planned | P0 |  |
+| BUY-33 | Monthly spend | Page | Implemented | P0 |  |
 | BUY-02 | Requests for quotation list | Page | Implemented | P0 |  |
 | BUY-03 | New request for quotation | Page | Implemented | P0 |  |
 | BUY-04 | Request quotation entry (workspace chooser) | Page | Implemented | P1 |  |
@@ -120,14 +120,14 @@ Journeys in section 5 of the full specification that involve this experience: J-
 | BUY-09 | Invite suppliers picker | Section | Implemented | P0 |  |
 | BUY-10 | Quote comparison | Section | Implemented | P0 |  |
 | BUY-11 | Quote detail and version history | Section | Implemented | P0 |  |
-| BUY-34 | Negotiation history and revision changes | Section | Planned | P0 |  |
+| BUY-34 | Negotiation rounds and version changes | Section | Implemented | P0 |  |
 | BUY-12 | Accept quote dialog | Dialog | Implemented | P0 |  |
-| BUY-13 | Request revision dialog | Dialog | Implemented | P0 |  |
+| BUY-13 | Request revision (with optional counteroffer) | Dialog | Implemented | P0 |  |
 | BUY-14 | Decline quote dialog | Dialog | Implemented | P0 |  |
-| BUY-15 | Counteroffer to supplier | Dialog | Planned | P0 |  |
+| BUY-15 | Counteroffer (fields of the revision request) | Section | Implemented | P0 |  |
 | BUY-16 | Cart | Page | Implemented | P0 |  |
 | BUY-17 | Checkout | Page | Implemented | P0 |  |
-| BUY-35 | Delivery method selection (checkout section) | Section | Planned | P0 |  |
+| BUY-35 | Delivery or collection choice (checkout section) | Section | Implemented | P0 |  |
 | BUY-18 | Checkout status and payment | Page | Implemented | P0 |  |
 | BUY-19 | Cancel checkout dialog | Dialog | Implemented | P0 |  |
 | BUY-20 | Delivery addresses | Page | Implemented | P0 |  |
@@ -135,7 +135,7 @@ Journeys in section 5 of the full specification that involve this experience: J-
 | BUY-22 | Remove address dialog | Dialog | Implemented | P1 |  |
 | BUY-23 | Orders list (buyer) | Page | Implemented | P0 |  |
 | BUY-24 | Order detail (buyer) | Page | Implemented | P0 |  |
-| BUY-36 | Collection instructions (order section) | Section | Planned | P1 |  |
+| BUY-36 | Delivery method and collection instructions (order section) | Section | Implemented | P1 |  |
 | BUY-37 | Invoice draft (order section) | Section | Implemented | P1 |  |
 | BUY-25 | Confirm receipt dialog | Dialog | Implemented | P0 |  |
 | BUY-26 | Rate supplier form | Section | Implemented | P1 |  |
@@ -143,8 +143,8 @@ Journeys in section 5 of the full specification that involve this experience: J-
 | BUY-28 | Invoices and tax documents (buyer) | Page | Blocked | P1 |  |
 | BUY-29 | Payment history (buyer) | Page | Recommended | P2 |  |
 | BUY-30 | Reorder | Action | Planned | P2 |  |
-| BUY-31 | Request order cancellation (buyer) | Dialog | Planned | P0 |  |
-| BUY-32 | Request a sample | Page | Planned | P1 |  |
+| BUY-31 | Request order cancellation (buyer) | Dialog | Implemented | P0 |  |
+| BUY-32 | Sample request (RFQ request type) | Section | Implemented | P1 |  |
 | SHR-01 | Disputes list | Page | Implemented | P0 | Yes |
 | SHR-02 | Dispute detail | Page | Implemented | P0 | Yes |
 | SHR-03 | Support tickets list | Page | Implemented | P1 | Yes |
@@ -462,7 +462,7 @@ Form fields:
 | 8. Form fields | Required: Name, Work email, Topic, Message · Optional: Company (details below) |
 | Filters · sorting · search | — · — · — |
 | 9. Validation rules | Email format; required fields. |
-| 10. API dependencies | Not built (needs endpoint + email provider) |
+| 10. API dependencies | Not built (needs an endpoint; outbound email needs an approved provider) |
 | Database entities | — |
 | Source files | — |
 | 11. Loading state | Skeleton header and content blocks in the final layout; actions disabled until data loads; `aria-busy` on the main region. On submit the button reads "Send enquiry…" and is disabled. |
@@ -476,7 +476,7 @@ Form fields:
 | 19. Interactions with other user roles | None: the same screen is shown to every visitor or user in that situation. |
 | Behaviour | Rate limited; generic success message. |
 | Related screens | PUB-20 |
-| Dependencies and decisions | Resend email provider (sandbox until domain) |
+| Dependencies and decisions | No approved email provider (founder 29 Nov: only Claude, ChatGPT, Vercel, GitHub and Render); business email placeholder until a domain is approved |
 
 Form fields:
 
@@ -703,14 +703,14 @@ Form fields:
 | 3. User permissions | Public; rate limited. |
 | 4. Screen layout | Centred single-column card (max ≈440px) on a plain background, language switch at the top, legal links below. Page header (title, status badge, primary action). Content: Auth card, text field, password field with hint, select, primary button, inline field errors. |
 | 5. Components | Auth card, text field, password field with hint, select, primary button, inline field errors |
-| 6. Displayed data | Title "Create your business account", intro, fields, password hint "At least 12 characters…", link to sign in. |
+| 6. Displayed data | Title "Create your business account", intro, fields, password hint "At least 12 characters…", link to sign in. Staging only (P8-17): hint under the email field "Staging: use a fictional address ending in {domains}."; other domains are refused with "Staging accepts only fictional test email addresses." |
 | 7. Buttons and actions | Primary: Create account · Secondary: Sign in |
 | 8. Form fields | Required: Full name, Work email, Password, Preferred language · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
 | 9. Validation rules | field.required, field.email, field.min/max; error.common.rate_limited |
 | 10. API dependencies | POST /auth/register |
 | Database entities | users, user_tokens |
-| Source files | apps/web/src/app/[locale]/register/page.tsx; packages/contracts/src/auth.ts |
+| Source files | apps/web/src/app/[locale]/register/page.tsx |
 | 11. Loading state | Form renders immediately. On submit the button reads "Create account…" and is disabled. |
 | 12. Empty state | Not applicable: the form starts blank with defaults or prefilled from the saved record. |
 | 13. Error states | Submit failure: "Check the highlighted fields." with inline messages, first invalid field focused, inputs kept. Rules enforced by the server: field.required, field.email, field.min/max; error.common.rate_limited Rate limited: "Too many attempts. Wait a few minutes and try again." |
@@ -805,7 +805,7 @@ Form fields:
 | 19. Interactions with other user roles | None: this screen shows only the company's own data; other companies and platform staff do not see it. |
 | Behaviour | Auto-submits on load. |
 | Related screens | ACC-01, AUTH-04 |
-| Dependencies and decisions | A07; FD-16: registration records acceptance of the current terms and privacy versions (ACC-18). |
+| Dependencies and decisions | FD-16 answered (A); clickwrap ACC-18 not built (legal texts wait for a UAE legal adviser). |
 
 Form fields:
 
@@ -1119,7 +1119,7 @@ Form fields:
 | 3. User permissions | Read: members. Edit, upload, submit, renew: company.manage (OWNER). Download legal documents: legal_documents.read (OWNER). Locked while SUBMITTED/UNDER_REVIEW and after approval ("Licence changes go through renewal"). |
 | 4. Screen layout | Workspace shell (top bar and account/company navigation). Page header (title, status badge, primary action). Content: Definition list, status badge, alert (reason from compliance), document list, upload form, checkbox, timeline, renewal form. |
 | 5. Components | Definition list, status badge, alert (reason from compliance), document list, upload form, checkbox, timeline, renewal form |
-| 6. Displayed data | Company details (definition list) with status; licence expired flag; workspace access (kinds and statuses); verification state; message from compliance; documents with scan state; terms acceptance; verification history timeline; renewal section. VAT registration (Not stated / Registered for VAT with 15-digit TRN / Not registered) with "Confirmed by compliance on {date}" or "Not yet confirmed by compliance" (ACC-19). |
+| 6. Displayed data | Company details (definition list) with status; licence expired flag; workspace access (kinds and statuses); verification state; message from compliance; documents with scan state; terms acceptance; verification history timeline; renewal section. VAT registration (Not stated / Registered for VAT with 15-digit TRN / Not registered) with "Confirmed by compliance on {date}" or "Not yet confirmed by compliance" (ACC-19). Since PR #26: "Company data and closure" card (ACC-16) at the bottom of the page. |
 | 7. Buttons and actions | Primary: Submit / Resubmit for verification · Secondary: Edit details; Upload document; Remove document; Start renewal; Download document (OWNER) |
 | 8. Form fields | Required: — · Optional: See ACC-04, ACC-05, ACC-06, ACC-07 (details below) |
 | Filters · sorting · search | — · Timeline newest first · — |
@@ -1137,7 +1137,7 @@ Form fields:
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
 | 19. Interactions with other user roles | Platform administrator: compliance reviews the case in ADM-03 and decides in ADM-04; decision and reason appear here. |
 | Behaviour | Upload is scanned before storage; infected files are blocked with a message. |
-| Related screens | ACC-04, ACC-05, ACC-06, ACC-07, ACC-19, ADM-54 |
+| Related screens | ACC-04, ACC-05, ACC-06, ACC-07, ACC-16, ACC-19, ADM-54 |
 | Dependencies and decisions | A07, A08, A13 |
 
 Form fields:
@@ -1423,7 +1423,7 @@ Form fields:
 | 19. Interactions with other user roles | Platform administrator: publishing a material policy version triggers re-acceptance for all users (admin screen to be defined with legal). |
 | Behaviour | Blocks trading actions until accepted; acceptance is audited; checkout records the version accepted. |
 | Related screens | AUTH-03, ACC-06, BUY-17, PUB-22, PUB-23 |
-| Dependencies and decisions | FD-16 answered (A); legal adviser pending; Gap G-19 |
+| Dependencies and decisions | FD-16 answered (A); not built: policy texts and versions wait for a UAE legal adviser. Registration (AUTH-01) shows no acceptance checkbox today. |
 
 Form fields:
 
@@ -1719,46 +1719,45 @@ Form fields:
 
   - Workspace (select, Optional)
 
-### ACC-16 · Account closure and data requests
+### ACC-16 · Company data and closure (company page section)
 
 | Item | Specification |
 |---|---|
 | Screen ID | ACC-16 |
-| Screen name | Account closure and data requests |
+| Screen name | Company data and closure (company page section) |
 | Experience | Business buyers, Manufacturers and suppliers |
-| User roles | User; OWNER for company |
-| Route / URL | `Not built` |
-| Implementation status | Planned · P1 |
-| 1. Purpose | Request account closure, data access/export and deletion with legal-hold handling (founder decision 11). |
-| 2. Navigation location | Settings |
-| 3. User permissions | Own data; company closure OWNER |
-| 4. Screen layout | Workspace shell (top bar and account/company navigation). Page header (title, status badge, primary action). Content: Form, status list, confirmation dialog. |
-| 5. Components | Form, status list, confirmation dialog |
-| 6. Displayed data | Request types, status, legal hold notice, retention explanation. |
-| 7. Buttons and actions | Primary: Submit request · Secondary: Cancel request |
-| 8. Form fields | Required: Request type · Optional: Details (details below) |
+| User roles | Company OWNER (act); other members see the owner-only note |
+| Route / URL | `Section of ACC-03` |
+| Implementation status | Implemented · P1 |
+| 1. Purpose | C-19 (P8-24): company owners download a JSON file of their company's own data and ask the marketplace to close the company. Nothing is deleted; retention and deletion rules wait for the legal adviser. Personal account deletion is not built. |
+| 2. Navigation location | Company page (ACC-03) → "Company data and closure" card |
+| 3. User permissions | Company OWNER only (company.manage); other members see "Only company owners can download company data or ask to close the company." |
+| 4. Screen layout | Block inside ACC-03 Company profile and verification with its own heading and actions. Content: Card with two blocks, file list, textarea, danger button, confirmation dialog, status badge. |
+| 5. Components | Card with two blocks, file list, textarea, danger button, confirmation dialog, status badge |
+| 6. Displayed data | Title "Company data and closure". Download block: "Download your company data", hint "A JSON file with your company profile, members, addresses, orders, requests, quotes, disputes and support tickets. Only the owner who created it can download it…"; list of prepared files (created, available until, Download / Expired / Created by another owner). Closure block: "Close the company", hint "Closing stops all trading for good. The marketplace team checks that no orders, disputes, payments or open requests remain. Records are kept, not deleted."; current request state "Closure requested, waiting for review" / "Closure approved" / "Closure request declined" (with reason) / "Closure request withdrawn". Closed company: "This company was closed on {date}. It cannot trade. Its records are kept as the law requires." Legal holds are never shown. |
+| 7. Buttons and actions | Primary: Prepare data file · Secondary: Download; Ask to close the company; Withdraw closure request |
+| 8. Form fields | Required: Why do you want to close the company? · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
-| 9. Validation rules | — |
-| 10. API dependencies | Not built |
-| Database entities | Not built |
-| Source files | — |
-| 11. Loading state | Skeleton header and content blocks in the final layout; actions disabled until data loads; `aria-busy` on the main region. On submit the button reads "Submit request…" and is disabled. |
-| 12. Empty state | Not applicable: the form starts blank with defaults or prefilled from the saved record. |
-| 13. Error states | Load failure: error panel with the message for the error code, "Reference: {id}" and Retry (SYS-02). No access or missing record: the same not-found copy (SYS-01), never revealing whether the record exists. Session ended: AUTH-09 keeps the return URL. Submit failure: "Check the highlighted fields." with inline messages, first invalid field focused, inputs kept. Stale record: "This record changed since you opened it. Reload and try again." |
-| 14. Success state | Shown only after the server confirms (no optimistic success); message announced with `role="status"`. Inline "Changes saved." and the screen shows the saved values. |
-| 15. Confirmation dialogs | Confirm in a dialog before: submit (state the consequence; simple saves need no confirmation). |
+| 9. Validation rules | "You can prepare at most 3 data files a day. Try again tomorrow." / "This data file has expired. Prepare a new one." / "A closure request is already waiting for review." / "There is no open closure request." / "This company is closed." |
+| 10. API dependencies | GET /companies/{id}/data-rights; POST /companies/{id}/data-rights/exports; GET …/exports/{exportId}/download; POST …/data-rights/closure; POST …/closure/withdraw |
+| Database entities | company_data_exports, company_closure_requests, companies.closed_at |
+| Source files | apps/web/src/components/data-rights-ui.tsx (CompanyDataRightsCard) |
+| 11. Loading state | Skeleton block of the final size inside the host page; the rest of the page stays usable; `aria-busy` on the block. |
+| 12. Empty state | No data files yet: only the "Prepare data file" button. No closure request: only the closure form. |
+| 13. Error states | "You can prepare at most 3 data files a day. Try again tomorrow." / "This data file has expired. Prepare a new one." / "A closure request is already waiting for review." |
+| 14. Success state | New file listed with Download and its expiry; closure request shows "Closure requested, waiting for review" with Withdraw. |
+| 15. Confirmation dialogs | "Ask to close the company" opens a danger confirmation restating "Closing stops all trading for good…"; Withdraw asks to confirm. |
 | 16. Mobile layout (360px) | Single column. |
 | 17. Desktop layout (1440px) | Settings section. |
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
-| 19. Interactions with other user roles | Platform administrator: data requests and legal holds are handled in ADM-51. |
-| Behaviour | Irreversible deletion disabled until legal approval. |
-| Related screens | ACC-13, ADM-51 |
-| Dependencies and decisions | D09, D15, A13 |
+| 19. Interactions with other user roles | Platform administrator: compliance decides closure and manages legal holds on the company detail page (ADM-51); the company never sees legal holds. |
+| Behaviour | Prepare data file creates a file available for 24 hours to the owner who created it (at most 3 a day). Ask to close sends the request to compliance (ADM-51); the owner can withdraw it while it waits. Approval suspends the company for good (members keep read access). |
+| Related screens | ACC-03, ADM-51, ADM-06 |
+| Dependencies and decisions | P8-24 (C-19 approved); retention periods need the legal adviser |
 
 Form fields:
 
-  - Request type (radio, Required): Access, Export, Deletion, Account closure
-  - Details (textarea, Optional): optional
+  - Why do you want to close the company? (textarea, Required): 1–1000
 
 ### ACC-17 · Billing, invoices and statements
 
@@ -1816,16 +1815,16 @@ Form fields:
 | 3. User permissions | Any member of the buyer workspace (buyer.orders.read). Purchase CTAs hidden for VIEWER and when the workspace is not ACTIVE. |
 | 4. Screen layout | Workspace shell: top bar (text logo placeholder, workspace switcher, notifications, language EN/AR, account) and the buyer sub-nav; sandbox banner on money screens. Page header (title, status badge, primary action). Content: Page header, verification/trading banner, KPI tile (count + link), task list, recent orders table, empty state, skeleton. |
 | 5. Components | Page header, verification/trading banner, KPI tile (count + link), task list, recent orders table, empty state, skeleton |
-| 6. Displayed data | Action cards with real counts from existing APIs: open RFQs and quotes received (rfqs list), counteroffers answered (planned), payment due before deadline (checkouts PENDING_PAYMENT with pay-by), orders dispatched awaiting receipt (orders DISPATCHED/DELIVERED) with dispute window end dates, open cancellation requests (planned), open disputes, support tickets waiting for you (WAITING_CUSTOMER); recent orders; verification/licence banner; monthly spending in AED (BUY-33) from a new spending endpoint. |
+| 6. Displayed data | Not built. Planned content (FD-21 B): action cards with real counts from existing APIs (open RFQs and quotes received, negotiation rounds answered, payments due, orders awaiting receipt with dispute window end dates, open cancellation requests, open disputes, tickets waiting for you), recent orders, verification banner and a link to the Spend page (BUY-33, built). Today buyers land on Home (ACC-01) and use the buyer navigation. |
 | 7. Buttons and actions | Primary: New request for quotation · Secondary: Browse marketplace; open each task; View all orders |
 | 8. Form fields | Required: — · Optional: — (details below) |
-| Filters · sorting · search | Period for the spending section (BUY-33) · Tasks by due time (Dubai) · — |
+| Filters · sorting · search | — · Tasks by due time (Dubai) · — |
 | 9. Validation rules | — |
 | 10. API dependencies | Existing: GET /buyer/workspaces/{ws}/rfqs, /orders, /disputes, /workspaces/{ws}/support. New: GET /buyer/workspaces/{ws}/overview (aggregate counts and spend) |
 | Database entities | rfqs, quotes, checkouts, orders, disputes, support_tickets |
 | Source files | None yet (buyer-shell.tsx holds the sub-nav) |
 | 11. Loading state | Skeleton header and content blocks in the final layout; actions disabled until data loads; `aria-busy` on the main region. |
-| 12. Empty state | First visit after approval: "Your company is verified. Search the marketplace or post a request for quotation to get started." Tiles show 0 with their label, never hidden. Spending section shows "No paid orders yet. Spending appears after your first paid order." |
+| 12. Empty state | Not built. Planned first visit after approval: "Your company is verified. Search the marketplace or post a request for quotation to get started." Tiles show 0 with their label, never hidden. |
 | 13. Error states | Load failure: error panel with the message for the error code, "Reference: {id}" and Retry (SYS-02). No access or missing record: the same not-found copy (SYS-01), never revealing whether the record exists. Session ended: AUTH-09 keeps the return URL. Workspace not active (pending verification, suspended, licence expired): actions disabled with the reason, never hidden. |
 | 14. Success state | Not applicable: actions open other screens. |
 | 15. Confirmation dialogs | None: actions are simple saves or navigation and can be undone. |
@@ -1834,48 +1833,48 @@ Form fields:
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
 | 19. Interactions with other user roles | Supplier: quote submissions, dispatches and cancellation decisions change the counts; Platform administrator: verification decisions, holds and refunds change the banners and counts. |
 | Behaviour | Each tile deep-links to a filtered list; counts refresh on focus. |
-| Related screens | BUY-02, BUY-16, BUY-18, BUY-23, SHR-01, SHR-03, ACC-03 |
-| Dependencies and decisions | FD-21 (answered: B); Gap G-01; BUY-33 for the spending section |
+| Related screens | ACC-01, BUY-33, BUY-23, BUY-02 |
+| Dependencies and decisions | FD-21 answered (B); Gap G-01; monthly spend already built as its own page (BUY-33) |
 
 Form fields:
 
   - None
 
-### BUY-33 · Monthly spending (buyer dashboard section)
+### BUY-33 · Monthly spend
 
 | Item | Specification |
 |---|---|
 | Screen ID | BUY-33 |
-| Screen name | Monthly spending (buyer dashboard section) |
+| Screen name | Monthly spend |
 | Experience | Business buyers |
 | User roles | Buyer OWNER, PROCUREMENT, VIEWER |
-| Route / URL | `Section of BUY-01` |
-| Implementation status | Planned · P0 |
-| 1. Purpose | FD-21 (answer B): monthly spending analytics in AED on the buyer dashboard, from the buyer's own paid orders. |
-| 2. Navigation location | Buyer sub-nav → Dashboard → Spending |
-| 3. User permissions | Any member of the buyer workspace (buyer.orders.read). Export for OWNER and PROCUREMENT only. |
-| 4. Screen layout | Block inside BUY-01 Buyer dashboard with its own heading and actions. Content: Segmented control, bar chart (accessible table alternative), summary tiles, data table, sandbox banner. |
-| 5. Components | Segmented control, bar chart (accessible table alternative), summary tiles, data table, sandbox banner |
-| 6. Displayed data | Period selector (last 3, 6 or 12 months; Dubai calendar months); bar chart of monthly spend (paid order totals minus refunds, AED); table per month: orders, merchandise, delivery, VAT, refunds, net spend; top suppliers by spend; top categories; note "Figures include only orders paid through the platform. Sandbox amounts are test data." |
-| 7. Buttons and actions | Primary: Export CSV (owner and procurement) · Secondary: Open orders for a month |
+| Route / URL | `/{locale}/app/buyer/[workspaceId]/spend` |
+| Implementation status | Implemented · P0 |
+| 1. Purpose | FD-21 B (P8-23): what the buyer company paid through the marketplace in each of the last 12 calendar months (Dubai time), computed by the server. Built as its own page; the buyer dashboard (BUY-01) is not built. |
+| 2. Navigation location | Buyer navigation → "Spend" |
+| 3. User permissions | Any member of the buyer workspace (buyer.orders.read). |
+| 4. Screen layout | Workspace shell: top bar (text logo placeholder, workspace switcher, notifications, language EN/AR, account) and the buyer sub-nav; sandbox banner on money screens. Page header (title, status badge, primary action). Content: Page header, data table with total row, note. |
+| 5. Components | Page header, data table with total row, note |
+| 6. Displayed data | Title "Monthly spend"; intro "What your company paid through the marketplace each month, in AED including VAT and delivery. Months follow UAE time."; table captioned "Spend per month for the last 12 months" with Month, Paid orders, Paid, Refunded, Net spend; total "Last 12 months, net:"; note "An order counts in the month its payment was confirmed. Refunds are shown against that month once the provider confirms them." |
+| 7. Buttons and actions | Primary: — · Secondary: — |
 | 8. Form fields | Required: — · Optional: — (details below) |
-| Filters · sorting · search | Period; supplier; category · Month descending · — |
+| Filters · sorting · search | — · Month descending · — |
 | 9. Validation rules | — |
-| 10. API dependencies | New: GET /buyer/workspaces/{ws}/spending?months=12 (aggregates of orders and refunds in fils) |
-| Database entities | orders, refunds, order_lines, categories |
-| Source files | Not built yet (FD-21 approved) |
-| 11. Loading state | Skeleton chart bars and table rows; period control stays usable. |
-| 12. Empty state | "No paid orders in this period." with "Browse marketplace" and the period selector; months without spend show AED 0.00, never a gap. |
-| 13. Error states | Load failure: chart area shows the error panel with Retry; tiles keep the last loaded values marked "Not updated". Figures are never computed in the browser. |
-| 14. Success state | Not applicable (read-only). CSV export: "Your export is ready." and the file downloads; export is logged. |
+| 10. API dependencies | GET /buyer/workspaces/{ws}/spend |
+| Database entities | checkouts, orders, refunds (aggregated in fils) |
+| Source files | apps/web/src/app/[locale]/app/buyer/[workspaceId]/spend/page.tsx |
+| 11. Loading state | Skeleton table rows under the title and intro. |
+| 12. Empty state | "No paid orders in the last 12 months." The table is replaced by this message. |
+| 13. Error states | Standard error panel with Retry (SYS-02). Figures are never computed in the browser. |
+| 14. Success state | Not applicable (read-only page). |
 | 15. Confirmation dialogs | None. |
-| 16. Mobile layout (360px) | Tiles 2-up, horizontal scroll-free bar chart with month labels every 2 months, table becomes cards. |
-| 17. Desktop layout (1440px) | Chart left (8 cols), top suppliers and categories right (4 cols), table below. |
-| 18. Arabic and RTL layout | On `/ar` the page mirrors but the chart time axis stays left to right (oldest month on the left, section 20); legend, tiles and the accessible table mirror; AED amounts use ar-AE formatting inside isolates; month names in Arabic (Gregorian calendar). |
-| 19. Interactions with other user roles | Platform administrator: refunds approved by finance reduce net spend; Supplier: none (suppliers never see a buyer's spending). |
-| Behaviour | Selecting a bar or month row opens BUY-23 filtered to that month. |
-| Related screens | BUY-01, BUY-23 |
-| Dependencies and decisions | FD-21 answered (B) |
+| 16. Mobile layout (360px) | Table becomes one card per month (month as heading, four amounts as label/value rows); total pinned above the list. |
+| 17. Desktop layout (1440px) | Single column: intro, table (max width ≈960px), note. |
+| 18. Arabic and RTL layout | On `/ar` the table mirrors (Month column on the right); AED amounts use ar-AE formatting inside LTR isolates; month names in Arabic (Gregorian calendar). |
+| 19. Interactions with other user roles | Platform administrator: refunds approved by finance and confirmed by the provider reduce net spend; Supplier: none (suppliers never see a buyer's spend). |
+| Behaviour | Read-only. No chart, export, period selector or filters (not requested in the build). |
+| Related screens | BUY-23, BUY-01 |
+| Dependencies and decisions | FD-21 answered (B); P8-23 |
 
 Form fields:
 
@@ -2240,8 +2239,8 @@ Form fields:
 | 3. User permissions | Guest: no prices, buttons disabled with reason. Verified: prices, save, compare. Trading (approved buyer, OWNER/PROCUREMENT): cart and RFQ. Reasons: sign_in, requires_approved_buyer, quote_only, made_to_order, checkout_disabled. |
 | 4. Screen layout | Public header (text logo placeholder, search, categories, language EN/AR, sign in / account) and footer with legal links. Page header (title, status badge, primary action). Content: Breadcrumb, image gallery with thumbnails, price tier table, variant selector, quantity stepper, price calculator, trading action panel with disabled-reason text, supplier card, attribute list, specification table, certification list, product card row, save/compare toggles. |
 | 5. Components | Breadcrumb, image gallery with thumbnails, price tier table, variant selector, quantity stepper, price calculator, trading action panel with disabled-reason text, supplier card, attribute list, specification table, certification list, product card row, save/compare toggles |
-| 6. Displayed data | Gallery (up to 12 images) and optional video link; title EN/AR; category path; mode (ready stock / made to order); availability; MOQ and order increment; lead time; dispatch days; customisation flags (custom manufacturing, private label, white label, samples + note); description; category attributes; specifications; materials; dimensions; country of origin; certifications "(declared by supplier)"; variants table with tiers (verified only) and availability; price calculator (verified); supplier card (name, emirate, business type, verified since, year established, logo); related products. FD-18: when the supplier has not provided an Arabic description, the Arabic page shows the English text under the note "لم يقدّم المورد وصفاً بالعربية" ("Arabic description not provided by the supplier"). FD-13: "Request a sample" action when the supplier offers samples for this product (BUY-32). |
-| 7. Buttons and actions | Primary: Add to cart (ready stock, approved buyer) or Request quotation · Secondary: Add to cart / Request quotation / Request a sample (FD-13) / Save / Compare / Message supplier |
+| 6. Displayed data | Gallery (up to 12 images) and optional video link; title EN/AR; category path; mode (ready stock / made to order); availability; MOQ and order increment; lead time; dispatch days; customisation flags (custom manufacturing, private label, white label, samples + note); description; category attributes; specifications; materials; dimensions; country of origin; certifications "(declared by supplier)"; variants table with tiers (verified only) and availability; price calculator (verified); supplier card (name, emirate, business type, verified since, year established, logo); related products. Since PR #26 (P8-23, FD-18): on the Arabic site a description without Arabic text shows the English original under the note "لم يقدّم المورد وصفًا باللغة العربية. يظهر النص الأصلي بالإنجليزية." (English site: "Arabic description not provided by the supplier."). Nothing is machine-translated. |
+| 7. Buttons and actions | Primary: Add to cart (ready stock, approved buyer) or Request quotation · Secondary: Add to cart / Request quotation / Save / Compare / Message supplier |
 | 8. Form fields | Required: — · Optional: Variant (SKU), Quantity (details below) |
 | Filters · sorting · search | — · — · — |
 | 9. Validation rules | Server: MOQ_NOT_MET, INCREMENT, QUOTE_ONLY, insufficient stock, self-trade. |
@@ -2256,9 +2255,9 @@ Form fields:
 | 16. Mobile layout (360px) | Gallery first (swipeable), sticky bottom action bar with primary CTA, sections stacked as accordions. |
 | 17. Desktop layout (1440px) | Two columns: gallery left (≈55%), summary and trade panel right (sticky); details below full width. |
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. Supplier-entered text appears in the language given; if Arabic is missing the English text keeps `dir="ltr"` with the note "Arabic description not provided by the supplier" (FD-18). AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
-| 19. Interactions with other user roles | Supplier: content, prices, stock and sample settings come from SEL-08, SEL-11, SEL-15 and SEL-39; Platform administrator: listing approval and enforcement (ADM-12, ADM-16). |
+| 19. Interactions with other user roles | Supplier: content, prices and stock come from SEL-08, SEL-11 and SEL-15; Arabic description optional (missing-Arabic note); Platform administrator: listing approval and enforcement (ADM-12, ADM-16). |
 | Behaviour | Calculator calls the server estimate; Add to cart shows "Added to your cart." with View cart; viewing records "recently viewed" for verified users. |
-| Related screens | PUB-04, PUB-10, BUY-16, BUY-03, BUY-32 |
+| Related screens | PUB-04, PUB-10, BUY-16, BUY-03 |
 | Dependencies and decisions | A11, A12, P4-6 |
 
 Form fields:
@@ -2368,7 +2367,7 @@ Form fields:
 | 3. User permissions | Public profile; RFQ and messaging only for approved buyers (A12); reviews anonymised (P5-6; founder: "verified business buyer"). |
 | 4. Screen layout | Public header (text logo placeholder, search, categories, language EN/AR, sign in / account) and footer with legal links. Page header (title, status badge, primary action). Content: Storefront header (cover, logo, badges), capability tags, certification list, gallery, product grid, review summary and list, save toggle. |
 | 5. Components | Storefront header (cover, logo, badges), capability tags, certification list, gallery, product grid, review summary and list, save toggle |
-| 6. Displayed data | Cover and logo; name; business type; emirate and city; verified since; year established; About (EN/AR); specialisation; capabilities; production capacity; fulfilment text; customisation flags; certifications; factory/warehouse gallery; product catalogue (search results filtered by storefront); buyer reviews: average, count, recent items labelled "Verified buyer"; note that contact details, documents and bank information are never shown. Return policy (EN/AR) from the storefront (PR #17). FD-13: "Request a sample" on the storefront when the supplier offers samples (BUY-32). Reviews show only "Verified business buyer" (FD-15, PR #16). |
+| 6. Displayed data | Cover and logo; name; business type; emirate and city; verified since; year established; About (EN/AR); specialisation; capabilities; production capacity; fulfilment text; customisation flags; certifications; factory/warehouse gallery; product catalogue (search results filtered by storefront); buyer reviews: average, count, recent items labelled "Verified buyer"; note that contact details, documents and bank information are never shown. Return policy (EN/AR) from the storefront (PR #17). Reviews show only "Verified business buyer" (FD-15, PR #16). Since PR #22: delivery emirates and fees ("Delivers to:") and "Free collection in {emirate}" when offered. Arabic-missing note as on PUB-07. |
 | 7. Buttons and actions | Primary: Request quotation (approved buyer) · Secondary: Message supplier; Save supplier; open product |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | Catalogue uses PUB-04 filters scoped to the storefront · As PUB-04 · Catalogue search |
@@ -2613,7 +2612,7 @@ Form fields:
 | 3. User permissions | Buyer OWNER or PROCUREMENT in an ACTIVE (approved) buyer workspace (capability buyer.purchase). VIEWER read-only. |
 | 4. Screen layout | Workspace shell: top bar (text logo placeholder, workspace switcher, notifications, language EN/AR, account) and the buyer sub-nav; sandbox banner on money screens. Page header (title, status badge, primary action). Content: Form sections, text input, textarea, select (category, unit, emirate), number input, date/time input (Dubai), radio cards (visibility), money input, supplier picker (BUY-09), file uploader with scan status, inline errors, error summary. |
 | 5. Components | Form sections, text input, textarea, select (category, unit, emirate), number input, date/time input (Dubai), radio cards (visibility), money input, supplier picker (BUY-09), file uploader with scan status, inline errors, error summary |
-| 6. Displayed data | Intro ("The request stays a draft until you publish it"), form, visibility hint per option, attachment rules, optional pre-filled product/supplier when started from a product or storefront. Request type: Standard RFQ or Sample request (FD-13; sample requests are created from BUY-32 and reuse this model). Audience: "Matching suppliers" (public: eligible verified suppliers in matching categories) or "Invited suppliers only" (private) (FD-11). |
+| 6. Displayed data | Intro ("The request stays a draft until you publish it"), form, visibility hint per option, attachment rules, optional pre-filled product/supplier when started from a product or storefront. Audience: "Matching suppliers" (public: eligible verified suppliers in matching categories) or "Invited suppliers only" (private) (FD-11). Since PR #25: "Request type" (Quotation / Sample request), see BUY-32. |
 | 7. Buttons and actions | Primary: Save draft · Secondary: Cancel; Invite suppliers; Add attachment |
 | 8. Form fields | Required: Title, Category, Quantity, Unit, Specifications, Delivery emirate, Quote deadline (Dubai time), Who can quote · Optional: Needed by, Budget (AED), Invited suppliers, Attachments (details below) |
 | Filters · sorting · search | — · — · — |
@@ -2632,7 +2631,7 @@ Form fields:
 | 19. Interactions with other user roles | Supplier: "Matching suppliers" requests reach eligible verified suppliers in the category (SEL-20); private requests reach invited suppliers only; Platform administrator: can hide a request (ADM-27). |
 | Behaviour | Save creates DRAFT and routes to BUY-05; attachments upload after the draft exists. |
 | Related screens | BUY-02, BUY-05, BUY-06, BUY-09 |
-| Dependencies and decisions | P3-2, P3-3; FD-11 answered (A); FD-13 answered (B: sample requests are an RFQ type). |
+| Dependencies and decisions | FD-11 answered (A); FD-13 answered (B): "Request type" built (P8-21). |
 
 Form fields:
 
@@ -2704,7 +2703,7 @@ Form fields:
 | 3. User permissions | Any member of the buyer workspace (buyer.orders.read). Actions need buyer.purchase. |
 | 4. Screen layout | Workspace shell: top bar (text logo placeholder, workspace switcher, notifications, language EN/AR, account) and the buyer sub-nav; sandbox banner on money screens. Page header (title, status badge, primary action). Content: Page header with status badge, description list, attachment list with scan state, invitee chips, alert (hidden, awarded, cancelled reason), comparison table, timeline, action bar. |
 | 5. Components | Page header with status badge, description list, attachment list with scan state, invitee chips, alert (hidden, awarded, cancelled reason), comparison table, timeline, action bar |
-| 6. Displayed data | Header with reference, title, state badge, deadline (Dubai); request summary (category, quantity/unit, emirate, needed by, budget or "Not stated", visibility); specifications; attachments; invited suppliers; hidden-by-platform notice; awarded panel (accepted total, payment due by …); quote comparison (BUY-10); history timeline with actor side (Buyer/Supplier/System/Platform). Negotiation panel per supplier with counteroffer rounds used (0–3) and the full history (BUY-34). Only the latest eligible revision shows Accept (FD-10). |
+| 6. Displayed data | Header with reference, title, state badge, deadline (Dubai); request summary (category, quantity/unit, emirate, needed by, budget or "Not stated", visibility); specifications; attachments; invited suppliers; hidden-by-platform notice; awarded panel (accepted total, payment due by …); quote comparison (BUY-10); history timeline with actor side (Buyer/Supplier/System/Platform). Since PR #24 (P8-20): "Negotiation" panel per supplier quote: "{used} of {max} negotiation rounds used", each round "Round {round} on version {version}" with the counteroffer values and "Waiting for the supplier" or "Answered with a new version", and "Changes in version {version}" comparison (BUY-34). Sample requests show the "Sample" badge and the supplier's sample terms; an accepted free sample shows "This free sample was accepted. There is nothing to pay, so no order was created. Agree the shipping details in messages." |
 | 7. Buttons and actions | Primary: Depends on state: Publish (DRAFT), Accept a quote (OPEN), Pay for this order (AWARDED) · Secondary: Edit draft; Cancel request; Invite suppliers; View order; Message supplier |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
@@ -2715,8 +2714,8 @@ Form fields:
 | 11. Loading state | Skeleton header and content blocks in the final layout; actions disabled until data loads; `aria-busy` on the main region. |
 | 12. Empty state | (existing) "No quotes yet." Action: Invite more suppliers (if INVITE). |
 | 13. Error states | Load failure: error panel with the message for the error code, "Reference: {id}" and Retry (SYS-02). No access or missing record: the same not-found copy (SYS-01), never revealing whether the record exists. Session ended: AUTH-09 keeps the return URL. Rules enforced by the server: Publish needs complete draft and future deadline. |
-| 14. Success state | Each action confirms on its own screen (BUY-07, BUY-08, BUY-12, BUY-13, BUY-14, BUY-15); afterwards this page reloads from the server and shows the new state and timeline event. |
-| 15. Confirmation dialogs | Opens: BUY-07 Publish request dialog; BUY-08 Cancel request dialog; BUY-12 Accept quote dialog; BUY-13 Request revision dialog; BUY-14 Decline quote dialog; BUY-15 Counteroffer to supplier. |
+| 14. Success state | Each action confirms on its own screen (BUY-07, BUY-08, BUY-12, BUY-13, BUY-14); afterwards this page reloads from the server and shows the new state and timeline event. |
+| 15. Confirmation dialogs | Opens: BUY-07 Publish request dialog; BUY-08 Cancel request dialog; BUY-12 Accept quote dialog; BUY-13 Request revision (with optional counteroffer); BUY-14 Decline quote dialog. |
 | 16. Mobile layout (360px) | Sections stacked; comparison becomes swipeable cards (today the table overflows: gap G-21). |
 | 17. Desktop layout (1440px) | Main column plus right summary/actions column. |
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
@@ -2905,7 +2904,7 @@ Form fields:
 | 3. User permissions | Any member of the buyer workspace (buyer.orders.read). Actions need buyer.purchase and RFQ OPEN. |
 | 4. Screen layout | Block inside BUY-05 Request for quotation detail (buyer) with its own heading and actions. Content: Comparison table (rows = attributes, columns = suppliers), lowest-total marker (text + icon, never colour alone), row actions. |
 | 5. Components | Comparison table (rows = attributes, columns = suppliers), lowest-total marker (text + icon, never colour alone), row actions |
-| 6. Displayed data | Caption "Current quote from each supplier"; per supplier: state, version, quantity, unit price, subtotal, shipping, tax, total (lowest total flagged "Lowest total"), lead time, delivery date, valid until (Dubai), deviations flag, revision requested flag. Validity shown as "Valid until {date}" (supplier default 7 days, allowed 1–90; FD-12). Rows with an open counteroffer show "Waiting for supplier (round {n} of 3)". |
+| 6. Displayed data | Caption "Current quote from each supplier"; per supplier: state, version, quantity, unit price, subtotal, shipping, tax, total (lowest total flagged "Lowest total"), lead time, delivery date, valid until (Dubai), deviations flag, revision requested flag. Validity shown as "Valid until {date}" (supplier default 7 days, allowed 1–90; FD-12). Since PR #25: sample requests show "Free sample", "Paid sample" or "Sample not available" per supplier. |
 | 7. Buttons and actions | Primary: Accept · Secondary: Request revision; Decline; View details; Message supplier |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · Lowest total marker; recommended: sort by total, lead time, validity · — |
@@ -2970,41 +2969,41 @@ Form fields:
 
   - None
 
-### BUY-34 · Negotiation history and revision changes
+### BUY-34 · Negotiation rounds and version changes
 
 | Item | Specification |
 |---|---|
 | Screen ID | BUY-34 |
-| Screen name | Negotiation history and revision changes |
+| Screen name | Negotiation rounds and version changes |
 | Experience | Business buyers |
 | User roles | Buyer OWNER, PROCUREMENT, VIEWER |
 | Route / URL | `Section of BUY-05 (per supplier)` |
-| Implementation status | Planned · P0 |
-| 1. Purpose | Founder section 4: keep the entire negotiation history and show clearly what changed in each quotation revision. |
+| Implementation status | Implemented · P0 |
+| 1. Purpose | P8-20: both sides see every round and a field-by-field comparison of each new version with the previous one. |
 | 2. Navigation location | Inside BUY-05, per quote card |
 | 3. User permissions | Any member of the buyer workspace (buyer.orders.read). Actions for buyer.purchase only. |
-| 4. Screen layout | Block inside BUY-05 Request for quotation detail (buyer) with its own heading and actions. Content: Vertical timeline, diff rows (old value struck through, new value bold, change icon), state badges, "Accept this revision" only on the current eligible revision. |
-| 5. Components | Vertical timeline, diff rows (old value struck through, new value bold, change icon), state badges, "Accept this revision" only on the current eligible revision |
-| 6. Displayed data | Timeline per supplier: quotation v1, counteroffer round 1, revision v2, …; each revision shows changed fields highlighted (unit price, quantity, delivery date, delivery charge, VAT rule, validity, customisation) with old → new values; state badges (Current, Superseded, Expired, Accepted, Declined); rounds used "{n} of 3". |
-| 7. Buttons and actions | Primary: Accept latest revision (BUY-12) · Secondary: Send counteroffer (BUY-15); Decline (BUY-14) |
+| 4. Screen layout | Block inside BUY-05 Request for quotation detail (buyer) with its own heading and actions. Content: Rounds list, comparison table (Item, Before, Now). |
+| 5. Components | Rounds list, comparison table (Item, Before, Now) |
+| 6. Displayed data | "Negotiation" heading; "{used} of {max} negotiation rounds used"; per round "Round {round} on version {version}", counteroffer values (proposed unit price, quantity, delivery date, note) and "Waiting for the supplier" or "Answered with a new version"; "Changes in version {version}" table Item / Before / Now for quantity, unit, unit price, delivery charge, VAT, total, lead time, delivery date, valid until, specifications, deviations, terms. |
+| 7. Buttons and actions | Primary: — · Secondary: Accept latest (BUY-12); Request revision (BUY-13) |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
 | 9. Validation rules | — |
-| 10. API dependencies | New: GET /buyer/workspaces/{ws}/quotes/{quoteId}/negotiation |
-| Database entities | quotes, quote_versions, quote_counteroffers, rfq_events |
-| Source files | Not built yet (C-14) |
+| 10. API dependencies | GET /buyer/workspaces/{ws}/rfqs/{rfqId} (quotes with versions and counteroffers) |
+| Database entities | quote_counteroffers, quote_versions |
+| Source files | apps/web/src/components/rfq-ui.tsx |
 | 11. Loading state | Skeleton block of the final size inside the host page; the rest of the page stays usable; `aria-busy` on the block. |
-| 12. Empty state | Before any counteroffer: shows only "Quotation v1" with "No counteroffers yet." |
+| 12. Empty state | Before any revision request: "0 of 3 negotiation rounds used" and no rounds listed. |
 | 13. Error states | Load failure: error panel with the message for the error code, "Reference: {id}" and Retry (SYS-02). |
-| 14. Success state | Not applicable (history). Accepting the current revision happens in BUY-12. |
-| 15. Confirmation dialogs | Confirm in a dialog before: accept, decline, send counteroffer (state the consequence; simple saves need no confirmation). |
+| 14. Success state | Not applicable (history). Accepting the latest version happens in BUY-12. |
+| 15. Confirmation dialogs | Confirm in a dialog before: accept (state the consequence; simple saves need no confirmation). |
 | 16. Mobile layout (360px) | Timeline full width; diff rows stacked label/old/new. |
 | 17. Desktop layout (1440px) | Timeline left, current revision summary sticky right. |
-| 18. Arabic and RTL layout | Timeline line on the right edge; old values struck through and new values bold keep their own number direction. |
-| 19. Interactions with other user roles | Supplier: each revision from SEL-22/SEL-40 appears here; Platform administrator: can read the negotiation on dispute review (ADM-39). |
-| Behaviour | Updates live when the supplier submits a revision; older revisions are read-only. |
+| 18. Arabic and RTL layout | Comparison table mirrors (Item on the right, then Before, Now); numbers and AED keep LTR isolates. |
+| 19. Interactions with other user roles | Supplier: sees the same rounds and comparison on the quote (SEL-21, SEL-40). |
+| Behaviour | Only the latest version shows Accept. At the limit: "All negotiation rounds are used. You can accept or decline the latest version." |
 | Related screens | BUY-05, BUY-12, BUY-15, SEL-40 |
-| Dependencies and decisions | FD-10 answered (C); C-14 |
+| Dependencies and decisions | FD-10 answered (C); P8-20 |
 
 Form fields:
 
@@ -3029,13 +3028,13 @@ Form fields:
 | 7. Buttons and actions | Primary: Accept quote · Secondary: Cancel |
 | 8. Form fields | Required: — · Optional: Your PO reference (details below) |
 | Filters · sorting · search | — · — · — |
-| 9. Validation rules | Version must still be current (quote.superseded) and the RFQ OPEN (rfq.not_open). |
+| 9. Validation rules | Only the latest version of the quote; not expired; RFQ open. Sample "unavailable" answers cannot be accepted ("This supplier cannot provide a sample, so the response cannot be accepted."). A free sample with no delivery charge records the award only (no order). |
 | 10. API dependencies | POST /buyer/workspaces/{ws}/quotes/{quoteId}/accept |
 | Database entities | quotes, rfqs, checkouts, orders |
 | Source files | rfqs/[rfqId]/page.tsx |
 | 11. Loading state | Opens with data already loaded on the host. On submit the primary button reads "Accept quote…", is disabled to prevent double submission and inputs are locked; Escape is ignored while saving. |
 | 12. Empty state | Not applicable: always opened for an existing record. |
-| 13. Error states | Submit failure: "Check the highlighted fields." with inline messages, first invalid field focused, inputs kept. Stale record: "This record changed since you opened it. Reload and try again." Rules enforced by the server: Version must still be current (quote.superseded) and the RFQ OPEN (rfq.not_open). Workspace not active (pending verification, suspended, licence expired): actions disabled with the reason, never hidden. |
+| 13. Error states | Submit failure: "Check the highlighted fields." with inline messages, first invalid field focused, inputs kept. Stale record: "This record changed since you opened it. Reload and try again." Rules enforced by the server: Only the latest version of the quote; not expired; RFQ open. Sample "unavailable" answers cannot be accepted ("This supplier cannot provide a sample, so the response cannot be accepted."). A free sample with no delivery charge records the award only (no order). Workspace not active (pending verification, suspended, licence expired): actions disabled with the reason, never hidden. |
 | 14. Success state | Shown only after the server confirms (no optimistic success); message announced with `role="status"`. Copy: "A newer revision exists". |
 | 15. Confirmation dialogs | This screen is the confirmation step ("Accept quote" / "Cancel"). Consequence stated in plain words; destructive or irreversible actions styled as danger; initial focus on the safe option. |
 | 16. Mobile layout (360px) | Bottom sheet with sticky action row; primary action last in reading order; 44px targets. |
@@ -3050,45 +3049,48 @@ Form fields:
 
   - Your PO reference (text, Optional): optional, ≤60
 
-### BUY-13 · Request revision dialog
+### BUY-13 · Request revision (with optional counteroffer)
 
 | Item | Specification |
 |---|---|
 | Screen ID | BUY-13 |
-| Screen name | Request revision dialog |
+| Screen name | Request revision (with optional counteroffer) |
 | Experience | Business buyers |
 | User roles | Buyer OWNER, PROCUREMENT |
 | Route / URL | `Dialog on BUY-05` |
 | Implementation status | Implemented · P0 |
-| 1. Purpose | Ask a supplier to revise without declining. |
+| 1. Purpose | Buyer asks the supplier to revise the latest quote version. Since PR #24 (P8-20, FD-10 C) each request is a negotiation round and may carry a structured counteroffer. At most 3 rounds per supplier quote, one open at a time. |
 | 2. Navigation location | Opened from BUY-05 Request for quotation detail (buyer) |
 | 3. User permissions | Buyer OWNER or PROCUREMENT in an ACTIVE (approved) buyer workspace (capability buyer.purchase). VIEWER read-only. |
-| 4. Screen layout | Dialog over BUY-05 Request for quotation detail (buyer): title, context text, fields, footer with secondary action then primary action. Content: Dialog with note textarea. |
-| 5. Components | Dialog with note textarea |
-| 6. Displayed data | "{company} will be asked to revise the quote. The current version stays valid." |
+| 4. Screen layout | Dialog over BUY-05 Request for quotation detail (buyer): title, context text, fields, footer with secondary action then primary action. Content: Dialog (desktop) / bottom sheet (mobile) with textarea and an optional fieldset of money, number and date inputs. |
+| 5. Components | Dialog (desktop) / bottom sheet (mobile) with textarea and an optional fieldset of money, number and date inputs |
+| 6. Displayed data | Title "Request revision"; body "{company} will be asked to revise the quote. The current version stays valid."; rounds note "Negotiation rounds left with this supplier: {left}"; optional fieldset "Counteroffer (optional)". |
 | 7. Buttons and actions | Primary: Request revision · Secondary: Cancel |
-| 8. Form fields | Required: — · Optional: Reason / note to supplier (details below) |
+| 8. Form fields | Required: — · Optional: Reason / note to supplier, Proposed unit price (AED), Quantity, Delivery date (details below) |
 | Filters · sorting · search | — · — · — |
-| 9. Validation rules | — |
-| 10. API dependencies | POST /buyer/workspaces/{ws}/quotes/{quoteId}/request-revision |
-| Database entities | quotes, rfq_events |
-| Source files | rfqs/[rfqId]/page.tsx |
+| 9. Validation rules | Latest version only; one open round at a time ("Wait for the supplier to answer your last request first."); at most 3 rounds ("All {max} negotiation rounds with this supplier are used."); RFQ open. |
+| 10. API dependencies | POST /buyer/workspaces/{ws}/quotes/{quoteId}/request-revision (quoteRevisionRequest: version_id, reason?, unit_price_fils?, quantity?, delivery_date?) |
+| Database entities | quote_counteroffers, quote_versions, rfq_events |
+| Source files | apps/web/src/components/rfq-ui.tsx; apps/api/src/rfq/rfq.service.ts |
 | 11. Loading state | Opens with data already loaded on the host. On submit the primary button reads "Request revision…", is disabled to prevent double submission and inputs are locked; Escape is ignored while saving. |
 | 12. Empty state | Not applicable: always opened for an existing record. |
-| 13. Error states | Submit failure: "Check the highlighted fields." with inline messages, first invalid field focused, inputs kept. Stale record: "This record changed since you opened it. Reload and try again." Workspace not active (pending verification, suspended, licence expired): actions disabled with the reason, never hidden. |
-| 14. Success state | Shown only after the server confirms (no optimistic success); message announced with `role="status"`. Copy: "Revision requested.". |
-| 15. Confirmation dialogs | This screen is the confirmation step ("Request revision" / "Cancel"). Consequence stated in plain words; destructive or irreversible actions styled as danger; initial focus on the safe option. |
+| 13. Error states | "Wait for the supplier to answer your last request first." / "All {max} negotiation rounds with this supplier are used." / "Enter a price in AED, for example 12.50." / quote no longer the latest version. |
+| 14. Success state | "Revision requested." The negotiation panel shows the new round with "Waiting for the supplier". |
+| 15. Confirmation dialogs | This dialog is the confirmation. |
 | 16. Mobile layout (360px) | Bottom sheet with sticky action row; primary action last in reading order; 44px targets. |
 | 17. Desktop layout (1440px) | Centred modal (≈480px), focus trapped, Escape and Cancel close, destructive action styled as danger. |
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. Footer order mirrors (primary action on the left). AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
-| 19. Interactions with other user roles | Supplier: revision request shown in SEL-21; answered with a new version. |
-| Behaviour | "Revision requested."; flag shown on quote. |
-| Related screens | BUY-10 |
-| Dependencies and decisions | —; FD-10: a revision request without figures stays available; structured counteroffers use BUY-15. |
+| 19. Interactions with other user roles | Supplier: sees the round and counteroffer on the quote (SEL-40) and answers with a new version (SEL-23); the buyer's VIEWER members see the rounds read-only. |
+| Behaviour | Records round n on the latest version; supplier notified ("The buyer asked you to revise your quote on {number}") and answers by submitting a new immutable version (SEL-23, SEL-40). After round 3 the action is replaced by "All negotiation rounds are used. You can accept or decline the latest version." |
+| Related screens | BUY-05, BUY-15, BUY-34, SEL-40 |
+| Dependencies and decisions | FD-10 answered (C); P8-20 |
 
 Form fields:
 
-  - Reason / note to supplier (textarea, Optional): optional, ≤1000
+  - Reason / note to supplier (textarea, Optional): optional, ≤ 1000
+  - Proposed unit price (AED) (money, Optional): optional; AED with up to 2 decimals, stored as integer fils ("Enter a price in AED, for example 12.50.")
+  - Quantity (integer, Optional): optional, ≥ 1
+  - Delivery date (date, Optional): optional
 
 ### BUY-14 · Decline quote dialog
 
@@ -3130,98 +3132,87 @@ Form fields:
 
   - Reason (textarea, Optional): optional, ≤1000
 
-### BUY-15 · Counteroffer to supplier
+### BUY-15 · Counteroffer (fields of the revision request)
 
 | Item | Specification |
 |---|---|
 | Screen ID | BUY-15 |
-| Screen name | Counteroffer to supplier |
+| Screen name | Counteroffer (fields of the revision request) |
 | Experience | Business buyers |
 | User roles | Buyer OWNER, PROCUREMENT |
-| Route / URL | `Dialog on BUY-05 (proposed)` |
-| Implementation status | Planned · P0 |
-| 1. Purpose | FD-10 (answer C) and founder section 4: the buyer sends a structured counteroffer on the supplier's latest quotation revision. At most three counteroffer rounds per buyer–supplier negotiation; the whole history is kept. |
-| 2. Navigation location | Opened from BUY-05 Request for quotation detail (buyer) |
+| Route / URL | `Part of BUY-13 (dialog on BUY-05)` |
+| Implementation status | Implemented · P0 |
+| 1. Purpose | FD-10 C (P8-20): the counteroffer is not a separate dialog. It is the optional "Counteroffer (optional)" fieldset of the revision request (BUY-13): proposed unit price, quantity and delivery date, plus the note. Designed and specified with BUY-13; listed separately so the founder's counteroffer screen can be found. |
+| 2. Navigation location | Opened from BUY-13 Request revision (with optional counteroffer) |
 | 3. User permissions | Buyer OWNER or PROCUREMENT in an ACTIVE (approved) buyer workspace (capability buyer.purchase). VIEWER read-only. |
-| 4. Screen layout | Dialog over BUY-05 Request for quotation detail (buyer): title, context text, fields, footer with secondary action then primary action. Content: Dialog (desktop) / full-height sheet (mobile) with comparison columns "Supplier's revision" and "Your counteroffer", money and number inputs, date picker, textarea, server preview, rounds indicator. |
-| 5. Components | Dialog (desktop) / full-height sheet (mobile) with comparison columns "Supplier's revision" and "Your counteroffer", money and number inputs, date picker, textarea, server preview, rounds indicator |
-| 6. Displayed data | Latest revision figures (unit price, quantity, delivery date, customisation, total); rounds used "Round {n} of 3"; proposed values side by side with the current ones; server-computed proposed subtotal (excluding delivery and VAT, which the supplier quotes). |
-| 7. Buttons and actions | Primary: Send counteroffer · Secondary: Cancel |
-| 8. Form fields | Required: Proposed unit price (AED), Requested quantity · Optional: Proposed delivery date, Customisation changes, Additional notes (details below) |
+| 4. Screen layout | Block inside BUY-13 Request revision (with optional counteroffer) with its own heading and actions. Content: Fieldset inside the BUY-13 dialog. |
+| 5. Components | Fieldset inside the BUY-13 dialog |
+| 6. Displayed data | Fieldset "Counteroffer (optional)": "Proposed unit price (AED)", quantity, delivery date; rounds left; the note field of BUY-13 carries the reason. |
+| 7. Buttons and actions | Primary: Request revision · Secondary: Cancel |
+| 8. Form fields | Required: — · Optional: Proposed unit price (AED), Quantity, Delivery date (details below) |
 | Filters · sorting · search | — · — · — |
-| 9. Validation rules | At least one of price, quantity or date must differ from the revision; RFQ open and revision current and not expired; rounds ≤ 3; integers only for money. |
-| 10. API dependencies | New (C-14, being built): POST /buyer/workspaces/{ws}/quotes/{quoteId}/counteroffers; GET …/quotes/{quoteId}/negotiation |
-| Database entities | New quote_counteroffers (round, proposed values, state) linked to quote_versions |
-| Source files | Not built yet (C-14 approved; thread "Build marketplace and prepare launch") |
-| 11. Loading state | Server preview of the proposed subtotal shows a skeleton line while recalculating; on submit "Send counteroffer…" is disabled. |
-| 12. Empty state | Not applicable: always opened for an existing record. |
-| 13. Error states | "The supplier has already sent a newer revision. Review it before countering." (stale revision); "You have used all three counteroffer rounds." (round limit); "This quotation has expired."; field errors inline. |
-| 14. Success state | "Counteroffer sent. The supplier has been notified." The quote card shows "Waiting for supplier (round {n} of 3)" and Accept on the countered revision is disabled. |
-| 15. Confirmation dialogs | Review step inside the dialog lists each changed term (old → new) before Send. Cancel keeps nothing. |
+| 9. Validation rules | Same as BUY-13. |
+| 10. API dependencies | POST /buyer/workspaces/{ws}/quotes/{quoteId}/request-revision |
+| Database entities | quote_counteroffers |
+| Source files | apps/web/src/components/rfq-ui.tsx |
+| 11. Loading state | As BUY-13: the submit button shows progress and is disabled. |
+| 12. Empty state | Not applicable: the form starts blank with defaults or prefilled from the saved record. |
+| 13. Error states | As BUY-13 ("Wait for the supplier to answer your last request first.", "All {max} negotiation rounds with this supplier are used.", "Enter a price in AED, for example 12.50."). |
+| 14. Success state | "Revision requested." The round shows the counteroffer values and "Waiting for the supplier". |
+| 15. Confirmation dialogs | None beyond the BUY-13 dialog. |
 | 16. Mobile layout (360px) | Bottom sheet with sticky action row; primary action last in reading order; 44px targets. |
 | 17. Desktop layout (1440px) | Centred modal (≈480px), focus trapped, Escape and Cancel close, destructive action styled as danger. |
-| 18. Arabic and RTL layout | Comparison columns mirror ("Supplier's revision" on the right, "Your counteroffer" on the left); numbers and AED stay LTR in isolates. |
-| 19. Interactions with other user roles | Supplier: receives the counteroffer in SEL-21 and answers in SEL-40 (in-app and email); the buyer's VIEWER members see the history read-only. |
-| Behaviour | Creates counteroffer round n on the latest revision; the supplier is notified (in-app + email) and answers in SEL-40 by submitting a new revision or declining. While a counteroffer is open the buyer cannot accept the countered revision. After round 3 the action is replaced by "Final round reached: accept or decline the latest revision". |
+| 18. Arabic and RTL layout | Fieldset mirrors with the dialog; AED and numbers stay LTR in isolates. |
+| 19. Interactions with other user roles | Supplier: sees the counteroffer on the quote (SEL-40) and answers with a new version. |
+| Behaviour | Same as BUY-13. There is no "customisation changes" field and no server preview of a proposed subtotal; the supplier answers with a new version that the buyer compares in BUY-34. |
 | Related screens | BUY-05, BUY-11, BUY-34, SEL-40 |
-| Dependencies and decisions | FD-10 answered (C); C-14 |
+| Dependencies and decisions | FD-10 answered (C); P8-20 |
 
 Form fields:
 
-  - Proposed unit price (AED) (money, Required): > 0, integer fils, ≤ current unit price × 10
-  - Requested quantity (integer, Required): ≥ 1 and within the RFQ quantity rules
-  - Proposed delivery date (date, Optional): today or later (Dubai)
-  - Customisation changes (textarea, Optional): ≤ 2000
-  - Additional notes (textarea, Optional): ≤ 2000
+  - Proposed unit price (AED) (money, Optional): optional; integer fils on the server
+  - Quantity (integer, Optional): optional, ≥ 1
+  - Delivery date (date, Optional): optional
 
-### BUY-32 · Request a sample
+### BUY-32 · Sample request (RFQ request type)
 
 | Item | Specification |
 |---|---|
 | Screen ID | BUY-32 |
-| Screen name | Request a sample |
+| Screen name | Sample request (RFQ request type) |
 | Experience | Business buyers |
 | User roles | Buyer OWNER, PROCUREMENT |
-| Route / URL | `/{locale}/app/buyer/[workspaceId]/rfqs/new?type=sample&product={id} (from PUB-07 or PUB-10)` |
-| Implementation status | Planned · P1 |
-| 1. Purpose | FD-13 (answer B) and founder section 5: "Request a sample" on eligible products and storefronts creates a sample request, a dedicated RFQ type that reuses the RFQ and quotation system. No separate payment module or provider. |
-| 2. Navigation location | Buyer sub-nav |
+| Route / URL | `Section of BUY-03 ("Request type" on the new RFQ form)` |
+| Implementation status | Implemented · P1 |
+| 1. Purpose | FD-13 B (P8-21): a sample request is an RFQ with the request type "Sample request". Everything else works like an RFQ (matching or invited suppliers, messages, deadline, revision rounds). There is no "Request a sample" button on product or storefront pages and no per-product sample settings. |
+| 2. Navigation location | Buyer navigation → RFQs → New RFQ → Request type "Sample request" |
 | 3. User permissions | Buyer OWNER or PROCUREMENT in an ACTIVE (approved) buyer workspace (capability buyer.purchase). VIEWER read-only. |
-| 4. Screen layout | Workspace shell: top bar (text logo placeholder, workspace switcher, notifications, language EN/AR, account) and the buyer sub-nav; sandbox banner on money screens. Page header (title, status badge, primary action). Content: Page form (same layout as BUY-03) with product summary, variant select, quantity, preferences, delivery/collection radio cards, date picker, attachments uploader with scan states. |
-| 5. Components | Page form (same layout as BUY-03) with product summary, variant select, quantity, preferences, delivery/collection radio cards, date picker, attachments uploader with scan states |
-| 6. Displayed data | Product card (image, title, supplier, verified badge); supplier sample terms "Free sample", "Paid sample (price quoted by the supplier)" or not offered (action hidden); buyer delivery address or collection choice; what happens next. |
-| 7. Buttons and actions | Primary: Send sample request · Secondary: Cancel; Save draft |
-| 8. Form fields | Required: Product, Sample quantity, Delivery or collection · Optional: Product variant, Material or colour preferences, Customisation requirements, Delivery address, Required by, Additional notes, Attachments (details below) |
+| 4. Screen layout | Block inside BUY-03 New request for quotation with its own heading and actions. Content: Radio cards at the top of the BUY-03 form. |
+| 5. Components | Radio cards at the top of the BUY-03 form |
+| 6. Displayed data | Radio "Request type": "Quotation" ("Suppliers quote prices for the quantity you need") or "Sample request" ("Suppliers say whether they send a sample free, for a price, or not at all"); the rest of the BUY-03 form is unchanged. Lists and details show the "Sample" badge. |
+| 7. Buttons and actions | Primary: Publish / Save draft (BUY-03) · Secondary: — |
+| 8. Form fields | Required: Request type · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
-| 9. Validation rules | Supplier offers samples for the product; quantity within the supplier maximum; delivery emirate served or collection offered; attachment security rules. |
-| 10. API dependencies | New (being built): POST /buyer/workspaces/{ws}/rfqs with type=SAMPLE and product_id; existing RFQ and quote endpoints |
-| Database entities | rfqs (+ type, product_id, variant_id), quotes, quote_versions |
-| Source files | Not built yet (FD-13 approved) |
-| 11. Loading state | Skeleton header and content blocks in the final layout; actions disabled until data loads; `aria-busy` on the main region. On submit the button reads "Send sample request…" and is disabled. |
-| 12. Empty state | Product without sample offer: the action is hidden on PUB-07/PUB-10; a direct link shows "This supplier does not offer samples for this product." |
-| 13. Error states | Load failure: error panel with the message for the error code, "Reference: {id}" and Retry (SYS-02). No access or missing record: the same not-found copy (SYS-01), never revealing whether the record exists. Session ended: AUTH-09 keeps the return URL. Submit failure: "Check the highlighted fields." with inline messages, first invalid field focused, inputs kept. Stale record: "This record changed since you opened it. Reload and try again." Rules enforced by the server: Supplier offers samples for the product; quantity within the supplier maximum; delivery emirate served or collection offered; attachment security rules. Workspace not active (pending verification, suspended, licence expired): actions disabled with the reason, never hidden. Uploads: "This file type is not accepted…" for type or size; "The malware scan blocked this file…" when blocked; Failed with Retry. |
-| 14. Success state | "Sample request sent." Opens the request in BUY-04 with the "Sample request" badge. |
-| 15. Confirmation dialogs | None: actions are simple saves or navigation and can be undone. |
+| 9. Validation rules | As BUY-03. Editing a draft keeps its type. |
+| 10. API dependencies | POST /buyer/workspaces/{ws}/rfqs (kind: STANDARD \| SAMPLE) |
+| Database entities | rfqs.kind, quote_versions.sample_terms |
+| Source files | apps/web/src/components/rfq-ui.tsx |
+| 11. Loading state | Skeleton block of the final size inside the host page; the rest of the page stays usable; `aria-busy` on the block. |
+| 12. Empty state | Not applicable: the request type is part of the new RFQ form. |
+| 13. Error states | Load failure: error panel with the message for the error code, "Reference: {id}" and Retry (SYS-02). Submit failure: "Check the highlighted fields." with inline messages, first invalid field focused, inputs kept. Stale record: "This record changed since you opened it. Reload and try again." Rules enforced by the server: As BUY-03. Editing a draft keeps its type. Workspace not active (pending verification, suspended, licence expired): actions disabled with the reason, never hidden. |
+| 14. Success state | As BUY-07. The request shows the "Sample" badge in lists and on BUY-05. |
+| 15. Confirmation dialogs | Confirm in a dialog before: publish (state the consequence; simple saves need no confirmation). |
 | 16. Mobile layout (360px) | Bottom sheet with sticky action row; primary action last in reading order; 44px targets. |
 | 17. Desktop layout (1440px) | Centred modal (≈480px), focus trapped, Escape and Cancel close, destructive action styled as danger. |
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
-| 19. Interactions with other user roles | Supplier: receives it in SEL-20 with the "Sample request" badge and answers with a sample quotation in SEL-22 (free = AED 0). |
-| Behaviour | Creates an RFQ of type SAMPLE sent privately to that supplier; the supplier answers with a sample quotation (SEL-22 in sample mode, price 0 for free samples); the buyer accepts it as any quotation and pays through checkout if paid. |
-| Related screens | PUB-07, PUB-10, BUY-05, SEL-21, SEL-22, SEL-39 |
-| Dependencies and decisions | FD-13 answered (B) |
+| 19. Interactions with other user roles | Supplier: receives it in SEL-20 with the "Sample" badge and answers with sample terms (SEL-39). |
+| Behaviour | Suppliers answer with sample terms in the quote form (SEL-39): free, paid or unavailable. Accepting a paid sample, or a free one with a delivery charge, creates the unpaid order and checkout like any quote. Accepting a free sample with nothing to pay records the award only: no order, no tracking, no dispute; shipping is agreed in messages. |
+| Related screens | BUY-03, BUY-05, BUY-10, BUY-12, SEL-20, SEL-22, SEL-39 |
+| Dependencies and decisions | FD-13 answered (B); P8-21 |
 
 Form fields:
 
-  - Product (reference, Required): prefilled; eligible product with samples offered
-  - Product variant (select, Optional): variants of the product
-  - Sample quantity (integer, Required): 1–(supplier max sample quantity)
-  - Material or colour preferences (textarea, Optional): ≤ 1000
-  - Customisation requirements (textarea, Optional): ≤ 2000
-  - Delivery or collection (radio, Required): Deliver to address (emirate served) / Collect from supplier (if offered)
-  - Delivery address (select, Optional): required when delivery is chosen
-  - Required by (date, Optional): today + 1 or later
-  - Additional notes (textarea, Optional): ≤ 2000
-  - Attachments (file, Optional): PDF, PNG, JPEG ≤ 10 MB each, max 5; malware scan; fictional documents only in staging
+  - Request type (radio, Required): Quotation (STANDARD) / Sample request (SAMPLE); default Quotation
 
 ## Order management
 
@@ -3280,7 +3271,7 @@ Form fields:
 | 3. User permissions | Buyer OWNER or PROCUREMENT in an ACTIVE (approved) buyer workspace (capability buyer.purchase). VIEWER read-only. |
 | 4. Screen layout | Workspace shell: top bar (text logo placeholder, workspace switcher, notifications, language EN/AR, account) and the buyer sub-nav; sandbox banner on money screens. Page header (title, status badge, primary action). Content: Address radio cards, order summary card, totals table, terms checkbox, PO input, issue alerts, sandbox banner. |
 | 5. Components | Address radio cards, order summary card, totals table, terms checkbox, PO input, issue alerts, sandbox banner |
-| 6. Displayed data | Delivery address selector; per-supplier order summary (items, delivery, tax, total); grand total; "This creates {count} order(s), one per supplier, paid in one payment."; "Stock is held for 15 minutes while you pay."; issues (no delivery terms, emirate not served); sandbox payment notice. Since PR #14/#17: per-supplier VAT rule ("Standard rate (supplier VAT registered)", "No VAT (supplier not registered)" or, in development, "Provisional standard rate" with the note "VAT is shown at a provisional development rate…"); suppliers with unconfirmed VAT status block checkout ("This supplier's VAT registration has not been confirmed yet…"); each supplier's return policy ("Returns") or the no-policy notice. FD-08: delivery method per supplier (BUY-35). FD-16: clickwrap acceptance of the current terms version (ACC-18). |
+| 6. Displayed data | Delivery address selector; per-supplier order summary (items, delivery, tax, total); grand total; "This creates {count} order(s), one per supplier, paid in one payment."; "Stock is held for 15 minutes while you pay."; issues (no delivery terms, emirate not served); sandbox payment notice. Since PR #14/#17: per-supplier VAT rule ("Standard rate (supplier VAT registered)", "No VAT (supplier not registered)" or, in development, "Provisional standard rate" with the note "VAT is shown at a provisional development rate…"); suppliers with unconfirmed VAT status block checkout ("This supplier's VAT registration has not been confirmed yet…"); each supplier's return policy ("Returns") or the no-policy notice. Since PR #22: delivery or collection per supplier (BUY-35). |
 | 7. Buttons and actions | Primary: Place order and pay · Secondary: Review cart; Add an address; Manage addresses |
 | 8. Form fields | Required: Deliver to, Accept terms · Optional: Your PO reference (details below) |
 | Filters · sorting · search | — · — · — |
@@ -3307,45 +3298,45 @@ Form fields:
   - Your PO reference (text, Optional): optional
   - Accept terms (checkbox, Required): required ("Confirm the order details to continue.")
 
-### BUY-35 · Delivery method selection (checkout section)
+### BUY-35 · Delivery or collection choice (checkout section)
 
 | Item | Specification |
 |---|---|
 | Screen ID | BUY-35 |
-| Screen name | Delivery method selection (checkout section) |
+| Screen name | Delivery or collection choice (checkout section) |
 | Experience | Business buyers |
 | User roles | Buyer OWNER, PROCUREMENT |
 | Route / URL | `Section of BUY-17 (per supplier group)` |
-| Implementation status | Planned · P0 |
-| 1. Purpose | FD-08 / C-10: per supplier the buyer chooses delivery to the selected address (fee for that emirate) or free collection where offered; quote checkouts use the delivery charge agreed in the quotation. |
+| Implementation status | Implemented · P0 |
+| 1. Purpose | FD-08 (P8-18): per supplier the buyer chooses supplier delivery to the address emirate (that supplier's fee) or free collection where offered. Quote orders use the delivery agreed in the quote. |
 | 2. Navigation location | Opened from BUY-17 Checkout |
 | 3. User permissions | Buyer OWNER or PROCUREMENT in an ACTIVE (approved) buyer workspace (capability buyer.purchase). VIEWER read-only. |
-| 4. Screen layout | Block inside BUY-17 Checkout with its own heading and actions. Content: Radio cards, unavailable state with reason, totals panel, info text. |
-| 5. Components | Radio cards, unavailable state with reason, totals panel, info text |
-| 6. Displayed data | Per supplier: radio cards "Delivery to {emirate}: AED {fee}, typically {min}–{max} days" (disabled with "Does not deliver to {emirate}" when off) and "Collect from supplier: free" (city shown; full address and instructions only after payment); for quote orders "Delivery as agreed in the quotation: AED {amount}"; totals update from the server. |
-| 7. Buttons and actions | Primary: Continue to payment · Secondary: Change address |
-| 8. Form fields | Required: Delivery method · Optional: — (details below) |
+| 4. Screen layout | Block inside BUY-17 Checkout with its own heading and actions. Content: Radio cards per supplier group, totals panel. |
+| 5. Components | Radio cards per supplier group, totals panel |
+| 6. Displayed data | Per supplier group: "How do you want to receive this order?" radios "Supplier delivery" (fee and typical days for the address emirate) and "Collect it myself in {emirate} (free)"; note "Collection address and instructions are shown on the order once payment is confirmed." Cart shows "Delivers to:", "delivery from" and "Free collection in {emirate}". |
+| 7. Buttons and actions | Primary: Place order and pay (BUY-17) · Secondary: — |
+| 8. Form fields | Required: How do you want to receive this order? · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
-| 9. Validation rules | Address emirate must be served for delivery; collection only where offered. |
-| 10. API dependencies | Existing POST /buyer/workspaces/{ws}/checkouts (+ delivery_method per supplier, C-10) |
-| Database entities | checkouts, orders (+ delivery method snapshot), storefronts (delivery settings) |
-| Source files | Not built yet (C-10) |
-| 11. Loading state | Totals panel shows a skeleton while the server re-prices after a method change; Continue is disabled until the new total returns. |
-| 12. Empty state | No method available for a supplier (emirate not served and no collection): card shows "This supplier does not deliver to {emirate} and does not offer collection. Choose another address or remove these items." and checkout cannot continue. |
-| 13. Error states | "Delivery charges changed. Review the new total." (409 checkout.changed); unavailable method explained per card. |
-| 14. Success state | Totals updated from the server; the chosen method is part of the checkout preview that the order snapshots. |
-| 15. Confirmation dialogs | None at this step; the order is confirmed by "Place order and pay" in BUY-17. |
+| 9. Validation rules | Delivery only to an emirate with a rate; collection only if offered ("This supplier does not offer collection."). |
+| 10. API dependencies | POST /buyer/workspaces/{ws}/checkout/preview and …/checkouts (delivery_method per supplier: DELIVERY \| COLLECTION) |
+| Database entities | orders.delivery_method, delivery charge, days and collection snapshot |
+| Source files | apps/web/src/components/commerce-ui.tsx; buyer checkout and cart pages |
+| 11. Loading state | Totals re-priced by the server preview after a method change; Place order is disabled until the preview returns. |
+| 12. Empty state | Only the methods a supplier offers are shown. If the address emirate has no rate and collection is not offered, the supplier group shows the checkout issue and the order cannot be placed. |
+| 13. Error states | "This supplier does not offer collection." / checkout issues from the server preview; totals changed since the preview. |
+| 14. Success state | Totals updated from the server; the order snapshots the method, charge, days and collection terms. |
+| 15. Confirmation dialogs | None at this step; "Place order and pay" in BUY-17 confirms. |
 | 16. Mobile layout (360px) | Supplier groups stacked; radio cards full width. |
 | 17. Desktop layout (1440px) | Supplier groups in the main column, totals sticky right. |
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
-| 19. Interactions with other user roles | Supplier: delivery settings in SEL-04 decide what is offered; the chosen method shows on SEL-28. |
+| 19. Interactions with other user roles | Supplier: delivery rates and collection come from SEL-04; the chosen method shows on SEL-28. |
 | Behaviour | Selection re-prices the checkout on the server; the chosen method, fee and terms are snapshotted on each order. |
 | Related screens | BUY-17, BUY-20, BUY-36, SEL-04 |
-| Dependencies and decisions | FD-08 answered (A); C-10 |
+| Dependencies and decisions | FD-08 answered (A); P8-18 |
 
 Form fields:
 
-  - Delivery method (radio, Required): per supplier: delivery (emirate enabled) or collection (offered)
+  - How do you want to receive this order? (radio, Required): Supplier delivery / Collect it myself in {emirate} (free); only methods the supplier offers
 
 ### BUY-23 · Orders list (buyer)
 
@@ -3362,7 +3353,7 @@ Form fields:
 | 3. User permissions | Any member of the buyer workspace (buyer.orders.read). |
 | 4. Screen layout | Workspace shell: top bar (text logo placeholder, workspace switcher, notifications, language EN/AR, account) and the buyer sub-nav; sandbox banner on money screens. Page header (title, status badge, primary action). Content: State filter, table/cards, status badge, pagination, empty state ("No orders yet. Orders appear here after checkout or an accepted quotation."). |
 | 5. Components | State filter, table/cards, status badge, pagination, empty state ("No orders yet. Orders appear here after checkout or an accepted quotation.") |
-| 6. Displayed data | Order number, supplier, source (Catalogue order / From quotation), created (Dubai), total, state badge. Status badge includes "Cancellation requested" when a buyer cancellation request is open (BUY-31). |
+| 6. Displayed data | Order number, supplier, source (Catalogue order / From quotation), created (Dubai), total, state badge. Badge shows a pending buyer cancellation (BUY-31). |
 | 7. Buttons and actions | Primary: Open order · Secondary: Filter; load more |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | State (7 order states) · Newest first · None today (recommended: order number / supplier search) |
@@ -3402,7 +3393,7 @@ Form fields:
 | 3. User permissions | Any member of the buyer workspace (buyer.orders.read). Actions need buyer.orders.act. |
 | 4. Screen layout | Workspace shell: top bar (text logo placeholder, workspace switcher, notifications, language EN/AR, account) and the buyer sub-nav; sandbox banner on money screens. Page header (title, status badge, primary action). Content: Status header, next-step alert, line items table, totals, address card, fulfilment panel, timeline, review card, action bar. |
 | 5. Components | Status header, next-step alert, line items table, totals, address card, fulfilment panel, timeline, review card, action bar |
-| 6. Displayed data | Order number, state badge, supplier, source, PO reference, pay-by or confirmed at, lines (item, quantity, unit price, line total), delivery, tax, total (no commission shown to buyers), delivery address snapshot, next-step text per state, fulfilment (carrier, tracking, expected, dispatched, delivered, delivery note, proof download), refunded so far, review section, dispute link, timeline. Since PR #13: "Delivery verified {date} (proof of delivery \| buyer confirmed receipt)" and "Dispute window: Open until {date} / Ended {date} / Starts when delivery is verified"; "Completed automatically after the dispute window" event. Since PR #14: Invoice draft card (BUY-37). Since PR #17: supplier cancellation pending notice. Planned: collection instructions (BUY-36), "Request cancellation" before dispatch (BUY-31), delivery method and charges snapshot (FD-08). |
+| 6. Displayed data | Order number, state badge, supplier, source, PO reference, pay-by or confirmed at, lines (item, quantity, unit price, line total), delivery, tax, total (no commission shown to buyers), delivery address snapshot, next-step text per state, fulfilment (carrier, tracking, expected, dispatched, delivered, delivery note, proof download), refunded so far, review section, dispute link, timeline. Since PR #13: "Delivery verified {date} (proof of delivery \| buyer confirmed receipt)" and "Dispute window: Open until {date} / Ended {date} / Starts when delivery is verified"; "Completed automatically after the dispute window" event. Since PR #14: Invoice draft card (BUY-37). Since PR #17: supplier cancellation pending notice. Since PRs #22–#27: delivery method and collection instructions (BUY-36), optional proof of dispatch, "Request cancellation" before dispatch (BUY-31) with its state line, proof-review outcome, credit-note drafts (BUY-37). |
 | 7. Buttons and actions | Primary: Confirm receipt (DISPATCHED/DELIVERED) · Secondary: Pay (AWAITING_PAYMENT); Open a dispute; Rate this supplier; Download proof; Message supplier; Open support ticket |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
@@ -3427,41 +3418,41 @@ Form fields:
 
   - None
 
-### BUY-36 · Collection instructions (order section)
+### BUY-36 · Delivery method and collection instructions (order section)
 
 | Item | Specification |
 |---|---|
 | Screen ID | BUY-36 |
-| Screen name | Collection instructions (order section) |
+| Screen name | Delivery method and collection instructions (order section) |
 | Experience | Business buyers |
 | User roles | Buyer OWNER, PROCUREMENT, VIEWER |
 | Route / URL | `Section of BUY-24` |
-| Implementation status | Planned · P1 |
-| 1. Purpose | FD-08: collection address and instructions are given securely, only to the buyer of a paid collection order. |
+| Implementation status | Implemented · P1 |
+| 1. Purpose | FD-08 (P8-18): the order shows the snapshotted method; collection orders show the supplier's instructions only after payment. |
 | 2. Navigation location | Buyer order detail |
 | 3. User permissions | Any member of the buyer workspace (buyer.orders.read). |
-| 4. Screen layout | Block inside BUY-24 Order detail (buyer) with its own heading and actions. Content: Card with address block, copy button, map link (plain text address, no paid map service). |
-| 5. Components | Card with address block, copy button, map link (plain text address, no paid map service) |
-| 6. Displayed data | Collection address, opening hours and instructions from the supplier, contact person, order reference to quote; "Collected" event once the supplier records it. |
-| 7. Buttons and actions | Primary: Copy address · Secondary: — |
+| 4. Screen layout | Block inside BUY-24 Order detail (buyer) with its own heading and actions. Content: Definition list, instructions block. |
+| 5. Components | Definition list, instructions block |
+| 6. Displayed data | "Delivery method": "Supplier delivery", "Buyer collection (free)" or "Delivery as agreed in the quote"; "Collection in {emirate}"; instructions in the page language (English when no Arabic was given); before payment "Collection instructions appear here once payment is confirmed." |
+| 7. Buttons and actions | Primary: — · Secondary: — |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
 | 9. Validation rules | — |
-| 10. API dependencies | Existing GET /buyer/workspaces/{ws}/orders/{id} (+ collection block, C-10) |
-| Database entities | orders (snapshot), storefronts |
-| Source files | Not built yet (C-10) |
+| 10. API dependencies | GET /buyer/workspaces/{ws}/orders/{id} |
+| Database entities | orders delivery snapshot |
+| Source files | apps/web/src/app/[locale]/app/buyer/[workspaceId]/orders/[orderId]/page.tsx |
 | 11. Loading state | Skeleton block of the final size inside the host page; the rest of the page stays usable; `aria-busy` on the block. |
-| 12. Empty state | Hidden on delivery orders and before payment. |
+| 12. Empty state | Before payment on a collection order: "Collection instructions appear here once payment is confirmed." Delivery orders show only the method. |
 | 13. Error states | Load failure: error panel with the message for the error code, "Reference: {id}" and Retry (SYS-02). |
-| 14. Success state | "Address copied." |
+| 14. Success state | Not applicable. |
 | 15. Confirmation dialogs | None. |
 | 16. Mobile layout (360px) | Card full width. |
 | 17. Desktop layout (1440px) | Card in right column. |
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
-| 19. Interactions with other user roles | Supplier: enters the address and instructions in SEL-04 and records "Collected by buyer" on SEL-28. |
+| 19. Interactions with other user roles | Supplier: enters the collection emirate and instructions in SEL-04 and records the handover on SEL-28 ("Hand over for collection"). |
 | Behaviour | Visible after payment; hidden on cancelled orders. |
 | Related screens | BUY-24, BUY-35, SEL-28 |
-| Dependencies and decisions | FD-08 answered (A) |
+| Dependencies and decisions | FD-08 answered (A); P8-18 |
 
 Form fields:
 
@@ -3563,9 +3554,9 @@ Form fields:
 | 3. User permissions | buyer.orders.act |
 | 4. Screen layout | Dialog over BUY-24 Order detail (buyer): title, context text, fields, footer with secondary action then primary action. Content: Dialog, select, textarea. |
 | 5. Components | Dialog, select, textarea |
-| 6. Displayed data | "Disputes can be opened until 14 days after receipt is confirmed and never after the supplier is paid out." Window is 14 days from verified delivery (P8-1); buyer confirmation never shortens it (FD-02). |
+| 6. Displayed data | "Disputes can be opened until 14 days after receipt is confirmed and never after the supplier is paid out." Window is 14 days from verified delivery (P8-1); buyer confirmation never shortens it (FD-02). Since PR #26 (P8-22): when delivery was verified by the supplier's proof, a checkbox "I contest the supplier's proof of delivery" with the hint "The marketplace team reviews the proof before anything else is decided" (once per proof). Error: "This order has no proof of delivery that can be contested." |
 | 7. Buttons and actions | Primary: Open a dispute · Secondary: Cancel |
-| 8. Form fields | Required: Problem, What happened? · Optional: — (details below) |
+| 8. Form fields | Required: Problem, What happened? · Optional: I contest the supplier's proof of delivery (details below) |
 | Filters · sorting · search | — · — · — |
 | 9. Validation rules | Within window; one open dispute per order. |
 | 10. API dependencies | POST /buyer/workspaces/{ws}/orders/{id}/disputes |
@@ -3579,15 +3570,16 @@ Form fields:
 | 16. Mobile layout (360px) | Bottom sheet with sticky action row; primary action last in reading order; 44px targets. |
 | 17. Desktop layout (1440px) | Centred modal (≈480px), focus trapped, Escape and Cancel close, destructive action styled as danger. |
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. Footer order mirrors (primary action on the left). AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
-| 19. Interactions with other user roles | Supplier: responds in SHR-02 and can add evidence; Platform administrator: decides in ADM-39/ADM-40. |
+| 19. Interactions with other user roles | Supplier: responds in SHR-02 and can add evidence; Platform administrator: decides in ADM-39/ADM-40 and, if the proof is contested, records the proof review (ADM-59). |
 | Behaviour | Creates dispute OPEN; settlement HELD; routes to SHR-02. |
-| Related screens | SHR-02 |
+| Related screens | BUY-24, SHR-02, ADM-39, ADM-59 |
 | Dependencies and decisions | P5-3 vs founder (verified delivery) |
 
 Form fields:
 
   - Problem (select, Required): NOT_RECEIVED, DAMAGED, WRONG_ITEMS, QUANTITY_SHORT, QUALITY, OTHER
   - What happened? (textarea, Required): ≤2000
+  - I contest the supplier's proof of delivery (checkbox, Optional): only when delivery was verified by proof; once per proof
 
 ### BUY-30 · Reorder
 
@@ -3637,39 +3629,37 @@ Form fields:
 | Screen name | Request order cancellation (buyer) |
 | Experience | Business buyers |
 | User roles | Buyer OWNER, PROCUREMENT |
-| Route / URL | `Dialog on BUY-24 (proposed)` |
-| Implementation status | Planned · P0 |
-| 1. Purpose | Founder Q12 / FD-09: after payment and before dispatch the buyer can request cancellation. Ready-stock orders go to cancellation and refund review; custom or made-to-order orders are reviewed against production status, the accepted quotation terms, the disclosed cancellation policy and committed costs. Nothing is refunded automatically for custom manufacturing. |
+| Route / URL | `Dialog on BUY-24` |
+| Implementation status | Implemented · P0 |
+| 1. Purpose | FD-09 (P8-19): a buyer may ask once to cancel a paid order before dispatch, with a reason. Ready-stock (catalogue) orders go straight to a full refund that finance reviews; custom goods (quote orders) go to the supplier first (SEL-41). Nothing is refunded automatically and there is no partial deduction. |
 | 2. Navigation location | Opened from BUY-24 Order detail (buyer) |
-| 3. User permissions | Buyer OWNER or PROCUREMENT in an ACTIVE (approved) buyer workspace (capability buyer.purchase). VIEWER read-only. |
-| 4. Screen layout | Dialog over BUY-24 Order detail (buyer): title, context text, fields, footer with secondary action then primary action. Content: Dialog / bottom sheet, policy excerpt, reason select, textarea, consequence text, danger-styled secondary confirm. |
-| 5. Components | Dialog / bottom sheet, policy excerpt, reason select, textarea, consequence text, danger-styled secondary confirm |
-| 6. Displayed data | Order number, state (Confirmed or Processing only), order type (ready stock / made to order from quote), supplier return and cancellation policy snapshot, what happens next ("The supplier reviews your request. If it is accepted, finance reviews the refund. You can keep tracking the order meanwhile."). |
-| 7. Buttons and actions | Primary: Send cancellation request · Secondary: Keep the order |
-| 8. Form fields | Required: Reason, Details, Acknowledge policy · Optional: — (details below) |
+| 3. User permissions | Buyer OWNER or PROCUREMENT (capability buyer.orders.act). VIEWER read-only. |
+| 4. Screen layout | Dialog over BUY-24 Order detail (buyer): title, context text, fields, footer with secondary action then primary action. Content: Danger dialog / bottom sheet with one reason textarea. |
+| 5. Components | Danger dialog / bottom sheet with one reason textarea |
+| 6. Displayed data | Title "Ask to cancel order {number}?"; body "You can ask to cancel before the order is dispatched. Ready-stock orders go to a full refund that finance reviews. Custom or made-to-order goods are reviewed by the supplier first…". After sending, the order shows one of: "The buyer asked to cancel on {date}: {reason}. Waiting for the supplier's decision." / "…A full refund is awaiting finance approval." / "The cancellation requested on {date} was declined." / "Cancelled at the buyer's request and refunded in full." |
+| 7. Buttons and actions | Primary: Request cancellation · Secondary: Cancel |
+| 8. Form fields | Required: Reason · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
-| 9. Validation rules | Order is Confirmed or Processing and not dispatched; one open request per order; not while a supplier cancellation or refund is pending. |
-| 10. API dependencies | New (being built): POST /buyer/workspaces/{ws}/orders/{id}/cancellation-requests |
-| Database entities | New order_cancellation_requests (reason, details, state, decided_by, decision_reason) + refunds |
-| Source files | Not built yet (founder Q12 approved) |
-| 11. Loading state | Opens with data already loaded on the host. On submit the primary button reads "Send cancellation request…", is disabled to prevent double submission and inputs are locked; Escape is ignored while saving. |
+| 9. Validation rules | Order Confirmed or Processing ("Orders can only be cancelled before dispatch."); once per order ("A cancellation was already requested for this order."); not while a supplier cancellation is pending; paid orders only. |
+| 10. API dependencies | POST /buyer/workspaces/{ws}/orders/{id}/cancel-request |
+| Database entities | orders.buyer_cancel_*, refunds.buyer_cancellation, order_events |
+| Source files | apps/web/src/components/fulfilment-ui.tsx; apps/api/src/fulfilment/fulfilment.service.ts |
+| 11. Loading state | Opens with data already loaded on the host. On submit the primary button reads "Request cancellation…", is disabled to prevent double submission and inputs are locked; Escape is ignored while saving. |
 | 12. Empty state | Not applicable: always opened for an existing record. |
-| 13. Error states | "This order has already been dispatched, so it cannot be cancelled. You can open a dispute after delivery." / "A cancellation request is already open for this order." / "The supplier is already cancelling this order." |
-| 14. Success state | "Cancellation request sent. The supplier will review it." Order shows the "Cancellation requested" badge and a timeline event. |
-| 15. Confirmation dialogs | This dialog is the confirmation. For made-to-order items it states: "This order is made to your specification. The supplier may decline or deduct committed production costs, and no refund is automatic." |
+| 13. Error states | "Orders can only be cancelled before dispatch." / "A cancellation was already requested for this order." / "A cancellation is pending for this order." (supplier cancellation). |
+| 14. Success state | Dialog closes; the order shows "The buyer asked to cancel on {date}: {reason}. Waiting for the supplier's decision." (custom goods) or "…A full refund is awaiting finance approval." (ready stock) and a timeline event "Buyer asked to cancel". |
+| 15. Confirmation dialogs | This dialog is the confirmation (danger style). The body explains the two paths: ready stock to finance, custom goods to the supplier first. |
 | 16. Mobile layout (360px) | Bottom sheet with sticky action row; primary action last in reading order; 44px targets. |
 | 17. Desktop layout (1440px) | Centred modal (≈480px), focus trapped, Escape and Cancel close, destructive action styled as danger. |
 | 18. Arabic and RTL layout | On `/ar` the screen mirrors with `dir="rtl"`: navigation, labels and reading order start on the right. Labels, helper text and errors right-aligned; email, TRN, phone, IBAN, URLs and codes keep LTR input direction. Footer order mirrors (primary action on the left). AED amounts (formatFils, ar-AE), dates (Asia/Dubai), numbers and references stay in bidi isolates; only directional icons mirror. |
-| 19. Interactions with other user roles | Supplier: decides in SEL-41; Platform administrator: a second finance user approves any refund (ADM-32, ADM-34); outcome notified in-app and by email. |
-| Behaviour | Creates a cancellation request; order shows "Cancellation requested"; supplier is notified and decides in SEL-41; an accepted request creates a refund that a second finance user approves (dual control, ADM-32/ADM-34); a rejected request records the supplier's reason and the buyer can open a dispute after delivery or a support ticket. |
-| Related screens | BUY-24, SEL-41, ADM-32, ADM-34, SHR-04 |
-| Dependencies and decisions | FD-09 answered (A); founder Q12; legal approval of policies pending |
+| 19. Interactions with other user roles | Supplier: decides custom-goods requests in SEL-41 and is notified of ready-stock requests; Platform administrator: finance requester and approver decide the refund (ADM-32, ADM-34). |
+| Behaviour | Ready stock: a full refund request goes to finance (ADM-32 requester, ADM-34 approver). Custom goods: supplier decides in SEL-41. Fulfilment actions wait while a request is pending. A finance refusal declines the request. The order becomes Cancelled only when the provider confirms the refund (sandbox in staging). |
+| Related screens | BUY-24, SEL-41, ADM-32, ADM-34 |
+| Dependencies and decisions | FD-09 answered (A); P8-19 |
 
 Form fields:
 
-  - Reason (select, Required): Ordered by mistake; Found a better price; No longer needed; Delivery date too late; Other
-  - Details (textarea, Required): 10–2000 characters
-  - Acknowledge policy (checkbox, Required): "I have read the supplier's cancellation policy"
+  - Reason (textarea, Required): 1–1000
 
 ## Financial workflows
 
@@ -3768,7 +3758,7 @@ Form fields:
 | 3. User permissions | Any member of the buyer workspace (buyer.orders.read). |
 | 4. Screen layout | Block inside BUY-24 Order detail (buyer) with its own heading and actions. Content: Card with button "Invoice draft", warning alert, definition list, totals. |
 | 5. Components | Card with button "Invoice draft", warning alert, definition list, totals |
-| 6. Displayed data | "Draft for review only. This is not a tax invoice…"; supplier and buyer legal names, TRN, VAT registration (not confirmed); lines, delivery, VAT rule and totals. Seller and admin views add "Platform commission (draft)" with rate and "VAT on the commission is pending professional advice". |
+| 6. Displayed data | "Draft for review only. This is not a tax invoice…"; supplier and buyer legal names, TRN, VAT registration (not confirmed); lines, delivery, VAT rule and totals. Seller and admin views add "Platform commission (draft)" with rate and "VAT on the commission is pending professional advice". Since PR #27 (P8-25): "Credit note drafts" for refunds that succeeded: amount, "of which VAT" (pro rata, provisional), reason; note "Drafts for completed refunds only. They are not tax credit notes until the tax treatment is approved." |
 | 7. Buttons and actions | Primary: Invoice draft · Secondary: — |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |
@@ -3883,7 +3873,7 @@ Form fields:
 | User roles | Buyer OWNER, PROCUREMENT |
 | Route / URL | `/{locale}/sandbox-pay/[sessionId]` |
 | Implementation status | Implemented · P0 |
-| 1. Purpose | Development-only stand-in for a hosted payment page. Clearly labelled; no card is charged and no money moves. |
+| 1. Purpose | Development and staging stand-in for a hosted payment page (founder 29 Nov: all payments stay in sandbox mode). Clearly labelled; no card is charged and no money moves. |
 | 2. Navigation location | Reached from checkout (BUY-17 / BUY-18) |
 | 3. User permissions | Checkout owner roles; PAYMENT_MODE=mock only; production refuses to start in mock mode. |
 | 4. Screen layout | Minimal shell with the order summary; sandbox banner where applicable. Page header (title, status badge, primary action). Content: Sandbox banner, amount summary, two buttons. |
@@ -3923,7 +3913,7 @@ Form fields:
 | User roles | Buyer OWNER, PROCUREMENT |
 | Route / URL | `Provider-hosted page (external)` |
 | Implementation status | Blocked · P0 |
-| 1. Purpose | Real card / Apple Pay payment on the provider's hosted page (founder prefers Stripe Connect, Mamo fallback). Not connected; needs founder approval, accounts and credentials. |
+| 1. Purpose | Real payment on a licensed payment processor's hosted page. Not chosen and not connected: founder 29 Nov says a licensed payment processor will be considered separately before production; staging needs no payment provider account. Design only as a placeholder hand-off to BUY-18. |
 | 2. Navigation location | Reached from checkout (BUY-17 / BUY-18) |
 | 3. User permissions | As FIN-01 |
 | 4. Screen layout | Provider-hosted page outside the product; not designed here beyond the hand-off and return screens. |
@@ -3947,7 +3937,7 @@ Form fields:
 | 19. Interactions with other user roles | None: this screen shows only the company's own data; other companies and platform staff do not see it. |
 | Behaviour | — |
 | Related screens | BUY-18 |
-| Dependencies and decisions | Phase 8 approval; provider onboarding |
+| Dependencies and decisions | Licensed payment processor (to be chosen before production); founder approval |
 
 Form fields:
 
@@ -4524,22 +4514,22 @@ Form fields:
 
   - None
 
-### SYS-03 · Sandbox environment banner
+### SYS-03 · Sandbox and staging banner
 
 | Item | Specification |
 |---|---|
 | Screen ID | SYS-03 |
-| Screen name | Sandbox environment banner |
+| Screen name | Sandbox and staging banner |
 | Experience | Business buyers, Manufacturers and suppliers, Platform administrators |
 | User roles | All |
 | Route / URL | `Global (top of every page)` |
 | Implementation status | Implemented · P0 |
 | 1. Purpose | Make sandbox mode unmistakable: "Sandbox environment: test adapters only. No real payments, and emails go to the local mail catcher." |
 | 2. Navigation location | — |
-| 3. User permissions | Shown when public config sandbox=true |
+| 3. User permissions | Shown from public config (sandbox / staging flags) |
 | 4. Screen layout | Rendered inside whichever shell the user is in (public, workspace or admin). Page header (title, status badge, primary action). Content: Global banner. |
 | 5. Components | Global banner |
-| 6. Displayed data | Banner text. |
+| 6. Displayed data | Development: sandbox banner. Staging (APP_ENV=staging, P8-17): "Staging: fictional companies and documents only. Never upload real or confidential documents. Payments are simulated and no email is sent." Production: no banner; production refuses to start with sandbox adapters. |
 | 7. Buttons and actions | Primary: — · Secondary: — |
 | 8. Form fields | Required: — · Optional: — (details below) |
 | Filters · sorting · search | — · — · — |

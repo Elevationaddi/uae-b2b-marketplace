@@ -59,8 +59,9 @@ See section 11.12 for diagrams.
 | Quote | WITHDRAWN | Withdrawn | Seller | X |
 | Quote | EXPIRED | Expired | Worker | X |
 | Quote version | + SUPERSEDED | Superseded | System on revision | X |
-| RFQ type (planned) | STANDARD, SAMPLE | Request for quotation, Sample request | Buyer (FD-13) | N / I |
-| Counteroffer (planned) | OPEN, ANSWERED, DECLINED, EXPIRED | Waiting for supplier (round {n} of 3), Answered with a revision, Declined, Expired | Buyer, supplier, system (FD-10) | P, S, D, X |
+| RFQ type (`rfqs.kind`) | STANDARD, SAMPLE | Quotation, Sample request (badge "Sample") | Buyer when creating (FD-13, P8-21) | N / I |
+| Sample terms (`quote_versions.sample_terms`) | FREE, PAID, UNAVAILABLE | Free sample, Paid sample, Sample not available | Supplier (SEL-39) | S, I, X |
+| Negotiation round (`quote_counteroffers`) | open / answered | "Waiting for the supplier", "Answered with a new version"; "{used} of {max} negotiation rounds used" | Buyer opens (BUY-13), supplier answers with a version (FD-10, P8-20) | P, S |
 
 ## 16.5 Checkout, orders and payments
 | Entity | Status | Label | Changed by | Tone |
@@ -81,9 +82,11 @@ See section 11.12 for diagrams.
 | Settlement | NOT_ELIGIBLE, ELIGIBLE, HELD, IN_PAYOUT, PAID_OUT | Not yet eligible, Eligible for payout, Held, In payout, Paid out | System (P8-2: eligible only after verified delivery and the end of the dispute window, with no dispute, hold, reconciliation case or pending refund) | N, S, W, P, S |
 | Delivery verification (order fields) | Not verified / verified by proof of delivery / verified by buyer receipt | "Delivery verified {date} (proof of delivery \| buyer confirmed receipt)" | Seller proof or buyer, whichever first (P8-1, FD-03) | N / V |
 | Dispute window (derived) | Starts when delivery is verified / Open until {date} / Ended {date} | as shown | System | N / I / X |
-| Order hold (`OrderHoldKind`) | COMPLIANCE, FRAUD, RECONCILIATION, PAYMENT_INVESTIGATION; active or released | Compliance, Fraud, Reconciliation, Payment investigation | COMPLIANCE, FINANCE, FINANCE_APPROVER (ADM-57) | W |
+| Order hold (`OrderHoldKind`) | COMPLIANCE, FRAUD, RECONCILIATION, PAYMENT_INVESTIGATION, PROOF_REVIEW; active or released | Compliance, Fraud, Reconciliation, Payment investigation, Suspicious proof of delivery | COMPLIANCE, FINANCE, FINANCE_APPROVER (ADM-57) | W |
 | Supplier cancellation (order fields) | Requested / approved (order CANCELLED) / rejected | "Cancellation requested on {date}: {reason}…" | Seller, then finance approver | W |
-| Buyer cancellation request (planned) | OPEN, ACCEPTED, ACCEPTED_PARTIAL, DECLINED | Cancellation requested, Accepted, Accepted with deduction, Declined | Buyer, then supplier (SEL-41) | W, S, W, D |
+| Buyer cancellation (`orders.buyer_cancel_state`) | SUPPLIER_REVIEW, REFUND_REVIEW, DECLINED, REFUNDED | "…Waiting for the supplier's decision.", "…A full refund is awaiting finance approval.", "The cancellation requested on {date} was declined.", "Cancelled at the buyer's request and refunded in full." | Buyer, supplier (custom goods), finance, provider (P8-19) | W, W, D, X |
+| Delivery method (`orders.delivery_method`) | DELIVERY, COLLECTION, QUOTE_TERMS | Supplier delivery, Buyer collection (free), Delivery as agreed in the quote | Buyer at checkout (P8-18) | N |
+| Proof of delivery review (dispute fields) | contested / UPHELD / REJECTED | "The buyer contests the proof of delivery…", "Proof upheld", "Rejected after review" | Buyer contests, support decides (P8-22) | W, S, D |
 | Shipment | DISPATCHED / DELIVERED | Dispatched / Delivered | Seller | I / S |
 | Stock reservation | HELD, CONSUMED, RELEASED | (internal) | System | — |
 
@@ -96,6 +99,7 @@ See section 11.12 for diagrams.
 | Refund | SUBMITTED | Sent to provider | System | SUCCEEDED / FAILED | P |
 | Refund | SUCCEEDED | Refunded | Provider | — | S |
 | Refund | FAILED | Failed | Provider | (reconciliation case) | D |
+| Payout | PROPOSED | Proposed by the schedule | Weekly schedule (P8-15) | REQUESTED (finance confirms) / REJECTED (finance withdraws with reason) | N |
 | Payout | REQUESTED | Awaiting approval | FINANCE | APPROVED / REJECTED | P |
 | Payout | APPROVED | Approved | FINANCE_APPROVER | PENDING | I |
 | Payout | REJECTED | Rejected | FINANCE_APPROVER | — | D |
@@ -129,11 +133,16 @@ Dispute types: Not received, Damaged goods, Wrong items, Short quantity, Quality
 |---|---|---|
 | Company VAT registration (`VatRegistrationStatus`) | UNKNOWN, REGISTERED, NOT_REGISTERED; confirmed or not | Not stated, Registered for VAT, Not registered for VAT; "Confirmed by compliance on {date}" / "Not yet confirmed by compliance" |
 | Commission policy | Versions 1…n (append-only) | "Policy version {version}" or "From configuration" |
-| Weekly payout run (derived) | Week Monday–Sunday (Dubai); run opens Monday 10:00 | "This week's payout run" |
+| Weekly payout run (derived) | Week Monday–Sunday (Dubai); proposals Monday 10:00 or next working day | "This week's payout run", "{count} payouts proposed on {date}" / "Not proposed yet" |
+| Commission version (effective date) | Scheduled / in effect | "Scheduled" until its effective date (≥ 30 days ahead) |
+| Company closure request | REQUESTED, APPROVED, REJECTED, WITHDRAWN | Closure requested, waiting for review; Closure approved; Closure request declined; Closure request withdrawn |
+| Legal hold | active / released | Active, Released (admin only) |
+| Company data file | ready / expired | Download, Expired, Created by another owner |
+| Caught email (staging) | kept 7 days | Staging mailbox list |
 | Background task | Running, Not run yet, Overdue, Failing ({count} in a row) | ADM-01 task health (PR #15) |
 | Support ticket limit | Default (10) / Exception | "{open} open of {limit} allowed" |
 | Export | READY, EXPIRED | Ready, Expired |
 | Reconciliation case | OPEN, RESOLVED | (kinds in section 13.10) |
 | Payment webhook event | RECEIVED, PROCESSED, IGNORED, QUARANTINED | Internal; "Quarantined webhooks (7 days)" count on ADM-01 |
 | Outbox (email) | PENDING, DONE, DEAD | Internal |
-| Policy acceptance (planned, FD-16) | Accepted version per user and policy | Re-acceptance required after a material change |
+| Policy acceptance (not built, FD-16; waits for legal texts) | Accepted version per user and policy | Re-acceptance required after a material change |

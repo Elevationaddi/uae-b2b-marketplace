@@ -2,7 +2,7 @@
 
 > Working title only. Brand name, logo and typography are deferred; the colour palette is approved (section 28).
 
-Single source of truth for designing the platform, based on an audit of the code on `main` (first at `2ccd947`, updated to `9df2f0e` with Phase 8 pull requests #13–#19), the decision register (`docs/00-decisions.md`), product and roadmap docs, the implementation status report, the security reviews, screenshots from each phase, the founder's Phase 8 decisions and the founder's answers to all 21 UX decisions (28 November 2026). It is organised so it can be handed to a designer (for example Claude Design) without other context. This directory is documentation only: no application code, styling or branding was changed.
+Single source of truth for designing the platform, based on an audit of the code on `main` (first at `2ccd947`, updated to `0de8496` with Phase 8 pull requests #13–#27 and re-checked screen by screen on 29 November 2026), the decision register (`docs/00-decisions.md`), product and roadmap docs, the implementation status report, the security reviews, screenshots from each phase, the founder's Phase 8 decisions and the founder's answers to all 21 UX decisions (28 November 2026) and the founder's platform restriction (29 November 2026). Where an earlier draft proposed a design that differs from what was built, this version describes the built behaviour. It is organised so it can be handed to a designer (for example Claude Design) without other context. This directory is documentation only: no application code, styling or branding was changed.
 
 Status legend: **Implemented** (on `main`, tested) · **Partial** (works but incomplete or conflicts with a founder decision) · **Planned** (approved or required, not built) · **Recommended** (proposed by this audit) · **Blocked** (needs external approval, provider or legal input). Priority: **P0** essential for launch · **P1** important for launch · **P2** post-launch.
 
@@ -10,14 +10,14 @@ Status legend: **Implemented** (on `main`, tested) · **Partial** (works but inc
 
 | Measure | Total |
 |---|---|
-| Unique screens | 213 |
-| Implemented / Partial / Planned / Recommended / Blocked | 162 / 4 / 21 / 14 / 12 |
-| P0 / P1 / P2 screens | 129 / 61 / 23 |
+| Unique screens | 216 |
+| Implemented / Partial / Planned / Recommended / Blocked | 180 / 2 / 6 / 16 / 12 |
+| P0 / P1 / P2 screens | 130 / 62 / 24 |
 | Reusable components | 76 |
-| Screen variations | 245 |
-| Estimated Figma frames | 1266 |
+| Screen variations | 254 |
+| Estimated Figma frames | 1286 |
 | User journeys | 33 |
-| Forms | 103 |
+| Forms | 104 |
 | Missing features and UX gaps | 41 (Critical 3, High 10, Medium 15, Low 13) |
 | Founder decisions | 21 answered on 28 Nov 2026, 0 pending |
 
@@ -28,7 +28,7 @@ Each file below is self-contained and repeats the full 19-item specification of 
 
 - [Business buyer experience](experiences/buyer.md) (108 screens)
 - [Manufacturer and supplier experience](experiences/supplier.md) (109 screens)
-- [Platform administrator experience](experiences/admin.md) (67 screens)
+- [Platform administrator experience](experiences/admin.md) (70 screens)
 
 ## Contents
 
@@ -71,4 +71,4 @@ The decision register and founder decisions take priority. Where code, provision
 
 ## Constraints for design work
 
-Do not finalise the brand: keep the working name, the text placeholder logo and the temporary font (FD-17). Use only free, open-licence fonts and icons; no paid fonts, stock image or icon subscriptions and no paid external design tools. The approved palette stands; a palette reference image will be supplied separately.
+Do not finalise the brand: keep the working name, the text placeholder logo and the temporary font (FD-17). Use only free, open-licence fonts and icons; no paid fonts, stock image or icon subscriptions and no paid external design tools, design platforms or third-party design services. Do not finalise the product name or logo; the visual design and colour palette will be handled separately through Claude (the approved palette in section 28 is the starting point). External platforms are limited to Claude, ChatGPT, Vercel, GitHub and Render; all payments stay in sandbox mode.

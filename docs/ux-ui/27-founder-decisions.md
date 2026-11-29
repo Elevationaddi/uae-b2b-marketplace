@@ -1,6 +1,6 @@
 # 27. Founder decisions
 
-All 21 UX decisions (FD-01 to FD-21) were answered by the founder on 28 November 2026. **No UX decision is pending.** The answers are applied throughout this specification: the affected screens are listed with each answer, new screens were added for counteroffers, samples, delivery and collection, buyer cancellation, monthly spending, commission policy, settlement holds and delivery proof review, and gaps were re-classified in section 26. Earlier settled decisions (D01–D15, A01–A15 and F01–F13 in `docs/00-decisions.md`) still apply; provisional engineering rules P8-1 to P8-14 are recorded in the decision register.
+All 21 UX decisions (FD-01 to FD-21) were answered by the founder on 28 November 2026. **No UX decision is pending.** The answers are applied throughout this specification: the affected screens are listed with each answer, new screens were added for counteroffers, samples, delivery and collection, buyer cancellation, monthly spending, commission policy, settlement holds and delivery proof review, and gaps were re-classified in section 26. Earlier settled decisions (D01–D15, A01–A15 and F01–F13 in `docs/00-decisions.md`) still apply; engineering rules P8-1 to P8-25 are recorded in the decision register. Since 29 November 2026 the "Design impact" of each answer describes what is built on `main` (0de8496), not the earlier plan.
 
 ## 27.1 Answers
 
@@ -12,7 +12,7 @@ All 21 UX decisions (FD-01 to FD-21) were answered by the founder on 28 November
 | FD-04 | Weekly payout schedule details | Monday at 10:00 AM UAE time, no minimum payout at launch, next working day for public holidays. | SEL-32, ADM-35, ADM-47 |
 | FD-05 | Commission setting governance | A. Authorized finance approver, mandatory MFA, recorded reason, versioned commission and 30 days' advance supplier notice. | ADM-56, SEL-32 |
 | FD-06 | Tax model professional approval | A. Disclosed-intermediary model. Tax adviser pending. | BUY-17, BUY-37, BUY-28, SEL-34, ADM-50 |
-| FD-07 | Payment provider final choice | A. Stripe Connect remains the preferred candidate. Keep the payment interface provider-independent. No live activation or additional subscription is approved. | FIN-01, FIN-02, SEL-33, BUY-18 |
+| FD-07 | Payment provider final choice | A. Stripe Connect remains the preferred candidate. Keep the payment interface provider-independent. No live activation or additional subscription is approved. Updated by the founder on 29 Nov 2026: keep all payments in sandbox; no Stripe, Mamo or other provider account for staging; a licensed payment processor will be considered separately before production. | FIN-01, FIN-02, SEL-33, BUY-18 |
 | FD-08 | Delivery options and charges | A. Support free buyer collection and configurable delivery fees for each emirate. | SEL-04, BUY-35, BUY-36, SEL-28 |
 | FD-09 | Cancellation and returns policy | A. Supplier cancellation, supplier-specific return policies, disputes and buyer cancellation requests before dispatch. | BUY-31, SEL-36, SEL-41, SEL-02 |
 | FD-10 | Counteroffer mechanics | C. Structured counteroffers with a maximum of three rounds per supplier negotiation. | BUY-15, BUY-34, SEL-40, BUY-12 |
@@ -37,7 +37,8 @@ These are not questions for the founder to answer again. They are external input
 |---|---|---|---|---|
 | Legal texts | Terms of use, privacy policy, buyer and supplier agreements, returns and refunds policy, cancellation policy wording. | UAE legal adviser (FD-16) | ACC-18, ACC-06, BUY-17, BUY-31, PUB-22, PUB-23 | Design with placeholder text; ACC-18 stays Blocked until texts are approved. |
 | Tax treatment | Disclosed-intermediary model confirmed; VAT on commission, binding tax invoices and credit notes. | Tax adviser (FD-06) | BUY-28, SEL-34, ADM-50, BUY-37 | Invoice drafts only; binding invoice screens stay Blocked. |
-| Payment provider | Stripe Connect preferred; no live activation or subscription approved. | Founder approval before activation (FD-07) | FIN-02, SEL-33, BUY-18 | Keep screens provider-neutral; sandbox labels stay. |
+| Payment provider | Founder 29 Nov 2026: all payments stay in sandbox; staging needs no Stripe, Mamo or other provider account; a licensed payment processor will be considered separately before production. | Founder, before production (FD-07) | FIN-02, SEL-33, BUY-18 | Keep screens provider-neutral; sandbox labels stay. |
+| Email provider | No external email provider is authorised (only Claude, ChatGPT, Vercel, GitHub and Render). Staging keeps emails in the in-app mail catcher (ADM-60). | Founder | ADM-60, section 14 | Design the email templates; they are shown in the staging mailbox, never sent. |
 | Palette reference image | The approved palette stands; the founder will supply a reference image separately. | Founder (FD-17) | Section 28, deliverable 07 | Use the approved palette and temporary font; nothing in the specification waits on the image. |
 | Brand identity | Final name, logo and font are deliberately not decided. | Founder, later (FD-17) | All | Text placeholder logo and the free temporary font. |
 
@@ -73,7 +74,7 @@ These are not questions for the founder to answer again. They are external input
 | Aspect | Detail |
 |---|---|
 | Founder answer (28 Nov 2026) | A. Verified delivery proof or buyer confirmation, whichever is first. Supplier-uploaded evidence must be validated, with a review mechanism for contested or suspicious delivery claims. |
-| Design impact | Proof upload states; new admin delivery proof review (ADM-59). |
+| Design impact | Contest checkbox on the dispute form (BUY-27); proof review section on admin dispute detail (ADM-59 in ADM-39); "Suspicious proof of delivery" hold (ADM-57). Built (P8-22). |
 | Screens affected | SEL-30, BUY-24, ADM-59 |
 | Why it mattered | Starts the dispute window and drives payouts. |
 | Options that were offered | A) Supplier uploads proof of delivery. B) Buyer confirms receipt. C) Courier tracking event. D) Proof or buyer confirmation. |
@@ -85,7 +86,7 @@ These are not questions for the founder to answer again. They are external input
 | Aspect | Detail |
 |---|---|
 | Founder answer (28 Nov 2026) | Monday at 10:00 AM UAE time, no minimum payout at launch, next working day for public holidays. |
-| Design impact | Payout run copy and dates; configurable schedule screen (ADM-47). |
+| Design impact | Weekly proposed payouts, Confirm/Withdraw (ADM-61), UAE public holidays (ADM-62). Schedule set by deployment variables; no settings screen (ADM-47 recommended only). Built (P8-15). |
 | Screens affected | SEL-32, ADM-35, ADM-47 |
 | Why it mattered | Seller balances (pending/available) and admin batch UI depend on cut-off day/time, minimum amount and holiday handling. |
 | Options that were offered | Day of week; cut-off time (Dubai); minimum payout; carry-forward rule. |
@@ -97,7 +98,7 @@ These are not questions for the founder to answer again. They are external input
 | Aspect | Detail |
 |---|---|
 | Founder answer (28 Nov 2026) | A. Authorized finance approver, mandatory MFA, recorded reason, versioned commission and 30 days' advance supplier notice. |
-| Design impact | Commission policy screen (ADM-56, built) plus effective date and supplier notice. |
+| Design impact | Commission policy with "Effective from" at least 30 days ahead and in-app supplier notice (ADM-56). Built (P8-16). |
 | Screens affected | ADM-56, SEL-32 |
 | Why it mattered | Founder: 10% configurable via restricted admin setting, snapshotted per order. Who changes it, with what approval and notice to suppliers? |
 | Options that were offered | A) SUPER_ADMIN + finance approver dual control with effective date. B) Finance approver alone. C) Code deploy only. |
@@ -109,7 +110,7 @@ These are not questions for the founder to answer again. They are external input
 | Aspect | Detail |
 |---|---|
 | Founder answer (28 Nov 2026) | A. Disclosed-intermediary model. Tax adviser pending. |
-| Design impact | Invoice drafts only (BUY-37); binding invoice screens stay blocked. |
+| Design impact | Invoice and credit-note drafts only (BUY-37); binding invoice screens stay blocked. |
 | Screens affected | BUY-17, BUY-37, BUY-28, SEL-34, ADM-50 |
 | Why it mattered | Disclosed intermediary pending approval; affects invoices, VAT lines, TRN fields and unregistered suppliers. |
 | Options that were offered | A) Approve disclosed intermediary as described. B) Platform as principal (platform invoices buyers). |
@@ -120,10 +121,10 @@ These are not questions for the founder to answer again. They are external input
 
 | Aspect | Detail |
 |---|---|
-| Founder answer (28 Nov 2026) | A. Stripe Connect remains the preferred candidate. Keep the payment interface provider-independent. No live activation or additional subscription is approved. |
-| Design impact | Provider-neutral payment screens; sandbox labels stay. |
+| Founder answer (28 Nov 2026) | A. Stripe Connect remains the preferred candidate. Keep the payment interface provider-independent. No live activation or additional subscription is approved. Updated by the founder on 29 Nov 2026: keep all payments in sandbox; no Stripe, Mamo or other provider account for staging; a licensed payment processor will be considered separately before production. |
+| Design impact | Provider-neutral payment screens; staging uses the labelled sandbox only and needs no payment provider account. A licensed payment processor will be considered separately before production (founder, 29 Nov). |
 | Screens affected | FIN-01, FIN-02, SEL-33, BUY-18 |
-| Why it mattered | Stripe Connect preferred, Mamo fallback. Hosted pages, onboarding and payout flows differ. |
+| Why it mattered | Which payment provider (asked 28 Nov with Stripe Connect and Mamo as candidates). Updated 29 Nov 2026: sandbox only; a licensed payment processor will be considered separately before production. Hosted pages, onboarding and payout flows differ. |
 | Options that were offered | A) Stripe Connect. B) Mamo. C) Both (fallback). |
 | Our recommendation at the time | A, with provider-neutral app screens. |
 
@@ -133,7 +134,7 @@ These are not questions for the founder to answer again. They are external input
 | Aspect | Detail |
 |---|---|
 | Founder answer (28 Nov 2026) | A. Support free buyer collection and configurable delivery fees for each emirate. |
-| Design impact | Per-emirate delivery settings (SEL-04), delivery selection (BUY-35), collection instructions (BUY-36). |
+| Design impact | Per-emirate fees and one collection emirate (SEL-04), delivery or collection at checkout (BUY-35), method and instructions on the order (BUY-36), optional proof of dispatch and "Hand over for collection" (SEL-29). Built (P8-18). |
 | Screens affected | SEL-04, BUY-35, BUY-36, SEL-28 |
 | Why it mattered | Founder: supplier-arranged, courier, collection, per-order charges. Code: one flat fee per supplier order. |
 | Options that were offered | A) Keep flat fee + add "Collection" (free). B) Supplier sets per-emirate fees. C) Quote-based delivery for large orders. |
@@ -145,7 +146,7 @@ These are not questions for the founder to answer again. They are external input
 | Aspect | Detail |
 |---|---|
 | Founder answer (28 Nov 2026) | A. Supplier cancellation, supplier-specific return policies, disputes and buyer cancellation requests before dispatch. |
-| Design impact | Supplier cancel (SEL-36, built), return policy (SEL-02, built), buyer cancellation request (BUY-31) and supplier review (SEL-41). |
+| Design impact | Supplier cancel (SEL-36), return policy (SEL-02), buyer cancellation request (BUY-31) and supplier accept/decline for custom goods (SEL-41). Built (P8-19). |
 | Screens affected | BUY-31, SEL-36, SEL-41, SEL-02 |
 | Why it mattered | No policy text; affects BUY-31, SEL-36, SEL-37 and legal pages. |
 | Options that were offered | A) Cancellation before dispatch only, returns via disputes. B) Formal returns with RMA. |
@@ -157,7 +158,7 @@ These are not questions for the founder to answer again. They are external input
 | Aspect | Detail |
 |---|---|
 | Founder answer (28 Nov 2026) | C. Structured counteroffers with a maximum of three rounds per supplier negotiation. |
-| Design impact | Counteroffer dialog (BUY-15), negotiation history (BUY-34), supplier response (SEL-40). |
+| Design impact | Counteroffer fields in the revision request (BUY-13/BUY-15), negotiation rounds and comparison (BUY-34), supplier answers with a new version (SEL-40). Built (P8-20). |
 | Screens affected | BUY-15, BUY-34, SEL-40, BUY-12 |
 | Why it mattered | Founder allows counteroffers. Need fields and round limits. |
 | Options that were offered | A) Note-only revision requests (current). B) Structured counter (price, quantity, date) with unlimited rounds. C) Structured with max 3 rounds. |
@@ -193,7 +194,7 @@ These are not questions for the founder to answer again. They are external input
 | Aspect | Detail |
 |---|---|
 | Founder answer (28 Nov 2026) | B. Add sample requests as a dedicated RFQ type. Do not create an entirely separate paid sample order module. |
-| Design impact | Request a sample (BUY-32), sample settings (SEL-39), sample badge in the supplier inbox. |
+| Design impact | "Request type" Quotation / Sample request on the RFQ form (BUY-32), sample terms in the quote form (SEL-39), "Sample" badge. No product-page sample button. Built (P8-21). |
 | Screens affected | BUY-32, SEL-39, SEL-20, PUB-07, PUB-10 |
 | Why it mattered | Samples flag exists without a flow. |
 | Options that were offered | A) Out of scope (use RFQ). B) Sample request as RFQ type. C) Paid sample orders. |
@@ -229,7 +230,7 @@ These are not questions for the founder to answer again. They are external input
 | Aspect | Detail |
 |---|---|
 | Founder answer (28 Nov 2026) | A. Versioned clickwrap acceptance at registration and checkout, with re-acceptance after material policy changes. UAE legal adviser pending. |
-| Design impact | Clickwrap dialog (ACC-18); legal texts are placeholders. |
+| Design impact | Clickwrap (ACC-18) not built; legal texts wait for a UAE legal adviser. |
 | Screens affected | ACC-18, AUTH-03, ACC-06, BUY-17 |
 | Why it mattered | 12 documents to draft for lawyer review; versioned acceptance and re-acceptance flows. |
 | Options that were offered | Clickwrap at registration + checkout; re-accept on material change. |
@@ -253,7 +254,7 @@ These are not questions for the founder to answer again. They are external input
 | Aspect | Detail |
 |---|---|
 | Founder answer (28 Nov 2026) | A. Arabic product listings are optional. Clearly indicate when an Arabic product description has not been provided. The application interface itself must remain fully bilingual. |
-| Design impact | Arabic-missing notice on product pages; editor shows which fields lack Arabic. |
+| Design impact | "Arabic description not provided by the supplier." on product and supplier pages (PUB-07, PUB-10). Built (P8-23). |
 | Screens affected | PUB-07, SEL-08, SEL-02 |
 | Why it mattered | App supports EN/AR; sellers may write AR optionally. Should AR be mandatory for listings? Machine translation? |
 | Options that were offered | A) AR optional (current). B) AR required for publish. C) Assisted translation. |
@@ -289,7 +290,7 @@ These are not questions for the founder to answer again. They are external input
 | Aspect | Detail |
 |---|---|
 | Founder answer (28 Nov 2026) | B. Buyer dashboard should include operational counts and monthly spending analytics in AED. |
-| Design impact | Buyer dashboard (BUY-01) with monthly spending section (BUY-33). |
+| Design impact | Monthly spend page (BUY-33, built, table only). Buyer dashboard with counts (BUY-01) still to build. |
 | Screens affected | BUY-01, BUY-33 |
 | Why it mattered | BUY-01 can show counts from existing APIs; spend over time needs an aggregate. |
 | Options that were offered | A) Counts only. B) Counts + monthly spend. |

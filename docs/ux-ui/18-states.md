@@ -56,15 +56,26 @@ Copy marked **(existing)** is the current UI string; **(suggested)** is new copy
 | Successful submission (verification) | ACC-06 | (existing) "Submitted. Compliance will review your documents." | — |
 | Receipt confirmed | BUY-25 | (suggested, FD-02) "Receipt confirmed. You can still open a dispute until {date}." | Rate supplier; Open a dispute |
 | Completed automatically | BUY-24, SEL-28 | (suggested) "Completed automatically after the dispute window on {date}." | — |
-| Counteroffer sent | BUY-15 | (suggested) "Counteroffer sent. The supplier has been notified." | — |
-| Round limit reached | BUY-15, BUY-34 | (suggested) "You have used all three counteroffer rounds. Accept or decline the latest revision." | Accept; Decline |
-| Newer revision exists | BUY-12, BUY-34 | (suggested) "A newer revision exists. Review it before accepting." | View latest revision |
-| Sample request sent | BUY-32 | (suggested) "Sample request sent." | View request |
-| Samples not offered | BUY-32 | (suggested) "This supplier does not offer samples for this product." | Request quotation |
-| Cancellation request sent | BUY-31 | (suggested) "Cancellation request sent. The supplier will review it." | — |
-| Cannot cancel after dispatch | BUY-31 | (suggested) "This order has already been dispatched, so it cannot be cancelled. You can open a dispute after delivery." | Open order |
-| No delivery option | BUY-35 | (suggested) "This supplier does not deliver to {emirate} and does not offer collection. Choose another address or remove these items." | Change address |
-| No spending yet | BUY-33 | (suggested) "No paid orders in this period." | Browse marketplace |
+| Revision requested | BUY-13, BUY-15 | (existing) "Revision requested." | — |
+| Round already open | BUY-13 | (existing) "Wait for the supplier to answer your last request first." | — |
+| Round limit reached | BUY-13, BUY-34 | (existing) "All negotiation rounds are used. You can accept or decline the latest version." | Accept; Decline |
+| Invalid counteroffer price | BUY-15 | (existing) "Enter a price in AED, for example 12.50." | — |
+| Sample not available | BUY-12 | (existing) "This supplier cannot provide a sample, so the response cannot be accepted." | Decline |
+| Free sample awarded | BUY-05 | (existing) "This free sample was accepted. There is nothing to pay, so no order was created. Agree the shipping details in messages." | Message supplier |
+| Cannot cancel after dispatch | BUY-31 | (existing) "Orders can only be cancelled before dispatch." | Open a dispute after delivery |
+| Cancellation already requested | BUY-31 | (existing) "A cancellation was already requested for this order." | — |
+| Collection not offered | BUY-35 | (existing) "This supplier does not offer collection." | Choose delivery |
+| Collection instructions pending | BUY-36 | (existing) "Collection instructions appear here once payment is confirmed." | — |
+| No spend yet | BUY-33 | (existing) "No paid orders in the last 12 months." | — |
+| Proof not contestable | BUY-27 | (existing) "This order has no proof of delivery that can be contested." | — |
+| Data file limit | ACC-16 | (existing) "You can prepare at most 3 data files a day. Try again tomorrow." | — |
+| Data file expired | ACC-16 | (existing) "This data file has expired. Prepare a new one." | Prepare data file |
+| Owner only | ACC-16 | (existing) "Only company owners can download company data or ask to close the company." | — |
+| Closure blocked | ADM-51 | (existing) "The closure cannot be approved yet." with the blocker list | — |
+| No holidays | ADM-62 | (existing) "No holidays recorded." | Add holiday |
+| Holiday exists | ADM-62 | (existing) "A holiday is already recorded on that date." | — |
+| Commission notice too short | ADM-56 | (existing) "The effective date must give suppliers the full notice period." | — |
+| No caught emails | ADM-60 | (existing) "No emails caught yet." | — |
 | Settlement held | SEL-28, SEL-32 | (existing pattern) "Held" without the internal reason | — |
 | No holds | ADM-57 | (existing) "No holds." | Place a hold |
 | Unconfirmed supplier VAT | BUY-17 | (existing) "This supplier's VAT registration has not been confirmed yet…" | Remove items; contact supplier |

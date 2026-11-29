@@ -100,18 +100,20 @@ FD-01 (answered A): every finance approval needs one requester and one different
 | Invite, change role, remove members | ✓ | — | — | ✓ | — | — | — | — |
 | See prices, save, compare | ✓ | ✓ | ✓ | ✓* | ✓* | ✓* | ✓* | ✓* |
 | Create/publish/cancel RFQ, accept/decline/revise quote | ✓ | ✓ | — | — | — | — | — | — |
-| Counteroffer, request a sample, request order cancellation (planned) | ✓ | ✓ | — | — | — | — | — | — |
-| View monthly spending (planned) | ✓ | ✓ | ✓ | — | — | — | — | — |
+| Request revision with counteroffer, create a sample request (built) | ✓ | ✓ | — | — | — | — | — | — |
+| Request order cancellation before dispatch (built) | ✓ | ✓ | — | — | — | — | — | — |
+| View monthly spend (built) | ✓ | ✓ | ✓ | — | — | — | — | — |
 | Cart, checkout, pay, cancel checkout, addresses | ✓ | ✓ | — | — | — | — | — | — |
 | Confirm receipt, review, open dispute (buyer) | ✓ | ✓ | — | — | — | — | — | — |
 | Read orders, disputes | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Storefront, products, pricing, submit for review | — | — | — | ✓ | ✓ | — | — | — |
 | Adjust inventory, process, dispatch, deliver, open dispute (seller) | — | — | — | ✓ | — | ✓ | — | — |
-| Cancel a paid order before dispatch; review buyer cancellation requests (planned) | — | — | — | ✓ | — | ✓ | — | — |
-| Answer counteroffers, sample settings (planned) | — | — | — | ✓ | ✓ | — | — | — |
+| Cancel a paid order before dispatch; accept or decline buyer cancellation of custom goods (built) | — | — | — | ✓ | — | ✓ | — | — |
+| Answer revision rounds with a new version, set sample terms (built) | — | — | — | ✓ | ✓ | — | — | — |
 | Quote on RFQs, ask buyer a question | — | — | — | ✓ | ✓ | — | — | — |
 | Seller finance and payouts view | — | — | — | ✓ | — | — | ✓ | — |
 | Messaging | ✓ | ✓ | — | ✓ | ✓ | — | — | — |
+| Prepare company data file, ask to close the company (built, P8-24) | ✓ | — | — | ✓ | — | — | — | — |
 | Support: open, reply, close, reopen | ✓ | ✓ | — | ✓ | ✓ | ✓ | ✓ | — |
 | Support: read tickets | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Download legal documents | ✓ | — | — | ✓ | — | — | — | — |
@@ -148,10 +150,11 @@ FD-01 (answered A): every finance approval needs one requester and one different
 | `admin.reviews.moderate` | ✓ | — | — | — | — |
 | `admin.support.read` | — | ✓ | — | — | — |
 | `admin.support.manage` | — | ✓ | — | — | — |
-| `admin.reports.export` | — | ✓ | ✓ | ✓ | — |
+| `admin.reports.export` | ✓ | ✓ | ✓ | ✓ | — |
 | `admin.holds.manage` | ✓ | — | ✓ | ✓ | — |
 | `admin.commission.manage` | — | — | — | ✓ | — |
 | `admin.reconciliation.resolve` | — | — | — | ✓ | — |
+| `admin.data_rights.manage` | ✓ | — | — | — | — |
 
 
 ## 2.8 Relationships between users

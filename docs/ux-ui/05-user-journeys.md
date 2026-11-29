@@ -18,25 +18,25 @@
 | J-12 | Submitting a request for quotation | Buyer OWNER, PROCUREMENT | Implemented |
 | J-13 | Receiving quotations | Buyer OWNER, PROCUREMENT; seller OWNER, SALES | Implemented |
 | J-14 | Comparing quotations | Buyer OWNER, PROCUREMENT, VIEWER | Implemented |
-| J-15 | Accepting, rejecting or countering quotations | Buyer OWNER, PROCUREMENT | Partial (counteroffers approved, being built) |
+| J-15 | Accepting, rejecting or countering quotations | Buyer OWNER, PROCUREMENT | Implemented |
 | J-16 | Creating an order | Buyer OWNER, PROCUREMENT | Implemented |
-| J-17 | Completing checkout | Buyer OWNER, PROCUREMENT | Partial (per-emirate delivery and collection being built) |
+| J-17 | Completing checkout | Buyer OWNER, PROCUREMENT | Implemented |
 | J-18 | Making payments | Buyer OWNER, PROCUREMENT | Partial (sandbox only) |
 | J-19 | Managing production | Seller OWNER, SALES, WAREHOUSE | Partial |
 | J-20 | Tracking order progress | Buyer OWNER, PROCUREMENT, VIEWER | Implemented |
 | J-21 | Managing fulfilment | Seller OWNER, SALES, WAREHOUSE | Implemented |
 | J-22 | Confirming receipt and order completion | Buyer OWNER, PROCUREMENT | Implemented |
-| J-23 | Requesting cancellations | Buyer, seller | Partial (supplier cancellation built; buyer requests approved, to build) |
+| J-23 | Requesting cancellations | Buyer, seller | Implemented |
 | J-24 | Requesting refunds | Buyer (via dispute), finance | Implemented (sandbox) |
 | J-25 | Opening disputes | Buyer OWNER, PROCUREMENT; seller | Implemented |
 | J-26 | Resolving disputes | Platform SUPPORT, FINANCE | Implemented (sandbox refunds) |
-| J-27 | Receiving payouts | Seller OWNER, FINANCE; platform finance | Implemented (sandbox; weekly run built) |
+| J-27 | Receiving payouts | Seller OWNER, FINANCE; platform finance | Implemented (sandbox) |
 | J-28 | Contacting customer support | Any workspace member (not VIEWER for writing) | Implemented |
 | J-29 | Managing account settings | Any company user | Implemented |
 | J-30 | Administrative approval and verification | Platform COMPLIANCE | Implemented |
 | J-31 | Financial reconciliation | Platform FINANCE, FINANCE_APPROVER | Implemented (sandbox) |
-| J-32 | Requesting a product sample | Buyer OWNER, PROCUREMENT; seller OWNER, SALES | Planned (FD-13 approved) |
-| J-33 | Negotiating with structured counteroffers | Buyer OWNER, PROCUREMENT; seller OWNER, SALES | Planned (FD-10 approved, being built) |
+| J-32 | Requesting a sample | Buyer OWNER, PROCUREMENT; seller OWNER, SALES | Implemented |
+| J-33 | Negotiating with structured counteroffers | Buyer OWNER, PROCUREMENT; seller OWNER, SALES | Implemented |
 
 
 ## J-01 · Visiting the marketplace for the first time
@@ -507,25 +507,25 @@ C --> G[Counteroffer BUY-15 planned]
 
 ## J-15 · Accepting, rejecting or countering quotations
 
-**Roles:** Buyer OWNER, PROCUREMENT · **Status:** Partial (counteroffers approved, being built)
+**Roles:** Buyer OWNER, PROCUREMENT · **Status:** Implemented
 
 **Starting point:** Comparison (BUY-10).
 
 **Steps:**
 
-1. Reviews the latest revision of each quote (BUY-10, BUY-34: what changed in each revision is highlighted).
-2. Accept: confirms the exact current revision and an optional PO reference (BUY-12). Only the latest eligible revision can be accepted; a concurrent acceptance of an older revision is refused (FD-10).
-3. System awards the RFQ, declines other quotes, creates the checkout (source QUOTE) and the order with the 72-hour payment window.
-4. Counter: sends a structured counteroffer (BUY-15) with proposed unit price, quantity, delivery date, customisation changes and notes; at most three rounds per supplier (J-33).
+1. Reviews the latest version of each quote (BUY-10); the negotiation panel shows rounds and "Changes in version {n}" (BUY-34).
+2. Accept: confirms the latest version and an optional PO reference (BUY-12). Older versions cannot be accepted.
+3. System awards the RFQ, declines other quotes, creates the checkout (source QUOTE) and the order with the 72-hour payment window. A free sample with nothing to pay records the award only.
+4. Request revision: optional note and counteroffer (proposed unit price, quantity, delivery date) (BUY-13/BUY-15); at most three rounds per supplier quote, one open at a time (J-33).
 5. Decline: confirms (BUY-14); supplier notified.
 
 | Aspect | Detail |
 |---|---|
-| Required screens | BUY-10, BUY-34, BUY-12, BUY-15, BUY-14, BUY-18 |
+| Required screens | BUY-10, BUY-34, BUY-12, BUY-13, BUY-15, BUY-14, BUY-18 |
 | User decisions | Accept vs counter vs decline vs ask for a revision. |
 | System responses | Idempotent accept; quote.accepted / rfq.awarded_other / quote.declined notifications. |
 | Success outcome | AWARDED RFQ with order awaiting payment. |
-| Failure scenarios | Revision superseded or expired ("A newer revision exists"); round limit reached; address emirate mismatch at payment; checkout disabled. |
+| Failure scenarios | Older version; round limit reached ("All 3 negotiation rounds with this supplier are used."); round already open; sample unavailable; address emirate mismatch at payment. |
 | Alternative pathways | Request a revision without figures (BUY-13). |
 | Permissions and restrictions | buyer.purchase. |
 
@@ -570,21 +570,21 @@ A -->|Quotation| E[Accept BUY-12] --> F[Checkout status BUY-18]
 
 ## J-17 · Completing checkout
 
-**Roles:** Buyer OWNER, PROCUREMENT · **Status:** Partial (per-emirate delivery and collection being built)
+**Roles:** Buyer OWNER, PROCUREMENT · **Status:** Implemented
 
 **Starting point:** Cart › Continue to checkout (BUY-17).
 
 **Steps:**
 
 1. Selects a UAE address (or adds one).
-2. Per supplier chooses the delivery method (BUY-35): delivery to the address emirate at that supplier's fee, or free collection where offered; quote orders use the delivery charge agreed in the quotation (FD-08).
-3. Reviews per-supplier VAT rule (confirmed supplier VAT status), return policy and server totals; enters PO reference; accepts the current terms version (FD-16, ACC-18).
-4. Places order and pays → checkout PENDING_PAYMENT, 15-minute stock reservation; delivery method and charges are snapshotted on each order.
+2. Per supplier chooses "Supplier delivery" (fee and typical days for the address emirate) or "Collect it myself in {emirate} (free)" where offered (BUY-35); quote orders use the delivery agreed in the quote.
+3. Reviews the per-supplier VAT rule, return policy and server totals; enters a PO reference.
+4. Places order and pays → checkout PENDING_PAYMENT, 15-minute stock reservation; method, charge, days and collection terms are snapshotted on each order.
 
 | Aspect | Detail |
 |---|---|
-| Required screens | BUY-17, BUY-35, BUY-20, BUY-21, ACC-18, BUY-18, BUY-19 |
-| User decisions | Address; delivery or collection per supplier; accept terms. |
+| Required screens | BUY-17, BUY-35, BUY-20, BUY-21, BUY-18, BUY-19 |
+| User decisions | Address; delivery or collection per supplier. |
 | System responses | Preview hash; 409 if prices or stock changed; reservation. |
 | Success outcome | Checkout created; redirected to payment. |
 | Failure scenarios | Emirate not served and no collection; supplier VAT status not confirmed; prices, stock or delivery charges changed; stock gone. |
@@ -596,12 +596,12 @@ A -->|Quotation| E[Accept BUY-12] --> F[Checkout status BUY-18]
 flowchart TD
 A[BUY-17] --> B{Address chosen?}
 B -->|No| C[Add address BUY-21] --> A
-B -->|Yes| M[Delivery method per supplier BUY-35]
-M --> N{Emirate served or collection offered?}
+B -->|Yes| M[Delivery or collection per supplier BUY-35]
+M --> N{Emirate has a rate or collection offered?}
 N -->|No| O[Change address or remove items] --> A
 N -->|Yes| D[Preview totals from server] --> E{Changed since preview?}
 E -->|Yes| F[Show updated totals] --> D
-E -->|No| G[Accept terms version ACC-18] --> H[Create checkout + reserve 15 min] --> I[Pay FIN-01]
+E -->|No| H[Create checkout + reserve 15 min] --> I[Pay in sandbox FIN-01]
 ```
 
 ## J-18 · Making payments
@@ -747,7 +747,7 @@ P->>B: order.delivered
 | User decisions | Confirm receipt, wait, or open a dispute within the window. |
 | System responses | Delivery verification stored with its source; auto-completion sweep; order.completed notification. |
 | Success outcome | Order completed and settlement eligible after the window. |
-| Failure scenarios | Proof contested or suspicious → admin delivery review (ADM-59). |
+| Failure scenarios | Buyer contests the supplier's proof when opening a dispute → support records the proof review (ADM-59); a rejected proof sends the order back to dispatched with no window. |
 | Alternative pathways | Open a dispute (BUY-27) before the window ends. |
 | Permissions and restrictions | buyer.orders.act. |
 
@@ -764,38 +764,42 @@ D -->|Window ends, no hold| F[Completed automatically] --> G[Eligible for weekly
 
 ## J-23 · Requesting cancellations
 
-**Roles:** Buyer, seller · **Status:** Partial (supplier cancellation built; buyer requests approved, to build)
+**Roles:** Buyer, seller · **Status:** Implemented
 
 **Starting point:** Checkout status (BUY-18) or order detail.
 
 **Steps:**
 
 1. Unpaid: buyer cancels the checkout (BUY-19) → orders CANCELLED, stock released; unpaid past the deadline is cancelled automatically.
-2. Paid and not dispatched, buyer side: requests cancellation (BUY-31) with reason and policy acknowledgement.
-3. Supplier reviews (SEL-41). Ready stock: accept to request a full refund. Made to order: decide against production status, quote terms, disclosed policy and committed costs (accept, accept with deduction, or decline); no automatic refund.
+2. Paid and not dispatched, buyer side: asks to cancel once, with a reason (BUY-31).
+3. Ready stock (catalogue order): a full refund goes straight to finance review. Custom goods (quote order): the supplier accepts (full refund requested) or declines with a reason (SEL-41). No partial deduction; nothing refunded automatically.
 4. Paid and not dispatched, supplier side: supplier cancels (SEL-36) and a full refund is requested.
-5. Any refund is requested and approved by two different finance users (ADM-32, ADM-34); every step is audited.
+5. FINANCE requests and a different FINANCE_APPROVER approves the refund (ADM-32, ADM-34); a finance refusal declines the buyer's request. The order is cancelled when the provider (sandbox) confirms the refund.
 
 | Aspect | Detail |
 |---|---|
 | Required screens | BUY-19, BUY-31, SEL-41, SEL-36, ADM-32, ADM-34, SHR-04 |
-| User decisions | Buyer: request or keep. Supplier: accept, deduct committed costs, or decline. Finance: approve or reject the refund. |
-| System responses | Order shows "Cancellation requested"; notifications in-app and by email; refund split by merchandise, delivery and VAT; commission reversed on merchandise only. |
+| User decisions | Buyer: request or keep. Supplier (custom goods): accept or decline. Finance: approve or refuse the refund. |
+| System responses | Order shows the request state; fulfilment waits while pending; notifications in-app (email via the staging mail catcher); commission reversed on merchandise only. |
 | Success outcome | Order cancelled with the right refund, or the request declined with a recorded reason. |
-| Failure scenarios | Already dispatched; request already open; supplier cancellation pending. |
+| Failure scenarios | "Orders can only be cancelled before dispatch."; "A cancellation was already requested for this order."; supplier cancellation pending. |
 | Alternative pathways | After delivery: dispute (BUY-27). Questions: support ticket (SHR-04). |
-| Permissions and restrictions | buyer.purchase; seller.orders.manage; admin.refunds.request / approve. |
+| Permissions and restrictions | buyer.orders.act; seller.inventory.ship; admin.refunds.request / approve. |
 
 
 ```mermaid
 flowchart TD
 A{Paid?} -->|No| B[Cancel checkout BUY-19] --> C[CANCELLED + stock released]
 A -->|Yes, not dispatched| D{Who cancels?}
-D -->|Buyer| E[Request BUY-31] --> F{Supplier review SEL-41}
-F -->|Decline| G[Order continues, reason recorded]
-F -->|Accept or deduct costs| H[Refund request]
-D -->|Supplier| I[Cancel SEL-36] --> H
-H --> J[Finance approver ADM-34] --> K[CANCELLED + refund]
+D -->|Buyer BUY-31| T{Order type}
+T -->|Ready stock| H[Full refund request]
+T -->|Custom goods| F{Supplier SEL-41}
+F -->|Decline with reason| G[Order continues]
+F -->|Accept| H
+D -->|Supplier SEL-36| H
+H --> J{Finance approver ADM-34}
+J -->|Approve + provider confirms| K[CANCELLED + full refund]
+J -->|Refuse| G
 ```
 
 ## J-24 · Requesting refunds
@@ -840,13 +844,13 @@ SUBMITTED --> FAILED
 
 **Steps:**
 
-1. Selects problem type and describes what happened (BUY-27 / SEL-31).
+1. Selects problem type and describes what happened (BUY-27 / SEL-31); the buyer may tick "I contest the supplier's proof of delivery".
 2. Dispute OPEN; settlement HELD; other party notified.
-3. Adds messages and evidence (SHR-02).
+3. Adds messages and evidence (SHR-02); a contested proof is reviewed by support (ADM-59).
 
 | Aspect | Detail |
 |---|---|
-| Required screens | BUY-27, SEL-31, SHR-02 |
+| Required screens | BUY-27, SEL-31, SHR-02, ADM-59 |
 | User decisions | Type of problem. |
 | System responses | Window: 14 days after verified delivery (proof of delivery or buyer receipt, whichever first; P8-1, FD-03); never after payout; settlement held while open. |
 | Success outcome | Dispute opened; payout held. |
@@ -900,23 +904,23 @@ RESOLUTION_PROPOSED --> CLOSED: close (no action proposal)
 
 ## J-27 · Receiving payouts
 
-**Roles:** Seller OWNER, FINANCE; platform finance · **Status:** Implemented (sandbox; weekly run built)
+**Roles:** Seller OWNER, FINANCE; platform finance · **Status:** Implemented (sandbox)
 
 **Starting point:** Seller finance (SEL-32) / admin payouts (ADM-35).
 
 **Steps:**
 
 1. Orders become eligible after verified delivery and the end of the 14-day dispute window, with no dispute, hold, reconciliation case or pending refund.
-2. Every Monday at 10:00 Dubai (next working day after UAE public holidays) the scheduler opens the weekly payout run for the previous Monday–Sunday week (FD-04).
-3. FINANCE requests one payout per supplier for the week (ADM-36); no minimum amount at launch.
+2. Every Monday at 10:00 Dubai (next working day after a weekend or recorded UAE public holiday, ADM-62) the scheduler proposes one payout per supplier with eligible orders; no minimum amount.
+3. A FINANCE user confirms each proposal and becomes its requester, or withdraws it with a reason (ADM-61). Manual requests (ADM-36) still work between runs.
 4. A different FINANCE_APPROVER approves (ADM-37) after balance and hold re-checks (FD-01).
-5. Provider confirms PAID or FAILED; supplier notified (SEL-32).
+5. Provider (sandbox) confirms PAID or FAILED; supplier notified (SEL-32).
 
 | Aspect | Detail |
 |---|---|
-| Required screens | SEL-32, SEL-33, ADM-35, ADM-36, ADM-37, ADM-57, ADM-47 |
-| User decisions | Approve or reject. |
-| System responses | PostgreSQL scheduler (Vercel Cron) creates the run only; finance approval is never bypassed. |
+| Required screens | SEL-32, SEL-33, ADM-35, ADM-61, ADM-62, ADM-36, ADM-37, ADM-57 |
+| User decisions | Confirm or withdraw (finance); approve or reject (finance approver). |
+| System responses | PostgreSQL scheduler (Vercel Cron) only proposes; finance approval is never bypassed. Schedule from PAYOUT_WEEKDAY and PAYOUT_TIME. |
 | Success outcome | Seller paid (sandbox). |
 | Failure scenarios | Provider failure → PAYOUT_FAILED case. |
 | Alternative pathways | — |
@@ -925,10 +929,13 @@ RESOLUTION_PROPOSED --> CLOSED: close (no action proposal)
 
 ```mermaid
 stateDiagram-v2
-[*] --> REQUESTED
+[*] --> PROPOSED: weekly schedule
+[*] --> REQUESTED: manual request
+PROPOSED --> REQUESTED: finance confirms
+PROPOSED --> REJECTED: finance withdraws (reason)
 REQUESTED --> APPROVED
 REQUESTED --> REJECTED
-APPROVED --> PENDING: sent to provider
+APPROVED --> PENDING: sent to provider (sandbox)
 PENDING --> PAID
 PENDING --> FAILED
 ```
@@ -1047,75 +1054,76 @@ E --> F[APPROVED] & G[NEEDS_INFO] & H[REJECTED]
 | Success outcome | Ledger and provider balances agree. |
 | Failure scenarios | Case cannot be resolved without provider data → keep open and place a hold (ADM-57). |
 | Alternative pathways | Export reports (ADM-44). |
-| Permissions and restrictions | admin.finance.read; resolution capability to be defined. |
+| Permissions and restrictions | admin.finance.read; admin.reconciliation.resolve (FINANCE_APPROVER). |
 
 
 ```mermaid
 flowchart TD
 A[Webhook / provider event] --> B{Matches open checkout?}
 B -->|Yes| C[Normal capture]
-B -->|No| D[Reconciliation case OPEN] --> E[Finance review ADM-30] --> F[Planned resolution ADM-31] --> G[RESOLVED]
+B -->|No| D[Reconciliation case OPEN] --> E[Finance review ADM-30] --> F[Resolve with reason ADM-31] --> G[RESOLVED]
 ```
 
-## J-32 · Requesting a product sample
+## J-32 · Requesting a sample
 
-**Roles:** Buyer OWNER, PROCUREMENT; seller OWNER, SALES · **Status:** Planned (FD-13 approved)
+**Roles:** Buyer OWNER, PROCUREMENT; seller OWNER, SALES · **Status:** Implemented
 
-**Starting point:** "Request a sample" on a product (PUB-07) or storefront (PUB-10) where the supplier offers samples.
+**Starting point:** New RFQ (BUY-03) with "Request type" set to "Sample request" (BUY-32).
 
 **Steps:**
 
-1. Supplier has set samples to Free or Paid for the product (SEL-39).
-2. Buyer opens Request a sample (BUY-32): product, variant, quantity, material or colour, customisation, delivery or collection, required date, notes, attachments.
-3. A sample request (RFQ of type SAMPLE) is sent privately to that supplier; it appears in SEL-20 with the "Sample request" badge.
-4. Supplier answers with a sample quotation (SEL-22): AED 0 for free samples, a price for paid ones, or declines.
-5. Buyer accepts (BUY-12) and, if paid, pays through the normal checkout; fulfilment, disputes and support work as for any order.
+1. Buyer creates an RFQ and chooses "Sample request"; audience, invitations, deadline and attachments work as for any RFQ.
+2. Suppliers see it in SEL-20 with the "Sample" badge.
+3. Each supplier answers with sample terms (SEL-39): Free sample (unit price 0, delivery charge allowed), Paid sample (price) or Sample not available (all amounts 0).
+4. Buyer compares (BUY-10) and may request revisions (BUY-13). "Sample not available" cannot be accepted.
+5. Accepting a paid sample, or a free one with a delivery charge, creates the unpaid order and checkout as for any quote. A free sample with nothing to pay records the award only: no order, shipping agreed in messages.
 
 | Aspect | Detail |
 |---|---|
-| Required screens | SEL-39, PUB-07, PUB-10, BUY-32, SEL-20, SEL-22, BUY-12, BUY-17 |
-| User decisions | Buyer: request, accept or decline. Supplier: offer free, paid or decline. |
-| System responses | Reuses RFQ, quotation, checkout and order models; no separate payment module. |
-| Success outcome | Sample order created and fulfilled. |
-| Failure scenarios | Samples not offered; quantity above the supplier maximum; emirate not served. |
+| Required screens | BUY-03, BUY-32, SEL-20, SEL-22, SEL-39, BUY-10, BUY-12, BUY-17 |
+| User decisions | Buyer: request type, accept or decline. Supplier: free, paid or unavailable. |
+| System responses | Reuses RFQ, quotation, checkout and order models (rfqs.kind, quote_versions.sample_terms); no separate payment module; no product-page sample button. |
+| Success outcome | Sample awarded: paid samples become an order; free samples without charges are recorded as awarded. |
+| Failure scenarios | Sample not available; RFQ expired; free sample has no order tracking or dispute. |
 | Alternative pathways | Standard RFQ (BUY-03) or message the supplier (MSG-03). |
 | Permissions and restrictions | buyer.purchase; seller.catalog.edit. |
 
 
 ```mermaid
 flowchart TD
-A[Supplier sets samples SEL-39] --> B[Buyer: Request a sample BUY-32]
-B --> C[Sample request in SEL-20]
-C --> D{Supplier}
-D -->|Free| E[Quote AED 0 SEL-22]
-D -->|Paid| F[Quote with price SEL-22]
-D -->|Decline| G[Buyer notified]
-E --> H[Buyer accepts BUY-12] --> I[Order]
-F --> H
+A[New RFQ BUY-03, type Sample request BUY-32] --> C[Sample badge in SEL-20]
+C --> D{Supplier sample terms SEL-39}
+D -->|Free| E[Unit price 0]
+D -->|Paid| F[Price quoted]
+D -->|Unavailable| G[Cannot be accepted]
+E --> H{Anything to pay?}
+H -->|No| I[Award recorded, no order]
+H -->|Delivery charge| J[Order + checkout]
+F --> J
 ```
 
 ## J-33 · Negotiating with structured counteroffers
 
-**Roles:** Buyer OWNER, PROCUREMENT; seller OWNER, SALES · **Status:** Planned (FD-10 approved, being built)
+**Roles:** Buyer OWNER, PROCUREMENT; seller OWNER, SALES · **Status:** Implemented
 
 **Starting point:** A submitted quotation on BUY-05 / BUY-10.
 
 **Steps:**
 
-1. Buyer sends counteroffer round 1 (BUY-15): proposed unit price, quantity, delivery date, customisation changes, notes.
-2. Supplier sees it in SEL-21 / SEL-40 and either submits a new revision (prefilled SEL-22) or declines.
-3. Buyer sees the new revision with changed fields highlighted (BUY-34) and accepts, declines or counters again.
-4. After round 3 the buyer can only accept or decline the latest revision.
-5. Only the latest eligible revision can be accepted; conflicting simultaneous acceptances are refused.
+1. Buyer requests a revision on the latest version (BUY-13) with an optional counteroffer: proposed unit price, quantity, delivery date and a note (BUY-15).
+2. Supplier sees the round on the quote (SEL-40) and answers by submitting a new immutable version (SEL-23). There is no decline action for the round.
+3. Both sides see "Changes in version {n}" (Item, Before, Now) and the rounds used (BUY-34).
+4. One round open at a time; after round 3 the buyer can only accept or decline the latest version.
+5. Only the latest version can be accepted.
 
 | Aspect | Detail |
 |---|---|
-| Required screens | BUY-05, BUY-10, BUY-15, BUY-34, SEL-21, SEL-40, SEL-22, BUY-12 |
-| User decisions | Counter, accept or decline (buyer); revise or decline (supplier). |
-| System responses | Rounds counted per buyer–supplier negotiation; full history kept; in-app and email notifications. |
+| Required screens | BUY-05, BUY-10, BUY-13, BUY-15, BUY-34, SEL-21, SEL-40, SEL-23, BUY-12 |
+| User decisions | Request revision, accept or decline (buyer); submit a new version or withdraw the quote (supplier). |
+| System responses | Rounds counted per supplier quote (NEGOTIATION_MAX_ROUNDS = 3); rounds are append-only and audited; in-app notifications. |
 | Success outcome | A revision both sides agree on is accepted. |
-| Failure scenarios | Revision expired or superseded; RFQ closed; round limit. |
-| Alternative pathways | Request revision without figures (BUY-13); message (MSG-02). |
+| Failure scenarios | "Wait for the supplier to answer your last request first."; "All 3 negotiation rounds with this supplier are used."; quote expired or withdrawn; RFQ closed. |
+| Alternative pathways | Message the supplier (MSG-02). |
 | Permissions and restrictions | buyer.purchase; seller.catalog.edit. |
 
 
@@ -1123,12 +1131,12 @@ F --> H
 sequenceDiagram
 participant B as Buyer
 participant S as Supplier
-S->>B: Quotation v1
-B->>S: Counteroffer round 1 (BUY-15)
-S->>B: Revision v2, changes highlighted (SEL-40)
-B->>S: Counteroffer round 2
-S->>B: Revision v3
-B->>S: Counteroffer round 3
-S->>B: Revision v4 (final round)
-B->>S: Accept latest revision (BUY-12)
+S->>B: Quote version 1
+B->>S: Revision request round 1 with counteroffer (BUY-13)
+S->>B: Version 2, changes compared (SEL-40)
+B->>S: Round 2
+S->>B: Version 3
+B->>S: Round 3
+S->>B: Version 4 (no rounds left)
+B->>S: Accept latest version (BUY-12) or decline
 ```

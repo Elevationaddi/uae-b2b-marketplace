@@ -52,21 +52,19 @@ Email categories per user: **RFQs** (default on), **Quotes and orders** (default
 
 Order-related email notifications are sent through the generic "activity" email (subject = notification summary) when the recipient's category is enabled and their email is verified.
 
-New events from the founder answers (to add with the planned screens; in-app and email):
+Events added by PRs #20–#27 (in-app; email only through the staging mail catcher, since no email provider is authorised):
 
-| Event | Trigger | Recipients | Opens |
-|---|---|---|---|
-| counteroffer.received | Buyer sends a counteroffer (BUY-15) | Supplier OWNER, SALES | SEL-21 / SEL-40 |
-| counteroffer.answered | Supplier submits a revision or declines (SEL-40) | Buyer OWNER, PROCUREMENT | BUY-05 / BUY-34 |
-| sample.requested | Buyer sends a sample request (BUY-32) | Supplier OWNER, SALES | SEL-21 |
-| order.cancellation_requested | Buyer asks to cancel (BUY-31) | Supplier OWNER, SALES | SEL-28 / SEL-41 |
-| order.cancellation_decided | Supplier decides (SEL-41) | Buyer OWNER, PROCUREMENT | BUY-24 |
-| order.supplier_cancellation | Supplier cancels (SEL-36); finance decides | Buyer; supplier on decision | BUY-24 / SEL-28 |
-| delivery.verified | Proof or receipt verifies delivery | Buyer and supplier | BUY-24 / SEL-28 |
-| order.auto_completed | Window ends without issues | Buyer and supplier | BUY-24 / SEL-28 |
-| delivery.review_decided | Admin decides on contested proof (ADM-59) | Buyer and supplier | BUY-24 / SEL-28 |
-| commission.notice | New commission version, 30 days before it applies (FD-05) | Supplier OWNER, FINANCE | SEL-32 |
-| policy.reacceptance_required | Material change to a legal policy (FD-16) | All users | ACC-18 |
+| Event | Copy | Trigger | Recipients | Opens |
+|---|---|---|---|---|
+| quote.revision_requested (now a negotiation round) | "The buyer asked you to revise your quote on {number}" | Buyer requests a revision, with or without counteroffer (BUY-13) | Supplier OWNER, SALES | SEL-21 / SEL-40 |
+| quote.revised | existing copy | Supplier submits the new version (SEL-23) | Buyer OWNER, PROCUREMENT | BUY-05 / BUY-34 |
+| order.buyer_cancel_requested | "The buyer asked to cancel {number}; a full refund is awaiting approval" | Buyer asks to cancel a ready-stock order (BUY-31) | Supplier | SEL-28 |
+| order.buyer_cancel_review | "The buyer asked to cancel {number}; please decide" | Buyer asks to cancel custom goods (BUY-31) | Supplier OWNER, WAREHOUSE | SEL-28 / SEL-41 |
+| order.cancel_refund_review | "The supplier accepted your cancellation of {number}; the refund awaits approval" | Supplier accepts (SEL-41) | Buyer | BUY-24 |
+| order.cancel_declined | "Your cancellation of {number} was declined" | Supplier declines (SEL-41) or finance refuses the refund | Buyer | BUY-24 |
+| commission.change_scheduled | "The platform commission changes to {rate} from {date}. Orders placed before then keep their rate." | Finance approver records a new version (ADM-56) | Supplier OWNER, FINANCE | SEL-32 |
+
+Sample requests use the existing RFQ notifications (rfq.invited, rfq.matched) with the "Sample" badge on the request. Proof-review decisions appear as order events ("Proof of delivery upheld after review" / "…rejected after review") and dispute messages. Re-acceptance of legal policies (FD-16) is not built.
 
 ## 14.5 System emails (worker templates, EN/AR plain text today)
 
@@ -87,8 +85,8 @@ New events from the founder answers (to add with the planned screens; in-app and
 | listing_enforcement | Listing suspended / restored / removed | Seller OWNER, SALES | Implemented |
 | storefront_enforcement | Storefront hidden / restored | Seller OWNER, SALES | Implemented |
 | activity | Every in-app notification above when the email category is on | Recipients of the notification | Implemented (generic summary) |
-| Branded HTML templates (17 families, EN/AR, Resend) | Founder decision 3; production email | All | Blocked (Phase 8) |
+| Branded HTML templates (17 families, EN/AR) | Production email needs an approved provider (none authorised as of 29 Nov 2026) | All | Blocked (provider) |
 
 
-## 14.6 Email design requirements (Resend, EN/AR; templates prepared without real sending until the founder approves)
+## 14.6 Email design requirements (EN/AR; no email provider is authorised, so nothing is sent: staging shows emails in the staging mailbox, ADM-60)
 17 template families to design (bilingual, RTL for Arabic, text-only fallback, no tracking pixels without consent): verify email, sign-up attempt, password reset, password changed, invitation, verification submitted, verification decided (approved / needs info / rejected variants), licence expiring, licence expired, company suspended / reactivated, listing decision, listing/storefront enforcement, RFQ and quote activity, order activity (paid, received, dispatched, delivered, completed, cancelled, refunded), dispute activity, payout activity, support reply/resolved. Layout: text logo placeholder, one-sentence summary, key facts table, one primary button (link to the exact screen), footer with preferences link (for non-transactional categories) and support link.

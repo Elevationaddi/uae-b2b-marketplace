@@ -90,7 +90,7 @@ sticky bottom bar: AED estimate + [Add to cart] / (Quote).
 │ Note: contact details, documents and bank information are never public       │
 ```
 
-## W-05 Buyer dashboard (BUY-01, planned: FD-21)
+## W-05 Buyer dashboard (BUY-01, planned: FD-21, not built)
 ```
 ┌ app header: logo | workspace ▾ | Marketplace | Messages(2) | 🔔(5) | Account ┐
 ├ sidebar ──────┬──────────────────────────────────────────────────────────────┤
@@ -103,9 +103,9 @@ sticky bottom bar: AED estimate + [Add to cart] / (Quote).
 │ Support       │ • Pay ORD-1042 by 14:00                  │ ORD-1042 {Awaiting}│
 │ Addresses     │ • Compare 3 quotes on RFQ-221            │ ORD-1038 {Dispatch}│
 │ Company/Team  │ • Confirm receipt ORD-1031               │ View all ›         │
-│               │ ── Monthly spending (BUY-33) ── Period ◉6m ◯3m ◯12m        │
-│               │ AED 84,200.00 net this month   ▁▃▅▂▆█ (Jun→Nov)  [Table]   │
-│               │ Top suppliers: A 41% · B 22% · C 12%    (Export CSV)        │
+│               │ ── Monthly spend ── AED 84,200.00 net this month            │
+│               │ Last 12 months, net: AED 612,400.00   (Open Spend ›)       │
+│               │                                                              │
 └───────────────┴──────────────────────────────────────────────────────────────┘
 MOBILE: tiles 2-up, task list, bottom tabs Dashboard | Marketplace | Requests |
 Orders | More.
@@ -242,109 +242,177 @@ DESKTOP two-pane                         │ MOBILE
 └──────────────────┴───────────────────┘ │
 ```
 
-## W-15 Monthly spending (BUY-33, planned: FD-21)
+## W-15 Monthly spend (BUY-33, implemented: /spend)
 ```
-DESKTOP (section of BUY-01)
-┌ Monthly spending ────────────────────── Period [3m][6m][12m] Supplier ▾ Category ▾ ┐
-│ {Sandbox: test data}                                                              │
-│ ┌ Net this month ┐┌ Orders ┐┌ Refunds ┐┌ VAT ┐                                    │
-│ │ AED 84,200.00  ││ 12     ││ AED 900 ││ …   │                                    │
-│ ├ Chart (8 cols) ─────────────────────────────┬ Top suppliers (4 cols) ──────────┤ │
-│ │ █ bars per month, AED axis, values on focus │ 1 Supplier A  AED 34,500.00       │ │
-│ │ Jun Jul Aug Sep Oct Nov                     │ Top categories                    │ │
-│ ├─────────────────────────────────────────────┴───────────────────────────────────┤ │
-│ │ Month | Orders | Merchandise | Delivery | VAT | Refunds | Net spend  (row → BUY-23)│ │
-└───────────────────────────────────────────────────────────────────────────────────┘
-MOBILE: tiles 2-up → chart full width (labels every 2 months) → month cards.
-RTL: page mirrors; chart time axis stays left to right; AED in ar-AE inside isolates.
-EMPTY: "No paid orders in this period." (Browse marketplace)
-```
-
-## W-16 Structured counteroffer (BUY-15) and negotiation history (BUY-34), planned: FD-10
-```
-DESKTOP dialog (≈720px)
-┌ Counteroffer to Supplier A · RFQ-221 ·  Round 2 of 3 ─────────────────────── ✕ ┐
-│                     Supplier's revision v3      Your counteroffer               │
-│ Unit price (AED)    12.40                       [ 11.80        ]                │
-│ Quantity            5,000 pieces                [ 6,000        ]                │
-│ Delivery date       20 Jan 2027                 [ 15 Jan 2027 ▾]                │
-│ Customisation       Logo print 1 colour         [ 2 colours, kraft box     ]    │
-│ Notes                                           [                          ]    │
-│ Proposed subtotal (server, excl. delivery and VAT): AED 70,800.00               │
-│ ⓘ While your counteroffer is open you cannot accept revision v3.                │
-│                                        (Cancel)  [Review and send]              │
-└─────────────────────────────────────────────────────────────────────────────────┘
-NEGOTIATION HISTORY (BUY-34, inside BUY-05 per supplier)
-│ ● Quotation v1        12.90 × 5,000 · 28 Jan       {Superseded}                │
-│ ● Counteroffer 1      11.50 · 15 Jan               {Answered}                   │
-│ ● Revision v2         ~~12.90~~ 12.60 · ~~28 Jan~~ 22 Jan   {Superseded}        │
-│ ● Counteroffer 2      11.80 × 6,000                {Waiting for supplier}       │
-│ ● Revision v3 ← current, valid until 3 Dec (Dubai)  [Accept] (Counter) (Decline)│
-MOBILE: full-height sheet; comparison as stacked rows label / current / yours.
-ROUND 3 USED: "You have used all three counteroffer rounds. Accept or decline the latest revision."
+DESKTOP (own page; buyer navigation "Spend")
+┌ H1 Monthly spend ─────────────────────────────────────────────────────────────┐
+│ What your company paid through the marketplace each month, in AED including  │
+│ VAT and delivery. Months follow UAE time.                                    │
+│ ┌ Spend per month for the last 12 months ─────────────────────────────────┐  │
+│ │ Month      │ Paid orders │ Paid           │ Refunded     │ Net spend      │  │
+│ │ Nov 2026   │ 12          │ AED 85,100.00  │ AED 900.00   │ AED 84,200.00  │  │
+│ │ Oct 2026   │ 0           │ AED 0.00       │ AED 0.00     │ AED 0.00       │  │
+│ │ …12 rows                                                                │  │
+│ └─────────────────────────────────────────────────────────────────────────┘  │
+│ Last 12 months, net: AED 612,400.00                                          │
+│ ⓘ An order counts in the month its payment was confirmed. Refunds are shown  │
+│   against that month once the provider confirms them.                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+MOBILE: total first, then one card per month (four label/value rows).
+RTL: table mirrors (Month on the right); AED in ar-AE inside isolates.
+EMPTY: "No paid orders in the last 12 months."
+NOT BUILT: chart, period selector, filters, top suppliers, export.
 ```
 
-## W-17 Request a sample (BUY-32, planned: FD-13)
+## W-16 Revision request with counteroffer (BUY-13/BUY-15) and negotiation panel (BUY-34), implemented
 ```
-┌ Request a sample ───────────────────────────────────────────────────────────────┐
-│ ▢ Steel shelving unit 180cm · Supplier A {Verified} · Free sample               │
-│ Variant ▾ [Grey, 4 shelves]     Sample quantity [ 1 ] (max 2)                   │
-│ Material or colour preferences [                                    ]           │
-│ Customisation requirements     [                                    ]           │
-│ ◉ Deliver to [Warehouse JAFZA ▾] (Dubai)   ◯ Collect from supplier (free)       │
-│ Required by [ 10 Dec 2026 ▾]   Notes [                         ]                │
-│ Attachments [Choose files] spec.pdf {Scanning…}                                 │
-│ What happens next: the supplier replies with a sample quotation (AED 0 if free).│
-│                                       (Save draft) (Cancel) [Send sample request]│
-└─────────────────────────────────────────────────────────────────────────────────┘
-MOBILE: single column, sticky [Send sample request].
-SUPPLIER SIDE: SEL-20 row badge {Sample request}; SEL-39 settings ◉ Free ◯ Paid ◯ Not available.
+DESKTOP dialog (≈560px)
+┌ Request revision ───────────────────────────────────────────────────── ✕ ┐
+│ Supplier A will be asked to revise the quote. The current version stays  │
+│ valid.                                                                   │
+│ Negotiation rounds left with this supplier: 2                            │
+│ Reason / note to supplier [ We need 6,000 units by 15 Jan            ]   │
+│ ┌ Counteroffer (optional) ─────────────────────────────────────────────┐ │
+│ │ Proposed unit price (AED) [ 11.80 ]  Quantity [ 6000 ]               │ │
+│ │ Delivery date [ 15 Jan 2027 ▾]                                       │ │
+│ └──────────────────────────────────────────────────────────────────────┘ │
+│                                        (Cancel)  [Request revision]      │
+└──────────────────────────────────────────────────────────────────────────┘
+NEGOTIATION PANEL (BUY-05 per supplier; same panel for the supplier on SEL-21)
+│ Negotiation · 2 of 3 negotiation rounds used                              │
+│ Round 1 on version 1 · 11.50 · note …           {Answered with a new version}│
+│ Round 2 on version 2 · 11.80 × 6,000 · 15 Jan    {Waiting for the supplier}  │
+│ Changes in version 2   Item        Before        Now                        │
+│                        Unit price  AED 12.90     AED 12.60                   │
+│                        Delivery    28 Jan 2027   22 Jan 2027                 │
+│ [Accept] on the latest version only · (Request revision) · (Decline)        │
+MOBILE: bottom sheet; comparison table becomes label / before / now rows.
+LIMIT: "All negotiation rounds are used. You can accept or decline the latest version."
+SUPPLIER: "The buyer asked for a revision. Submit a revised quote." [Submit revision] (no decline action)
 ```
 
-## W-18 Delivery or collection at checkout (BUY-35, planned: FD-08)
+## W-17 Sample request as an RFQ type (BUY-32 on BUY-03; supplier terms SEL-39), implemented
+```
+NEW RFQ (BUY-03), top of form
+┌ Request type ────────────────────────────────────────────────────────────┐
+│ ◯ Quotation        Suppliers quote prices for the quantity you need      │
+│ ◉ Sample request   Suppliers say whether they send a sample free, for a  │
+│                    price, or not at all                                  │
+└──────────────────────────────────────────────────────────────────────────┘
+…rest of the normal RFQ form (title, category, quantity, specs, emirate, deadline, who can quote, files)
+LISTS: RFQ-231 {Sample}  ·  SUPPLIER QUOTE FORM (SEL-22) adds:
+┌ Sample terms ────────────────────────────────────────────────────────────┐
+│ ◉ Free sample  ◯ Paid sample  ◯ Sample not available                     │
+│ A free sample has no unit price. If no sample is available, all amounts  │
+│ stay at zero.                                                            │
+└──────────────────────────────────────────────────────────────────────────┘
+FREE + NOTHING TO PAY, after Accept: "This free sample was accepted. There is nothing to
+pay, so no order was created. Agree the shipping details in messages."
+NO "Request a sample" button on product or storefront pages.
+```
+
+## W-18 Delivery or collection at checkout (BUY-35) and supplier settings (SEL-04), implemented
 ```
 ┌ Checkout ─────────────────────────────────────────┬ Order summary (sticky) ────┐
 │ Delivery address ▾ [Warehouse JAFZA, Dubai]        │ Supplier A   AED 12,000.00 │
 │ ── Supplier A (3 items) ──                         │ Delivery     AED    150.00 │
-│ ◉ Delivery to Dubai: AED 150.00 · 2–4 days         │ VAT (standard, supplier    │
-│ ◯ Collect from supplier: free (Sharjah; address    │   VAT registered) AED …    │
-│   shown after payment)                             │ Supplier B   …             │
-│ Returns: "Unused items within 7 days…" (policy)    │ Total        AED …         │
-│ ── Supplier B (1 item) ──                          │ ☐ I accept Terms v1.0      │
-│ ◌ Delivery to Dubai — Does not deliver to Dubai    │ [Place order and pay]      │
-│ ◉ Collect from supplier: free                      │ Stock held 15 min          │
-│ ── From quotation ORD-1050 ── Delivery as agreed in the quotation: AED 900.00   │
+│ How do you want to receive this order?             │ VAT (standard, supplier    │
+│ ◉ Supplier delivery · AED 150.00 · 2–4 days        │   VAT registered) AED …    │
+│ ◯ Collect it myself in Sharjah (free)              │ Supplier B   …             │
+│   Collection address and instructions are shown on │ Total        AED …         │
+│   the order once payment is confirmed.             │ [Place order and pay]      │
+│ Returns: supplier policy text                      │ Stock held 15 min          │
+│ ── Supplier B (1 item) ── only methods offered     │                            │
 └────────────────────────────────────────────────────┴────────────────────────────┘
-MOBILE: supplier groups stacked; summary collapses into a sticky bottom bar.
-NO OPTION: "This supplier does not deliver to Dubai and does not offer collection…"
-SUPPLIER SETTINGS (SEL-04): table of 7 emirates | Deliver ☐ | Fee AED | Days; Buyer collection ☐; address; instructions.
+SUPPLIER STOREFRONT (SEL-04)
+│ Set a fee for each emirate you deliver to. Buyers in an emirate you do not tick │
+│ cannot choose delivery.                                                         │
+│ Emirate        │ Deliver here │ Fee per order (AED) │ Typical days               │
+│ Dubai          │ ☑            │ [ 150.00 ]          │ [ 2–4 ]                    │
+│ Buyer collection: ☑ Offer free collection · Collection emirate ▾ [Sharjah]      │
+│ Ready for collection in (days) [2] · Instructions (English)* · (Arabic)         │
+ORDER (BUY-36): Delivery method · Buyer collection (free) · Collection in Sharjah · instructions
+SUPPLIER ORDER (SEL-29): "Hand over for collection" · optional Proof of dispatch (waybill)
 ```
 
-## W-19 Buyer cancellation request (BUY-31) and supplier review (SEL-41), planned: founder Q12
+## W-19 Buyer cancellation (BUY-31) and supplier decision for custom goods (SEL-41), implemented
 ```
-BUYER dialog                                   │ SUPPLIER dialog
-┌ Request cancellation of ORD-1042 ─────── ✕ ┐ │ ┌ Cancellation request · ORD-1042 ──────── ✕ ┐
-│ {Confirmed} Made to order (from quotation)  │ │ │ Reason: Delivery date too late            │
-│ ⚠ This order is made to your specification. │ │ │ "We need it by 1 Dec…"                    │
-│ The supplier may decline or deduct committed│ │ │ Production status: materials secured      │
-│ production costs, and no refund is automatic│ │ │ ◉ Accept and request full refund          │
-│ Reason ▾ [Delivery date too late]           │ │ │ ◯ Accept with deduction  AED [  2,000 ]   │
-│ Details [                               ]   │ │ │   Evidence [Choose file]                  │
-│ ☐ I have read the supplier's policy         │ │ │ ◯ Decline                                 │
-│        (Keep the order) [Send request]      │ │ │ Reason for the buyer [               ]    │
-└─────────────────────────────────────────────┘ │ │              (Cancel) [Send decision]     │
-                                                │ └───────────────────────────────────────────┘
-AFTER: BUY-24 badge {Cancellation requested}; accepted → refund awaiting finance approval (ADM-34).
+BUYER dialog                                     │ SUPPLIER dialogs (custom goods only)
+┌ Ask to cancel order ORD-1042? ────────── ✕ ┐   │ ┌ Accept the buyer's cancellation of ORD-1042? ┐
+│ You can ask to cancel before the order is  │   │ │ A full refund is requested for finance        │
+│ dispatched. Ready-stock orders go to a full│   │ │ approval. You cannot process or dispatch the  │
+│ refund that finance reviews. Custom or     │   │ │ order while it is pending.                    │
+│ made-to-order goods are reviewed by the    │   │ │ Note for the buyer [                     ]    │
+│ supplier first…                            │   │ │            (Cancel) [Accept cancellation]     │
+│ Reason* [                              ]   │   │ └───────────────────────────────────────────────┘
+│           (Cancel) [Request cancellation]  │   │ ┌ Decline the buyer's cancellation of ORD-1042? ┐
+└────────────────────────────────────────────┘   │ │ The order stays active and you can continue   │
+                                                 │ │ fulfilment. Reason for the buyer* [        ]  │
+                                                 │ │            (Cancel) [Decline cancellation]    │
+                                                 │ └───────────────────────────────────────────────┘
+AFTER (order state line): "The buyer asked to cancel on {date}: {reason}. Waiting for the supplier's
+decision." → "…A full refund is awaiting finance approval." → "Cancelled at the buyer's request and
+refunded in full." or "The cancellation requested on {date} was declined."  No partial deduction.
 ```
 
-## W-20 Commission policy and settlement holds (ADM-56, ADM-57)
+## W-20 Commission policy and settlement holds (ADM-56, ADM-57), implemented
 ```
 ┌ Commission ──────────────────────────────────┐ ┌ Settlement holds ───────────────────────────┐
 │ Current: 10% · Policy version 3              │ │ Place a hold: Order [ORD-…] Type ▾ Reason [ ] │
-│ New rate (%) [ 9.5 ] Reason [            ]   │ │ [Place a hold]                                 │
-│ Effective from (planned) [ ≥ today + 30 d ]  │ │ (Active) (Released)                            │
+│ New rate (%) [ 9.5 ] Reason [            ]   │ │ Types: Compliance, Fraud, Reconciliation,     │
+│ Effective from [ 05 Jan 2027 ▾]              │ │ Payment investigation, Suspicious proof of    │
+│ Suppliers get at least 30 days' notice.      │ │ delivery                     [Place a hold]   │
+│ Earliest: 29 Dec 2026 (Dubai).               │ │ (Active) (Released)                            │
 │ Authenticator code [ ______ ] [Save new rate]│ │ Order   Type        Reason   Placed by  (Release)│
-│ History: v3 10% · reason · actor · date      │ │ ORD-9   Compliance  …        A. Admin   (Release)│
+│ History: v4 9.5% {Scheduled} · v3 10% …      │ │ ORD-9   Compliance  …        A. Admin   (Release)│
 └──────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
-Only FINANCE_APPROVER can save; suppliers see the rate on SEL-28/SEL-32 and get 30 days' notice (FD-05).
+Only FINANCE_APPROVER can save; supplier owners and finance users get an in-app notice.
+```
+
+## W-21 Payouts: weekly proposals and UAE holidays (ADM-35, ADM-61, ADM-62), implemented
+```
+┌ Payouts ───────────────────────────────────────────────────────────────────────┐
+│ {Sandbox} Schedule: 8 payouts proposed on Mon 30 Nov 2026 · Next week's run: Mon 7 Dec │
+│ Number  Supplier    Amount         Source            State                       │
+│ PO-311  Supplier A  AED 41,200.00  Weekly schedule   {Proposed by the schedule}  │
+│                                                       (Confirm) (Withdraw)       │
+│ PO-305  Supplier B  AED 9,800.00   Manual            {Awaiting approval} [Approve]│
+│ ── UAE public holidays ──                                                        │
+│ A payout run due on a weekend or a recorded holiday moves to the next working day.│
+│ Date [02 Dec 2026 ▾]  Holiday name [ National Day ]  [Add holiday]                │
+│ 02 Dec 2026  National Day  (Remove)                                              │
+└──────────────────────────────────────────────────────────────────────────────────┘
+CONFIRM: "Confirming makes you the requester. A different finance approver must still approve it…"
+WITHDRAW: reason required.  EMPTY HOLIDAYS: "No holidays recorded."
+```
+
+## W-22 Company data and closure (ACC-16) and legal holds (ADM-51), implemented
+```
+COMPANY PAGE (owner)                              │ ADMIN COMPANY DETAIL (compliance)
+┌ Company data and closure ──────────────────┐    │ ┌ Legal holds and closure ─────────────────────┐
+│ Download your company data                 │    │ │ Legal holds   Reason      By     {Active}     │
+│ A JSON file with your company profile, …   │    │ │ Tax audit 2026 …          A. Adm (Release)    │
+│ [Prepare data file]                        │    │ │ Reason* [            ] [Place another legal hold]│
+│ 29 Nov 10:02 · until 30 Nov 10:02 (Download)│   │ │ Closure request: "We are merging…" 28 Nov     │
+│ Close the company                          │    │ │ Closure cannot be approved now:               │
+│ Closing stops all trading for good…        │    │ │ • Active legal hold • Open disputes           │
+│ Why do you want to close the company?* [ ] │    │ │ Decision ◯ Approve closure ◉ Decline closure  │
+│ [Ask to close the company]                 │    │ │ Reason* [              ]  [Record decision]   │
+└────────────────────────────────────────────┘    │ └───────────────────────────────────────────────┘
+OTHER MEMBERS: "Only company owners can download company data or ask to close the company."
+The company never sees legal holds.
+```
+
+## W-23 Proof of delivery review (ADM-59 on ADM-39) and staging mailbox (ADM-60), implemented
+```
+┌ Dispute DSP-88 · Proof of delivery review ─────┐ ┌ Staging mailbox ──────────────────────────────┐
+│ The buyer contests the proof of delivery. The  │ │ Staging only: emails the platform would have   │
+│ marketplace team has not decided yet.          │ │ sent, kept for 7 days. Nothing is sent outside │
+│ proof.pdf (Download)                           │ │ staging.   Recipient contains [ buyer@     ]   │
+│ Decision ◯ Proof upheld ◉ Proof rejected       │ │ 29 Nov 10:14 buyer@example.test  Verify your…  │
+│ Reason* [                              ]       │ │   template verify_email · en  ▸ body           │
+│ Rejecting the proof means it no longer         │ │ 29 Nov 10:12 owner@example.test  Invitation…   │
+│ verifies delivery…        [Record decision]    │ │ (Load more)                                    │
+└────────────────────────────────────────────────┘ └────────────────────────────────────────────────┘
+BUYER (BUY-27): ☐ I contest the supplier's proof of delivery. EMPTY MAILBOX: "No emails caught yet."
 ```

@@ -1,6 +1,6 @@
 # 11. RFQ and quotation system
 
-Implemented in Phase 3 (PR #5). Contracts: `packages/contracts/src/rfq.ts`; services `apps/api/src/rfq/rfq.service.ts`, `quote.service.ts`; expiry runs as a background task in the PostgreSQL scheduler (PR #15, `apps/worker`). Provisional rules P3-1…P3-7 in `docs/00-decisions.md`. Founder answers of 28 November 2026 that change this section: public requests are labelled "Matching suppliers" and private requests are invitation-only (FD-11); quote validity defaults to 7 days, minimum 1, maximum 90 (FD-12, default built in PR #16); structured counteroffers with three rounds (FD-10); sample requests as a dedicated RFQ type (FD-13).
+Implemented in Phase 3 (PR #5). Contracts: `packages/contracts/src/rfq.ts`; services `apps/api/src/rfq/rfq.service.ts`, `quote.service.ts`; expiry runs as a background task in the PostgreSQL scheduler (PR #15, `apps/worker`). Provisional rules P3-1…P3-7 in `docs/00-decisions.md`. Founder answers of 28 November 2026 that change this section: public requests are labelled "Matching suppliers" and private requests are invitation-only (FD-11); quote validity defaults to 7 days, minimum 1, maximum 90 (FD-12, default built in PR #16); counteroffers inside revision requests with three rounds (FD-10, built in PR #24); sample requests as an RFQ request type (FD-13, built in PR #25).
 
 ## 11.1 Screens
 
@@ -12,8 +12,8 @@ Implemented in Phase 3 (PR #5). Contracts: `packages/contracts/src/rfq.ts`; serv
 | Publish | BUY-07 publish dialog | notification rfq.invited / rfq.matched | — |
 | Quote | — | SEL-21 detail, SEL-22 quote form, SEL-23 submit, SEL-25 ask buyer | — |
 | Compare | BUY-10 comparison, BUY-11 details/versions | — | ADM-26 metadata + quote states |
-| Negotiate | BUY-13 request revision, BUY-15 counteroffer (planned), BUY-34 negotiation history (planned) | SEL-22 revise, SEL-40 respond to counteroffer (planned), SEL-24 withdraw | — |
-| Sample | BUY-32 request a sample (planned) | SEL-39 sample settings, SEL-20 "Sample request" badge, SEL-22 sample quotation | — |
+| Negotiate | BUY-13 request revision with optional counteroffer (BUY-15 fields), BUY-34 negotiation rounds and changes | SEL-40 open round on the quote, SEL-23 submit revision, SEL-24 withdraw | — |
+| Sample | BUY-32 "Request type: Sample request" on BUY-03 | SEL-20 "Sample" badge, SEL-39 sample terms in the quote form | — |
 | Decide | BUY-12 accept, BUY-14 decline | outcome panels on SEL-21 | ADM-27 hide/unhide |
 | Convert | BUY-18 checkout status (pay within 72 hours), BUY-24 order | SEL-28 order | ADM-29 |
 
@@ -29,12 +29,13 @@ Implemented in Phase 3 (PR #5). Contracts: `packages/contracts/src/rfq.ts`; serv
 | Delivery emirate | select | Yes | Abu Dhabi, Dubai, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah, Fujairah | `rfqs.delivery_emirate` |
 | Needed by | date | No | Calendar date | `rfqs.target_date` |
 | Quote deadline (Dubai time) | date-time | Yes | 60 minutes to 90 days from now, entered in Dubai time, stored UTC | `rfqs.deadline` |
+| Request type | radio | Yes | **Quotation** (STANDARD, default) or **Sample request** (SAMPLE); hints "Suppliers quote prices for the quantity you need" / "Suppliers say whether they send a sample free, for a price, or not at all" (P8-21) | `rfqs.kind` |
 | Who can quote | radio | Yes | **Matching suppliers** (POOL: verified suppliers with public listings in this category, plus invitees) or **Invited suppliers only** (INVITE) | `rfqs.visibility` |
 | Budget (AED) | money | No | Optional; "Shared with suppliers who can see this request." | `rfqs.budget_fils` |
 | Invited suppliers | multi-select | When INVITE | ≤20; public, trading-eligible suppliers; never own company | `rfq_invitations` |
 | Attachments | file | No | ≤5, PDF/PNG/JPEG ≤10 MB, malware-scanned, private | `rfq_files` → `files` |
 
-**Customisation requirements** are written in Specifications today; structured customisation changes are part of counteroffers (BUY-15) and sample requests (BUY-32). **Required product information**: when started from a product page, the RFQ is prefilled with the product and supplier (supplier added as invitee).
+**Customisation requirements** are written in Specifications today; counteroffers carry price, quantity and delivery date only, with any customisation in the note. **Required product information**: when started from a product page, the RFQ is prefilled with the product and supplier (supplier added as invitee).
 
 Limits: 50 open RFQs per workspace (`rfq.open_limit`). Draft saved first; attachments added to the draft; publish requires clean files (`rfq.files_not_clean`).
 
@@ -58,6 +59,7 @@ Scopes: All, Invited, Matching, Quoted. Search by title or reference. Row: refer
 | What is offered | textarea | Yes | — |
 | Differences from the request | textarea | No | ≤2000 |
 | Terms | textarea | No | ≤3000 |
+| Sample terms (sample requests only) | radio | Yes on SAMPLE | "Free sample" (unit price 0; delivery may apply), "Paid sample" (unit price > 0), "Sample not available" (every amount 0); refused on ordinary quotations (SEL-39) |
 | Attachments | file | No | PDF/PNG/JPEG ≤10 MB, scanned |
 
 Live preview: "Subtotal plus shipping: AED {amount} before tax." The **server** computes subtotal (quantity × unit price), tax and total; the browser never totals money.
@@ -79,21 +81,22 @@ Columns = suppliers (current version only); rows = state, version, quantity, uni
 ## 11.10 Quotation revisions
 - Buyer **Request revision (BUY-13)**: "{company} will be asked to revise the quote. The current version stays valid." Seller notified (`quote.revision_requested`); seller panel shows "The buyer asked for a revision. Submit a revised quote."
 - Seller **Revise**: creates a new version; the previous version becomes SUPERSEDED; buyer notified (`quote.revised`). Allowed while the RFQ is OPEN and before the deadline.
-- **Counteroffer (planned, BUY-15, FD-10 answer C)**: see 11.10a.
+- Each revision request is a **negotiation round** and may carry a counteroffer: see 11.10a.
 
-## 11.10a Structured counteroffers (planned: FD-10, C-14)
-| Rule | Specification |
+## 11.10a Counteroffers and negotiation rounds (implemented: FD-10 C, C-14, P8-20)
+| Rule | As built |
 |---|---|
-| Who | Buyer OWNER or PROCUREMENT, on the supplier's current, unexpired revision while the RFQ is open |
-| Fields | Proposed unit price (AED), requested quantity, proposed delivery date, customisation changes, additional notes; at least one of price, quantity or date must change |
-| Rounds | At most 3 counteroffers per buyer–supplier negotiation; the counter shows "Round {n} of 3"; after round 3 only accept or decline remain |
-| Supplier answer | New revision prefilled from the counteroffer (SEL-40 → SEL-22) or decline with reason; the current revision stays open until it expires |
-| History | Every quotation version and counteroffer is kept in a timeline (BUY-34); each revision highlights the fields that changed (old value struck through, new value bold) |
-| Acceptance | Only the latest eligible revision can be accepted; an acceptance of an older revision, or two acceptances at once, are refused by a version check ("A newer revision exists") |
-| Notifications | In-app and email to the other side for each counteroffer, revision and decline (FD-20) |
+| Who | Buyer OWNER or PROCUREMENT, on the latest version of a supplier's quote while the RFQ is open |
+| Where | The "Request revision" dialog (BUY-13) has an optional fieldset "Counteroffer (optional)" (BUY-15). There is no separate counteroffer dialog |
+| Fields | Proposed unit price (AED, stored as integer fils; "Enter a price in AED, for example 12.50."), quantity, delivery date, and the note (≤ 1000). All optional; there is no "customisation changes" field |
+| Rounds | Every revision request is a round, with or without figures. At most 3 per supplier quote (`NEGOTIATION_MAX_ROUNDS`); one open at a time ("Wait for the supplier to answer your last request first."). At the limit: "All negotiation rounds are used. You can accept or decline the latest version." |
+| Supplier answer | Submits a new immutable version (SEL-40 → SEL-23); the round shows "Answered with a new version". There is no supplier "decline counteroffer"; the supplier can withdraw the quote (SEL-24) |
+| History | "Negotiation" panel for both sides: "{used} of {max} negotiation rounds used", each "Round {round} on version {version}", and "Changes in version {version}" table (Item, Before, Now) for quantity, unit, unit price, delivery charge, VAT, total, lead time, delivery date, valid until, specifications, deviations, terms (BUY-34) |
+| Acceptance | Only the latest version can be accepted |
+| Notifications | In-app ("The buyer asked you to revise your quote on {number}", quote revised); email only through the staging mail catcher (no external email provider) |
 
-## 11.10b Sample requests (planned: FD-13 answer B)
-A sample request is an RFQ with type SAMPLE created from "Request a sample" on a product or storefront (BUY-32), sent privately to that supplier. Fields: product, variant, sample quantity, material or colour preferences, customisation, delivery or collection, required date, notes, attachments. Suppliers set per product whether samples are free, paid or unavailable (SEL-39) and answer with a sample quotation (AED 0 for free samples). Accepting, paying, fulfilment, disputes and support reuse the normal screens; there is no separate sample payment module.
+## 11.10b Sample requests (implemented: FD-13 B, P8-21)
+A sample request is an RFQ whose "Request type" is "Sample request", created from the normal new RFQ form (BUY-03/BUY-32). It uses the same audience rules (matching or invited suppliers), deadline, messages and revision rounds. There is no "Request a sample" button on product or storefront pages and no per-product sample settings. Each supplier must mark the sample terms in the quote form (SEL-39): free (unit price 0; a delivery charge may still apply), paid (unit price above 0) or unavailable (every amount 0); the database enforces this. "Sample not available" cannot be accepted ("This supplier cannot provide a sample, so the response cannot be accepted."). Accepting a paid sample, or a free one with a delivery charge, creates the unpaid order and checkout as for any quote. Accepting a free sample with nothing to pay records the award only: no order, tracking or dispute ("This free sample was accepted. There is nothing to pay, so no order was created. Agree the shipping details in messages.").
 
 ## 11.11 Conversion into an order
 Accepted quote → checkout (QUOTE) → payment page → on provider confirmation, order CONFIRMED (same lifecycle as catalogue orders, section 12). If not paid within 72 hours the checkout EXPIRES and the order is CANCELLED ("Not paid before the deadline").

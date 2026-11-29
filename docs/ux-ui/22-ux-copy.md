@@ -1,6 +1,6 @@
 # 22. UX copy library
 
-The application already has 1864 English and 1864 Arabic strings (typed keys, parity tested). This library groups the existing copy for designers and flags strings that are stale or depend on pending decisions. Keep the tone: professional, plain, specific, in sentence case; say what happened and what to do next; never blame the user; use "supplier" for the seller side in buyer-facing copy and "buyer" for the buying company. Use Dubai time explicitly where a time is entered. Do not invent policy (rates, windows) in copy; reference the configured values.
+The application already has 2069 English and 2069 Arabic strings (typed keys, parity tested). This library groups the existing copy for designers and flags strings that are stale or depend on pending decisions. Keep the tone: professional, plain, specific, in sentence case; say what happened and what to do next; never blame the user; use "supplier" for the seller side in buyer-facing copy and "buyer" for the buying company. Use Dubai time explicitly where a time is entered. Do not invent policy (rates, windows) in copy; reference the configured values.
 
 ## 22.1 Voice and style rules
 
@@ -40,24 +40,232 @@ The application already has 1864 English and 1864 Arabic strings (typed keys, pa
 | Forbidden page | You do not have access to this page. If you think this is wrong, ask your company owner. |
 | Not found page | We could not find this page. It may have been removed or you may not have access. |
 | Error summary | Fix {count} fields to continue. |
-| Arabic description missing (FD-18) | لم يقدّم المورد وصفاً بالعربية (Arabic description not provided by the supplier) |
-| Counteroffer sent (FD-10) | Counteroffer sent. The supplier has been notified. |
-| Counteroffer rounds | Round {n} of 3 |
-| Cancellation requested (founder Q12) | Cancellation request sent. The supplier will review it. |
-| Made-to-order cancellation notice | This order is made to your specification. The supplier may decline or deduct committed production costs, and no refund is automatic. |
-| Sample request sent (FD-13) | Sample request sent. |
-| Delivery option unavailable (FD-08) | Does not deliver to {emirate} |
-| Collection (FD-08) | Collect from supplier: free |
-| Commission notice (FD-05) | From {date} the platform commission will be {rate}% of merchandise value. |
-| Spending note (FD-21) | Figures include only orders paid through the platform. Sandbox amounts are test data. |
 | Session expired with return | Your session has ended. Sign in again to continue where you left off. |
+
+
+## 22.3a Copy added by pull requests #20–#27 (now in the app)
+
+These strings exist in the EN/AR catalogues on `main` (0de8496). Use them verbatim in designs; the earlier suggested copy for counteroffers, samples, cancellation, delivery, spend and commission notice is replaced by them.
+
+| Key | English | Arabic |
+|---|---|---|
+| app.staging_banner | Staging: fictional companies and documents only. Never upload real or confidential documents. Payments are simulated and no email is sent. | بيئة الاختبار: شركات ومستندات وهمية فقط. لا ترفع أبداً مستندات حقيقية أو سرية. المدفوعات محاكاة ولا تُرسل أي رسائل بريد. |
+| admin.nav.mailbox | Staging mailbox | صندوق بريد الاختبار |
+| mailbox.intro | Staging only: emails the platform would have sent, kept for 7 days. Nothing is sent outside staging. | بيئة الاختبار فقط: رسائل البريد التي كانت المنصة سترسلها، محفوظة لمدة 7 أيام. لا يُرسل أي شيء خارج بيئة الاختبار. |
+| mailbox.filter_to | Recipient contains | المستلم يحتوي على |
+| mailbox.empty | No emails caught yet. | لا توجد رسائل بعد. |
+| field.staging_domain | Staging accepts only fictional test email addresses. | لا تقبل بيئة الاختبار إلا عناوين بريد اختبارية وهمية. |
+| auth.staging_domains | Staging: use a fictional address ending in {domains}. | بيئة الاختبار: استخدم عنواناً وهمياً ينتهي بـ {domains}. |
+| catalog.arabic_missing | Arabic description not provided by the supplier. | لم يقدّم المورد وصفًا باللغة العربية. يظهر النص الأصلي بالإنجليزية. |
+| cart.delivers_to | Delivers to: | يوصل إلى: |
+| cart.fee_from | delivery from | التوصيل ابتداءً من |
+| cart.collection_available | Free collection in {emirate} | استلام مجاني في {emirate} |
+| checkout.issue.collection_unavailable | This supplier does not offer collection. | لا يتيح هذا المورد الاستلام من مقره. |
+| checkout.method | How do you want to receive this order? | كيف تريد استلام هذا الطلب؟ |
+| checkout.method.delivery | Supplier delivery | توصيل من المورد |
+| checkout.method.collection | Collect it myself in {emirate} (free) | أستلمه بنفسي في {emirate} (مجاناً) |
+| checkout.collection_note | Collection address and instructions are shown on the order once payment is confirmed. | يظهر عنوان الاستلام وتعليماته في الطلب بعد تأكيد الدفع. |
+| order.delivery_method | Delivery method | طريقة التسليم |
+| order.method.DELIVERY | Supplier delivery | توصيل من المورد |
+| order.method.COLLECTION | Buyer collection (free) | استلام المشتري (مجاناً) |
+| order.method.QUOTE_TERMS | Delivery as agreed in the quote | التوصيل حسب عرض السعر المتفق عليه |
+| order.collection_emirate | Collection in {emirate} | الاستلام في {emirate} |
+| order.collection_after_payment | Collection instructions appear here once payment is confirmed. | تظهر تعليمات الاستلام هنا بعد تأكيد الدفع. |
+| delivery.emirate | Emirate | الإمارة |
+| delivery.serve | Deliver here | التوصيل إليها |
+| collection.title | Buyer collection | استلام المشتري |
+| collection.hint | Let buyers collect orders from your premises for free. They see the instructions only after paying. | اسمح للمشترين باستلام الطلبات من مقرك مجاناً. لا تظهر لهم التعليمات إلا بعد الدفع. |
+| collection.enable | Offer free collection | إتاحة الاستلام المجاني |
+| collection.emirate | Collection emirate | إمارة الاستلام |
+| collection.days | Ready for collection in (days) | جاهز للاستلام خلال (أيام) |
+| collection.instructions_en | Collection instructions (English) | تعليمات الاستلام (بالإنجليزية) |
+| collection.instructions_ar | Collection instructions (Arabic) | تعليمات الاستلام (بالعربية) |
+| collection.instructions_hint | Address, opening hours and who to ask for. | العنوان وساعات العمل والشخص المسؤول. |
+| order.event.delivery.proof_rejected | Proof of delivery rejected after review | رُفض إثبات التسليم بعد المراجعة |
+| order.event.delivery.proof_upheld | Proof of delivery upheld after review | تم تأكيد إثبات التسليم بعد المراجعة |
+| proofrev.title | Proof of delivery review | مراجعة إثبات التسليم |
+| proofrev.contest | I contest the supplier's proof of delivery | أعترض على إثبات التسليم المقدم من المورد |
+| proofrev.contest_hint | The marketplace team reviews the proof before anything else is decided | يراجع فريق المنصة الإثبات قبل البت في أي أمر آخر |
+| proofrev.pending | The buyer contests the proof of delivery. The marketplace team has not decided yet. | يعترض المشتري على إثبات التسليم. لم يتخذ فريق المنصة قرارًا بعد. |
+| proofrev.hint | Rejecting the proof means it no longer verifies delivery: the supplier must deliver again with new proof, or the buyer confirms receipt. Payouts stay on hold meanwhile. | رفض الإثبات يعني أنه لم يعد يثبت التسليم: على المورد التسليم مجددًا بإثبات جديد، أو يؤكد المشتري الاستلام. تبقى المدفوعات معلقة خلال ذلك. |
+| proofrev.decision | Decision | القرار |
+| proofrev.decision.UPHELD | Proof upheld | تم تأكيد الإثبات |
+| proofrev.decision.REJECTED | Proof rejected | تم رفض الإثبات |
+| proofrev.submit | Record decision | تسجيل القرار |
+| proofrev.rejected_badge | Rejected after review | مرفوض بعد المراجعة |
+| error.dispute.proof_not_contestable | This order has no proof of delivery that can be contested. | لا يوجد لهذا الطلب إثبات تسليم يمكن الاعتراض عليه. |
+| ful.dispatch_proof_file | Proof of dispatch, such as a waybill (PDF, PNG or JPEG) | إثبات الشحن، مثل بوليصة الشحن (PDF أو PNG أو JPEG) |
+| ful.dispatch_proof | Proof of dispatch | إثبات الشحن |
+| ful.ready_for_collection_title | Hand over for collection | التسليم للاستلام |
+| ful.collection_handover | The buyer collects this order from your premises. Record the handover when the goods are ready. | يستلم المشتري هذا الطلب من مقرك. سجّل التسليم عندما تكون البضاعة جاهزة. |
+| export.type.verification_cases | Verification cases | حالات التحقق |
+| export.type.company_compliance | Company compliance records | سجلات امتثال الشركات |
+| buyer.nav.spend | Spend | الإنفاق |
+| spend.title | Monthly spend | الإنفاق الشهري |
+| spend.intro | What your company paid through the marketplace each month, in AED including VAT and delivery. Months follow UAE time. | ما دفعته شركتك عبر المنصة كل شهر بالدرهم الإماراتي شاملًا ضريبة القيمة المضافة والتوصيل. الأشهر بتوقيت الإمارات. |
+| spend.empty | No paid orders in the last 12 months. | لا توجد طلبات مدفوعة خلال آخر 12 شهرًا. |
+| spend.total_12 | Last 12 months, net: | صافي آخر 12 شهرًا: |
+| spend.caption | Spend per month for the last 12 months | الإنفاق لكل شهر خلال آخر 12 شهرًا |
+| spend.month | Month | الشهر |
+| spend.orders | Paid orders | الطلبات المدفوعة |
+| spend.paid | Paid | المدفوع |
+| spend.refunded | Refunded | المسترد |
+| spend.net | Net spend | صافي الإنفاق |
+| spend.note | An order counts in the month its payment was confirmed. Refunds are shown against that month once the provider confirms them. | يُحتسب الطلب في الشهر الذي تأكد فيه الدفع. تظهر المبالغ المستردة في ذلك الشهر بعد تأكيد مزود الدفع. |
+| nego.title | Negotiation | التفاوض |
+| nego.rounds | {used} of {max} negotiation rounds used | استُخدمت {used} من {max} جولات تفاوض |
+| nego.rounds_left | Negotiation rounds left with this supplier: {left} | جولات التفاوض المتبقية مع هذا المورد: {left} |
+| nego.round | Round {round} on version {version} | الجولة {round} على النسخة {version} |
+| nego.answered | Answered with a new version | تم الرد بنسخة جديدة |
+| nego.waiting | Waiting for the supplier | بانتظار المورد |
+| nego.changes | Changes in version {version} | التغييرات في النسخة {version} |
+| nego.field | Item | البند |
+| nego.before | Before | قبل |
+| nego.after | Now | الآن |
+| nego.counter_legend | Counteroffer (optional) | عرض مقابل (اختياري) |
+| nego.counter_price | Proposed unit price (AED) | سعر الوحدة المقترح (درهم) |
+| nego.invalid_price | Enter a price in AED, for example 12.50. | أدخل السعر بالدرهم، مثل 12.50. |
+| nego.limit_reached | All negotiation rounds are used. You can accept or decline the latest version. | استُخدمت جميع جولات التفاوض. يمكنك قبول أحدث نسخة أو رفضها. |
+| nego.field.quantity | Quantity | الكمية |
+| nego.field.unit | Unit | الوحدة |
+| nego.field.unit_price_fils | Unit price | سعر الوحدة |
+| nego.field.shipping_fils | Delivery charge | رسوم التوصيل |
+| nego.field.tax_code | VAT | ضريبة القيمة المضافة |
+| nego.field.total_fils | Total | الإجمالي |
+| nego.field.lead_days | Lead time (days) | مدة التجهيز (أيام) |
+| nego.field.delivery_date | Delivery date | تاريخ التسليم |
+| nego.field.valid_until | Valid until | صالح حتى |
+| nego.field.specs | Specifications | المواصفات |
+| nego.field.deviations | Deviations | الانحرافات |
+| nego.field.terms | Terms | الشروط |
+| error.quote.negotiation_limit | All {max} negotiation rounds with this supplier are used. | استُخدمت جميع جولات التفاوض ({max}) مع هذا المورد. |
+| error.quote.round_open | Wait for the supplier to answer your last request first. | انتظر رد المورد على طلبك الأخير أولاً. |
+| sample.rfq_kind | Request type | نوع الطلب |
+| sample.kind.STANDARD | Quotation | طلب عرض سعر |
+| sample.kind.SAMPLE | Sample request | طلب عيّنة |
+| sample.kind_hint.STANDARD | Suppliers quote prices for the quantity you need | يقدّم الموردون أسعارًا للكمية التي تحتاجها |
+| sample.kind_hint.SAMPLE | Suppliers say whether they send a sample free, for a price, or not at all | يحدد الموردون إن كانوا يرسلون عيّنة مجانًا أو بسعر أو لا يرسلونها |
+| sample.badge | Sample | عيّنة |
+| sample.terms | Sample terms | شروط العيّنة |
+| sample.terms_hint | A free sample has no unit price. If no sample is available, all amounts stay at zero. | العيّنة المجانية بلا سعر وحدة. إذا لم تتوفر عيّنة تبقى كل المبالغ صفرًا. |
+| sample.terms.FREE | Free sample | عيّنة مجانية |
+| sample.terms.PAID | Paid sample | عيّنة مدفوعة |
+| sample.terms.UNAVAILABLE | Sample not available | العيّنة غير متوفرة |
+| sample.free_award | This free sample was accepted. There is nothing to pay, so no order was created. Agree the shipping details in messages. | تم قبول هذه العيّنة المجانية. لا يوجد مبلغ للدفع، لذلك لم يُنشأ طلب شراء. اتفقوا على تفاصيل الشحن في الرسائل. |
+| error.quote.sample_unavailable | This supplier cannot provide a sample, so the response cannot be accepted. | لا يستطيع هذا المورد توفير عيّنة، لذلك لا يمكن قبول الرد. |
+| bcancel.request | Request cancellation | طلب الإلغاء |
+| bcancel.request_title | Ask to cancel order {number}? | هل تريد طلب إلغاء الطلب {number}؟ |
+| bcancel.request_body | You can ask to cancel before the order is dispatched. Ready-stock orders go to a full refund that finance reviews. Custom or made-to-order goods are reviewed by the supplier first and are never refunded automatically. | يمكنك طلب الإلغاء قبل شحن الطلب. تُحال طلبات البضاعة الجاهزة إلى استرداد كامل تراجعه المالية. أما البضائع المخصصة أو المصنوعة حسب الطلب فيراجعها المورد أولاً ولا تُسترد تلقائياً. |
+| bcancel.reason | Reason | السبب |
+| bcancel.accept | Accept cancellation | قبول الإلغاء |
+| bcancel.accept_title | Accept the buyer’s cancellation of {number}? | هل تقبل طلب المشتري إلغاء {number}؟ |
+| bcancel.accept_body | A full refund is requested for finance approval. You cannot process or dispatch the order while it is pending. | سيُطلب استرداد كامل بموافقة المالية. لا يمكنك تجهيز الطلب أو شحنه أثناء انتظار القرار. |
+| bcancel.note | Note for the buyer | ملاحظة للمشتري |
+| bcancel.decline | Decline cancellation | رفض الإلغاء |
+| bcancel.decline_title | Decline the buyer’s cancellation of {number}? | هل ترفض طلب المشتري إلغاء {number}؟ |
+| bcancel.decline_body | The order stays active and you can continue fulfilment. | يبقى الطلب نشطاً ويمكنك متابعة التنفيذ. |
+| bcancel.decline_reason | Reason for the buyer | السبب للمشتري |
+| bcancel.state.SUPPLIER_REVIEW | The buyer asked to cancel on {date}: {reason}. Waiting for the supplier’s decision. | طلب المشتري الإلغاء في {date}: {reason}. بانتظار قرار المورد. |
+| bcancel.state.REFUND_REVIEW | The buyer asked to cancel on {date}: {reason}. A full refund is awaiting finance approval. | طلب المشتري الإلغاء في {date}: {reason}. الاسترداد الكامل بانتظار موافقة المالية. |
+| bcancel.state.DECLINED | The cancellation requested on {date} was declined. | رُفض طلب الإلغاء المقدم في {date}. |
+| bcancel.state.REFUNDED | Cancelled at the buyer’s request and refunded in full. | أُلغي بطلب المشتري واسترد المبلغ بالكامل. |
+| order.event.order.buyer_cancel_requested | Buyer asked to cancel | طلب المشتري الإلغاء |
+| order.event.order.buyer_cancel_accepted | Supplier accepted the cancellation; full refund requested | قبل المورد الإلغاء؛ وطُلب استرداد كامل |
+| order.event.order.buyer_cancel_declined | Supplier declined the cancellation | رفض المورد الإلغاء |
+| order.event.order.buyer_cancel_rejected | Finance refused the cancellation refund | رفضت المالية استرداد الإلغاء |
+| notif.type.order.buyer_cancel_requested | The buyer asked to cancel {number}; a full refund is awaiting approval | طلب المشتري إلغاء {number}؛ والاسترداد الكامل بانتظار الموافقة |
+| notif.type.order.buyer_cancel_review | The buyer asked to cancel {number}; please decide | طلب المشتري إلغاء {number}؛ يرجى اتخاذ القرار |
+| notif.type.order.cancel_declined | Your cancellation of {number} was declined | رُفض طلب إلغاء {number} |
+| notif.type.order.cancel_refund_review | The supplier accepted your cancellation of {number}; the refund awaits approval | قبل المورد إلغاء {number}؛ والاسترداد بانتظار الموافقة |
+| error.order.cancel_after_dispatch | Orders can only be cancelled before dispatch. | لا يمكن إلغاء الطلب إلا قبل الشحن. |
+| error.order.cancel_already_requested | A cancellation was already requested for this order. | سبق طلب إلغاء هذا الطلب. |
+| hold.kind.PROOF_REVIEW | Suspicious proof of delivery | إثبات تسليم مشكوك فيه |
+| dr.title | Company data and closure | بيانات الشركة وإغلاقها |
+| dr.closed | This company was closed on {date}. It cannot trade. Its records are kept as the law requires. | أُغلقت هذه الشركة في {date}. لا يمكنها التداول. تُحفظ سجلاتها وفق ما يتطلبه القانون. |
+| dr.export_title | Download your company data | تنزيل بيانات شركتك |
+| dr.export_hint | A JSON file with your company profile, members, addresses, orders, requests, quotes, disputes and support tickets. Only the owner who created it can download it, for 24 hours. | ملف JSON يتضمن ملف الشركة والأعضاء والعناوين والطلبات وطلبات العروض والعروض والنزاعات وتذاكر الدعم. لا يمكن تنزيله إلا للمالك الذي أنشأه، خلال 24 ساعة. |
+| dr.export_create | Prepare data file | تجهيز ملف البيانات |
+| dr.download | Download | تنزيل |
+| dr.expired | Expired | منتهي الصلاحية |
+| dr.other_owner | Created by another owner | أنشأه مالك آخر |
+| dr.owner_only | Only company owners can download company data or ask to close the company. | يمكن لمالكي الشركة فقط تنزيل بياناتها أو طلب إغلاقها. |
+| dr.closure_title | Close the company | إغلاق الشركة |
+| dr.closure_hint | Closing stops all trading for good. The marketplace team checks that no orders, disputes, payments or open requests remain. Records are kept, not deleted. | الإغلاق يوقف التداول نهائيًا. يتحقق فريق المنصة من عدم وجود طلبات أو نزاعات أو مدفوعات أو طلبات مفتوحة. تُحفظ السجلات ولا تُحذف. |
+| dr.closure_reason | Why do you want to close the company? | لماذا تريد إغلاق الشركة؟ |
+| dr.closure_request | Ask to close the company | طلب إغلاق الشركة |
+| dr.closure_withdraw | Withdraw closure request | سحب طلب الإغلاق |
+| dr.closure_state.REQUESTED | Closure requested, waiting for review | تم طلب الإغلاق وهو بانتظار المراجعة |
+| dr.closure_state.APPROVED | Closure approved | تمت الموافقة على الإغلاق |
+| dr.closure_state.REJECTED | Closure request declined | رُفض طلب الإغلاق |
+| dr.closure_state.WITHDRAWN | Closure request withdrawn | سُحب طلب الإغلاق |
+| dr.admin_title | Legal holds and closure | الحجوزات القانونية والإغلاق |
+| dr.holds | Legal holds | الحجوزات القانونية |
+| dr.hold_active | Active | نشط |
+| dr.hold_released | Released | مرفوع |
+| dr.hold_place | Place legal hold | فرض حجز قانوني |
+| dr.hold_place_another | Place another legal hold | فرض حجز قانوني آخر |
+| dr.hold_release | Release | رفع |
+| dr.admin_reason | Reason | السبب |
+| dr.admin_reason_hint | Required for every hold, release and decision. Recorded in the audit log. The company never sees legal holds. | مطلوب لكل حجز ورفع وقرار، ويُسجل في سجل التدقيق. لا ترى الشركة الحجوزات القانونية أبدًا. |
+| dr.blockers_now | Closure cannot be approved now: | لا يمكن الموافقة على الإغلاق الآن: |
+| dr.blocker.legal_hold | Active legal hold | حجز قانوني نشط |
+| dr.blocker.orders_in_progress | Orders in progress or within the dispute window | طلبات قيد التنفيذ أو ضمن فترة النزاع |
+| dr.blocker.open_disputes | Open disputes | نزاعات مفتوحة |
+| dr.blocker.unsettled_funds | Supplier funds not yet paid out | مبالغ للمورد لم تُصرف بعد |
+| dr.blocker.open_rfqs | Open quotation requests | طلبات عروض أسعار مفتوحة |
+| dr.decision | Decision | القرار |
+| dr.decision.approve | Approve closure | الموافقة على الإغلاق |
+| dr.decision.reject | Decline closure | رفض الإغلاق |
+| dr.decision_submit | Record decision | تسجيل القرار |
+| error.data_rights.export_limit | You can prepare at most 3 data files a day. Try again tomorrow. | يمكنك تجهيز 3 ملفات بيانات كحد أقصى يوميًا. حاول غدًا. |
+| error.data_rights.export_expired | This data file has expired. Prepare a new one. | انتهت صلاحية ملف البيانات هذا. جهّز ملفًا جديدًا. |
+| error.data_rights.closed | This company is closed. | هذه الشركة مغلقة. |
+| error.data_rights.closure_open | A closure request is already waiting for review. | يوجد طلب إغلاق بانتظار المراجعة بالفعل. |
+| error.data_rights.no_open_closure | There is no open closure request. | لا يوجد طلب إغلاق مفتوح. |
+| error.data_rights.closure_blocked | The closure cannot be approved yet. | لا يمكن الموافقة على الإغلاق بعد. |
+| error.data_rights.hold_released | This legal hold was already released. | تم رفع هذا الحجز القانوني بالفعل. |
+| payout.state.PROPOSED | Proposed by the schedule | مقترح من الجدول |
+| payout.scheduled_for | Scheduled run | موعد الدورة |
+| payout.next_run | Next week’s run | دورة الأسبوع القادم |
+| payout.proposal_status | Schedule | الجدول |
+| payout.proposed_on | {count} payouts proposed on {date} | اقتُرح {count} تحويلات في {date} |
+| payout.not_proposed | Not proposed yet | لم يُقترح بعد |
+| payout.proposed_by_schedule | Weekly schedule | الجدول الأسبوعي |
+| payout.confirm | Confirm | تأكيد |
+| payout.confirm_title | Confirm payout {number}? | هل تؤكد التحويل {number}؟ |
+| payout.confirm_body | Confirming makes you the requester. A different finance approver must still approve it before anything is sent to the provider. | بالتأكيد تصبح مقدم الطلب. يجب أن يوافق عليه معتمد مالي آخر قبل إرسال أي شيء إلى مزود الدفع. |
+| payout.withdraw | Withdraw | سحب |
+| payout.withdraw_title | Withdraw proposed payout {number}? | هل تسحب التحويل المقترح {number}؟ |
+| payout.holidays | UAE public holidays | العطلات الرسمية في الإمارات |
+| payout.holidays_note | A payout run due on a weekend or a recorded holiday moves to the next working day. Record each public holiday once it is announced. | تنتقل دورة التحويل التي تصادف عطلة نهاية الأسبوع أو عطلة مسجلة إلى يوم العمل التالي. سجّل كل عطلة رسمية عند الإعلان عنها. |
+| payout.holidays_empty | No holidays recorded. | لا توجد عطلات مسجلة. |
+| payout.holiday_date | Date | التاريخ |
+| payout.holiday_name | Holiday name | اسم العطلة |
+| payout.holiday_add | Add holiday | إضافة عطلة |
+| payout.holiday_remove | Remove | إزالة |
+| payout.holiday_remove_title | Remove the holiday on {date}? | هل تزيل العطلة في {date}؟ |
+| error.payout_holiday.exists | A holiday is already recorded on that date. | توجد عطلة مسجلة في هذا التاريخ بالفعل. |
+| commission.effective_from | Effective from | يسري اعتباراً من |
+| commission.effective_hint | Suppliers get at least {days} days’ notice. Earliest: {date} (Dubai). | يحصل الموردون على إشعار لا يقل عن {days} يوماً. أقرب موعد: {date} (دبي). |
+| commission.scheduled | Scheduled | مجدول |
+| error.commission.notice_too_short | The effective date must give suppliers the full notice period. | يجب أن يمنح تاريخ السريان الموردين فترة الإشعار كاملة. |
+| notif.type.commission.change_scheduled | The platform commission changes to {rate} from {date}. Orders placed before then keep their rate. | تتغير عمولة المنصة إلى {rate} اعتباراً من {date}. تحتفظ الطلبات السابقة بنسبتها. |
+| invoice.credit_title | Credit note drafts | مسودات إشعارات دائنة |
+| invoice.credit_note | Drafts for completed refunds only. They are not tax credit notes until the tax treatment is approved. | مسودات للمبالغ المستردة المكتملة فقط، وليست إشعارات دائنة ضريبية حتى تُعتمد المعاملة الضريبية. |
+| invoice.credit_vat | of which VAT | منها ضريبة القيمة المضافة |
+| invoice.credit_reason | Reason | السبب |
+| delivery.hint | Set a fee for each emirate you deliver to. Buyers in an emirate you do not tick cannot choose delivery. | حدد رسوماً لكل إمارة توصل إليها. لا يمكن للمشترين في إمارة غير محددة اختيار التوصيل. |
+| delivery.fee_aed | Fee per order (AED) | الرسوم لكل طلب (درهم) |
+| export.scope_hint | Finance reports cover all records. Support may export only disputes and tickets assigned to them. Compliance may export verification cases and company compliance records. | تشمل التقارير المالية جميع السجلات. يمكن لفريق الدعم تصدير النزاعات والتذاكر المُسندة إليه فقط. ويمكن لفريق الامتثال تصدير حالات التحقق وسجلات امتثال الشركات. |
+| commission.intro | The platform commission is a percentage of merchandise value, excluding VAT and delivery. A new rate applies to checkouts created from its effective date, at least 30 days after it is recorded, and every supplier is notified; existing orders keep the rate they were priced with. | عمولة المنصة نسبة من قيمة البضاعة دون ضريبة القيمة المضافة والتوصيل. تنطبق النسبة الجديدة على عمليات الدفع اعتباراً من تاريخ سريانها، بعد 30 يوماً على الأقل من تسجيلها، ويُشعَر كل مورد بها، وتحتفظ الطلبات الحالية بالنسبة التي سُعّرت بها. |
+| commission.saved | New commission rate recorded. Suppliers have been notified; it applies to checkouts from its effective date. | تم تسجيل نسبة العمولة الجديدة وإشعار الموردين. تنطبق على عمليات الدفع اعتباراً من تاريخ سريانها. |
 
 
 ## 22.4 Existing copy by category
 
 Each key appears once, in the first matching category. Arabic is the current translation (native-speaker review pending).
 
-### Page titles and headings (99)
+### Page titles and headings (115)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
@@ -106,6 +314,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | acat.categories_title | Categories | الفئات |  |
 | acat.restricted_title | Restricted and prohibited terms | الكلمات المقيدة والمحظورة |  |
 | acat.featured_title | Featured placements | المواضع المميزة |  |
+| collection.title | Buyer collection | استلام المشتري |  |
 | checkout.title | Checkout | إتمام الشراء |  |
 | checkout.number_title | Checkout {number} | عملية الشراء {number} |  |
 | checkout.paid_title | Payment confirmed | تم تأكيد الدفع |  |
@@ -115,9 +324,11 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | sandbox.title | Sandbox payment page | صفحة الدفع التجريبية |  |
 | order.number_title | Order {number} | الطلب {number} |  |
 | delivery.title | Delivery terms | شروط التوصيل |  |
+| proofrev.title | Proof of delivery review | مراجعة إثبات التسليم |  |
 | ful.title | Fulfilment | التنفيذ |  |
 | ful.dispatch_title | Record dispatch | تسجيل الشحن |  |
 | ful.deliver_title | Report delivery | الإبلاغ عن التسليم |  |
+| ful.ready_for_collection_title | Hand over for collection | التسليم للاستلام |  |
 | ful.confirm_receipt_title | Confirm you received this order? | هل تؤكد استلام هذا الطلب؟ |  |
 | review.title | Rate this supplier | قيّم هذا المورد |  |
 | review.hide_title | Hide this review? | هل تريد إخفاء هذا التقييم؟ |  |
@@ -140,32 +351,46 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | export.title | Reports | التقارير |  |
 | export.list_title | Your exports | تصديراتك |  |
 | buyer.title | Buying | الشراء |  |
+| spend.title | Monthly spend | الإنفاق الشهري |  |
 | rfq.title | Title | العنوان |  |
 | rfq.need_buyer_title | A buyer workspace is needed | يلزم وجود مساحة عمل للمشتري |  |
 | rfq.publish_title | Publish this request? | نشر هذا الطلب؟ |  |
 | rfq.cancel_title | Cancel this request? | إلغاء هذا الطلب؟ |  |
 | rfq.awarded_title | Quote accepted | تم قبول العرض |  |
+| nego.title | Negotiation | التفاوض |  |
 | quote.accept_title | Accept this quote? | قبول هذا العرض؟ |  |
 | seller.rfq.ask_title | Ask the buyer a question | اسأل المشتري |  |
 | seller.quote.title | Your quote | عرضك |  |
 | seller.quote.submit_title | Submit this quote? | تقديم هذا العرض؟ |  |
 | seller.quote.withdraw_title | Withdraw this quote? | سحب هذا العرض؟ |  |
+| bcancel.request_title | Ask to cancel order {number}? | هل تريد طلب إلغاء الطلب {number}؟ |  |
+| bcancel.accept_title | Accept the buyer’s cancellation of {number}? | هل تقبل طلب المشتري إلغاء {number}؟ |  |
+| bcancel.decline_title | Decline the buyer’s cancellation of {number}? | هل ترفض طلب المشتري إلغاء {number}؟ |  |
 | order.cancel_title | Cancel order {number}? | إلغاء الطلب {number}؟ |  |
 | refund.split_title | Which part of the order does this cover? (optional) | ما الجزء الذي يغطيه هذا الاسترداد من الطلب؟ (اختياري) |  |
 | payout.run_title | This week’s payout run | دورة التحويلات لهذا الأسبوع |  |
 | hold.title | Settlement holds | تعليق التسويات |  |
+| dr.title | Company data and closure | بيانات الشركة وإغلاقها |  |
+| dr.export_title | Download your company data | تنزيل بيانات شركتك |  |
+| dr.closure_title | Close the company | إغلاق الشركة |  |
+| dr.admin_title | Legal holds and closure | الحجوزات القانونية والإغلاق |  |
 | hold.release_title | Release the hold on {number}? | رفع التعليق عن {number}؟ |  |
 | commission.title | Commission | العمولة |  |
 | finance.resolve_title | Resolve this reconciliation case? | حلّ حالة التسوية هذه؟ |  |
+| payout.confirm_title | Confirm payout {number}? | هل تؤكد التحويل {number}؟ |  |
+| payout.withdraw_title | Withdraw proposed payout {number}? | هل تسحب التحويل المقترح {number}؟ |  |
+| payout.holiday_remove_title | Remove the holiday on {date}? | هل تزيل العطلة في {date}؟ |  |
 | invoice.title | Invoice draft for {number} | مسودة فاتورة الطلب {number} |  |
 | invoice.commission_title | Platform commission (draft) | عمولة المنصة (مسودة) |  |
+| invoice.credit_title | Credit note drafts | مسودات إشعارات دائنة |  |
 | admin.vat.title | VAT registration | التسجيل في ضريبة القيمة المضافة |  |
 
 
-### Navigation labels (57)
+### Navigation labels (59)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
+| admin.nav.mailbox | Staging mailbox | صندوق بريد الاختبار |  |
 | nav.home | Home | الرئيسية |  |
 | nav.company | Company | الشركة |  |
 | nav.team | Team | الفريق |  |
@@ -216,6 +441,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | buyer.nav.new_rfq | New request | طلب جديد |  |
 | buyer.nav.cart | Cart | السلة |  |
 | buyer.nav.orders | Orders | الطلبات |  |
+| buyer.nav.spend | Spend | الإنفاق |  |
 | seller.nav.quotes | Quotes | عروض الأسعار |  |
 | nav.messages | Messages | الرسائل |  |
 | nav.notifications | Notifications | الإشعارات |  |
@@ -225,7 +451,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | admin.nav.commission | Commission | العمولة |  |
 
 
-### Button labels (101)
+### Button labels (109)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
@@ -275,6 +501,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | checkout.resume_payment | Return to payment page | العودة إلى صفحة الدفع |  |
 | checkout.cancel | Cancel checkout | إلغاء عملية الشراء |  |
 | delivery.save | Save delivery terms | حفظ شروط التوصيل |  |
+| proofrev.submit | Record decision | تسجيل القرار |  |
 | ful.process | Start processing | بدء التجهيز |  |
 | ful.dispatch | Record dispatch | تسجيل الشحن |  |
 | ful.deliver | Report delivery | الإبلاغ عن التسليم |  |
@@ -325,10 +552,17 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | notif.type.message.new | New message from {company} | رسالة جديدة من {company} |  |
 | admin.rfq.hide | Hide request | إخفاء الطلب |  |
 | admin.rfq.unhide | Restore request | استعادة الطلب |  |
+| bcancel.request | Request cancellation | طلب الإلغاء |  |
+| bcancel.accept | Accept cancellation | قبول الإلغاء |  |
+| bcancel.decline | Decline cancellation | رفض الإلغاء |  |
 | order.cancel | Cancel order | إلغاء الطلب |  |
+| dr.download | Download | تنزيل |  |
+| dr.decision.approve | Approve closure | الموافقة على الإغلاق |  |
+| dr.decision.reject | Decline closure | رفض الإغلاق |  |
 | commission.new | Record a new rate | تسجيل نسبة جديدة |  |
 | commission.save | Save new rate | حفظ النسبة الجديدة |  |
 | finance.resolve | Resolve | حلّ الحالة |  |
+| payout.withdraw | Withdraw | سحب |  |
 | invoice.open | Invoice draft | مسودة الفاتورة |  |
 
 
@@ -359,7 +593,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | address.line2 | Address line 2 | سطر العنوان 2 |  |
 | address.city | City | المدينة |  |
 | address.emirate | Emirate | الإمارة |  |
-| delivery.fee_aed | Delivery fee per order (AED) | رسوم التوصيل لكل طلب (درهم) |  |
+| delivery.fee_aed | Fee per order (AED) | الرسوم لكل طلب (درهم) |  |
 | delivery.days | Typical delivery time (days) | مدة التوصيل المعتادة (أيام) |  |
 | delivery.emirates | Emirates you deliver to | الإمارات التي توصل إليها |  |
 | ful.carrier | Carrier | شركة الشحن |  |
@@ -410,7 +644,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | quote.po_reference | Your PO reference | مرجع أمر الشراء لديك |  |
 
 
-### Placeholder and hint text (31)
+### Placeholder and hint text (40)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
@@ -426,13 +660,17 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | seller.pricing_hint | Prices, MOQ and increments change immediately without review and are recorded in the audit log. Amounts are AED excluding VAT. | تتغير الأسعار والحد الأدنى والمضاعفات فوراً دون مراجعة وتُسجل في سجل التدقيق. المبالغ بالدرهم دون ضريبة القيمة المضافة. |  |
 | seller.storefront_hint | Your storefront is public once published and your company is verified with a valid licence. Contact details and documents are never shown. | تصبح واجهتك عامة بعد نشرها وتوثيق شركتك برخصة سارية. لا تُعرض بيانات الاتصال والمستندات أبداً. |  |
 | seller.variant_hint | For example: colour=white, size=30 cm | مثال: colour=white, size=30 cm |  |
+| collection.hint | Let buyers collect orders from your premises for free. They see the instructions only after paying. | اسمح للمشترين باستلام الطلبات من مقرك مجاناً. لا تظهر لهم التعليمات إلا بعد الدفع. |  |
+| collection.instructions_hint | Address, opening hours and who to ask for. | العنوان وساعات العمل والشخص المسؤول. |  |
 | checkout.quote_address_hint | Must be in the emirate the supplier quoted for. | يجب أن يكون في الإمارة التي قدّم المورد عرضه لها. |  |
-| delivery.hint | Buyers can order from your catalogue only to the emirates you serve. One flat fee is charged per order. | يمكن للمشترين الطلب من كتالوجك فقط إلى الإمارات التي تخدمها. تُفرض رسوم ثابتة واحدة لكل طلب. |  |
+| delivery.hint | Set a fee for each emirate you deliver to. Buyers in an emirate you do not tick cannot choose delivery. | حدد رسوماً لكل إمارة توصل إليها. لا يمكن للمشترين في إمارة غير محددة اختيار التوصيل. |  |
+| proofrev.contest_hint | The marketplace team reviews the proof before anything else is decided | يراجع فريق المنصة الإثبات قبل البت في أي أمر آخر |  |
+| proofrev.hint | Rejecting the proof means it no longer verifies delivery: the supplier must deliver again with new proof, or the buyer confirms receipt. Payouts stay on hold meanwhile. | رفض الإثبات يعني أنه لم يعد يثبت التسليم: على المورد التسليم مجددًا بإثبات جديد، أو يؤكد المشتري الاستلام. تبقى المدفوعات معلقة خلال ذلك. |  |
 | dispute.refund_hint | Finance creates the refund from the Refunds page; the dispute closes when the provider confirms it. | تنشئ المالية الاسترداد من صفحة المبالغ المستردة؛ ويُغلق النزاع عند تأكيد مزود الدفع. |  |
 | dispute.amount_hint | Amount in AED, for example 125.50 | المبلغ بالدرهم، مثلاً 125.50 |  |
 | support.body_hint | Do not include passwords or card details. | لا تكتب كلمات المرور أو بيانات البطاقات. |  |
 | settings.marketing_hint | Marketing email is off unless you turn it on. Order, payment, dispute, support and security notices always appear in the app. | رسائل التسويق متوقفة ما لم تفعّلها. تظهر دائماً داخل التطبيق إشعارات الطلبات والمدفوعات والنزاعات والدعم والأمان. |  |
-| export.scope_hint | Finance reports cover all records. Support may export only disputes and tickets assigned to them. | تشمل التقارير المالية جميع السجلات. يمكن لفريق الدعم تصدير النزاعات والتذاكر المُسندة إليه فقط. |  |
+| export.scope_hint | Finance reports cover all records. Support may export only disputes and tickets assigned to them. Compliance may export verification cases and company compliance records. | تشمل التقارير المالية جميع السجلات. يمكن لفريق الدعم تصدير النزاعات والتذاكر المُسندة إليه فقط. ويمكن لفريق الامتثال تصدير حالات التحقق وسجلات امتثال الشركات. |  |
 | export.totp_hint | The 6-digit code from your authenticator app. | الرمز المكوّن من 6 أرقام من تطبيق المصادقة. |  |
 | rfq.budget_hint | Optional. Shared with suppliers who can see this request. | اختياري. تظهر للموردين الذين يمكنهم رؤية هذا الطلب. |  |
 | rfq.specs_hint | Describe the goods, standards, packaging and delivery terms you need. | صف البضائع والمعايير والتغليف وشروط التسليم المطلوبة. |  |
@@ -441,9 +679,14 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | quote.deviations_hint | Describe anything that differs from the buyer’s specifications. | صف أي اختلاف عن مواصفات المشتري. |  |
 | seller.rfq.ask_hint | Only the buyer sees this conversation. | لا يرى هذه المحادثة إلا المشتري. |  |
 | settings.email_prefs_hint | In-app notifications are always kept. Security emails are always sent. | تبقى الإشعارات داخل التطبيق دائماً، وتُرسل رسائل الأمان دائماً. |  |
+| sample.terms_hint | A free sample has no unit price. If no sample is available, all amounts stay at zero. | العيّنة المجانية بلا سعر وحدة. إذا لم تتوفر عيّنة تبقى كل المبالغ صفرًا. |  |
 | storefront.return_policy_hint | Shown to buyers before they pay. Say whether change-of-mind returns are accepted, the time limit and the condition required. Customised goods are generally excluded. | تظهر للمشترين قبل الدفع. وضّح هل تقبل الإرجاع لتغيير الرأي، والمدة، وحالة البضاعة المطلوبة. تُستثنى البضائع المخصصة عادةً. |  |
 | refund.split_hint | Leave all three blank to spread the refund over merchandise, delivery and VAT in proportion. Commission is reversed only on the merchandise part. | اترك الحقول الثلاثة فارغة لتوزيع الاسترداد على البضاعة والتوصيل وضريبة القيمة المضافة بالتناسب. تُعكس العمولة على جزء البضاعة فقط. |  |
+| dr.export_hint | A JSON file with your company profile, members, addresses, orders, requests, quotes, disputes and support tickets. Only the owner who created it can download it, for 24 hours. | ملف JSON يتضمن ملف الشركة والأعضاء والعناوين والطلبات وطلبات العروض والعروض والنزاعات وتذاكر الدعم. لا يمكن تنزيله إلا للمالك الذي أنشأه، خلال 24 ساعة. |  |
+| dr.closure_hint | Closing stops all trading for good. The marketplace team checks that no orders, disputes, payments or open requests remain. Records are kept, not deleted. | الإغلاق يوقف التداول نهائيًا. يتحقق فريق المنصة من عدم وجود طلبات أو نزاعات أو مدفوعات أو طلبات مفتوحة. تُحفظ السجلات ولا تُحذف. |  |
+| dr.admin_reason_hint | Required for every hold, release and decision. Recorded in the audit log. The company never sees legal holds. | مطلوب لكل حجز ورفع وقرار، ويُسجل في سجل التدقيق. لا ترى الشركة الحجوزات القانونية أبدًا. |  |
 | commission.rate_hint | For example 10 or 7.5. At most 50%. | مثلاً 10 أو 7.5. بحد أقصى 50%. |  |
+| commission.effective_hint | Suppliers get at least {days} days’ notice. Earliest: {date} (Dubai). | يحصل الموردون على إشعار لا يقل عن {days} يوماً. أقرب موعد: {date} (دبي). |  |
 | company.vat_status_hint | Registered suppliers must give their TRN. Our compliance team confirms the status before it is used for VAT. | يجب على الموردين المسجلين إدخال رقم التسجيل الضريبي. يؤكد فريق الامتثال الحالة قبل استخدامها في الضريبة. |  |
 
 
@@ -515,13 +758,14 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | seller.quote.withdrawn | Quote withdrawn. | تم سحب العرض. |  |
 | seller.quote.file_added | Attachment added. | تمت إضافة المرفق. |  |
 | seller.quote.file_removed | Attachment removed. | تمت إزالة المرفق. |  |
-| commission.saved | New commission rate saved. It applies to new checkouts. | تم حفظ نسبة العمولة الجديدة. تنطبق على عمليات الدفع الجديدة. |  |
+| commission.saved | New commission rate recorded. Suppliers have been notified; it applies to checkouts from its effective date. | تم تسجيل نسبة العمولة الجديدة وإشعار الموردين. تنطبق على عمليات الدفع اعتباراً من تاريخ سريانها. |  |
 
 
-### Empty states (56)
+### Empty states (59)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
+| mailbox.empty | No emails caught yet. | لا توجد رسائل بعد. |  |
 | common.none | None | لا يوجد |  |
 | common.empty | Nothing here yet. | لا يوجد شيء بعد. |  |
 | auth.no_account | New here? | جديد هنا؟ |  |
@@ -563,6 +807,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | support.empty | No tickets yet. | لا توجد تذاكر بعد. |  |
 | ops.no_finance | Commerce figures are shown to finance roles only. | تظهر الأرقام التجارية لأدوار المالية فقط. |  |
 | export.empty | You have not exported anything yet. | لم تقم بأي تصدير بعد. |  |
+| spend.empty | No paid orders in the last 12 months. | لا توجد طلبات مدفوعة خلال آخر 12 شهرًا. |  |
 | rfq.no_budget | Not stated | غير محددة |  |
 | rfq.no_quotes | No quotes yet. | لا توجد عروض بعد. |  |
 | rfq.empty_buyer | You have no requests for quotation yet. | لا توجد لديك طلبات عروض أسعار بعد. |  |
@@ -578,9 +823,10 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | checkout.no_return_policy | This supplier has not stated a return policy. Change-of-mind returns may not be accepted; disputes still cover damaged, wrong, short or missing goods. | لم يحدد هذا المورد سياسة إرجاع. قد لا يُقبل الإرجاع لتغيير الرأي، لكن النزاعات تشمل البضائع التالفة أو الخاطئة أو الناقصة أو المفقودة. |  |
 | hold.empty | No holds. | لا توجد تعليقات. |  |
 | commission.empty | No policy versions recorded yet. | لم يُسجَّل أي إصدار سياسة بعد. |  |
+| payout.holidays_empty | No holidays recorded. | لا توجد عطلات مسجلة. |  |
 
 
-### Confirmation dialogs (17)
+### Confirmation dialogs (20)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
@@ -600,6 +846,9 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | seller.quote.declined_body | This quote was declined or the request was awarded to another supplier. | تم رفض هذا العرض أو ترسية الطلب على مورد آخر. |  |
 | admin.rfq.hide_body | Suppliers will no longer see this request and cannot quote. The buyer is told. A reason is required and audited. | لن يرى الموردون هذا الطلب ولن يمكنهم تقديم عروض، وسيُبلَّغ المشتري. السبب مطلوب ويُسجَّل. |  |
 | admin.rfq.unhide_body | The request becomes visible to eligible suppliers again. A reason is required and audited. | يعود الطلب مرئياً للموردين المؤهلين. السبب مطلوب ويُسجَّل. |  |
+| bcancel.request_body | You can ask to cancel before the order is dispatched. Ready-stock orders go to a full refund that finance reviews. Custom or made-to-order goods are reviewed by the supplier first and are never refunded automatically. | يمكنك طلب الإلغاء قبل شحن الطلب. تُحال طلبات البضاعة الجاهزة إلى استرداد كامل تراجعه المالية. أما البضائع المخصصة أو المصنوعة حسب الطلب فيراجعها المورد أولاً ولا تُسترد تلقائياً. |  |
+| bcancel.accept_body | A full refund is requested for finance approval. You cannot process or dispatch the order while it is pending. | سيُطلب استرداد كامل بموافقة المالية. لا يمكنك تجهيز الطلب أو شحنه أثناء انتظار القرار. |  |
+| bcancel.decline_body | The order stays active and you can continue fulfilment. | يبقى الطلب نشطاً ويمكنك متابعة التنفيذ. |  |
 | order.cancel_body | The buyer is refunded in full to the original payment method once finance approves. You can no longer process or dispatch this order while the cancellation is pending. | يُسترد المبلغ كاملاً للمشتري إلى وسيلة الدفع الأصلية بعد موافقة المالية. لا يمكنك تجهيز الطلب أو شحنه أثناء انتظار الإلغاء. |  |
 
 
@@ -634,10 +883,15 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | cstatus.CLOSED | Closed | مغلق |  |
 
 
-### Payment instructions (58)
+### Payment instructions (63)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
+| checkout.issue.collection_unavailable | This supplier does not offer collection. | لا يتيح هذا المورد الاستلام من مقره. |  |
+| checkout.method | How do you want to receive this order? | كيف تريد استلام هذا الطلب؟ |  |
+| checkout.method.delivery | Supplier delivery | توصيل من المورد |  |
+| checkout.method.collection | Collect it myself in {emirate} (free) | أستلمه بنفسي في {emirate} (مجاناً) |  |
+| checkout.collection_note | Collection address and instructions are shown on the order once payment is confirmed. | يظهر عنوان الاستلام وتعليماته في الطلب بعد تأكيد الدفع. |  |
 | checkout.delivery_address | Delivery address | عنوان التسليم |  |
 | checkout.choose_address | Deliver to | التسليم إلى |  |
 | checkout.need_address | Add a delivery address in the UAE to continue. | أضف عنوان تسليم داخل الإمارات للمتابعة. |  |
@@ -727,7 +981,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | order.reason.refunded_in_full | Refunded in full | تم الاسترداد بالكامل |  |
 
 
-### Status labels (60)
+### Status labels (65)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
@@ -791,9 +1045,14 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | quote.state.WITHDRAWN | Withdrawn | مسحوب |  |
 | quote.state.EXPIRED | Expired | منتهي |  |
 | quote.state.SUPERSEDED | Superseded | نسخة سابقة |  |
+| bcancel.state.SUPPLIER_REVIEW | The buyer asked to cancel on {date}: {reason}. Waiting for the supplier’s decision. | طلب المشتري الإلغاء في {date}: {reason}. بانتظار قرار المورد. |  |
+| bcancel.state.REFUND_REVIEW | The buyer asked to cancel on {date}: {reason}. A full refund is awaiting finance approval. | طلب المشتري الإلغاء في {date}: {reason}. الاسترداد الكامل بانتظار موافقة المالية. |  |
+| bcancel.state.DECLINED | The cancellation requested on {date} was declined. | رُفض طلب الإلغاء المقدم في {date}. |  |
+| bcancel.state.REFUNDED | Cancelled at the buyer’s request and refunded in full. | أُلغي بطلب المشتري واسترد المبلغ بالكامل. |  |
+| payout.state.PROPOSED | Proposed by the schedule | مقترح من الجدول |  |
 
 
-### Notification messages (31)
+### Notification messages (36)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
@@ -827,10 +1086,15 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | notif.type.quote.declined | Your quote on {number} was declined | تم رفض عرضك على {number} |  |
 | notif.type.quote.accepted | Your quote on {number} was accepted | تم قبول عرضك على {number} |  |
 | notif.type.quote.expired | A quote on {number} expired | انتهت صلاحية عرض على {number} |  |
+| notif.type.order.buyer_cancel_requested | The buyer asked to cancel {number}; a full refund is awaiting approval | طلب المشتري إلغاء {number}؛ والاسترداد الكامل بانتظار الموافقة |  |
+| notif.type.order.buyer_cancel_review | The buyer asked to cancel {number}; please decide | طلب المشتري إلغاء {number}؛ يرجى اتخاذ القرار |  |
+| notif.type.order.cancel_declined | Your cancellation of {number} was declined | رُفض طلب إلغاء {number} |  |
+| notif.type.order.cancel_refund_review | The supplier accepted your cancellation of {number}; the refund awaits approval | قبل المورد إلغاء {number}؛ والاسترداد بانتظار الموافقة |  |
 | notif.type.order.supplier_cancelled | The supplier asked to cancel {number}; a full refund is awaiting approval | طلب المورد إلغاء الطلب {number}؛ والاسترداد الكامل بانتظار الموافقة |  |
+| notif.type.commission.change_scheduled | The platform commission changes to {rate} from {date}. Orders placed before then keep their rate. | تتغير عمولة المنصة إلى {rate} اعتباراً من {date}. تحتفظ الطلبات السابقة بنسبتها. |  |
 
 
-### Error messages (171)
+### Error messages (186)
 
 | Key | English | Arabic | Note |
 |---|---|---|---|
@@ -933,6 +1197,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | error.payment.invalid_signature | Invalid signature. | توقيع غير صالح. |  |
 | error.payment.invalid_event | Invalid payment event. | حدث دفع غير صالح. |  |
 | error.payment.session_closed | This payment session is already closed. | جلسة الدفع هذه مغلقة بالفعل. |  |
+| error.dispute.proof_not_contestable | This order has no proof of delivery that can be contested. | لا يوجد لهذا الطلب إثبات تسليم يمكن الاعتراض عليه. |  |
 | error.order.not_paid | This order is not paid yet. Nothing can be shipped before payment. | لم يُدفع هذا الطلب بعد. لا يمكن الشحن قبل الدفع. |  |
 | error.order.invalid_transition | This order has moved on. Reload to see its current state. | تغيرت حالة هذا الطلب. أعد التحميل لرؤية حالته الحالية. |  |
 | error.review.not_completed | You can review the supplier once you have confirmed receipt. | يمكنك تقييم المورد بعد تأكيد الاستلام. |  |
@@ -965,6 +1230,8 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | error.support.too_many_messages | This conversation has reached its message limit. | بلغت هذه المحادثة الحد الأقصى للرسائل. |  |
 | error.export.scope_forbidden | Your role cannot export this report with this scope. The attempt was recorded. | لا يسمح دورك بتصدير هذا التقرير بهذا النطاق. تم تسجيل المحاولة. |  |
 | error.export.expired | This export has expired. Create a new one. | انتهت صلاحية هذا التصدير. أنشئ تصديراً جديداً. |  |
+| error.quote.negotiation_limit | All {max} negotiation rounds with this supplier are used. | استُخدمت جميع جولات التفاوض ({max}) مع هذا المورد. |  |
+| error.quote.round_open | Wait for the supplier to answer your last request first. | انتظر رد المورد على طلبك الأخير أولاً. |  |
 | error.common.idempotency_key_required | The request could not be confirmed safely. Reload the page and try again. | تعذر تأكيد الطلب بأمان. أعد تحميل الصفحة وحاول مجدداً. |  |
 | error.common.idempotency_key_reused | This confirmation was already used for a different action. Reload and try again. | استُخدم هذا التأكيد لإجراء آخر. أعد التحميل وحاول مجدداً. |  |
 | error.common.stale | Someone changed this in the meantime. The latest version is shown; check it and try again. | غيّر شخص آخر هذا في الأثناء. تظهر الآن أحدث نسخة؛ راجعها وحاول مجدداً. |  |
@@ -986,6 +1253,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | error.rfq.not_open | This request is not open for quotes. | هذا الطلب غير مفتوح للعروض. |  |
 | error.rfq.open_limit | Your workspace has reached the limit of open requests. | بلغت مساحة العمل الحد الأقصى للطلبات المفتوحة. |  |
 | error.rfq.self_dealing | You cannot invite or quote for your own company. | لا يمكنك دعوة شركتك أو تقديم عرض لها. |  |
+| error.quote.sample_unavailable | This supplier cannot provide a sample, so the response cannot be accepted. | لا يستطيع هذا المورد توفير عيّنة، لذلك لا يمكن قبول الرد. |  |
 | error.messages.counterpart_unavailable | The other company can no longer receive messages. | لم تعد الشركة الأخرى قادرة على استلام الرسائل. |  |
 | error.trading.not_eligible | Your company is not yet eligible to trade. | شركتك غير مؤهلة للتداول بعد. |  |
 | error.trading.company_not_approved | Your company must be verified before it can trade. | يجب توثيق شركتك قبل التداول. |  |
@@ -993,7 +1261,16 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | error.trading.company_suspended | Your company is suspended. Trading is paused. | شركتك موقوفة والتداول متوقف. |  |
 | error.trading.workspace_inactive | This workspace is inactive. | مساحة العمل هذه غير نشطة. |  |
 | error.trading.seller_not_eligible | This supplier is not eligible to trade. | هذا المورد غير مؤهل للتداول. |  |
+| error.order.cancel_after_dispatch | Orders can only be cancelled before dispatch. | لا يمكن إلغاء الطلب إلا قبل الشحن. |  |
+| error.order.cancel_already_requested | A cancellation was already requested for this order. | سبق طلب إلغاء هذا الطلب. |  |
 | error.order.cancellation_pending | A cancellation is pending for this order. | يوجد طلب إلغاء قيد الانتظار لهذا الطلب. |  |
+| error.data_rights.export_limit | You can prepare at most 3 data files a day. Try again tomorrow. | يمكنك تجهيز 3 ملفات بيانات كحد أقصى يوميًا. حاول غدًا. |  |
+| error.data_rights.export_expired | This data file has expired. Prepare a new one. | انتهت صلاحية ملف البيانات هذا. جهّز ملفًا جديدًا. |  |
+| error.data_rights.closed | This company is closed. | هذه الشركة مغلقة. |  |
+| error.data_rights.closure_open | A closure request is already waiting for review. | يوجد طلب إغلاق بانتظار المراجعة بالفعل. |  |
+| error.data_rights.no_open_closure | There is no open closure request. | لا يوجد طلب إغلاق مفتوح. |  |
+| error.data_rights.closure_blocked | The closure cannot be approved yet. | لا يمكن الموافقة على الإغلاق بعد. |  |
+| error.data_rights.hold_released | This legal hold was already released. | تم رفع هذا الحجز القانوني بالفعل. |  |
 | error.refund.exceeds_component | A part is more than what remains refundable of it, or the parts do not add up to the amount. | أحد الأجزاء أكبر من المتبقي القابل للاسترداد منه، أو أن الأجزاء لا تساوي المبلغ. |  |
 | error.payout.already_in_run | This supplier already has a payout in this week’s run. | لدى هذا المورد تحويل في دورة هذا الأسبوع بالفعل. |  |
 | error.payout.order_held | An order in this payout is on hold, has an open reconciliation case or pending refund, or is still inside its dispute window. | أحد طلبات هذا التحويل معلّق أو لديه حالة تسوية مفتوحة أو استرداد معلّق، أو ما زال ضمن فترة النزاع. |  |
@@ -1003,11 +1280,13 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | error.hold.exists | This order already has an active hold of that type. | لدى هذا الطلب تعليق نشط من هذا النوع بالفعل. |  |
 | error.hold.already_released | This hold has already been released. | تم رفع هذا التعليق بالفعل. |  |
 | error.reconciliation.not_open | This case is already resolved. | تم حل هذه الحالة بالفعل. |  |
+| error.payout_holiday.exists | A holiday is already recorded on that date. | توجد عطلة مسجلة في هذا التاريخ بالفعل. |  |
+| error.commission.notice_too_short | The effective date must give suppliers the full notice period. | يجب أن يمنح تاريخ السريان الموردين فترة الإشعار كاملة. |  |
 | error.quote.supplier_vat_unconfirmed | Your company’s VAT registration must be confirmed by compliance before you can submit quotes. | يجب أن يؤكد فريق الامتثال تسجيل شركتك في ضريبة القيمة المضافة قبل تقديم العروض. |  |
 | error.quote.vat_not_registered | Your company is not registered for VAT, so the quote cannot charge standard-rate VAT. | شركتك غير مسجلة في ضريبة القيمة المضافة، لذا لا يمكن أن يتضمن العرض الضريبة بالنسبة الأساسية. |  |
 
 
-### Other UI strings (1004)
+### Other UI strings (1138)
 
 | Key | English | Arabic |
 |---|---|---|
@@ -1022,7 +1301,10 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | admin.resource_id | Resource ID | معرّف المورد |
 | app.tagline | Verified UAE businesses sourcing from verified suppliers and manufacturers. | شركات إماراتية موثقة تتعامل مع موردين ومصنّعين موثقين. |
 | app.sandbox_banner | Sandbox environment: test adapters only. No real payments, and emails go to the local mail catcher. | بيئة تجريبية: محولات اختبار فقط. لا مدفوعات حقيقية، وتصل الرسائل إلى صندوق البريد المحلي. |
+| app.staging_banner | Staging: fictional companies and documents only. Never upload real or confidential documents. Payments are simulated and no email is sent. | بيئة الاختبار: شركات ومستندات وهمية فقط. لا ترفع أبداً مستندات حقيقية أو سرية. المدفوعات محاكاة ولا تُرسل أي رسائل بريد. |
 | app.skip_to_content | Skip to main content | تخطَّ إلى المحتوى الرئيسي |
+| mailbox.intro | Staging only: emails the platform would have sent, kept for 7 days. Nothing is sent outside staging. | بيئة الاختبار فقط: رسائل البريد التي كانت المنصة سترسلها، محفوظة لمدة 7 أيام. لا يُرسل أي شيء خارج بيئة الاختبار. |
+| mailbox.filter_to | Recipient contains | المستلم يحتوي على |
 | app.admin_portal | Admin portal | بوابة الإدارة |
 | status.api | API | واجهة البرمجة |
 | status.database | Database | قاعدة البيانات |
@@ -1210,6 +1492,8 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | emirate.RAS_AL_KHAIMAH | Ras Al Khaimah | رأس الخيمة |
 | emirate.FUJAIRAH | Fujairah | الفجيرة |
 | field.required | This field is required. | هذا الحقل مطلوب. |
+| field.staging_domain | Staging accepts only fictional test email addresses. | لا تقبل بيئة الاختبار إلا عناوين بريد اختبارية وهمية. |
+| auth.staging_domains | Staging: use a fictional address ending in {domains}. | بيئة الاختبار: استخدم عنواناً وهمياً ينتهي بـ {domains}. |
 | field.min | Too short. | قصير جداً. |
 | field.max | Too long. | طويل جداً. |
 | field.email | Enter a valid email address. | أدخل بريداً إلكترونياً صالحاً. |
@@ -1304,6 +1588,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | pd.image_n | Image {n} of {total} | الصورة {n} من {total} |
 | pd.video | Product video | فيديو المنتج |
 | pd.description | Description | الوصف |
+| catalog.arabic_missing | Arabic description not provided by the supplier. | لم يقدّم المورد وصفًا باللغة العربية. يظهر النص الأصلي بالإنجليزية. |
 | pd.specifications | Specifications | المواصفات |
 | pd.attributes | Details | التفاصيل |
 | pd.materials | Materials | الخامات |
@@ -1638,6 +1923,22 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | address.default | Default | الافتراضي |
 | cart.moq | Minimum {moq}, in steps of {step} | الحد الأدنى {moq}، بزيادات قدرها {step} |
 | cart.delivery_fee | Delivery fee per order: | رسوم التوصيل لكل طلب: |
+| cart.delivers_to | Delivers to: | يوصل إلى: |
+| cart.fee_from | delivery from | التوصيل ابتداءً من |
+| cart.collection_available | Free collection in {emirate} | استلام مجاني في {emirate} |
+| order.delivery_method | Delivery method | طريقة التسليم |
+| order.method.DELIVERY | Supplier delivery | توصيل من المورد |
+| order.method.COLLECTION | Buyer collection (free) | استلام المشتري (مجاناً) |
+| order.method.QUOTE_TERMS | Delivery as agreed in the quote | التوصيل حسب عرض السعر المتفق عليه |
+| order.collection_emirate | Collection in {emirate} | الاستلام في {emirate} |
+| order.collection_after_payment | Collection instructions appear here once payment is confirmed. | تظهر تعليمات الاستلام هنا بعد تأكيد الدفع. |
+| delivery.emirate | Emirate | الإمارة |
+| delivery.serve | Deliver here | التوصيل إليها |
+| collection.enable | Offer free collection | إتاحة الاستلام المجاني |
+| collection.emirate | Collection emirate | إمارة الاستلام |
+| collection.days | Ready for collection in (days) | جاهز للاستلام خلال (أيام) |
+| collection.instructions_en | Collection instructions (English) | تعليمات الاستلام (بالإنجليزية) |
+| collection.instructions_ar | Collection instructions (Arabic) | تعليمات الاستلام (بالعربية) |
 | cart.delivery_days | Delivers in about {count} days | التوصيل خلال {count} يوم تقريباً |
 | cart.totals_note | Delivery and tax are calculated at checkout for your address. | يتم احتساب التوصيل والضريبة عند إتمام الشراء حسب عنوانك. |
 | cart.issue.unavailable | No longer available | لم يعد متاحاً |
@@ -1704,6 +2005,14 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | order.event.order.refunded | Refund confirmed by provider | أكد مزود الدفع الاسترداد |
 | order.event.order.paid_out | Paid out to supplier | تم التحويل إلى المورد |
 | order.event.dispute.opened | Dispute opened | تم فتح نزاع |
+| order.event.delivery.proof_rejected | Proof of delivery rejected after review | رُفض إثبات التسليم بعد المراجعة |
+| order.event.delivery.proof_upheld | Proof of delivery upheld after review | تم تأكيد إثبات التسليم بعد المراجعة |
+| proofrev.contest | I contest the supplier's proof of delivery | أعترض على إثبات التسليم المقدم من المورد |
+| proofrev.pending | The buyer contests the proof of delivery. The marketplace team has not decided yet. | يعترض المشتري على إثبات التسليم. لم يتخذ فريق المنصة قرارًا بعد. |
+| proofrev.decision | Decision | القرار |
+| proofrev.decision.UPHELD | Proof upheld | تم تأكيد الإثبات |
+| proofrev.decision.REJECTED | Proof rejected | تم رفض الإثبات |
+| proofrev.rejected_badge | Rejected after review | مرفوض بعد المراجعة |
 | ful.dispatched_at | Dispatched | تاريخ الشحن |
 | ful.delivered_at | Delivered | تاريخ التسليم |
 | ful.proof | Proof of delivery | إثبات التسليم |
@@ -1712,6 +2021,9 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | ful.refunded | Refunded so far | المسترد حتى الآن |
 | ful.completed_at | Receipt confirmed | تأكيد الاستلام |
 | ful.full_shipment | All ordered quantities ship together in one shipment. | تُشحن جميع الكميات المطلوبة معاً في شحنة واحدة. |
+| ful.dispatch_proof_file | Proof of dispatch, such as a waybill (PDF, PNG or JPEG) | إثبات الشحن، مثل بوليصة الشحن (PDF أو PNG أو JPEG) |
+| ful.dispatch_proof | Proof of dispatch | إثبات الشحن |
+| ful.collection_handover | The buyer collects this order from your premises. Record the handover when the goods are ready. | يستلم المشتري هذا الطلب من مقرك. سجّل التسليم عندما تكون البضاعة جاهزة. |
 | review.rating_n | {count} out of 5 | {count} من 5 |
 | review.yours | Your review | تقييمك |
 | review.public_note | Reviews are shown publicly without your company name. | تُعرض التقييمات للعامة دون اسم شركتك. |
@@ -1839,6 +2151,8 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | export.type.payouts | Payouts | التحويلات |
 | export.type.disputes | Disputes | النزاعات |
 | export.type.support_tickets | Support tickets | تذاكر الدعم |
+| export.type.verification_cases | Verification cases | حالات التحقق |
+| export.type.company_compliance | Company compliance records | سجلات امتثال الشركات |
 | export.scope.assigned | Assigned to me | المُسندة إليّ |
 | export.scope.all | All records | جميع السجلات |
 | export.rows | Rows | الصفوف |
@@ -1848,6 +2162,15 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | field.not_found | Not found in this workspace. | غير موجود في مساحة العمل هذه. |
 | field.range_too_long | The period can be at most 366 days. | لا يمكن أن تتجاوز الفترة 366 يوماً. |
 | field.too_many_rows | Too many rows. Choose a shorter period. | عدد الصفوف كبير. اختر فترة أقصر. |
+| spend.intro | What your company paid through the marketplace each month, in AED including VAT and delivery. Months follow UAE time. | ما دفعته شركتك عبر المنصة كل شهر بالدرهم الإماراتي شاملًا ضريبة القيمة المضافة والتوصيل. الأشهر بتوقيت الإمارات. |
+| spend.total_12 | Last 12 months, net: | صافي آخر 12 شهرًا: |
+| spend.caption | Spend per month for the last 12 months | الإنفاق لكل شهر خلال آخر 12 شهرًا |
+| spend.month | Month | الشهر |
+| spend.orders | Paid orders | الطلبات المدفوعة |
+| spend.paid | Paid | المدفوع |
+| spend.refunded | Refunded | المسترد |
+| spend.net | Net spend | صافي الإنفاق |
+| spend.note | An order counts in the month its payment was confirmed. Refunds are shown against that month once the provider confirms them. | يُحتسب الطلب في الشهر الذي تأكد فيه الدفع. تظهر المبالغ المستردة في ذلك الشهر بعد تأكيد مزود الدفع. |
 | rfq.visibility.POOL | Matching suppliers | الموردون المطابقون |
 | rfq.visibility.INVITE | Invited suppliers only | الموردون المدعوون فقط |
 | rfq.visibility_hint.POOL | Verified suppliers with public listings in this category can see and quote. You can also invite suppliers. | يمكن للموردين الموثقين الذين لديهم منتجات منشورة في هذه الفئة رؤية الطلب وتقديم عروض. ويمكنك أيضاً دعوة موردين. |
@@ -1898,6 +2221,31 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | quote.supplier | Supplier | المورد |
 | quote.version | Version | النسخة |
 | quote.quantity | Quantity | الكمية |
+| nego.rounds | {used} of {max} negotiation rounds used | استُخدمت {used} من {max} جولات تفاوض |
+| nego.rounds_left | Negotiation rounds left with this supplier: {left} | جولات التفاوض المتبقية مع هذا المورد: {left} |
+| nego.round | Round {round} on version {version} | الجولة {round} على النسخة {version} |
+| nego.answered | Answered with a new version | تم الرد بنسخة جديدة |
+| nego.waiting | Waiting for the supplier | بانتظار المورد |
+| nego.changes | Changes in version {version} | التغييرات في النسخة {version} |
+| nego.field | Item | البند |
+| nego.before | Before | قبل |
+| nego.after | Now | الآن |
+| nego.counter_legend | Counteroffer (optional) | عرض مقابل (اختياري) |
+| nego.counter_price | Proposed unit price (AED) | سعر الوحدة المقترح (درهم) |
+| nego.invalid_price | Enter a price in AED, for example 12.50. | أدخل السعر بالدرهم، مثل 12.50. |
+| nego.limit_reached | All negotiation rounds are used. You can accept or decline the latest version. | استُخدمت جميع جولات التفاوض. يمكنك قبول أحدث نسخة أو رفضها. |
+| nego.field.quantity | Quantity | الكمية |
+| nego.field.unit | Unit | الوحدة |
+| nego.field.unit_price_fils | Unit price | سعر الوحدة |
+| nego.field.shipping_fils | Delivery charge | رسوم التوصيل |
+| nego.field.tax_code | VAT | ضريبة القيمة المضافة |
+| nego.field.total_fils | Total | الإجمالي |
+| nego.field.lead_days | Lead time (days) | مدة التجهيز (أيام) |
+| nego.field.delivery_date | Delivery date | تاريخ التسليم |
+| nego.field.valid_until | Valid until | صالح حتى |
+| nego.field.specs | Specifications | المواصفات |
+| nego.field.deviations | Deviations | الانحرافات |
+| nego.field.terms | Terms | الشروط |
 | quote.unit_price | Unit price | سعر الوحدة |
 | quote.subtotal | Subtotal | المجموع الفرعي |
 | quote.shipping | Shipping | الشحن |
@@ -1937,6 +2285,24 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | admin.rfq.intro | Request metadata for moderation. Quote prices stay private to buyer and supplier. | بيانات الطلبات للإشراف. تبقى أسعار العروض خاصة بالمشتري والمورد. |
 | admin.rfq.search | Search by title, reference or buyer | ابحث بالعنوان أو المرجع أو المشتري |
 | admin.rfq.prices_private | Quote prices and documents are not shown to platform staff. | لا تظهر أسعار العروض ومستنداتها لموظفي المنصة. |
+| sample.rfq_kind | Request type | نوع الطلب |
+| sample.kind.STANDARD | Quotation | طلب عرض سعر |
+| sample.kind.SAMPLE | Sample request | طلب عيّنة |
+| sample.kind_hint.STANDARD | Suppliers quote prices for the quantity you need | يقدّم الموردون أسعارًا للكمية التي تحتاجها |
+| sample.kind_hint.SAMPLE | Suppliers say whether they send a sample free, for a price, or not at all | يحدد الموردون إن كانوا يرسلون عيّنة مجانًا أو بسعر أو لا يرسلونها |
+| sample.badge | Sample | عيّنة |
+| sample.terms | Sample terms | شروط العيّنة |
+| sample.terms.FREE | Free sample | عيّنة مجانية |
+| sample.terms.PAID | Paid sample | عيّنة مدفوعة |
+| sample.terms.UNAVAILABLE | Sample not available | العيّنة غير متوفرة |
+| sample.free_award | This free sample was accepted. There is nothing to pay, so no order was created. Agree the shipping details in messages. | تم قبول هذه العيّنة المجانية. لا يوجد مبلغ للدفع، لذلك لم يُنشأ طلب شراء. اتفقوا على تفاصيل الشحن في الرسائل. |
+| bcancel.reason | Reason | السبب |
+| bcancel.note | Note for the buyer | ملاحظة للمشتري |
+| bcancel.decline_reason | Reason for the buyer | السبب للمشتري |
+| order.event.order.buyer_cancel_requested | Buyer asked to cancel | طلب المشتري الإلغاء |
+| order.event.order.buyer_cancel_accepted | Supplier accepted the cancellation; full refund requested | قبل المورد الإلغاء؛ وطُلب استرداد كامل |
+| order.event.order.buyer_cancel_declined | Supplier declined the cancellation | رفض المورد الإلغاء |
+| order.event.order.buyer_cancel_rejected | Finance refused the cancellation refund | رفضت المالية استرداد الإلغاء |
 | order.event.order.seller_cancel_requested | Supplier asked to cancel; full refund requested | طلب المورد الإلغاء؛ وطُلب استرداد كامل |
 | order.event.order.seller_cancel_rejected | Finance refused the supplier’s cancellation | رفضت المالية إلغاء المورد |
 | order.cancel_pending | Cancellation requested on {date}: {reason}. A full refund is awaiting finance approval. | طُلب الإلغاء في {date}: {reason}. الاسترداد الكامل بانتظار موافقة المالية. |
@@ -1972,6 +2338,34 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | hold.kind.FRAUD | Fraud | احتيال |
 | hold.kind.RECONCILIATION | Reconciliation | تسوية |
 | hold.kind.PAYMENT_INVESTIGATION | Payment investigation | تحقيق في الدفع |
+| hold.kind.PROOF_REVIEW | Suspicious proof of delivery | إثبات تسليم مشكوك فيه |
+| dr.closed | This company was closed on {date}. It cannot trade. Its records are kept as the law requires. | أُغلقت هذه الشركة في {date}. لا يمكنها التداول. تُحفظ سجلاتها وفق ما يتطلبه القانون. |
+| dr.export_create | Prepare data file | تجهيز ملف البيانات |
+| dr.expired | Expired | منتهي الصلاحية |
+| dr.other_owner | Created by another owner | أنشأه مالك آخر |
+| dr.owner_only | Only company owners can download company data or ask to close the company. | يمكن لمالكي الشركة فقط تنزيل بياناتها أو طلب إغلاقها. |
+| dr.closure_reason | Why do you want to close the company? | لماذا تريد إغلاق الشركة؟ |
+| dr.closure_request | Ask to close the company | طلب إغلاق الشركة |
+| dr.closure_withdraw | Withdraw closure request | سحب طلب الإغلاق |
+| dr.closure_state.REQUESTED | Closure requested, waiting for review | تم طلب الإغلاق وهو بانتظار المراجعة |
+| dr.closure_state.APPROVED | Closure approved | تمت الموافقة على الإغلاق |
+| dr.closure_state.REJECTED | Closure request declined | رُفض طلب الإغلاق |
+| dr.closure_state.WITHDRAWN | Closure request withdrawn | سُحب طلب الإغلاق |
+| dr.holds | Legal holds | الحجوزات القانونية |
+| dr.hold_active | Active | نشط |
+| dr.hold_released | Released | مرفوع |
+| dr.hold_place | Place legal hold | فرض حجز قانوني |
+| dr.hold_place_another | Place another legal hold | فرض حجز قانوني آخر |
+| dr.hold_release | Release | رفع |
+| dr.admin_reason | Reason | السبب |
+| dr.blockers_now | Closure cannot be approved now: | لا يمكن الموافقة على الإغلاق الآن: |
+| dr.blocker.legal_hold | Active legal hold | حجز قانوني نشط |
+| dr.blocker.orders_in_progress | Orders in progress or within the dispute window | طلبات قيد التنفيذ أو ضمن فترة النزاع |
+| dr.blocker.open_disputes | Open disputes | نزاعات مفتوحة |
+| dr.blocker.unsettled_funds | Supplier funds not yet paid out | مبالغ للمورد لم تُصرف بعد |
+| dr.blocker.open_rfqs | Open quotation requests | طلبات عروض أسعار مفتوحة |
+| dr.decision | Decision | القرار |
+| dr.decision_submit | Record decision | تسجيل القرار |
 | hold.filter.active | Active | نشط |
 | hold.filter.released | Released | مرفوع |
 | hold.placed_by | Placed by {name} | أضافه {name} |
@@ -1979,7 +2373,7 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | hold.release | Release | رفع التعليق |
 | hold.release_reason | Reason for releasing | سبب الرفع |
 | hold.order | Order | الطلب |
-| commission.intro | The platform commission is a percentage of merchandise value, excluding VAT and delivery. A new rate applies to checkouts created after it is saved; existing orders keep the rate they were priced with. | عمولة المنصة نسبة من قيمة البضاعة دون ضريبة القيمة المضافة والتوصيل. تنطبق النسبة الجديدة على عمليات الدفع التي تُنشأ بعد حفظها، وتحتفظ الطلبات الحالية بالنسبة التي سُعّرت بها. |
+| commission.intro | The platform commission is a percentage of merchandise value, excluding VAT and delivery. A new rate applies to checkouts created from its effective date, at least 30 days after it is recorded, and every supplier is notified; existing orders keep the rate they were priced with. | عمولة المنصة نسبة من قيمة البضاعة دون ضريبة القيمة المضافة والتوصيل. تنطبق النسبة الجديدة على عمليات الدفع اعتباراً من تاريخ سريانها، بعد 30 يوماً على الأقل من تسجيلها، ويُشعَر كل مورد بها، وتحتفظ الطلبات الحالية بالنسبة التي سُعّرت بها. |
 | commission.current | Current rate | النسبة الحالية |
 | commission.source.policy | Policy version {version} | إصدار السياسة {version} |
 | commission.source.configuration | From configuration (no policy version recorded yet) | من الإعدادات (لم يُسجَّل أي إصدار سياسة بعد) |
@@ -1990,6 +2384,22 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | commission.readonly | Only a finance approver can change the rate. | يمكن لمعتمد المالية فقط تغيير النسبة. |
 | commission.version | Version {version} | الإصدار {version} |
 | finance.resolution | How was it resolved? | كيف تم الحل؟ |
+| payout.scheduled_for | Scheduled run | موعد الدورة |
+| payout.next_run | Next week’s run | دورة الأسبوع القادم |
+| payout.proposal_status | Schedule | الجدول |
+| payout.proposed_on | {count} payouts proposed on {date} | اقتُرح {count} تحويلات في {date} |
+| payout.not_proposed | Not proposed yet | لم يُقترح بعد |
+| payout.proposed_by_schedule | Weekly schedule | الجدول الأسبوعي |
+| payout.confirm | Confirm | تأكيد |
+| payout.confirm_body | Confirming makes you the requester. A different finance approver must still approve it before anything is sent to the provider. | بالتأكيد تصبح مقدم الطلب. يجب أن يوافق عليه معتمد مالي آخر قبل إرسال أي شيء إلى مزود الدفع. |
+| payout.holidays | UAE public holidays | العطلات الرسمية في الإمارات |
+| payout.holidays_note | A payout run due on a weekend or a recorded holiday moves to the next working day. Record each public holiday once it is announced. | تنتقل دورة التحويل التي تصادف عطلة نهاية الأسبوع أو عطلة مسجلة إلى يوم العمل التالي. سجّل كل عطلة رسمية عند الإعلان عنها. |
+| payout.holiday_date | Date | التاريخ |
+| payout.holiday_name | Holiday name | اسم العطلة |
+| payout.holiday_add | Add holiday | إضافة عطلة |
+| payout.holiday_remove | Remove | إزالة |
+| commission.effective_from | Effective from | يسري اعتباراً من |
+| commission.scheduled | Scheduled | مجدول |
 | company.vat_status | VAT registration | التسجيل في ضريبة القيمة المضافة |
 | vat.UNKNOWN | Not stated | غير محدد |
 | vat.REGISTERED | Registered for VAT | مسجل في ضريبة القيمة المضافة |
@@ -2012,6 +2422,9 @@ Each key appears once, in the first matching category. Arabic is the current tra
 | invoice.vat_unconfirmed | (not confirmed) | (غير مؤكد) |
 | invoice.commission_vat_pending | VAT on the commission is pending professional advice and is not shown. | ضريبة القيمة المضافة على العمولة بانتظار رأي مختص ولا تُعرض. |
 | invoice.rate | Rate | النسبة |
+| invoice.credit_note | Drafts for completed refunds only. They are not tax credit notes until the tax treatment is approved. | مسودات للمبالغ المستردة المكتملة فقط، وليست إشعارات دائنة ضريبية حتى تُعتمد المعاملة الضريبية. |
+| invoice.credit_vat | of which VAT | منها ضريبة القيمة المضافة |
+| invoice.credit_reason | Reason | السبب |
 | admin.vat.confirm | Confirm VAT status | تأكيد الحالة الضريبية |
 | admin.vat.reason | Reason and evidence checked | السبب والمستندات التي تم التحقق منها |
 | admin.vat.confirmed | VAT status confirmed. | تم تأكيد الحالة الضريبية. |

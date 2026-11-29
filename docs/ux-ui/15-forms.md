@@ -1,12 +1,13 @@
 # 15. Forms and data requirements
 
-103 forms, taken from the zod contracts in `packages/contracts/src/*.ts` (validated identically on the server) and the screens in section 4. All text inputs are trimmed; money is entered in AED with up to 2 decimals and stored as integer fils; dates/times are entered in Dubai time and stored in UTC. Uploads: documents and attachments PDF/PNG/JPEG up to `UPLOAD_MAX_BYTES` (10 MB default); product/storefront images PNG/JPEG/WebP ≥200×200 px, ≤10 MB, re-encoded with metadata removed. Every file is malware-scanned (Pending → Clean / Blocked) and private files are only served after authorisation.
+104 forms, taken from the zod contracts in `packages/contracts/src/*.ts` (validated identically on the server) and the screens in section 4. All text inputs are trimmed; money is entered in AED with up to 2 decimals and stored as integer fils; dates/times are entered in Dubai time and stored in UTC. Uploads: documents and attachments PDF/PNG/JPEG up to `UPLOAD_MAX_BYTES` (10 MB default); product/storefront images PNG/JPEG/WebP ≥200×200 px, ≤10 MB, re-encoded with metadata removed. Every file is malware-scanned (Pending → Clean / Blocked) and private files are only served after authorisation.
 
 ## 15.1 Shared field validation messages (existing copy)
 
 | Key | English | Arabic |
 |---|---|---|
 | field.required | This field is required. | هذا الحقل مطلوب. |
+| field.staging_domain | Staging accepts only fictional test email addresses. | لا تقبل بيئة الاختبار إلا عناوين بريد اختبارية وهمية. |
 | field.min | Too short. | قصير جداً. |
 | field.max | Too long. | طويل جداً. |
 | field.email | Enter a valid email address. | أدخل بريداً إلكترونياً صالحاً. |
@@ -225,7 +226,7 @@
 
 **Roles / permissions:** Public
 
-**Submits to:** Not built (needs endpoint + email provider) · **Stores in:** —
+**Submits to:** Not built (needs an endpoint; outbound email needs an approved provider) · **Stores in:** —
 
 | Field | Type | Required | Rules / options |
 |---|---|---|---|
@@ -611,21 +612,20 @@
 
 **Possible server errors (existing copy keys):** `error.company.licence_exists`, `error.company.not_editable`, `error.company.licence_expiry_future`, `error.company.renewal_required`, `error.verification.incomplete`, `error.verification.not_editable`, `error.verification.terms_outdated`, `error.verification.renewal_not_allowed`, `error.verification.case_open`, `error.verification.licence_expired`, `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`
 
-### ACC-16 · Account closure and data requests
+### ACC-16 · Company data and closure (company page section)
 
-**Roles / permissions:** Own data; company closure OWNER
+**Roles / permissions:** Company OWNER only (company.manage); other members see "Only company owners can download company data or ask to close the company."
 
-**Submits to:** Not built · **Stores in:** Not built
+**Submits to:** GET /companies/{id}/data-rights; POST /companies/{id}/data-rights/exports; GET …/exports/{exportId}/download; POST …/data-rights/closure; POST …/closure/withdraw · **Stores in:** company_data_exports, company_closure_requests, companies.closed_at
 
 | Field | Type | Required | Rules / options |
 |---|---|---|---|
-| Request type | radio | Required | Access, Export, Deletion, Account closure |
-| Details | textarea | Optional | optional |
+| Why do you want to close the company? | textarea | Required | 1–1000 |
 
 
-**Validation:** —
+**Validation:** "You can prepare at most 3 data files a day. Try again tomorrow." / "This data file has expired. Prepare a new one." / "A closure request is already waiting for review." / "There is no open closure request." / "This company is closed."
 
-**Submission behaviour:** Irreversible deletion disabled until legal approval.
+**Submission behaviour:** Prepare data file creates a file available for 24 hours to the owner who created it (at most 3 a day). Ask to close sends the request to compliance (ADM-51); the owner can withdraw it while it waits. Approval suspends the company for good (members keep read access).
 
 **Possible server errors (existing copy keys):** `error.company.licence_exists`, `error.company.not_editable`, `error.company.licence_expiry_future`, `error.company.renewal_required`, `error.verification.incomplete`, `error.verification.not_editable`, `error.verification.terms_outdated`, `error.verification.renewal_not_allowed`, `error.verification.case_open`, `error.verification.licence_expired`, `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`
 
@@ -806,26 +806,29 @@
 | Your PO reference | text | Optional | optional, ≤60 |
 
 
-**Validation:** Version must still be current (quote.superseded) and the RFQ OPEN (rfq.not_open).
+**Validation:** Only the latest version of the quote; not expired; RFQ open. Sample "unavailable" answers cannot be accepted ("This supplier cannot provide a sample, so the response cannot be accepted."). A free sample with no delivery charge records the award only (no order).
 
 **Submission behaviour:** Idempotency-Key header; accepts the exact version_id; creates checkout (source QUOTE) and order with 72-hour payment deadline (D05). The delivery address (in the quoted emirate) is chosen when starting payment on BUY-18. FD-10: only the latest eligible revision can be accepted; an older, expired or superseded revision shows "A newer revision exists" and the server refuses concurrent conflicting acceptances (version check).
 
 **Possible server errors (existing copy keys):** `error.address.limit_reached`, `error.cart.self_trade`, `error.cart.not_cart_eligible`, `error.cart.insufficient_stock`, `error.cart.limit_reached`, `error.checkout.payments_disabled`, `error.checkout.changed`, `error.checkout.blocked`, `error.checkout.insufficient_stock`, `error.checkout.not_payable`, `error.checkout.expired`, `error.checkout.address_emirate_mismatch`, `error.checkout.too_many_attempts`, `error.checkout.quote_cancel_unsupported`
 
-### BUY-13 · Request revision dialog
+### BUY-13 · Request revision (with optional counteroffer)
 
 **Roles / permissions:** Buyer OWNER or PROCUREMENT in an ACTIVE (approved) buyer workspace (capability buyer.purchase). VIEWER read-only.
 
-**Submits to:** POST /buyer/workspaces/{ws}/quotes/{quoteId}/request-revision · **Stores in:** quotes, rfq_events
+**Submits to:** POST /buyer/workspaces/{ws}/quotes/{quoteId}/request-revision (quoteRevisionRequest: version_id, reason?, unit_price_fils?, quantity?, delivery_date?) · **Stores in:** quote_counteroffers, quote_versions, rfq_events
 
 | Field | Type | Required | Rules / options |
 |---|---|---|---|
-| Reason / note to supplier | textarea | Optional | optional, ≤1000 |
+| Reason / note to supplier | textarea | Optional | optional, ≤ 1000 |
+| Proposed unit price (AED) | money | Optional | optional; AED with up to 2 decimals, stored as integer fils ("Enter a price in AED, for example 12.50.") |
+| Quantity | integer | Optional | optional, ≥ 1 |
+| Delivery date | date | Optional | optional |
 
 
-**Validation:** —
+**Validation:** Latest version only; one open round at a time ("Wait for the supplier to answer your last request first."); at most 3 rounds ("All {max} negotiation rounds with this supplier are used."); RFQ open.
 
-**Submission behaviour:** "Revision requested."; flag shown on quote.
+**Submission behaviour:** Records round n on the latest version; supplier notified ("The buyer asked you to revise your quote on {number}") and answers by submitting a new immutable version (SEL-23, SEL-40). After round 3 the action is replaced by "All negotiation rounds are used. You can accept or decline the latest version."
 
 **Possible server errors (existing copy keys):** `error.address.limit_reached`, `error.cart.self_trade`, `error.cart.not_cart_eligible`, `error.cart.insufficient_stock`, `error.cart.limit_reached`, `error.checkout.payments_disabled`, `error.checkout.changed`, `error.checkout.blocked`, `error.checkout.insufficient_stock`, `error.checkout.not_payable`, `error.checkout.expired`, `error.checkout.address_emirate_mismatch`, `error.checkout.too_many_attempts`, `error.checkout.quote_cancel_unsupported`
 
@@ -846,24 +849,22 @@
 
 **Possible server errors (existing copy keys):** `error.address.limit_reached`, `error.cart.self_trade`, `error.cart.not_cart_eligible`, `error.cart.insufficient_stock`, `error.cart.limit_reached`, `error.checkout.payments_disabled`, `error.checkout.changed`, `error.checkout.blocked`, `error.checkout.insufficient_stock`, `error.checkout.not_payable`, `error.checkout.expired`, `error.checkout.address_emirate_mismatch`, `error.checkout.too_many_attempts`, `error.checkout.quote_cancel_unsupported`
 
-### BUY-15 · Counteroffer to supplier
+### BUY-15 · Counteroffer (fields of the revision request)
 
 **Roles / permissions:** Buyer OWNER or PROCUREMENT in an ACTIVE (approved) buyer workspace (capability buyer.purchase). VIEWER read-only.
 
-**Submits to:** New (C-14, being built): POST /buyer/workspaces/{ws}/quotes/{quoteId}/counteroffers; GET …/quotes/{quoteId}/negotiation · **Stores in:** New quote_counteroffers (round, proposed values, state) linked to quote_versions
+**Submits to:** POST /buyer/workspaces/{ws}/quotes/{quoteId}/request-revision · **Stores in:** quote_counteroffers
 
 | Field | Type | Required | Rules / options |
 |---|---|---|---|
-| Proposed unit price (AED) | money | Required | > 0, integer fils, ≤ current unit price × 10 |
-| Requested quantity | integer | Required | ≥ 1 and within the RFQ quantity rules |
-| Proposed delivery date | date | Optional | today or later (Dubai) |
-| Customisation changes | textarea | Optional | ≤ 2000 |
-| Additional notes | textarea | Optional | ≤ 2000 |
+| Proposed unit price (AED) | money | Optional | optional; integer fils on the server |
+| Quantity | integer | Optional | optional, ≥ 1 |
+| Delivery date | date | Optional | optional |
 
 
-**Validation:** At least one of price, quantity or date must differ from the revision; RFQ open and revision current and not expired; rounds ≤ 3; integers only for money.
+**Validation:** Same as BUY-13.
 
-**Submission behaviour:** Creates counteroffer round n on the latest revision; the supplier is notified (in-app + email) and answers in SEL-40 by submitting a new revision or declining. While a counteroffer is open the buyer cannot accept the countered revision. After round 3 the action is replaced by "Final round reached: accept or decline the latest revision".
+**Submission behaviour:** Same as BUY-13. There is no "customisation changes" field and no server preview of a proposed subtotal; the supplier answers with a new version that the buyer compares in BUY-34.
 
 **Possible server errors (existing copy keys):** `error.address.limit_reached`, `error.cart.self_trade`, `error.cart.not_cart_eligible`, `error.cart.insufficient_stock`, `error.cart.limit_reached`, `error.checkout.payments_disabled`, `error.checkout.changed`, `error.checkout.blocked`, `error.checkout.insufficient_stock`, `error.checkout.not_payable`, `error.checkout.expired`, `error.checkout.address_emirate_mismatch`, `error.checkout.too_many_attempts`, `error.checkout.quote_cancel_unsupported`
 
@@ -903,18 +904,18 @@
 
 **Possible server errors (existing copy keys):** `error.address.limit_reached`, `error.cart.self_trade`, `error.cart.not_cart_eligible`, `error.cart.insufficient_stock`, `error.cart.limit_reached`, `error.checkout.payments_disabled`, `error.checkout.changed`, `error.checkout.blocked`, `error.checkout.insufficient_stock`, `error.checkout.not_payable`, `error.checkout.expired`, `error.checkout.address_emirate_mismatch`, `error.checkout.too_many_attempts`, `error.checkout.quote_cancel_unsupported`
 
-### BUY-35 · Delivery method selection (checkout section)
+### BUY-35 · Delivery or collection choice (checkout section)
 
 **Roles / permissions:** Buyer OWNER or PROCUREMENT in an ACTIVE (approved) buyer workspace (capability buyer.purchase). VIEWER read-only.
 
-**Submits to:** Existing POST /buyer/workspaces/{ws}/checkouts (+ delivery_method per supplier, C-10) · **Stores in:** checkouts, orders (+ delivery method snapshot), storefronts (delivery settings)
+**Submits to:** POST /buyer/workspaces/{ws}/checkout/preview and …/checkouts (delivery_method per supplier: DELIVERY | COLLECTION) · **Stores in:** orders.delivery_method, delivery charge, days and collection snapshot
 
 | Field | Type | Required | Rules / options |
 |---|---|---|---|
-| Delivery method | radio | Required | per supplier: delivery (emirate enabled) or collection (offered) |
+| How do you want to receive this order? | radio | Required | Supplier delivery / Collect it myself in {emirate} (free); only methods the supplier offers |
 
 
-**Validation:** Address emirate must be served for delivery; collection only where offered.
+**Validation:** Delivery only to an emirate with a rate; collection only if offered ("This supplier does not offer collection.").
 
 **Submission behaviour:** Selection re-prices the checkout on the server; the chosen method, fee and terms are snapshotted on each order.
 
@@ -972,6 +973,7 @@
 |---|---|---|---|
 | Problem | select | Required | NOT_RECEIVED, DAMAGED, WRONG_ITEMS, QUANTITY_SHORT, QUALITY, OTHER |
 | What happened? | textarea | Required | ≤2000 |
+| I contest the supplier's proof of delivery | checkbox | Optional | only when delivery was verified by proof; once per proof |
 
 
 **Validation:** Within window; one open dispute per order.
@@ -982,46 +984,35 @@
 
 ### BUY-31 · Request order cancellation (buyer)
 
-**Roles / permissions:** Buyer OWNER or PROCUREMENT in an ACTIVE (approved) buyer workspace (capability buyer.purchase). VIEWER read-only.
+**Roles / permissions:** Buyer OWNER or PROCUREMENT (capability buyer.orders.act). VIEWER read-only.
 
-**Submits to:** New (being built): POST /buyer/workspaces/{ws}/orders/{id}/cancellation-requests · **Stores in:** New order_cancellation_requests (reason, details, state, decided_by, decision_reason) + refunds
+**Submits to:** POST /buyer/workspaces/{ws}/orders/{id}/cancel-request · **Stores in:** orders.buyer_cancel_*, refunds.buyer_cancellation, order_events
 
 | Field | Type | Required | Rules / options |
 |---|---|---|---|
-| Reason | select | Required | Ordered by mistake; Found a better price; No longer needed; Delivery date too late; Other |
-| Details | textarea | Required | 10–2000 characters |
-| Acknowledge policy | checkbox | Required | "I have read the supplier's cancellation policy" |
+| Reason | textarea | Required | 1–1000 |
 
 
-**Validation:** Order is Confirmed or Processing and not dispatched; one open request per order; not while a supplier cancellation or refund is pending.
+**Validation:** Order Confirmed or Processing ("Orders can only be cancelled before dispatch."); once per order ("A cancellation was already requested for this order."); not while a supplier cancellation is pending; paid orders only.
 
-**Submission behaviour:** Creates a cancellation request; order shows "Cancellation requested"; supplier is notified and decides in SEL-41; an accepted request creates a refund that a second finance user approves (dual control, ADM-32/ADM-34); a rejected request records the supplier's reason and the buyer can open a dispute after delivery or a support ticket.
+**Submission behaviour:** Ready stock: a full refund request goes to finance (ADM-32 requester, ADM-34 approver). Custom goods: supplier decides in SEL-41. Fulfilment actions wait while a request is pending. A finance refusal declines the request. The order becomes Cancelled only when the provider confirms the refund (sandbox in staging).
 
 **Possible server errors (existing copy keys):** `error.address.limit_reached`, `error.cart.self_trade`, `error.cart.not_cart_eligible`, `error.cart.insufficient_stock`, `error.cart.limit_reached`, `error.checkout.payments_disabled`, `error.checkout.changed`, `error.checkout.blocked`, `error.checkout.insufficient_stock`, `error.checkout.not_payable`, `error.checkout.expired`, `error.checkout.address_emirate_mismatch`, `error.checkout.too_many_attempts`, `error.checkout.quote_cancel_unsupported`
 
-### BUY-32 · Request a sample
+### BUY-32 · Sample request (RFQ request type)
 
 **Roles / permissions:** Buyer OWNER or PROCUREMENT in an ACTIVE (approved) buyer workspace (capability buyer.purchase). VIEWER read-only.
 
-**Submits to:** New (being built): POST /buyer/workspaces/{ws}/rfqs with type=SAMPLE and product_id; existing RFQ and quote endpoints · **Stores in:** rfqs (+ type, product_id, variant_id), quotes, quote_versions
+**Submits to:** POST /buyer/workspaces/{ws}/rfqs (kind: STANDARD | SAMPLE) · **Stores in:** rfqs.kind, quote_versions.sample_terms
 
 | Field | Type | Required | Rules / options |
 |---|---|---|---|
-| Product | reference | Required | prefilled; eligible product with samples offered |
-| Product variant | select | Optional | variants of the product |
-| Sample quantity | integer | Required | 1–(supplier max sample quantity) |
-| Material or colour preferences | textarea | Optional | ≤ 1000 |
-| Customisation requirements | textarea | Optional | ≤ 2000 |
-| Delivery or collection | radio | Required | Deliver to address (emirate served) / Collect from supplier (if offered) |
-| Delivery address | select | Optional | required when delivery is chosen |
-| Required by | date | Optional | today + 1 or later |
-| Additional notes | textarea | Optional | ≤ 2000 |
-| Attachments | file | Optional | PDF, PNG, JPEG ≤ 10 MB each, max 5; malware scan; fictional documents only in staging |
+| Request type | radio | Required | Quotation (STANDARD) / Sample request (SAMPLE); default Quotation |
 
 
-**Validation:** Supplier offers samples for the product; quantity within the supplier maximum; delivery emirate served or collection offered; attachment security rules.
+**Validation:** As BUY-03. Editing a draft keeps its type.
 
-**Submission behaviour:** Creates an RFQ of type SAMPLE sent privately to that supplier; the supplier answers with a sample quotation (SEL-22 in sample mode, price 0 for free samples); the buyer accepts it as any quotation and pays through checkout if paid.
+**Submission behaviour:** Suppliers answer with sample terms in the quote form (SEL-39): free, paid or unavailable. Accepting a paid sample, or a free one with a delivery charge, creates the unpaid order and checkout like any quote. Accepting a free sample with nothing to pay records the award only: no order, no tracking, no dispute; shipping is agreed in messages.
 
 **Possible server errors (existing copy keys):** `error.address.limit_reached`, `error.cart.self_trade`, `error.cart.not_cart_eligible`, `error.cart.insufficient_stock`, `error.cart.limit_reached`, `error.checkout.payments_disabled`, `error.checkout.changed`, `error.checkout.blocked`, `error.checkout.insufficient_stock`, `error.checkout.not_payable`, `error.checkout.expired`, `error.checkout.address_emirate_mismatch`, `error.checkout.too_many_attempts`, `error.checkout.quote_cancel_unsupported`
 
@@ -1041,7 +1032,7 @@
 
 **Submission behaviour:** Composer hidden when CLOSED.
 
-**Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.file.image_type_not_allowed`, `error.file.image_unreadable`, `error.file.image_too_small`, `error.file.infected`, `error.dispute.not_allowed`, `error.dispute.exists`, `error.dispute.closed`, `error.dispute.not_assigned`, `error.dispute.invalid_transition`
+**Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.file.image_type_not_allowed`, `error.file.image_unreadable`, `error.file.image_too_small`, `error.file.infected`, `error.dispute.proof_not_contestable`, `error.dispute.not_allowed`, `error.dispute.exists`, `error.dispute.closed`, `error.dispute.not_assigned`
 
 ### SHR-04 · New support ticket
 
@@ -1062,7 +1053,7 @@
 
 **Submission behaviour:** —
 
-**Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.file.image_type_not_allowed`, `error.file.image_unreadable`, `error.file.image_too_small`, `error.file.infected`, `error.dispute.not_allowed`, `error.dispute.exists`, `error.dispute.closed`, `error.dispute.not_assigned`, `error.dispute.invalid_transition`
+**Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.file.image_type_not_allowed`, `error.file.image_unreadable`, `error.file.image_too_small`, `error.file.infected`, `error.dispute.proof_not_contestable`, `error.dispute.not_allowed`, `error.dispute.exists`, `error.dispute.closed`, `error.dispute.not_assigned`
 
 ### SHR-05 · Support ticket detail
 
@@ -1079,7 +1070,7 @@
 
 **Submission behaviour:** —
 
-**Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.file.image_type_not_allowed`, `error.file.image_unreadable`, `error.file.image_too_small`, `error.file.infected`, `error.dispute.not_allowed`, `error.dispute.exists`, `error.dispute.closed`, `error.dispute.not_assigned`, `error.dispute.invalid_transition`
+**Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.file.image_type_not_allowed`, `error.file.image_unreadable`, `error.file.image_too_small`, `error.file.infected`, `error.dispute.proof_not_contestable`, `error.dispute.not_allowed`, `error.dispute.exists`, `error.dispute.closed`, `error.dispute.not_assigned`
 
 ### SEL-02 · Storefront editor
 
@@ -1131,19 +1122,21 @@
 
 **Roles / permissions:** Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace.
 
-**Submits to:** Existing: PUT /seller/workspaces/{ws}/storefront; new fields with C-10 · **Stores in:** storefronts
+**Submits to:** PUT /seller/workspaces/{ws}/storefront (delivery_rates[], collection_enabled, collection_emirate, collection_instructions_en/ar, collection_days) · **Stores in:** storefronts.delivery_rates, storefronts.collection_*
 
 | Field | Type | Required | Rules / options |
 |---|---|---|---|
-| Deliver to {emirate} | toggle | Optional | per emirate |
-| Delivery fee {emirate} (AED) | money | Required | 0 or more, integer fils; required when the emirate is enabled |
-| Typical days {emirate} | integer range | Optional | 1–90 |
-| Offer buyer collection | toggle | Optional |  |
-| Collection address | textarea | Required | required when collection is on |
-| Collection instructions | textarea | Optional | ≤ 1000; shown after payment only |
+| Deliver here ({emirate}) | checkbox | Optional | per emirate |
+| Fee per order (AED) ({emirate}) | money | Required | ≥ 0, integer fils; required when ticked |
+| Typical days ({emirate}) | integer | Optional | 0–90 |
+| Offer free collection | checkbox | Optional |  |
+| Collection emirate | select | Required | one emirate; required when collection is on |
+| Ready for collection in (days) | integer | Optional | 0–90 |
+| Collection instructions (English) | textarea | Required | ≤ 1000; required when collection is on |
+| Collection instructions (Arabic) | textarea | Optional | ≤ 1000 |
 
 
-**Validation:** At least one emirate or collection must be enabled to sell ready stock; fee integer fils.
+**Validation:** One rate per emirate (no duplicates); fees integer fils.
 
 **Submission behaviour:** Without terms, checkout shows "This supplier has not set delivery terms yet."
 
@@ -1260,23 +1253,20 @@
 
 **Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.catalog.pending_review_locked`, `error.catalog.product_locked`, `error.catalog.sku_exists`, `error.catalog.sku_identity_locked`, `error.catalog.media_limit`, `error.catalog.pricing_invalid`, `error.catalog.submission_incomplete`, `error.catalog.restricted_term`, `error.catalog.invalid_transition`
 
-### SEL-39 · Sample settings (product section)
+### SEL-39 · Sample terms (quote form section)
 
 **Roles / permissions:** Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace.
 
-**Submits to:** PATCH /seller/workspaces/{ws}/products/{id} (+ sample policy) · **Stores in:** products (+ sample_policy)
+**Submits to:** POST /seller/workspaces/{ws}/rfqs/{id}/quote and …/quotes/{id}/revise (sample_terms) · **Stores in:** quote_versions.sample_terms
 
 | Field | Type | Required | Rules / options |
 |---|---|---|---|
-| Samples | radio | Required | FREE, PAID, UNAVAILABLE |
-| Maximum sample quantity | integer | Optional | 1–1000 when offered |
-| Sample lead time (days) | integer | Optional | 1–90 |
-| Note to buyers | textarea | Optional | ≤ 500 (EN and AR) |
+| Sample terms | radio | Required | FREE: unit price 0, delivery charge allowed; PAID: unit price > 0; UNAVAILABLE: every amount 0 |
 
 
-**Validation:** Quantity required when offered.
+**Validation:** Terms required on sample requests and refused on ordinary quotations; amounts must match the terms (enforced by the database).
 
-**Submission behaviour:** Controls the "Request a sample" action on PUB-07 and PUB-10.
+**Submission behaviour:** The buyer sees the terms in BUY-10 and BUY-05. "Sample not available" answers cannot be accepted.
 
 **Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.catalog.pending_review_locked`, `error.catalog.product_locked`, `error.catalog.sku_exists`, `error.catalog.sku_identity_locked`, `error.catalog.media_limit`, `error.catalog.pricing_invalid`, `error.catalog.submission_incomplete`, `error.catalog.restricted_term`, `error.catalog.invalid_transition`
 
@@ -1361,34 +1351,18 @@
 
 **Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.catalog.pending_review_locked`, `error.catalog.product_locked`, `error.catalog.sku_exists`, `error.catalog.sku_identity_locked`, `error.catalog.media_limit`, `error.catalog.pricing_invalid`, `error.catalog.submission_incomplete`, `error.catalog.restricted_term`, `error.catalog.invalid_transition`
 
-### SEL-40 · Respond to a counteroffer
-
-**Roles / permissions:** Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace.
-
-**Submits to:** New: GET /seller/workspaces/{ws}/quotes/{id}/negotiation; POST …/counteroffers/{cid}/decline · **Stores in:** quote_counteroffers, quote_versions
-
-| Field | Type | Required | Rules / options |
-|---|---|---|---|
-| Decline reason | textarea | Optional | ≤ 1000 |
-
-
-**Validation:** Round must be open; RFQ open.
-
-**Submission behaviour:** A new revision supersedes the previous one and highlights changes for the buyer (BUY-34); declining keeps the current revision open until it expires.
-
-**Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.catalog.pending_review_locked`, `error.catalog.product_locked`, `error.catalog.sku_exists`, `error.catalog.sku_identity_locked`, `error.catalog.media_limit`, `error.catalog.pricing_invalid`, `error.catalog.submission_incomplete`, `error.catalog.restricted_term`, `error.catalog.invalid_transition`
-
 ### SEL-29 · Record dispatch dialog
 
-**Roles / permissions:** Seller OWNER or WAREHOUSE (seller.inventory.ship); trading-gated. Paid orders only.
+**Roles / permissions:** Seller OWNER or WAREHOUSE (seller.inventory.ship); trading-gated.
 
-**Submits to:** POST /seller/workspaces/{ws}/orders/{id}/dispatch · **Stores in:** shipments, orders
+**Submits to:** POST /seller/workspaces/{ws}/orders/{id}/dispatch; GET …/orders/{id}/dispatch-proof · **Stores in:** shipments, orders
 
 | Field | Type | Required | Rules / options |
 |---|---|---|---|
 | Carrier | text | Optional |  |
 | Tracking reference | text | Optional |  |
 | Expected delivery | date | Optional |  |
+| Proof of dispatch, such as a waybill | file | Optional | optional; PDF, PNG or JPEG; malware scan |
 
 
 **Validation:** —
@@ -1450,23 +1424,21 @@
 
 **Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.catalog.pending_review_locked`, `error.catalog.product_locked`, `error.catalog.sku_exists`, `error.catalog.sku_identity_locked`, `error.catalog.media_limit`, `error.catalog.pricing_invalid`, `error.catalog.submission_incomplete`, `error.catalog.restricted_term`, `error.catalog.invalid_transition`
 
-### SEL-41 · Review a buyer cancellation request
+### SEL-41 · Accept or decline a buyer cancellation (custom goods)
 
 **Roles / permissions:** Seller OWNER or WAREHOUSE (seller.inventory.ship); trading-gated.
 
-**Submits to:** New: POST /seller/workspaces/{ws}/orders/{id}/cancellation-requests/{rid}/decide · **Stores in:** order_cancellation_requests, refunds
+**Submits to:** POST /seller/workspaces/{ws}/orders/{id}/buyer-cancel/decision (accept, reason?) · **Stores in:** orders.buyer_cancel_*, refunds
 
 | Field | Type | Required | Rules / options |
 |---|---|---|---|
-| Decision | radio | Required | ACCEPT_FULL, ACCEPT_PARTIAL, DECLINE |
-| Committed costs (AED) | money | Optional | required for partial; ≤ captured merchandise |
-| Evidence | file | Optional | PDF/PNG/JPEG ≤ 10 MB, scanned |
-| Reason for the buyer | textarea | Required | ≤ 1000 |
+| Note for the buyer | textarea | Optional | optional on accept, ≤ 1000 |
+| Reason for the buyer | textarea | Required | required on decline, ≤ 1000 |
 
 
-**Validation:** Order still undispatched; request open.
+**Validation:** Request waiting for the supplier; order Confirmed or Processing.
 
-**Submission behaviour:** Accept creates a refund request (supplier as requester) that a finance approver decides; decline notifies the buyer with the reason; every decision is audited.
+**Submission behaviour:** Accept: refund request goes to finance (ADM-32/ADM-34); the order is cancelled when the provider confirms the refund. Decline: buyer notified ("Your cancellation of {number} was declined"); fulfilment continues.
 
 **Possible server errors (existing copy keys):** `error.file.required`, `error.file.type_not_allowed`, `error.file.too_large`, `error.file.not_clean`, `error.file.scanning_unavailable`, `error.catalog.pending_review_locked`, `error.catalog.product_locked`, `error.catalog.sku_exists`, `error.catalog.sku_identity_locked`, `error.catalog.media_limit`, `error.catalog.pricing_invalid`, `error.catalog.submission_incomplete`, `error.catalog.restricted_term`, `error.catalog.invalid_transition`
 
@@ -1806,6 +1778,41 @@
 
 **Possible server errors (existing copy keys):** `error.verification.incomplete`, `error.verification.not_editable`, `error.verification.terms_outdated`, `error.verification.renewal_not_allowed`, `error.verification.case_open`, `error.verification.licence_expired`, `error.admin.mfa_required`, `error.admin.mfa_code_invalid`, `error.admin.forbidden`, `error.admin.no_role`, `error.admin.last_super_admin`, `error.admin.mfa_already_enrolled`, `error.admin.mfa_not_enrolled`, `error.catalog.pending_review_locked`
 
+### ADM-61 · Confirm or withdraw a proposed payout
+
+**Roles / permissions:** admin.payouts.request (FINANCE)
+
+**Submits to:** POST /admin/payouts/{id}/confirm; POST /admin/payouts/{id}/withdraw · **Stores in:** payouts, payout_orders, audit_events
+
+| Field | Type | Required | Rules / options |
+|---|---|---|---|
+| Reason | textarea | Required | required to withdraw, ≤ 1000 |
+
+
+**Validation:** Only PROPOSED payouts; orders still eligible and not held.
+
+**Submission behaviour:** Confirm: payout becomes Awaiting approval with the confirming user as requester; orders are checked again. Withdraw: payout recorded as Rejected with the reason, orders released. Sandbox only: no payment provider account is needed for staging; a licensed payment processor will be chosen before production.
+
+**Possible server errors (existing copy keys):** `error.verification.incomplete`, `error.verification.not_editable`, `error.verification.terms_outdated`, `error.verification.renewal_not_allowed`, `error.verification.case_open`, `error.verification.licence_expired`, `error.admin.mfa_required`, `error.admin.mfa_code_invalid`, `error.admin.forbidden`, `error.admin.no_role`, `error.admin.last_super_admin`, `error.admin.mfa_already_enrolled`, `error.admin.mfa_not_enrolled`, `error.catalog.pending_review_locked`
+
+### ADM-62 · UAE public holidays (payout section)
+
+**Roles / permissions:** admin.payouts.request (FINANCE)
+
+**Submits to:** GET/POST /admin/payouts/holidays; DELETE /admin/payouts/holidays/{date} · **Stores in:** payout_holidays
+
+| Field | Type | Required | Rules / options |
+|---|---|---|---|
+| Date | date | Required | Dubai date; one per date ("A holiday is already recorded on that date.") |
+| Holiday name | text | Required | 1–100 |
+
+
+**Validation:** Unique date.
+
+**Submission behaviour:** Remove asks "Remove the holiday on {date}?". The next scheduled run date on ADM-35 updates.
+
+**Possible server errors (existing copy keys):** `error.verification.incomplete`, `error.verification.not_editable`, `error.verification.terms_outdated`, `error.verification.renewal_not_allowed`, `error.verification.case_open`, `error.verification.licence_expired`, `error.admin.mfa_required`, `error.admin.mfa_code_invalid`, `error.admin.forbidden`, `error.admin.no_role`, `error.admin.last_super_admin`, `error.admin.mfa_already_enrolled`, `error.admin.mfa_not_enrolled`, `error.catalog.pending_review_locked`
+
 ### ADM-37 · Approve or reject payout dialog
 
 **Roles / permissions:** admin.payouts.approve; not the requester
@@ -1859,21 +1866,21 @@
 
 **Possible server errors (existing copy keys):** `error.verification.incomplete`, `error.verification.not_editable`, `error.verification.terms_outdated`, `error.verification.renewal_not_allowed`, `error.verification.case_open`, `error.verification.licence_expired`, `error.admin.mfa_required`, `error.admin.mfa_code_invalid`, `error.admin.forbidden`, `error.admin.no_role`, `error.admin.last_super_admin`, `error.admin.mfa_already_enrolled`, `error.admin.mfa_not_enrolled`, `error.catalog.pending_review_locked`
 
-### ADM-59 · Delivery proof review
+### ADM-59 · Proof of delivery review (dispute section)
 
-**Roles / permissions:** Proposed new capability; decisions audited.
+**Roles / permissions:** admin.disputes.manage (assigned SUPPORT)
 
-**Submits to:** New: GET /admin/deliveries; POST /admin/deliveries/{orderId}/decision · **Stores in:** orders (delivery_verified_at, source), shipments, delivery_reviews (new), audit_events
+**Submits to:** POST /admin/disputes/{id}/proof-review · **Stores in:** disputes.contests_proof, disputes.proof_decision*, shipments.proof_rejected_at
 
 | Field | Type | Required | Rules / options |
 |---|---|---|---|
-| Decision | radio | Required | ACCEPT, REJECT, MORE_EVIDENCE |
-| Reason | textarea | Required |  |
+| Decision | radio | Required | UPHELD / REJECTED |
+| Reason | textarea | Required | 1–1000 |
 
 
-**Validation:** —
+**Validation:** Only once per contested proof.
 
-**Submission behaviour:** Rejecting proof clears delivery verification from proof; the window then starts at buyer receipt or accepted new proof. Buyer and supplier notified.
+**Submission behaviour:** Upheld: nothing changes; the dispute continues. Rejected: a delivered order returns to dispatched with no dispute window; if the buyer had confirmed receipt, that confirmation verifies delivery from the decision date. Events "Proof of delivery upheld after review" / "Proof of delivery rejected after review".
 
 **Possible server errors (existing copy keys):** `error.verification.incomplete`, `error.verification.not_editable`, `error.verification.terms_outdated`, `error.verification.renewal_not_allowed`, `error.verification.case_open`, `error.verification.licence_expired`, `error.admin.mfa_required`, `error.admin.mfa_code_invalid`, `error.admin.forbidden`, `error.admin.no_role`, `error.admin.last_super_admin`, `error.admin.mfa_already_enrolled`, `error.admin.mfa_not_enrolled`, `error.catalog.pending_review_locked`
 
@@ -1914,16 +1921,16 @@
 
 ### ADM-44 · Reports (scoped CSV exports)
 
-**Roles / permissions:** admin.reports.export; scope by role (P6-4)
+**Roles / permissions:** admin.reports.export; report types scoped by role (P6-4, P8-24)
 
 **Submits to:** GET/POST /admin/exports; GET /admin/exports/{id}/download · **Stores in:** exports, audit_events
 
 | Field | Type | Required | Rules / options |
 |---|---|---|---|
-| Report | select | Required | orders, refunds, payouts, disputes, support_tickets (scoped by role) |
-| Scope | radio | Required | assigned (Assigned to me) or all (All records); support only assigned |
+| Report | select | Required | orders, refunds, payouts, disputes, support tickets, verification cases, company compliance records (scoped by role) |
+| Scope | radio | Required | assigned or all; support only assigned |
 | From (Dubai date) | date | Required |  |
-| To (Dubai date) | date | Required | ≤366 days |
+| To (Dubai date) | date | Required | ≤ 366 days |
 | Reason | textarea | Required | 1–500 |
 | Authenticator code | otp | Required | 6 digits |
 
@@ -1952,28 +1959,6 @@
 
 **Possible server errors (existing copy keys):** `error.verification.incomplete`, `error.verification.not_editable`, `error.verification.terms_outdated`, `error.verification.renewal_not_allowed`, `error.verification.case_open`, `error.verification.licence_expired`, `error.admin.mfa_required`, `error.admin.mfa_code_invalid`, `error.admin.forbidden`, `error.admin.no_role`, `error.admin.last_super_admin`, `error.admin.mfa_already_enrolled`, `error.admin.mfa_not_enrolled`, `error.catalog.pending_review_locked`
 
-### ADM-47 · Platform settings: payout schedule and policy windows
-
-**Roles / permissions:** New restricted capability with dual control
-
-**Submits to:** — · **Stores in:** New platform_settings with history; orders.commission snapshot
-
-| Field | Type | Required | Rules / options |
-|---|---|---|---|
-| Payout day | select | Required | Monday–Sunday (default Monday) |
-| Payout time (Dubai) | time | Required | default 10:00 |
-| Public holidays | date list | Optional | UAE public holidays entered by finance |
-| Minimum payout (AED) | money | Optional | default 0 |
-| Reason for change | textarea | Required |  |
-| Authenticator code | totp | Required | step-up |
-
-
-**Validation:** —
-
-**Submission behaviour:** —
-
-**Possible server errors (existing copy keys):** `error.verification.incomplete`, `error.verification.not_editable`, `error.verification.terms_outdated`, `error.verification.renewal_not_allowed`, `error.verification.case_open`, `error.verification.licence_expired`, `error.admin.mfa_required`, `error.admin.mfa_code_invalid`, `error.admin.forbidden`, `error.admin.no_role`, `error.admin.last_super_admin`, `error.admin.mfa_already_enrolled`, `error.admin.mfa_not_enrolled`, `error.catalog.pending_review_locked`
-
 ### ADM-56 · Commission policy
 
 **Roles / permissions:** View: FINANCE, FINANCE_APPROVER; change: admin.commission.manage (FINANCE_APPROVER) with TOTP step-up and reason.
@@ -1986,11 +1971,12 @@
 | Reason for the change | textarea | Required |  |
 | Authenticator code | totp | Required | 6 digits |
 | Effective from (planned) | date | Optional | ≥ today + 30 days (FD-05) |
+| Effective from | date | Required | at least 30 days ahead (COMMISSION_NOTICE_DAYS); "The effective date must give suppliers the full notice period." |
 
 
 **Validation:** Rate bounds; TOTP valid; reason required.
 
-**Submission behaviour:** "New commission rate saved. It applies to new checkouts."; existing orders keep their snapshot; planned: suppliers notified 30 days before the effective date.
+**Submission behaviour:** "New commission rate recorded. Suppliers have been notified; it applies to checkouts from its effective date." Existing orders keep their snapshot.
 
 **Possible server errors (existing copy keys):** `error.verification.incomplete`, `error.verification.not_editable`, `error.verification.terms_outdated`, `error.verification.renewal_not_allowed`, `error.verification.case_open`, `error.verification.licence_expired`, `error.admin.mfa_required`, `error.admin.mfa_code_invalid`, `error.admin.forbidden`, `error.admin.no_role`, `error.admin.last_super_admin`, `error.admin.mfa_already_enrolled`, `error.admin.mfa_not_enrolled`, `error.catalog.pending_review_locked`
 
@@ -2027,6 +2013,24 @@
 **Validation:** "This hold has already been released."
 
 **Submission behaviour:** Order is re-evaluated for payout eligibility.
+
+**Possible server errors (existing copy keys):** `error.verification.incomplete`, `error.verification.not_editable`, `error.verification.terms_outdated`, `error.verification.renewal_not_allowed`, `error.verification.case_open`, `error.verification.licence_expired`, `error.admin.mfa_required`, `error.admin.mfa_code_invalid`, `error.admin.forbidden`, `error.admin.no_role`, `error.admin.last_super_admin`, `error.admin.mfa_already_enrolled`, `error.admin.mfa_not_enrolled`, `error.catalog.pending_review_locked`
+
+### ADM-51 · Legal holds and closure (company detail section)
+
+**Roles / permissions:** admin.data_rights.manage (COMPLIANCE); card hidden for other roles
+
+**Submits to:** GET /admin/closure-requests; POST /admin/closure-requests/{id}/decide; POST /admin/companies/{id}/legal-holds; POST /admin/legal-holds/{id}/release · **Stores in:** company_legal_holds, company_closure_requests, companies.closed_at
+
+| Field | Type | Required | Rules / options |
+|---|---|---|---|
+| Reason | textarea | Required | 1–1000; required for every hold, release and decision |
+| Decision | radio | Required | Approve closure / Decline closure |
+
+
+**Validation:** "The closure cannot be approved yet." while any blocker remains; "This legal hold was already released."
+
+**Submission behaviour:** Approve suspends the company for good (kind CLOSED, cannot be reactivated); members keep read access and nothing is deleted. Decline returns the reason to the owner (ACC-16).
 
 **Possible server errors (existing copy keys):** `error.verification.incomplete`, `error.verification.not_editable`, `error.verification.terms_outdated`, `error.verification.renewal_not_allowed`, `error.verification.case_open`, `error.verification.licence_expired`, `error.admin.mfa_required`, `error.admin.mfa_code_invalid`, `error.admin.forbidden`, `error.admin.no_role`, `error.admin.last_super_admin`, `error.admin.mfa_already_enrolled`, `error.admin.mfa_not_enrolled`, `error.catalog.pending_review_locked`
 
@@ -2133,6 +2137,7 @@
 | error.payment.invalid_signature | Invalid signature. | توقيع غير صالح. |
 | error.payment.invalid_event | Invalid payment event. | حدث دفع غير صالح. |
 | error.payment.session_closed | This payment session is already closed. | جلسة الدفع هذه مغلقة بالفعل. |
+| error.dispute.proof_not_contestable | This order has no proof of delivery that can be contested. | لا يوجد لهذا الطلب إثبات تسليم يمكن الاعتراض عليه. |
 | error.order.not_paid | This order is not paid yet. Nothing can be shipped before payment. | لم يُدفع هذا الطلب بعد. لا يمكن الشحن قبل الدفع. |
 | error.order.invalid_transition | This order has moved on. Reload to see its current state. | تغيرت حالة هذا الطلب. أعد التحميل لرؤية حالته الحالية. |
 | error.review.not_completed | You can review the supplier once you have confirmed receipt. | يمكنك تقييم المورد بعد تأكيد الاستلام. |
@@ -2165,6 +2170,8 @@
 | error.support.too_many_messages | This conversation has reached its message limit. | بلغت هذه المحادثة الحد الأقصى للرسائل. |
 | error.export.scope_forbidden | Your role cannot export this report with this scope. The attempt was recorded. | لا يسمح دورك بتصدير هذا التقرير بهذا النطاق. تم تسجيل المحاولة. |
 | error.export.expired | This export has expired. Create a new one. | انتهت صلاحية هذا التصدير. أنشئ تصديراً جديداً. |
+| error.quote.negotiation_limit | All {max} negotiation rounds with this supplier are used. | استُخدمت جميع جولات التفاوض ({max}) مع هذا المورد. |
+| error.quote.round_open | Wait for the supplier to answer your last request first. | انتظر رد المورد على طلبك الأخير أولاً. |
 | error.common.idempotency_key_required | The request could not be confirmed safely. Reload the page and try again. | تعذر تأكيد الطلب بأمان. أعد تحميل الصفحة وحاول مجدداً. |
 | error.common.idempotency_key_reused | This confirmation was already used for a different action. Reload and try again. | استُخدم هذا التأكيد لإجراء آخر. أعد التحميل وحاول مجدداً. |
 | error.common.stale | Someone changed this in the meantime. The latest version is shown; check it and try again. | غيّر شخص آخر هذا في الأثناء. تظهر الآن أحدث نسخة؛ راجعها وحاول مجدداً. |
@@ -2186,6 +2193,7 @@
 | error.rfq.not_open | This request is not open for quotes. | هذا الطلب غير مفتوح للعروض. |
 | error.rfq.open_limit | Your workspace has reached the limit of open requests. | بلغت مساحة العمل الحد الأقصى للطلبات المفتوحة. |
 | error.rfq.self_dealing | You cannot invite or quote for your own company. | لا يمكنك دعوة شركتك أو تقديم عرض لها. |
+| error.quote.sample_unavailable | This supplier cannot provide a sample, so the response cannot be accepted. | لا يستطيع هذا المورد توفير عيّنة، لذلك لا يمكن قبول الرد. |
 | error.messages.counterpart_unavailable | The other company can no longer receive messages. | لم تعد الشركة الأخرى قادرة على استلام الرسائل. |
 | error.trading.not_eligible | Your company is not yet eligible to trade. | شركتك غير مؤهلة للتداول بعد. |
 | error.trading.company_not_approved | Your company must be verified before it can trade. | يجب توثيق شركتك قبل التداول. |
@@ -2193,7 +2201,16 @@
 | error.trading.company_suspended | Your company is suspended. Trading is paused. | شركتك موقوفة والتداول متوقف. |
 | error.trading.workspace_inactive | This workspace is inactive. | مساحة العمل هذه غير نشطة. |
 | error.trading.seller_not_eligible | This supplier is not eligible to trade. | هذا المورد غير مؤهل للتداول. |
+| error.order.cancel_after_dispatch | Orders can only be cancelled before dispatch. | لا يمكن إلغاء الطلب إلا قبل الشحن. |
+| error.order.cancel_already_requested | A cancellation was already requested for this order. | سبق طلب إلغاء هذا الطلب. |
 | error.order.cancellation_pending | A cancellation is pending for this order. | يوجد طلب إلغاء قيد الانتظار لهذا الطلب. |
+| error.data_rights.export_limit | You can prepare at most 3 data files a day. Try again tomorrow. | يمكنك تجهيز 3 ملفات بيانات كحد أقصى يوميًا. حاول غدًا. |
+| error.data_rights.export_expired | This data file has expired. Prepare a new one. | انتهت صلاحية ملف البيانات هذا. جهّز ملفًا جديدًا. |
+| error.data_rights.closed | This company is closed. | هذه الشركة مغلقة. |
+| error.data_rights.closure_open | A closure request is already waiting for review. | يوجد طلب إغلاق بانتظار المراجعة بالفعل. |
+| error.data_rights.no_open_closure | There is no open closure request. | لا يوجد طلب إغلاق مفتوح. |
+| error.data_rights.closure_blocked | The closure cannot be approved yet. | لا يمكن الموافقة على الإغلاق بعد. |
+| error.data_rights.hold_released | This legal hold was already released. | تم رفع هذا الحجز القانوني بالفعل. |
 | error.refund.exceeds_component | A part is more than what remains refundable of it, or the parts do not add up to the amount. | أحد الأجزاء أكبر من المتبقي القابل للاسترداد منه، أو أن الأجزاء لا تساوي المبلغ. |
 | error.payout.already_in_run | This supplier already has a payout in this week’s run. | لدى هذا المورد تحويل في دورة هذا الأسبوع بالفعل. |
 | error.payout.order_held | An order in this payout is on hold, has an open reconciliation case or pending refund, or is still inside its dispute window. | أحد طلبات هذا التحويل معلّق أو لديه حالة تسوية مفتوحة أو استرداد معلّق، أو ما زال ضمن فترة النزاع. |
@@ -2203,5 +2220,7 @@
 | error.hold.exists | This order already has an active hold of that type. | لدى هذا الطلب تعليق نشط من هذا النوع بالفعل. |
 | error.hold.already_released | This hold has already been released. | تم رفع هذا التعليق بالفعل. |
 | error.reconciliation.not_open | This case is already resolved. | تم حل هذه الحالة بالفعل. |
+| error.payout_holiday.exists | A holiday is already recorded on that date. | توجد عطلة مسجلة في هذا التاريخ بالفعل. |
+| error.commission.notice_too_short | The effective date must give suppliers the full notice period. | يجب أن يمنح تاريخ السريان الموردين فترة الإشعار كاملة. |
 | error.quote.supplier_vat_unconfirmed | Your company’s VAT registration must be confirmed by compliance before you can submit quotes. | يجب أن يؤكد فريق الامتثال تسجيل شركتك في ضريبة القيمة المضافة قبل تقديم العروض. |
 | error.quote.vat_not_registered | Your company is not registered for VAT, so the quote cannot charge standard-rate VAT. | شركتك غير مسجلة في ضريبة القيمة المضافة، لذا لا يمكن أن يتضمن العرض الضريبة بالنسبة الأساسية. |

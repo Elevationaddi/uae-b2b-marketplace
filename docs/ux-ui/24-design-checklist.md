@@ -1,22 +1,22 @@
 # 24. UI/UX design production checklist (Figma)
 
-347 checklist items in 19 groups. The same list, with tracking columns, is in **05 — Design Production Checklist.xlsx**.
+350 checklist items in 19 groups. The same list, with tracking columns, is in **05 — Design Production Checklist.xlsx**.
 
 ## 24.1 Totals
 
 | Measure | Total |
 |---|---|
-| Unique screens (section 4) | 213 |
-| …of which P0 / P1 / P2 | 129 / 61 / 23 |
+| Unique screens (section 4) | 216 |
+| …of which P0 / P1 / P2 | 130 / 62 / 24 |
 | Reusable components | 76 |
 | Component variants listed | 234 |
-| Screen state variations | 245 |
-| Estimated screen frames | 1053 |
+| Screen state variations | 254 |
+| Estimated screen frames | 1073 |
 | Tablet frames | 12 |
 | Component documentation frames | 152 |
 | Foundation frames | 15 |
 | Email frames (17 families × EN/AR) | 34 |
-| **Estimated Figma frames in total** | **1266** |
+| **Estimated Figma frames in total** | **1286** |
 | Prototype flows | 12 |
 | User journeys covered | 33 |
 
@@ -47,7 +47,7 @@
 | 12. Financial workflows | 10 |
 | 13. Notifications and communication | 6 |
 | 14. Customer support and disputes | 6 |
-| 15. Administration portal | 59 |
+| 15. Administration portal | 62 |
 | 16. Mobile-responsive screens | 8 |
 | 17. Empty and error states | 18 |
 | 18. Interactive prototypes | 12 |
@@ -56,9 +56,9 @@
 
 | Priority | Items |
 |---|---|
-| P0 | 235 |
-| P1 | 85 |
-| P2 | 27 |
+| P0 | 236 |
+| P1 | 86 |
+| P2 | 28 |
 
 
 ## 1. Design system foundations
@@ -240,13 +240,13 @@
 | ☐ | ACC-12 Remove access dialog (Dialog) | ACC-12 | P1 | To design | 2 |
 | ☐ | ACC-13 Account settings (Page) | ACC-13 | P0 | To design | 4 |
 | ☐ | ACC-15 Workspace switcher (Page) | ACC-15 | P0 | To design | 4 |
-| ☐ | ACC-16 Account closure and data requests (Page) | ACC-16 | P1 | To design | 2 |
+| ☐ | ACC-16 Company data and closure (company page section) (Section) | ACC-16 | P1 | To design | 2 |
 | ☐ | ACC-17 Billing, invoices and statements (Page) | ACC-17 | P0 | Blocked – design placeholder | 2 |
 | ☐ | BUY-01 Buyer dashboard (Page) | BUY-01 | P0 | To design | 4 |
 | ☐ | BUY-20 Delivery addresses (Page) | BUY-20 | P0 | To design | 10 |
 | ☐ | BUY-21 Address form (Section) | BUY-21 | P0 | To design | 3 |
 | ☐ | BUY-22 Remove address dialog (Dialog) | BUY-22 | P1 | To design | 2 |
-| ☐ | BUY-33 Monthly spending (buyer dashboard section) (Section) | BUY-33 | P0 | To design | 7 |
+| ☐ | BUY-33 Monthly spend (Page) | BUY-33 | P0 | To design | 14 |
 
 
 ## 8. Manufacturer dashboard
@@ -305,11 +305,11 @@
 | ☐ | BUY-10 Quote comparison (Section) | BUY-10 | P0 | To design | 7 |
 | ☐ | BUY-11 Quote detail and version history (Section) | BUY-11 | P0 | To design | 3 |
 | ☐ | BUY-12 Accept quote dialog (Dialog) | BUY-12 | P0 | To design | 3 |
-| ☐ | BUY-13 Request revision dialog (Dialog) | BUY-13 | P0 | To design | 3 |
+| ☐ | BUY-13 Request revision (with optional counteroffer) (Dialog) | BUY-13 | P0 | To design | 3 |
 | ☐ | BUY-14 Decline quote dialog (Dialog) | BUY-14 | P0 | To design | 3 |
-| ☐ | BUY-15 Counteroffer to supplier (Dialog) | BUY-15 | P0 | To design | 7 |
-| ☐ | BUY-32 Request a sample (Page) | BUY-32 | P1 | To design | 2 |
-| ☐ | BUY-34 Negotiation history and revision changes (Section) | BUY-34 | P0 | To design | 9 |
+| ☐ | BUY-15 Counteroffer (fields of the revision request) (Section) | BUY-15 | P0 | To design | 7 |
+| ☐ | BUY-32 Sample request (RFQ request type) (Section) | BUY-32 | P1 | To design | 2 |
+| ☐ | BUY-34 Negotiation rounds and version changes (Section) | BUY-34 | P0 | To design | 9 |
 | ☐ | SEL-20 Quotation requests inbox (Page) | SEL-20 | P0 | To design | 10 |
 | ☐ | SEL-21 Request detail (seller) (Page) | SEL-21 | P0 | To design | 20 |
 | ☐ | SEL-22 Quote form (Section) | SEL-22 | P0 | To design | 7 |
@@ -317,8 +317,8 @@
 | ☐ | SEL-24 Withdraw quote dialog (Dialog) | SEL-24 | P1 | To design | 2 |
 | ☐ | SEL-25 Ask the buyer a question (Dialog) | SEL-25 | P1 | To design | 2 |
 | ☐ | SEL-26 Quotes list (seller) (Page) | SEL-26 | P1 | To design | 5 |
-| ☐ | SEL-39 Sample settings (product section) (Section) | SEL-39 | P1 | To design | 2 |
-| ☐ | SEL-40 Respond to a counteroffer (Section) | SEL-40 | P0 | To design | 7 |
+| ☐ | SEL-39 Sample terms (quote form section) (Section) | SEL-39 | P1 | To design | 2 |
+| ☐ | SEL-40 Answer a revision request with counteroffer (Section) | SEL-40 | P0 | To design | 7 |
 
 
 ## 11. Order management
@@ -334,8 +334,8 @@
 | ☐ | BUY-27 Open dispute form (buyer) (Dialog) | BUY-27 | P0 | To design | 3 |
 | ☐ | BUY-30 Reorder (Action) | BUY-30 | P2 | To design | 2 |
 | ☐ | BUY-31 Request order cancellation (buyer) (Dialog) | BUY-31 | P0 | To design | 7 |
-| ☐ | BUY-35 Delivery method selection (checkout section) (Section) | BUY-35 | P0 | To design | 9 |
-| ☐ | BUY-36 Collection instructions (order section) (Section) | BUY-36 | P1 | To design | 2 |
+| ☐ | BUY-35 Delivery or collection choice (checkout section) (Section) | BUY-35 | P0 | To design | 9 |
+| ☐ | BUY-36 Delivery method and collection instructions (order section) (Section) | BUY-36 | P1 | To design | 2 |
 | ☐ | SEL-27 Orders list (seller) (Page) | SEL-27 | P0 | To design | 10 |
 | ☐ | SEL-28 Order detail (seller) (Page) | SEL-28 | P0 | To design | 18 |
 | ☐ | SEL-29 Record dispatch dialog (Dialog) | SEL-29 | P0 | To design | 3 |
@@ -344,7 +344,7 @@
 | ☐ | SEL-36 Supplier order cancellation (Dialog) | SEL-36 | P0 | To design | 3 |
 | ☐ | SEL-37 Returns handling (Page) | SEL-37 | P2 | To design | 2 |
 | ☐ | SEL-38 Production milestones (made to order) (Section) | SEL-38 | P2 | To design | 2 |
-| ☐ | SEL-41 Review a buyer cancellation request (Dialog) | SEL-41 | P0 | To design | 7 |
+| ☐ | SEL-41 Accept or decline a buyer cancellation (custom goods) (Dialog) | SEL-41 | P0 | To design | 7 |
 
 
 ## 12. Financial workflows
@@ -437,11 +437,11 @@
 | ☐ | ADM-44 Reports (scoped CSV exports) (Page) | ADM-44 | P1 | To design | 5 |
 | ☐ | ADM-45 Audit log (Page) | ADM-45 | P1 | To design | 5 |
 | ☐ | ADM-46 Staff and roles (Page) | ADM-46 | P1 | To design | 5 |
-| ☐ | ADM-47 Platform settings: payout schedule and policy windows (Page) | ADM-47 | P1 | To design | 2 |
+| ☐ | ADM-47 Platform settings (not built) (Page) | ADM-47 | P2 | To design | 2 |
 | ☐ | ADM-48 Logistics and delivery settings (Page) | ADM-48 | P2 | To design | 2 |
 | ☐ | ADM-49 System health and webhooks (Page) | ADM-49 | P2 | To design | 2 |
 | ☐ | ADM-50 Tax configuration and invoicing (Page) | ADM-50 | P1 | Blocked – design placeholder | 2 |
-| ☐ | ADM-51 Data requests, account closure and legal hold (Page) | ADM-51 | P1 | To design | 2 |
+| ☐ | ADM-51 Legal holds and closure (company detail section) (Section) | ADM-51 | P1 | To design | 2 |
 | ☐ | ADM-52 Executive analytics (Page) | ADM-52 | P2 | To design | 2 |
 | ☐ | ADM-53 Sandbox provider simulator (Action) | ADM-53 | P2 | To design | 2 |
 | ☐ | ADM-54 Confirm VAT status dialog (Dialog) | ADM-54 | P0 | To design | 3 |
@@ -449,7 +449,10 @@
 | ☐ | ADM-56 Commission policy (Page) | ADM-56 | P0 | To design | 10 |
 | ☐ | ADM-57 Settlement holds (Page) | ADM-57 | P0 | To design | 10 |
 | ☐ | ADM-58 Release hold dialog (Dialog) | ADM-58 | P0 | To design | 3 |
-| ☐ | ADM-59 Delivery proof review (Page) | ADM-59 | P1 | To design | 5 |
+| ☐ | ADM-59 Proof of delivery review (dispute section) (Section) | ADM-59 | P1 | To design | 5 |
+| ☐ | ADM-60 Staging mailbox (Page) | ADM-60 | P1 | To design | 5 |
+| ☐ | ADM-61 Confirm or withdraw a proposed payout (Dialog) | ADM-61 | P0 | To design | 3 |
+| ☐ | ADM-62 UAE public holidays (payout section) (Section) | ADM-62 | P1 | To design | 5 |
 
 
 ## 16. Mobile-responsive screens
@@ -472,7 +475,7 @@
 |---|---|---|---|---|---|
 | ☐ | SYS-01 Not found / not available (Page) | SYS-01 | P0 | To design | 4 |
 | ☐ | SYS-02 Error with retry and reference (Page) | SYS-02 | P0 | To design | 4 |
-| ☐ | SYS-03 Sandbox environment banner (Page) | SYS-03 | P0 | To design | 4 |
+| ☐ | SYS-03 Sandbox and staging banner (Page) | SYS-03 | P0 | To design | 4 |
 | ☐ | SYS-04 Trading unavailable / maintenance (Page) | SYS-04 | P2 | To design | 2 |
 | ☐ | Account restricted / licence expired banners | — | P0 | To design | 1 |
 | ☐ | Disabled-action reasons (trade panel, RFQ, messaging) | — | P0 | To design | 1 |

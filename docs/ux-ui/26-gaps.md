@@ -1,21 +1,20 @@
 # 26. Missing features and UX gaps
 
-41 findings from the audit, with their status after the code merged on `main` up to 9df2f0e (pull requests #13 to #19) and the founder answers of 28 November 2026. Severity: **Critical** blocks launch or creates legal/financial risk; **High** major journey gap; **Medium** noticeable friction or inconsistency; **Low** polish or post-launch. Design priority uses P0/P1/P2. Code conflicts with the founder decisions are tracked for engineering as C-01…C-24 in `docs/phase-8/contradictions.md`; the gaps below describe their effect on screens.
+41 findings from the audit, with their status after the code merged on `main` up to 0de8496 (pull requests #13 to #27), the founder answers of 28 November 2026 and the platform restriction of 29 November 2026. Severity: **Critical** blocks launch or creates legal/financial risk; **High** major journey gap; **Medium** noticeable friction or inconsistency; **Low** polish or post-launch. Design priority uses P0/P1/P2. Code conflicts with the founder decisions are tracked for engineering as C-01…C-24 in `docs/phase-8/contradictions.md`; the gaps below describe their effect on screens.
 
 ## 26.1 Status
 
 | Status | Gaps |
 |---|---|
-| Resolved in code | 12 |
-| Partly resolved | 2 |
-| Approved, being built | 5 |
-| Approved, to build | 3 |
+| Resolved in code | 18 |
+| Partly resolved | 3 |
 | Waiting on legal | 1 |
 | Waiting on provider | 1 |
+| Open: no approved provider | 1 |
 | Open | 17 |
 
 
-Resolved in code means the behaviour exists on `main` and its screens are now specified as Implemented; design work is still needed. Approved means the founder answered and the screen is specified, but the code is not built yet.
+Resolved in code means the behaviour exists on `main` (0de8496) and its screens are specified as Implemented; design work is still needed.
 
 | Severity | Count |
 |---|---|
@@ -45,21 +44,21 @@ Resolved in code means the behaviour exists on `main` and its screens are now sp
 
 | ID | Finding | Severity | Status | Note |
 |---|---|---|---|---|
-| G-01 | No buyer dashboard | High | Approved, to build | FD-21: dashboard with counts and monthly spending (BUY-01, BUY-33). |
+| G-01 | No buyer dashboard | High | Partly resolved | PR #26: monthly spend page (BUY-33). Buyer dashboard with counts (BUY-01) not built. |
 | G-02 | Public information pages and footer missing | Medium | Open | Still open; see the recommendation below. |
 | G-03 | No invoices, receipts or credit notes | High | Partly resolved | PR #14: non-binding invoice drafts. Binding invoices wait for the tax adviser (FD-06). |
 | G-04 | Tax applied regardless of supplier VAT registration | Critical | Resolved in code | PR #14: VAT by confirmed supplier status (P8-9, P8-10). Tax rules still need professional approval. |
-| G-05 | Commission configured by environment variable | High | Resolved in code | PR #13: versioned commission policy (ADM-56). 30-day supplier notice still to add (FD-05). |
+| G-05 | Commission configured by environment variable | High | Resolved in code | PRs #13 and #20: versioned commission with 30-day notice (ADM-56). |
 | G-06 | Refund commission reversal uses order total | Medium | Resolved in code | PR #13: refund split, commission reversed on merchandise only (P8-7). |
-| G-07 | No structured buyer counteroffer | Medium | Approved, being built | FD-10 and C-14: structured counteroffers, three rounds (BUY-15, BUY-34, SEL-40). |
+| G-07 | No structured buyer counteroffer | Medium | Resolved in code | PR #24: counteroffers in revision requests, 3 rounds (BUY-13, BUY-34, SEL-40). |
 | G-08 | Supplier cannot cancel a paid order | High | Resolved in code | PR #17: supplier cancellation with finance-approved full refund (SEL-36). |
-| G-09 | Buyer cannot request cancellation after payment | High | Approved, to build | Founder Q12: buyer cancellation requests before dispatch (BUY-31, SEL-41). |
+| G-09 | Buyer cannot request cancellation after payment | High | Resolved in code | PR #23: buyer cancellation before dispatch (BUY-31, SEL-41). |
 | G-10 | No auto-complete after the dispute window | High | Resolved in code | PR #13: auto-completion after the window when the four conditions hold (P8-3). |
 | G-11 | No reorder | Low | Open | Still open; see the recommendation below. |
 | G-12 | Reconciliation cases cannot be resolved | High | Resolved in code | PR #13: reconciliation resolution (ADM-31). |
-| G-13 | Payouts are manual at completion, not weekly | High | Resolved in code | PR #13: weekly payout run (P8-5). Monday 10:00 schedule and holidays configurable screen still to build (ADM-47). |
+| G-13 | Payouts are manual at completion, not weekly | High | Resolved in code | PRs #13 and #20: weekly proposed payouts Monday 10:00 Dubai, holidays (ADM-35, ADM-61, ADM-62). |
 | G-14 | Dispute window starts at receipt confirmation | Medium | Resolved in code | PR #13: window from verified delivery (P8-1). |
-| G-15 | No account closure, DSAR, retention or legal hold | High | Approved, being built | C-19 in the build thread. |
+| G-15 | No account closure, DSAR, retention or legal hold | High | Resolved in code | PR #26: company data file and closure (ACC-16, ADM-51). Retention and deletion periods wait for the legal adviser. |
 | G-16 | Refund form takes a raw order ID | Medium | Open | Still open; see the recommendation below. |
 | G-17 | No admin storefront detail page | Low | Open | Still open; see the recommendation below. |
 | G-18 | No message attachments | Medium | Open | Still open; see the recommendation below. |
@@ -68,15 +67,15 @@ Resolved in code means the behaviour exists on `main` and its screens are now sp
 | G-21 | Quote comparison overflows on mobile | Medium | Open | Still open; see the recommendation below. |
 | G-22 | Quote validity has no default | Medium | Resolved in code | PR #16: 7-day default; FD-12 sets minimum 1 day. |
 | G-23 | Support limits and auto-close differ from founder decision | Low | Resolved in code | PR #16: 10 per company, urgent categories, exceptions, 7-day auto-close. |
-| G-24 | Compliance cannot export verification records | Low | Approved, being built | C-18 in the build thread. |
+| G-24 | Compliance cannot export verification records | Low | Resolved in code | PR #26: compliance exports (ADM-44). |
 | G-25 | Review label differs | Low | Resolved in code | PR #16: "Verified business buyer". |
-| G-26 | Delivery options limited to a flat fee | Medium | Approved, being built | FD-08 and C-10: per-emirate fees, collection, proof of dispatch (SEL-04, BUY-35, BUY-36). |
+| G-26 | Delivery options limited to a flat fee | Medium | Resolved in code | PR #22: per-emirate fees, collection, optional proof of dispatch (SEL-04, BUY-35, BUY-36, SEL-29). |
 | G-27 | Stale or misleading copy | Medium | Open | Still open; see the recommendation below. |
 | G-28 | No analytics; product views not recorded | Low | Open | Still open; see the recommendation below. |
-| G-29 | No live payment provider or payout onboarding | Critical | Waiting on provider | FD-07: Stripe Connect preferred; no live activation approved. |
+| G-29 | No live payment provider or payout onboarding | Critical | Waiting on provider | Founder 29 Nov: sandbox only; no payment provider account for staging; a licensed payment processor will be considered before production. |
 | G-30 | No bank transfer method | Medium | Open | Still open; see the recommendation below. |
-| G-31 | Transactional email not production-ready | High | Approved, being built | Founder Q5: Resend adapter and bilingual templates prepared without real sending. |
-| G-32 | No sample request flow | Low | Approved, to build | FD-13: sample requests as an RFQ type (BUY-32, SEL-39). |
+| G-31 | Transactional email not production-ready | High | Open: no approved provider | Founder 29 Nov: only Claude, ChatGPT, Vercel, GitHub and Render are authorised. Staging uses the in-app mail catcher (ADM-60); production email waits for an approved provider. |
+| G-32 | No sample request flow | Low | Resolved in code | PR #25: sample requests as an RFQ type (BUY-32, SEL-39). |
 | G-33 | No search on workspace lists | Low | Open | Still open; see the recommendation below. |
 | G-34 | Mobile filter is an inline toggle | Low | Open | Still open; see the recommendation below. |
 | G-35 | No product image lightbox | Low | Open | Still open; see the recommendation below. |
@@ -120,9 +119,9 @@ Resolved in code means the behaviour exists on `main` and its screens are now sp
 | G-26 | Delivery options limited to a flat fee | Doc/code inconsistency | Medium | P1 | Orders | P4-1 flat fee per order per supplier; founder: supplier-arranged, courier, collection, per-order charges, proof of delivery. | SEL-04, BUY-17, ADM-48 | Design delivery method choice at checkout once FD-08 is decided. |
 | G-27 | Stale or misleading copy | Missing error handling | Medium | P1 | Copy | seller.quote.accepted_body ("Orders and payment open in the next release"), finance.reconciliation_note ("Resolution tools arrive with refunds"), home.next.APPROVED and pd.trading.phase_unavailable refer to earlier phases. | SEL-21, ADM-30, ACC-01, PUB-07 | Replace with copy library (section 22). |
 | G-28 | No analytics; product views not recorded | Missing feature | Low | P2 | Seller/Admin | Seller and admin analytics are not available; view counts are not stored. | SEL-35, ADM-52 | Post-launch; decide privacy/consent (FD-19). |
-| G-29 | No live payment provider or payout onboarding | Blocked | Critical | P0 | Finance | Sandbox adapter only. Stripe Connect preferred, Mamo fallback; needs founder approval of Phase 8B and provider accounts. | FIN-02, SEL-33 | Design provider hand-off and onboarding states generically. |
+| G-29 | No live payment provider or payout onboarding | Blocked | Critical | P0 | Finance | Sandbox adapter only. Founder 29 Nov 2026: all payments stay in sandbox; no payment provider account for staging; a licensed payment processor will be considered separately before production. | FIN-02, SEL-33 | Design provider hand-off and onboarding states generically. |
 | G-30 | No bank transfer method | Blocked | Medium | P1 | Finance | Founder listed bank transfer; no flow. | FIN-03 | Design instructions and pending-transfer states. |
-| G-31 | Transactional email not production-ready | Blocked | High | P0 | Notifications | Mailpit in development; founder chose Resend with EN/AR templates (not built). 14 email templates exist as plain text. | All notification triggers | Design 17 EN/AR email template families (see section 14). |
+| G-31 | Transactional email not production-ready | Blocked | High | P0 | Notifications | Mailpit in development and an in-app mail catcher in staging (ADM-60). No external email provider is authorised (founder 29 Nov 2026: Claude, ChatGPT, Vercel, GitHub and Render only). Email templates exist as plain text. | All notification triggers | Design 17 EN/AR email template families (see section 14). |
 | G-32 | No sample request flow | Missing feature | Low | P2 | Discovery | Samples flag and note exist without a request flow. | BUY-32, PUB-07 | Decide scope (FD-13). |
 | G-33 | No search on workspace lists | Missing interaction | Low | P2 | Buyer/Seller | Buyer RFQs/orders, seller products/inventory/orders have state filters but no text search. | BUY-02, BUY-23, SEL-06, SEL-15, SEL-27 | Add search fields to the list template. |
 | G-34 | Mobile filter is an inline toggle | Responsive issue | Low | P2 | Discovery | Filters expand inline rather than in a sheet with sticky actions. | PUB-05 | Design sheet pattern. |
