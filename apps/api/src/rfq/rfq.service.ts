@@ -31,6 +31,7 @@ import { CommerceConfig } from '../commerce/commerce-common';
 import { createQuoteCheckout } from '../commerce/checkout.service';
 import { supplierVat } from '../commerce/tax';
 import { notify, workspaceRecipients } from './notify';
+import { sampleView } from './sample-fulfilment.service';
 import {
   QUOTE_INCLUDE,
   RFQ_INCLUDE,
@@ -179,7 +180,9 @@ export class RfqService {
       where: { rfqId: r.id },
       include: { orders: { select: { id: true, state: true } } },
     });
+    const sample = await this.prisma.sampleFulfilment.findUnique({ where: { rfqId: r.id } });
     return {
+      sample_fulfilment: sample ? sampleView(sample, 'buyer', ctx) : null,
       award_order:
         checkout && checkout.orders[0]
           ? {
@@ -838,6 +841,17 @@ export class RfqService {
             sellerVat: supplierVat(seller),
           });
         }
+        // Free sample (total 0): no order, but an auditable fulfilment record (founder review
+        // 2026-11-29). The supplier dispatches or offers collection; the buyer confirms receipt.
+        if (v.totalFils === 0n)
+          await tx.sampleFulfilment.create({
+            data: {
+              rfqId: rfq.id,
+              quoteId: cur.id,
+              sellerWorkspaceId: cur.sellerWorkspaceId,
+              buyerWorkspaceId: ctx.workspace.id,
+            },
+          });
         const others = await tx.quote.findMany({
           where: { rfqId: rfq.id, id: { not: cur.id }, state: 'SUBMITTED' },
           select: { id: true, currentVersionId: true, sellerWorkspaceId: true },

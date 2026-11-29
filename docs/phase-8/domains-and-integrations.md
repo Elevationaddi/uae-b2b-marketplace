@@ -1,3 +1,5 @@
+> **2026-11-29:** only Vercel, GitHub and Render are approved platforms. Resend and every other email or SaaS platform below are **removed from the plan**; the Resend sections are kept only as a record of what a future, separately approved email route would need. Staging uses no domain and no email platform.
+
 # Domains, DNS and third-party integration requirements
 
 > **Partly superseded on 2026-11-28.** References to Azure (Key Vault, Application Gateway, Container Apps, Terraform, Azure Monitor) belong to the rejected Azure proposal. The current plan is [vercel-architecture.md](vercel-architecture.md). Domain purchases are not authorised: staging uses the `*.vercel.app` address.

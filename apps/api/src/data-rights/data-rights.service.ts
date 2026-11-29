@@ -338,28 +338,40 @@ export class DataRightsService {
   private async blockers(tx: Tx | PrismaClient, companyId: string): Promise<ClosureBlocker[]> {
     const now = new Date();
     const either = { OR: [{ buyerCompanyId: companyId }, { sellerCompanyId: companyId }] };
-    const [hold, unfinished, windowOpen, disputes, unsettled, rfqs] = await Promise.all([
-      tx.companyLegalHold.count({ where: { companyId, releasedAt: null } }),
-      tx.order.count({ where: { ...either, state: { in: [...UNFINISHED] } } }),
-      tx.order.count({
-        where: { ...either, state: 'COMPLETED', disputeWindowEndsAt: { gt: now } },
-      }),
-      tx.dispute.count({ where: { state: { not: 'CLOSED' }, order: either } }),
-      tx.order.count({
-        where: {
-          sellerCompanyId: companyId,
-          state: 'COMPLETED',
-          settlementState: { in: ['NOT_ELIGIBLE', 'ELIGIBLE', 'HELD', 'IN_PAYOUT'] },
-        },
-      }),
-      tx.rfq.count({ where: { buyerCompanyId: companyId, state: 'OPEN' } }),
-    ]);
+    const [hold, unfinished, windowOpen, disputes, unsettled, rfqs, refunds, payouts] =
+      await Promise.all([
+        tx.companyLegalHold.count({ where: { companyId, releasedAt: null } }),
+        tx.order.count({ where: { ...either, state: { in: [...UNFINISHED] } } }),
+        tx.order.count({
+          where: { ...either, state: 'COMPLETED', disputeWindowEndsAt: { gt: now } },
+        }),
+        tx.dispute.count({ where: { state: { not: 'CLOSED' }, order: either } }),
+        tx.order.count({
+          where: {
+            sellerCompanyId: companyId,
+            state: 'COMPLETED',
+            settlementState: { in: ['NOT_ELIGIBLE', 'ELIGIBLE', 'HELD', 'IN_PAYOUT'] },
+          },
+        }),
+        tx.rfq.count({ where: { buyerCompanyId: companyId, state: 'OPEN' } }),
+        // Pending financial obligations: refunds not yet finished and payouts not yet paid.
+        tx.refund.count({
+          where: { state: { in: ['REQUESTED', 'APPROVED', 'SUBMITTED'] }, order: either },
+        }),
+        tx.payout.count({
+          where: {
+            sellerCompanyId: companyId,
+            state: { in: ['PROPOSED', 'REQUESTED', 'APPROVED', 'PENDING'] },
+          },
+        }),
+      ]);
     const out: ClosureBlocker[] = [];
     if (hold) out.push('legal_hold');
     if (unfinished || windowOpen) out.push('orders_in_progress');
     if (disputes) out.push('open_disputes');
     if (unsettled) out.push('unsettled_funds');
     if (rfqs) out.push('open_rfqs');
+    if (refunds || payouts) out.push('pending_financial');
     return out;
   }
 

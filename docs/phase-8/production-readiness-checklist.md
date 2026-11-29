@@ -25,6 +25,18 @@
 - [ ] Founder answers to the questions in `vercel-architecture.md` (plan, region, budget with pause, free-tier sign-ups)
 - [ ] Every **confirm** value checked on the provider's pricing page on the day it is chosen
 
+## Staging on Vercel, GitHub and Render (2026-11-29)
+- [x] Architecture limited to approved platforms; Option A/B compared ([staging-architecture.md](staging-architecture.md))
+- [x] Setup guide with Vercel, GitHub and Render only ([founder-setup-guide.md](founder-setup-guide.md))
+- [x] Staging password on web, admin and every API route; scheduler behind `CRON_SECRET`; private Blob read only through the API
+- [x] Redis-free configuration tested (full suites, Redis stopped) and used in CI
+- [x] Repeatable migrate, seed, export and restore for fictional data, drilled locally ([staging-database.md](staging-database.md))
+- [ ] Founder: Vercel plan and included usage confirmed (step 1)
+- [ ] Founder: Vercel, GitHub and Render spending controls set (steps 2 to 4)
+- [ ] Founder: written staging authorisation (step 8)
+- [ ] Staging deployed; restore drill and tenant-isolation checks repeated on Render (step 9)
+- [ ] If the Vercel plan is Hobby: scheduler changed to every 15 minutes before deploying
+
 ## Launch blockers (must be cleared before any real customer data or money)
 - [ ] **Restore drill proving RPO 15 minutes** on the production database (approved RPO; until proven it blocks launch)
 - [ ] Production database plan with point-in-time recovery approved (free tiers are not acceptable for production money)
@@ -33,6 +45,11 @@
 - [ ] Live email adapter and sending domain (production refuses to start without one)
 - [ ] Payment provider live approval (separate founder approval)
 - [ ] Tax rules approved by a tax professional (`TAX_APPROVAL_REFERENCE`)
+- [ ] Binding invoices and credit notes, and the P8-25 proportional VAT method, approved by a tax professional
+- [ ] Retention periods and personal-data deletion approved by legal advice
+- [ ] Production database host approved (Render PostgreSQL Free is staging only and never holds real or financial data)
+- [ ] Payment provider questions C-23 (bank transfer) and C-24 (multi-seller payment) answered
+- [ ] Independent penetration test on staging (R-25)
 
 ## 8B Staging deployment, monitoring, backups, DR
 - [x] Code: `APP_ENV=staging` profile (C-20), Vercel API entry and Vercel Blob driver (C-21), PostgreSQL rate-limit fallback (PR #21)
@@ -52,8 +69,9 @@
 - [ ] Apple Pay domain verification on staging
 
 ## 8D Email and malware scanning
-- [ ] Resend DPA approved; sending subdomain verified (SPF, DKIM, DMARC `p=none`)
-- [ ] Resend adapter built and tested without sending (done); bilingual templates exist for current messages; review of every listed type pending
+- [ ] Production email route approved by the founder. **No email platform is approved** (2026-11-29: only Vercel, GitHub and Render); Resend is removed from the plan. Launch blocker.
+- [x] Mail catcher keeps verification, password reset and security notifications testable in EN/AR in staging (nothing sent)
+- [ ] Bilingual templates reviewed for every listed type
 - [ ] Live scanner adapter (ClamAV or Defender) with quarantine; production refusal updated
 
 ## 8E Tax, invoicing, commercial policy, admin configuration

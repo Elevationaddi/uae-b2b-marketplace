@@ -39,6 +39,7 @@ import {
   sellerAccess,
   type RfqFull,
 } from './rfq-common';
+import { sampleView } from './sample-fulfilment.service';
 
 const PAGE = 20;
 const DAY = 86_400_000;
@@ -171,7 +172,14 @@ export class QuoteService {
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
     const edit = can(ctx, 'seller.catalog.edit');
+    // Free sample fulfilment: only the supplier whose quote won sees it.
+    const sample = quote
+      ? await this.prisma.sampleFulfilment.findFirst({
+          where: { rfqId: r.id, quoteId: quote.id, sellerWorkspaceId: ctx.workspace.id },
+        })
+      : null;
     return {
+      sample_fulfilment: sample ? sampleView(sample, 'seller', ctx) : null,
       ...mapSummary(r, null),
       version: r.version,
       specs: r.specs,

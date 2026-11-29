@@ -200,7 +200,7 @@ Full text in the project chat. Summary of what changes the build:
 |---|---|
 | Spending | AED 0 additional. Only Vercel, ChatGPT and Claude are paid. Vercel spend controls with automatic pause; if a zero threshold is not possible, explain and ask before any non-zero amount. |
 | Hosting | Vercel-first. Dubai compute region if the plan allows; document compute region separately from where data, files, backups and email are stored. No staging deployment until the founder confirms the Vercel plan, spend controls and deployment authorisation. |
-| Free tiers (staging only) | Neon Free, Upstash Free, Resend Free, Vercel Blob within the plan, GitHub Free; joined directly, not through the Vercel Marketplace. No card, trial, auto-upgrade or overage; commercial use confirmed; limits documented; fictional data only. |
+| Free tiers (staging only) | **Superseded on 2026-11-29 (see below).** Neon Free, Upstash Free, Resend Free, Vercel Blob within the plan, GitHub Free; joined directly, not through the Vercel Marketplace. No card, trial, auto-upgrade or overage; commercial use confirmed; limits documented; fictional data only. |
 | Email and domain | No domain purchase; app name stays configurable. Staging uses the mail catcher with fictional recipients. Resend adapter and EN/AR templates prepared, not sending. |
 | Database | No paid database. Document backup frequency, PITR, recovery, availability, capacity, connections, region and residency of the free tier. RPO 15 min / RTO 4 h kept; no real financial transactions until recovery is demonstrated. |
 | Malware scanning | No paid scanner. Real confidential uploads disabled until a safe scanner exists; fictional documents only. |
@@ -213,6 +213,28 @@ Full text in the project chat. Summary of what changes the build:
 | FD-01 to FD-21 | 01 A, 02 A, 03 A plus a review of contested or suspicious delivery proof, 04 as P8-15, 05 A plus 30 days' notice (P8-16), 06 A, 07 A (provider independent), 08 A (free buyer collection, per-emirate fees), 09 A plus buyer cancellation, 10 C (at most 3 counteroffer rounds per supplier), 11 A ("Matching suppliers"), 12 A (quote validity 7 days by default, 1 to 90), 13 B (sample request as an RFQ type; supplier marks samples free, paid or unavailable), 14 A, 15 A, 16 A (versioned clickwrap), 17 A, 18 A (show when the Arabic description is missing), 19 A, 20 A, 21 B (monthly spend in AED on the buyer dashboard). |
 | Conflicts | Complete C-10, C-14, C-18, C-19, C-20, C-21. C-09 stays drafts only; C-22 stays a blocker; C-23 and C-24 are provider questions. |
 
+### Founder decisions of 29 November 2026, 05:39 UTC (platform restriction; supersedes the free tiers above)
+Full text in the build thread. Summary:
+
+| Topic | Decision |
+|---|---|
+| Platforms | **Only Claude, ChatGPT, Vercel, GitHub and Render.** No account on any other platform, even a free one. Open-source or self-hosted software inside these platforms is allowed. Neon, Upstash, Resend, Supabase, Azure and AWS are removed; existing adapters may stay, inactive and not required. |
+| Architecture | Vercel for web, dashboards and the separate admin origin; NestJS on Vercel or Render (Option A recommended: Vercel, Frankfurt, see `docs/phase-8/staging-architecture.md`); Render PostgreSQL Free for temporary staging only; private Vercel Blob; PostgreSQL rate limits and scheduler, **no Redis**; Vercel Cron (a Render worker only if separately approved); mail catcher; first-party analytics. |
+| Render PostgreSQL Free | Temporary staging only, fictional data, never permanent financial data, no automatic upgrade, no paid database. Repeatable migrate, seed, export and restore (`scripts/staging-db.mjs`, `docs/phase-8/staging-database.md`). |
+| Email | No Resend. Mail catcher in staging; email verification, password reset and security notifications unchanged. Production email is a launch blocker. |
+| Scanning | No paid scanner. ClamAV on Render evaluated for production only (not Render Free). Real confidential documents stay disabled. |
+| Payments | Sandbox only; no Stripe or Mamo account for staging. C-23 and C-24 stay open. |
+| Spending | AED 0. No subscription, upgrade, billable Render service, paid trial, card, automatic upgrade, domain, billable integration or deployment without written approval. Exact Vercel and Render spending controls documented (hard limit, pause or alert). |
+| P8-15 to P8-24 | **Approved as implemented.** |
+| P8-25 | **Approved for sandbox drafts only.** The proportional VAT method must be reviewed against the actual merchandise, delivery and VAT refund allocations before production; proportional allocation is not assumed to be legally correct in every partial refund. |
+| Still needing professional approval | Binding invoices, binding credit notes, retention-based deletion and production tax rules. |
+| Testing asked for | Closure-blocker integration tests, verification-case export test, auditable free-sample fulfilment, staging password on web, admin, API, storage and scheduler, Redis-free regression run, database recovery process, recheck of financial invariants and tenant isolation after the host change. Delivered under P8-26. |
+| Reporting | Phase 8 is "complete within the authorised code-development scope", not launch complete. |
+
+| ID | Rule | Why | Where |
+|---|---|---|---|
+| P8-26 | **Founder review items (2026-11-29).** (a) In staging, the HTTP Basic staging password guards **every API route**, including health, webhooks and files; the web server sends it on its own API calls; the scheduler keeps its `CRON_SECRET`. (b) A new account-closure blocker `pending_financial`: refunds requested, approved or submitted, and payouts proposed, requested, approved or pending. (c) A free sample award (total 0) creates a **sample fulfilment** record: the supplier (role `seller.inventory.ship`) dispatches it with a carrier and optional tracking, or makes it ready for collection with instructions, or cancels it before dispatch with a reason (5 to 500 characters); the buyer (role `buyer.orders.act`) confirms receipt. Each step locks the row, is recorded on the RFQ timeline and in the audit log, and notifies the other side. Like orders, these steps check the role only, not current trading eligibility. (d) The seed in staging creates no development admins, needs `STAGING_SEED_PASSWORD` and an existing platform admin, and refuses production. (e) CI runs without Redis. | Founder message of 2026-11-29 | `staging-guard.ts`, `data-rights.service.ts`, `sample-fulfilment.service.ts`, `cli/seed.ts`, `.github/workflows/ci.yml` |
+
 ### Still open
 - D01 (mobile launch scope).
 - D02 category-specific documentation rules.
@@ -220,4 +242,6 @@ Full text in the project chat. Summary of what changes the build:
 - D13 (milestone payments).
 - D14 final restricted-product policy.
 - Every confirmation listed in the "Conditions" column above.
-- **Founder approval to provision staging** (cost) and, later, production.
+- **Founder's written staging authorisation** (`docs/phase-8/founder-setup-guide.md`, step 8) and, later, production.
+- Approval of Option A and Frankfurt as the staging region.
+- Professional review of the P8-25 proportional VAT method before production.

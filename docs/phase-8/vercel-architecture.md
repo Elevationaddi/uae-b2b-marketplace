@@ -1,3 +1,5 @@
+> **Superseded on 2026-11-29** by [staging-architecture.md](staging-architecture.md) (Vercel, GitHub and Render only). The founder's message of 2026-11-29 05:39 UTC removed Neon, Upstash, Resend and every other platform. This file is kept for history only.
+
 # Vercel-first architecture at zero added cost
 
 **Date:** 2026-11-28 (UTC). **Status:** proposal for founder review. **Nothing has been provisioned, connected or subscribed.**

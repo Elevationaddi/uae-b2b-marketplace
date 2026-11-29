@@ -9,6 +9,20 @@ Severity levels:
 - **Required:** must change before the pilot (8G).
 - **Minor:** copy or default value.
 
+## Reconciled counts (2026-11-29)
+
+24 conflicts were recorded (C-01 to C-24). Each is counted once:
+
+| Status | Count | IDs |
+|---|---|---|
+| **Fully resolved** in code | **15** | C-01, C-02, C-03, C-05, C-06, C-07, C-10, C-12, C-13, C-14, C-16, C-17, C-18, C-20, C-21 |
+| **Partly resolved** (code done; an external approval or live provider is still needed) | **5** | C-04 (live provider balance check), C-08 (tax rules need professional approval), C-09 (binding invoices and credit notes), C-11 (return-policy text needs legal review), C-19 (deletion after retention needs legal advice) |
+| **Not applicable** (no conflict found) | **1** | C-15 |
+| **Open** | **3** | C-22 (production malware scanner, launch blocker), C-23 and C-24 (payment provider questions) |
+| **Total** | **24** | |
+
+Earlier reports said "22 of 24 fixed"; that figure counted partly resolved items as fixed and C-15 as fixed. The table above replaces it. C-21 was redefined when Azure was rejected: the requirement became private Vercel Blob, which is built.
+
 ## Progress (code changes)
 | ID | Status | Notes |
 |---|---|---|
@@ -28,8 +42,9 @@ Severity levels:
 | C-11 | **Fixed in code (policy text needs legal review)** | Bilingual storefront return policy shown at checkout and snapshotted on each order (P8-14). Customised-goods exclusions are left to each supplier's policy text. |
 | C-10 | **Fixed in code** | Per-emirate fees and days, free buyer collection with instructions revealed after payment, method choice at checkout, method and terms snapshotted per order, quote orders use quote terms, optional proof of dispatch (P8-18). |
 | C-14 | **Fixed in code** | Structured counteroffers, at most 3 rounds per quote, version comparison, latest-only acceptance (P8-20). |
-| C-20, C-21 | **Fixed in code (PR #21; nothing deployed)** | Protected staging profile, mail catcher, PostgreSQL fallback for Redis, Vercel API entry and Vercel Blob driver (P8-17, `docs/phase-8/staging.md`). |
-| C-18, C-19 | Fixed in code (P8-24) | Compliance exports; data export, closure and legal hold. Personal-data deletion after retention waits for legal advice. |
+| C-20, C-21 | **Fixed in code (PR #21; nothing deployed)** | Protected staging profile, mail catcher, PostgreSQL fallback for Redis, Vercel API entry and Vercel Blob driver (P8-17, `docs/phase-8/staging.md`). Staging password extended to every API route (P8-26). |
+| C-18 | **Fixed in code** (P8-24) | Compliance exports; verification-case export integration test covers permissions, scope, download, expiry, audit and hidden fields (P8-26). |
+| C-19 | **Partly fixed** (P8-24, P8-26) | Data export, closure and legal hold; every closure blocker has an integration test, including the new pending refunds and payouts blocker. Personal-data deletion after retention waits for legal advice. |
 | C-22 to C-24 | Open | C-22 stays a launch blocker; C-23, C-24 are provider questions. |
 
 ## Money, payouts and order completion

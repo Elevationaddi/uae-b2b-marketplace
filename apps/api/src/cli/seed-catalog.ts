@@ -4,16 +4,18 @@
  * sellers, with generated (clearly synthetic) product images. Idempotent: skipped when categories
  * already exist. Never runs in production (guarded by seed.ts).
  */
-import {
-  CreateBucketCommand,
-  HeadBucketCommand,
-  PutObjectCommand,
-  type S3Client,
-} from '@aws-sdk/client-s3';
 import type { AppEnv } from '@app/config';
 import type { Prisma, PrismaClient } from '@app/db';
 import { createHash, randomUUID } from 'node:crypto';
 import sharp from 'sharp';
+
+/** Stores one object with the app's storage driver (S3 locally, private Vercel Blob in staging). */
+export type PutObject = (
+  key: string,
+  body: Buffer,
+  mime: string,
+  area: 'private' | 'media',
+) => Promise<void>;
 
 /** C-10 per-emirate delivery rates for the fictional suppliers (same fee in each emirate served). */
 function rates(feeFils: number, emirates: string[], days: number) {
@@ -740,24 +742,16 @@ const SELLERS: {
 
 export async function seedCatalog(
   prisma: PrismaClient,
-  s3: S3Client | null,
+  put: PutObject | null,
   env: AppEnv,
   ownerEmailFor: (licence: string) => string,
+  adminUserId: string,
 ) {
   // Keyed on a seeded slug, not on "any category": integration tests create their own
   // categories in the same database before the seed runs in CI.
   if (await prisma.category.findUnique({ where: { slug: CATEGORIES[0]!.slug } })) {
     console.log('[seed] Catalog already present; skipping catalog seed.');
     return;
-  }
-  const bucket =
-    env.STORAGE_MEDIA_BUCKET ?? (env.STORAGE_BUCKET ? `${env.STORAGE_BUCKET}-media` : undefined);
-  if (s3 && bucket) {
-    try {
-      await s3.send(new HeadBucketCommand({ Bucket: bucket }));
-    } catch {
-      await s3.send(new CreateBucketCommand({ Bucket: bucket }));
-    }
   }
   async function storeImage(
     buf: Buffer,
@@ -767,10 +761,7 @@ export async function seedCatalog(
   ) {
     const meta = await sharp(buf).metadata();
     const key = `${purpose.toLowerCase()}/${ownerCompanyId ?? 'platform'}/${randomUUID()}`;
-    if (s3 && bucket)
-      await s3.send(
-        new PutObjectCommand({ Bucket: bucket, Key: key, Body: buf, ContentType: 'image/jpeg' }),
-      );
+    if (put) await put(key, buf, 'image/jpeg', 'media');
     const f = await prisma.file.create({
       data: {
         ownerCompanyId,
@@ -780,7 +771,7 @@ export async function seedCatalog(
         mime: 'image/jpeg',
         bytes: buf.length,
         sha256: createHash('sha256').update(buf).digest('hex'),
-        scanState: s3 ? 'CLEAN' : 'PENDING',
+        scanState: put ? 'CLEAN' : 'PENDING',
         visibility: 'MEDIA',
         purpose,
         width: meta.width ?? null,
@@ -790,9 +781,7 @@ export async function seedCatalog(
     return f.id;
   }
 
-  const adminUser = await prisma.user.findUniqueOrThrow({
-    where: { email: 'superadmin@admin.test' },
-  });
+  const adminUser = { id: adminUserId };
   const catIds = new Map<string, string>();
   const catColor = new Map<string, string>();
   let pos = 0;

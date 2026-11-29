@@ -9,6 +9,7 @@ import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CHECKS, MUST_BE_ZERO } from './lib/db-checks.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 if (existsSync(resolve(root, '.env'))) process.loadEnvFile(resolve(root, '.env'));
@@ -40,40 +41,6 @@ const psql = (u, sql) =>
   execFileSync('psql', [u, '-X', '-A', '-t', '-v', 'ON_ERROR_STOP=1', '-c', sql], {
     encoding: 'utf8',
   }).trim();
-
-const CHECKS = {
-  migrations_applied: `SELECT count(*) FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL`,
-  // A failed attempt later marked rolled back (and re-applied) is normal history; a failed attempt
-  // that was never resolved blocks deploys.
-  migrations_unfinished: `SELECT count(*) FROM _prisma_migrations WHERE finished_at IS NULL AND rolled_back_at IS NULL`,
-  migrations_rolled_back_attempts: `SELECT count(*) FROM _prisma_migrations WHERE rolled_back_at IS NOT NULL`,
-  tables: `SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public'`,
-  triggers: `SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal`,
-  constraints: `SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid = c.connamespace WHERE n.nspname = 'public'`,
-  companies: `SELECT count(*) FROM companies`,
-  users: `SELECT count(*) FROM users`,
-  orders: `SELECT count(*) FROM orders`,
-  payments: `SELECT count(*) FROM payments`,
-  ledger_entries: `SELECT count(*) FROM ledger_entries`,
-  audit_events: `SELECT count(*) FROM audit_events`,
-  refunds: `SELECT count(*) FROM refunds`,
-  payouts: `SELECT count(*) FROM payouts`,
-  support_tickets: `SELECT count(*) FROM support_tickets`,
-  ledger_total_debit: `SELECT coalesce(sum(debit_fils), 0) FROM ledger_entries`,
-  ledger_total_credit: `SELECT coalesce(sum(credit_fils), 0) FROM ledger_entries`,
-  unbalanced_journals: `SELECT count(*) FROM (SELECT journal_id FROM ledger_entries GROUP BY journal_id HAVING sum(debit_fils) <> sum(credit_fils)) j`,
-  over_refunded_orders: `SELECT count(*) FROM orders WHERE refunded_fils > total_fils OR refunded_fils < 0`,
-  order_total_mismatch: `SELECT count(*) FROM orders WHERE total_fils <> merchandise_fils + shipping_fils + tax_fils`,
-  payout_allocation_mismatch: `SELECT count(*) FROM payouts p WHERE p.amount_fils <> (SELECT coalesce(sum(a.amount_fils), 0) FROM payout_allocations a WHERE a.payout_id = p.id)`,
-};
-// Values that must be zero in a consistent database (in the source and in the restore).
-const MUST_BE_ZERO = [
-  'migrations_unfinished',
-  'unbalanced_journals',
-  'over_refunded_orders',
-  'order_total_mismatch',
-  'payout_allocation_mismatch',
-];
 
 const dir = mkdtempSync(join(tmpdir(), 'restore-check-'));
 const dump = join(dir, `${sourceDb}.dump`);

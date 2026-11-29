@@ -1,14 +1,14 @@
 /**
- * DEVELOPMENT SEED: fictional companies, users for every role, and platform admins.
- * Refuses to run in production. All accounts share one development-only password and
- * admins have fixed development TOTP secrets (see docs/TEST_ACCOUNTS.md). Idempotent.
+ * SEED: fictional companies, users for every role and a fictional catalogue. Idempotent.
+ *
+ * - Development: all accounts share one development-only password and admins get fixed
+ *   development TOTP secrets (see docs/TEST_ACCOUNTS.md).
+ * - Staging (APP_ENV=staging, founder message of 2026-11-29): fictional data only. Company
+ *   accounts get the password the operator passes in STAGING_SEED_PASSWORD in their own terminal
+ *   (never stored in a file or dashboard), and no admin accounts are created: the first admin is
+ *   made with `admin:create` (own password, TOTP enrolment) before seeding.
+ * - Production: refused.
  */
-import {
-  PutObjectCommand,
-  S3Client,
-  CreateBucketCommand,
-  HeadBucketCommand,
-} from '@aws-sdk/client-s3';
 import { parseEnv } from '@app/config';
 import {
   createPrismaClient,
@@ -23,15 +23,24 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { encryptSecret } from '../common/crypto';
+import { StorageService } from '../files/storage.service';
 
-import { seedCatalog } from './seed-catalog';
+import { seedCatalog, type PutObject } from './seed-catalog';
 import { DEV_ADMIN_TOTP, DEV_PASSWORD } from './seed-secrets';
 
 const file = resolve(__dirname, '../../../../.env');
 if (process.env.NODE_ENV !== 'production' && existsSync(file)) process.loadEnvFile(file);
 const env = parseEnv(process.env);
-if (env.isProduction) {
+const staging = env.isStaging;
+const stagingPassword = process.env.STAGING_SEED_PASSWORD ?? '';
+if (env.appEnv === 'production') {
   console.error('[seed] Refusing to seed a production environment.');
+  process.exit(1);
+}
+if (staging && (stagingPassword.length < 16 || /change|example|password/i.test(stagingPassword))) {
+  console.error(
+    '[seed] Staging: set STAGING_SEED_PASSWORD (16+ random characters) in your terminal for the fictional company accounts.',
+  );
   process.exit(1);
 }
 
@@ -71,26 +80,18 @@ function pdf(label: string): Buffer {
 
 async function main() {
   const prisma = createPrismaClient(env.DATABASE_URL);
-  const s3 =
-    env.STORAGE_ENDPOINT && env.STORAGE_BUCKET
-      ? new S3Client({
-          endpoint: env.STORAGE_ENDPOINT,
-          region: env.STORAGE_REGION,
-          forcePathStyle: true,
-          credentials: {
-            accessKeyId: env.STORAGE_ACCESS_KEY ?? 'x',
-            secretAccessKey: env.STORAGE_SECRET_KEY ?? 'x',
-          },
-        })
-      : null;
-  if (s3) {
-    try {
-      await s3.send(new HeadBucketCommand({ Bucket: env.STORAGE_BUCKET }));
-    } catch {
-      await s3.send(new CreateBucketCommand({ Bucket: env.STORAGE_BUCKET }));
-    }
+  if (staging && !(await prisma.user.count({ where: { accountType: 'PLATFORM_ADMIN' } }))) {
+    console.error('[seed] Staging: create the first admin with `admin:create` before seeding.');
+    process.exit(1);
   }
-  const hash = await argon2.hash(DEV_PASSWORD, ARGON);
+  // Same storage driver as the app: S3 locally, private Vercel Blob in staging.
+  const storage = new StorageService(env);
+  if (!staging) await storage.onModuleInit();
+  const put: PutObject | null = storage.configured
+    ? (key, body, mime, area) =>
+        storage.put(key, body, mime, createHash('sha256').update(body).digest('hex'), area)
+    : null;
+  const hash = await argon2.hash(staging ? stagingPassword : DEV_PASSWORD, ARGON);
   const in2y = new Date(Date.UTC(new Date().getUTCFullYear() + 2, 5, 30));
 
   async function company(spec: {
@@ -172,15 +173,7 @@ async function main() {
       ] as const) {
         const content = pdf(label);
         const key = `companies/${c.id}/${randomUUID()}`;
-        if (s3)
-          await s3.send(
-            new PutObjectCommand({
-              Bucket: env.STORAGE_BUCKET,
-              Key: key,
-              Body: content,
-              ContentType: 'application/pdf',
-            }),
-          );
+        if (put) await put(key, content, 'application/pdf', 'private');
         const f = await prisma.file.create({
           data: {
             ownerCompanyId: c.id,
@@ -190,7 +183,7 @@ async function main() {
             mime: 'application/pdf',
             bytes: content.length,
             sha256: createHash('sha256').update(content).digest('hex'),
-            scanState: s3 ? 'CLEAN' : 'PENDING',
+            scanState: put ? 'CLEAN' : 'PENDING',
           },
         });
         await prisma.verificationDocument.create({ data: { caseId: vc.id, fileId: f.id, type } });
@@ -329,6 +322,29 @@ async function main() {
   });
   await user(prisma, hash, 'unverified@example.test', 'Unverified Person', { verified: false });
 
+  // Staging: no seeded admin accounts (published development TOTP secrets must never reach a
+  // deployed environment). The first admin is created with `admin:create`.
+  if (!staging) await seedDevAdmins(prisma, hash);
+
+  const owners: Record<string, string> = {
+    'DEV-200002': 'seller.owner@desert-pack.test',
+    'DEV-500005': 'seller.owner@gulf-weave.test',
+    'DEV-600006': 'seller.owner@emirates-pantry.test',
+  };
+  const catalogAdmin = staging
+    ? await prisma.user.findFirstOrThrow({ where: { accountType: 'PLATFORM_ADMIN' } })
+    : await prisma.user.findUniqueOrThrow({ where: { email: 'superadmin@admin.test' } });
+  await seedCatalog(prisma, put, env, (licence) => owners[licence]!, catalogAdmin.id);
+
+  console.log(
+    staging
+      ? '[seed] Fictional staging data ready. Company accounts use the password you set in STAGING_SEED_PASSWORD; the account list is in docs/TEST_ACCOUNTS.md.'
+      : '[seed] Development data ready. Accounts are listed in docs/TEST_ACCOUNTS.md.',
+  );
+  await prisma.$disconnect();
+}
+
+async function seedDevAdmins(prisma: PrismaClient, hash: string) {
   const admins: [string, string, AdminRole][] = [
     ['compliance@admin.test', 'Compliance Reviewer', 'COMPLIANCE'],
     ['support@admin.test', 'Support Agent', 'SUPPORT'],
@@ -358,16 +374,6 @@ async function main() {
     update: {},
     create: { userId: fresh.id, role: 'COMPLIANCE' },
   });
-
-  const owners: Record<string, string> = {
-    'DEV-200002': 'seller.owner@desert-pack.test',
-    'DEV-500005': 'seller.owner@gulf-weave.test',
-    'DEV-600006': 'seller.owner@emirates-pantry.test',
-  };
-  await seedCatalog(prisma, s3, env, (licence) => owners[licence]!);
-
-  console.log('[seed] Development data ready. Accounts are listed in docs/TEST_ACCOUNTS.md.');
-  await prisma.$disconnect();
 }
 
 main().catch((err) => {

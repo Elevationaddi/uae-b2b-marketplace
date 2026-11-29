@@ -6,6 +6,7 @@ import { Suspense, useState } from 'react';
 import { errorText, useApp, useT } from '@/components/app-context';
 import { QuoteForm, type QuoteFormValues } from '@/components/quote-form';
 import { Resource } from '@/components/resource';
+import { SampleFulfilmentCard } from '@/components/sample-fulfilment-ui';
 import {
   Negotiation,
   QuoteFigures,
@@ -62,6 +63,17 @@ function Detail({ ws, base }: { ws: Workspace; base: string }) {
                 onStale={reload}
               />
             </div>
+            {d.sample_fulfilment ? (
+              <SampleFulfilmentCard
+                f={d.sample_fulfilment}
+                rfqApi={api}
+                side="seller"
+                onChange={(_, msg) => {
+                  setNotice(msg);
+                  reload();
+                }}
+              />
+            ) : null}
             {d.can.message ? <AskBuyer ws={ws} rfqId={d.id} /> : null}
             <section className="card" aria-labelledby="rfq-tl">
               <h2 id="rfq-tl" className="h3">

@@ -21,7 +21,8 @@ describe('staging protection (C-20)', () => {
   });
 
   it('leaves API routes to the API', () => {
-    expect(stagingExempt('/api/v1/payments/webhook')).toBe(true);
+    expect(stagingExempt('/api/v1/payments/webhooks/sandbox')).toBe(false);
+    expect(stagingExempt('/robots.txt')).toBe(true);
     expect(stagingExempt('/en/login')).toBe(false);
   });
 });
