@@ -15,6 +15,14 @@ Phases 0–7 are merged and were accepted by the founder on 2026-11-28 as comple
 
 For each completed phase record date, commit, implemented routes, migrations, tests actually executed with pass/fail counts, commands, known bugs, security review, decisions changed, and next gate. Do not mark DONE if an acceptance test is missing or failing. Keep this file current.
 
+## Phase 8: founder acceptance and staging-plan corrections (2026-11-29 07:03 UTC)
+The founder accepted Phase 8 as complete within the authorised code-development scope, acknowledged PR #28 and its test counts, approved **Option A with Frankfurt** as the staging architecture (not deployment), and asked for corrections before any deployment. Documentation only (PR #29); no code changed and nothing provisioned.
+- **Cron correction:** Vercel Cron Jobs on Hobby run at most **once per day** (more frequent schedules fail to deploy); Pro and Enterprise run every minute. The earlier "every 15 minutes" figure came from Vercel's separate Schedules product. The scheduler needs Pro or Enterprise; Hobby options are listed for the founder's decision (staging-architecture.md section 4a).
+- **Hobby checks:** no Spend Management on Hobby; Hobby cannot deploy private repositories owned by a GitHub organisation (this repository is private but owned by a personal account) and requires the commit author to be the team owner.
+- **Blob location:** region chosen at creation and permanent; the store must be created in **fra1** (default `iad1`); confirmed by screenshot at creation.
+- **Existing accounts:** guide rewritten around the founder's existing Vercel team ("elevationaddi's projects", existing project `elevation-platform`), GitHub personal account and Render workspace; project budgets only, no team-wide changes, no payment-method removal; Render's one free database slot checked before creating anything.
+- Conflict counts unchanged: 15 fully, 5 partly, 1 not applicable, 3 open. Launch blockers unchanged.
+
 ## Phase 8: founder review of 2026-11-29 (Vercel, GitHub and Render only)
 **Date:** 2026-11-29 (UTC). **Branch:** `phase-8-render-staging` (PR #28). Code and documents only; nothing deployed, provisioned, subscribed or connected. Decision P8-26.
 

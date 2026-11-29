@@ -1,86 +1,84 @@
-# Founder setup guide: Vercel, GitHub and Render only
+# Founder setup guide: your existing Vercel, GitHub and Render accounts
 
-**Date:** 2026-11-29 (UTC). **For:** the founder. **Replaces** the guide of 2026-11-28 (which used Neon, Upstash and Resend). **Status:** nothing has been deployed, provisioned, subscribed or connected.
+**Date:** 2026-11-29 (UTC), revised after the founder's review at 07:03 UTC. **For:** the founder. **Status:** nothing has been deployed, provisioned, subscribed or connected. Option A (Frankfurt) is approved as the architecture; **deployment is not authorised**.
 
-**Rules this guide follows** (founder message of 2026-11-29 05:39 UTC):
-- Only **Vercel, GitHub and Render** (plus Claude and ChatGPT). You will not be asked to join any other platform.
-- AED 0. **Stop and tell us if any screen asks for a card, shows a price, offers a trial or offers an upgrade.** Do not accept it.
-- Fictional data only. No real company documents, customers or money.
-- No domain purchase: staging uses free `*.vercel.app` addresses.
-- **Never send us passwords, database connection strings, private keys or tokens in chat or email.** You paste them straight from one provider's dashboard into another's. When we need to know that a step worked, a screenshot with secrets hidden, or a yes or no, is enough.
-- Steps 5 to 9 happen **only after** your written staging authorisation (step 8 says what to write). Steps 1 to 4 change nothing and cost nothing.
+**Rules this guide follows** (founder messages of 2026-11-29):
+- Use your **existing** Vercel, GitHub and Render accounts. No new account, workspace, team, subscription or trial, and no other platform.
+- AED 0 beyond your existing subscriptions. **Stop and tell us if any screen asks for a card, shows a price, offers a trial or offers an upgrade.**
+- **Do not change team-wide or workspace-wide spending settings, and do not remove payment methods,** if that could affect your other applications. Every control below is project-specific unless it says otherwise, and anything workspace-wide is your decision after you have seen its effect.
+- Never touch your existing applications or databases (for example the Vercel project `elevation-platform`).
+- Fictional data only. No domain purchase. No real payments, customer data, live emails, public registration or confidential documents.
+- **Never send us passwords, connection strings, private keys or tokens.** Screenshots with card numbers and secrets hidden are enough.
 
-Screenshots: we cannot see your accounts, so this guide cannot include screenshots of your own screens. Each step links to the provider's documentation, which has current screenshots, and says exactly what to send back.
+**How this works:** steps 1 to 4 only *read* your settings; you send us screenshots and we reply with the exact settings for your accounts. Steps 5 to 9 happen **only after your explicit staging deployment authorisation** (step 8).
 
-Background: [staging-architecture.md](staging-architecture.md) (Option A recommended), [environment-variables.md](environment-variables.md), [staging-database.md](staging-database.md).
+What we could already see (read-only, through the Vercel connection in this session, 2026-11-29): one Vercel team, **"elevationaddi's projects"**, with one existing project, **`elevation-platform`**. The connection does not show the plan, credit or budgets, so step 1 is still needed. We cannot see GitHub billing or anything in Render.
 
-## Step 1. Confirm the Vercel plan and included usage (about 5 minutes)
+Background: [staging-architecture.md](staging-architecture.md), [environment-variables.md](environment-variables.md), [staging-database.md](staging-database.md).
 
-1. Open <https://vercel.com/dashboard>, choose the team that pays the subscription, then **Settings → Billing**.
-2. Note the plan (**Hobby**, **Pro** or **Enterprise**) and the billing cycle dates.
-3. Note the included usage shown for **Function invocations / duration**, **Fast Data Transfer**, **Blob storage and transfer**, and **Cron jobs**. Pricing reference: <https://vercel.com/pricing>.
-4. **If the plan is Hobby:** Hobby is for non-commercial use, and cron jobs there run at most every 15 minutes. Tell us; we will not ask you to upgrade (that is a cost and needs your approval), and we will set the scheduler to every 15 minutes.
-5. **Send us:** the plan name, the cycle dates, and whether **Blob** appears in the included usage. A screenshot with card details hidden is fine.
+## Step 1. Vercel plan and remaining included usage (screenshots only)
 
-## Step 2. Vercel spending controls (about 10 minutes; needs the Owner or Billing role)
+1. Open <https://vercel.com/dashboard>, choose **elevationaddi's projects**, then **Settings → Billing**.
+2. Screenshot the top of the page: **plan name** (Hobby, Pro or Enterprise) and the **billing cycle dates**.
+3. Open **Usage** (left menu, or <https://vercel.com/dashboard/usage>) and screenshot the current cycle: **credit used and remaining** (Pro includes USD 20 a month), **Function invocations and duration**, **Fast Data Transfer**, **Blob**, and the **Cron Jobs** count.
+4. On the Billing page, open **Spend Management** if it is shown, and screenshot it **without changing anything**. We need to see whether a budget exists and the **smallest amount the screen accepts** (Vercel's documentation does not state a minimum).
+5. Send us the screenshots.
 
-Documentation: <https://vercel.com/docs/spend-management>.
+What we will tell you back: whether the marketplace fits in your remaining credit next to `elevation-platform`, the exact project budget amount to set, and the remaining charge exposure, for your approval.
 
-1. **Settings → Billing → Spend Management**. Turn it on.
-2. Set the **team budget** to the smallest amount the screen allows above the plan's included usage, and tick **Pause production deployments** when the budget is reached. This pauses all projects in the team, so it is the backstop.
-3. After the projects exist (step 9), add a **project budget** with pause for each of the four marketplace projects, at the smallest amount allowed. A project budget pauses only that project.
-4. Notifications at 50%, 75% and 100% are sent automatically; make sure the billing email is yours.
-5. **Send us:** a screenshot of the Spend Management page (no card numbers).
+**Why the plan matters for the scheduler** (corrected): on **Hobby**, Vercel Cron Jobs run **at most once a day** and a more frequent schedule **fails to deploy**. The marketplace needs its scheduler every minute (emails into the mail catcher, sandbox payment confirmation, releasing stock holds), which needs **Pro or Enterprise**. Hobby also has no Spend Management and is positioned for personal, non-commercial use. If your plan is Hobby, we will not ask you to upgrade; the options are in [staging-architecture.md, section 4a](staging-architecture.md#4a-scheduler-on-each-vercel-plan) for your decision.
 
-What each control does:
+## Step 2. Vercel project spending controls (after step 1; only after step 8 do the projects exist)
+
+Pro or Enterprise only (Spend Management is not available on Hobby). Documentation: <https://vercel.com/docs/spend-management>.
+
+1. **Do not change the team budget or any team-wide setting.**
+2. When the four marketplace projects exist (step 9), add a **project budget** for each: **Settings → Billing → Spend Management → Add Budget → Project**, choose the project, enter the amount we agree from step 1, tick **Pause production deployments**. A project budget pauses only that project, so `elevation-platform` is never affected.
+3. Notifications at 50%, 75% and 100% are switched on automatically.
 
 | Control | Type |
 |---|---|
-| Team or project budget with **Pause** ticked | **Pause**: production deployments stop when the budget is reached |
-| Product or organisation budget | **Alert only** |
-| 50/75/100% notifications | **Alert** |
-| Pausing a project by hand (project **Settings → General → Pause**) | **Immediate stop** |
+| Project budget with **Pause** ticked | **Pause**: that project's production deployment stops when the budget is reached |
+| Budget without pause, product or organisation budget | **Alert only** |
+| Pausing a project by hand (project **Settings → General**) | **Immediate stop** of that project |
 
-**Limitation you asked us to state:** Vercel measures usage, then pauses. A small amount can accrue between reaching the budget and the pause, so on a paid Vercel plan AED 0 is very likely but **cannot be strictly guaranteed**. Light testing by a few testers should stay well inside the included usage.
+**Exposure in plain words (Pro):** your USD 20 monthly credit is shared with `elevation-platform`. Marketplace usage above what is left of the credit is billed, up to the project budgets, plus whatever is measured after a budget is reached and before the pause takes effect. Light testing should stay inside the credit, but this is not a guarantee. We will state a figure after step 1, and nothing is deployed until you accept it.
 
-## Step 3. GitHub Actions spending restriction (about 5 minutes)
+## Step 3. GitHub Actions spending restriction (screenshot only)
 
-1. Open the billing page of the account that owns the repository `Elevationaddi/uae-b2b-marketplace`:
-   - organisation: <https://github.com/organizations/Elevationaddi/settings/billing>
-   - or personal account: <https://github.com/settings/billing>
-2. Under **Budgets and alerts** (older screens: **Spending limits**), make sure **Actions** and **Packages** have a budget of **USD 0** with **Stop usage when budget limit is reached** turned on.
-3. Note the free Actions minutes included each month.
-4. **Send us:** a screenshot of that page (no card numbers).
+1. The repository is owned by your **personal** GitHub account `Elevationaddi` and is **private**. Open <https://github.com/settings/billing>.
+2. Screenshot **Budgets and alerts** (older screens: **Spending limits**) and the **Actions** usage for this month, including free minutes remaining.
+3. We expect **Actions: USD 0 budget, stop usage when the limit is reached**. If it is not set, setting it affects only GitHub Actions usage on your personal account; it is your decision.
 
-USD 0 is a **hard limit**: when the free minutes run out, CI stops; nothing is charged.
+A USD 0 Actions budget is a **hard limit**: CI stops when the free minutes run out; nothing is charged.
 
-## Step 4. Connect or confirm your Render account (about 5 minutes)
+## Step 4. Render workspace and databases (screenshots only)
 
-1. Open <https://dashboard.render.com> and sign in, or sign up with **GitHub** (no new password to keep). If Render asks for a card, **stop and tell us**.
-2. Open **Workspace Settings → Billing**: the plan should be **Hobby** (USD 0 per month) with **no payment method**. Do not add one. Without a payment method, Render can only **suspend** free services when a limit is passed; it cannot bill you (**hard limit**).
-3. Open **Workspace Settings → Build Pipeline** and set the build **spend limit to USD 0** (**hard limit** on build minutes). Documentation: <https://render.com/docs/build-pipeline>.
-4. Do **not** create anything yet.
-5. **Send us:** a yes or no: "Hobby, no payment method, build spend limit USD 0".
+1. Open <https://dashboard.render.com> and sign in to your **existing** workspace. Do not create a new workspace.
+2. Screenshot the **dashboard list of services and databases**. Render allows **one free PostgreSQL database per workspace**. If your other application already uses the free database, **we will not touch, delete, replace or modify it**, and we will not create the marketplace database until you decide what to do.
+3. Screenshot **Workspace Settings → Billing**: the plan and whether a **payment method** is on file (hide card numbers). Do not add or remove anything.
+   - **No payment method:** Render can only suspend free services when a limit is passed; it cannot bill (**hard limit**).
+   - **A payment method exists** (for example for your other application): Render can bill overage, chiefly bandwidth above 5 GB at USD 0.15 per GB, which has no spend cap. We will tell you the expected usage, which for light testing is far below 5 GB.
+4. Screenshot **Workspace Settings → Build Pipeline**. Option A runs no builds on Render. The build spend limit is workspace-wide, so we only suggest USD 0 if it cannot affect your other services.
 
-Limits that apply (from <https://render.com/docs/free>): 5 GB of bandwidth and 500 build minutes per month are included; above them, without a card, services are suspended or builds stop.
-
-## Step 5. Render PostgreSQL Free (only after step 8)
+## Step 5. Render PostgreSQL Free (only after step 8, and only if step 4 shows no free database in use)
 
 1. Open <https://dashboard.render.com/new/database>.
-2. Name `marketplace-staging`; database `marketplace`; user `marketplace`; region **Frankfurt (EU Central)**; PostgreSQL version **16**; plan **Free**. Leave everything else as it is.
+2. Name `marketplace-staging`; database `marketplace`; user `marketplace`; region **Frankfurt (EU Central)**; PostgreSQL version **16**; plan **Free**.
 3. Check that the price shown is **USD 0** before pressing **Create Database**. If any price appears, stop.
-4. Leave **Access Control** at its default (any IP with the password). The API runs on Vercel, which has no fixed address; every connection uses TLS and the long random password Render generated.
-5. Write the creation date in your calendar: **it expires 30 days later** (Render deletes it 14 days after that). The plan for this is in [staging-database.md](staging-database.md).
-6. **Do not copy the connection string anywhere except steps 7a and 7b.**
+4. Leave **Access Control** at its default (any IP with the password): Vercel has no fixed address. Every connection uses TLS and Render's long random password.
+5. Note the creation date: **it expires 30 days later** (deleted 14 days after that). We export it weekly and before day 28 ([staging-database.md](staging-database.md)).
+6. Copy the connection string only into steps 7a and 7b, never anywhere else.
 
-## Step 6. Private Vercel Blob (only after step 8)
+## Step 6. Private Vercel Blob in Frankfurt (only after step 8)
 
 1. In Vercel, open the project `marketplace-api` (created in step 9), then **Storage → Create → Blob**.
-2. Choose **Private** access. Name `marketplace-staging-files`. If the screen shows a price or asks to upgrade, stop.
-3. Connect it to **`marketplace-api` only** (Production environment). Vercel adds `BLOB_READ_WRITE_TOKEN` to that project by itself; you do not copy it.
-4. Documentation: <https://vercel.com/docs/vercel-blob/private-storage>.
+2. Choose **Private** access, name `marketplace-staging-files`, and set the **region to Frankfurt (fra1)**. **The region cannot be changed later**, and the default is Washington, D.C. (`iad1`), so check it before creating. If the screen shows a price or asks to upgrade, stop.
+3. Connect it to **`marketplace-api` only** (Production). Vercel adds `BLOB_READ_WRITE_TOKEN` to that project itself.
+4. Screenshot the store's settings page showing **Private** and **fra1**, so the actual storage location is confirmed and recorded.
+5. Documentation: <https://vercel.com/docs/vercel-blob/private-storage>.
 
-Files are never public: the API checks the staging password, the session and the company's permission before streaming a file. One company can never open another company's file (tested).
+Files are never public: the API checks the staging password, the session and the company's permission before streaming a file.
 
 ## Step 7. Environment variables, entered in the dashboards
 
@@ -98,9 +96,9 @@ The full list with every value or rule is in [environment-variables.md](environm
 
 ## Step 8. Written staging authorisation
 
-When steps 1 to 4 are done and you are content with the limitation in step 2, write in the project chat, in your own words, something like:
+Before you authorise, these must all be confirmed (your list of 2026-11-29): your Vercel subscription, your remaining included usage, the spending controls and the exposure figure, your Render workspace capacity (free database slot), your GitHub spending restriction, and the scheduler configuration for your plan. When they are, write in the project chat, in your own words, something like:
 
-> "I authorise the staging deployment on Vercel and Render Free as described in docs/phase-8/staging-architecture.md, Option A, region Frankfurt, fictional data only, within my existing Vercel plan and with no Render payment method."
+> "I authorise the staging deployment on Vercel and Render Free as described in docs/phase-8/staging-architecture.md, Option A, region Frankfurt, fictional data only, within my existing Vercel plan, with project budgets of USD [amount]."
 
 Nothing in steps 5, 6, 7 or 9 happens before this message.
 
