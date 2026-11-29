@@ -10,7 +10,12 @@ export async function expireExports(prisma: PrismaClient, now: Date = new Date()
     where: { state: 'READY', expiresAt: { lte: now } },
     data: { state: 'EXPIRED', content: null },
   });
-  return r.count;
+  // C-19: company data exports follow the same 24-hour rule.
+  const c = await prisma.companyDataExport.updateMany({
+    where: { content: { not: null }, expiresAt: { lte: now } },
+    data: { content: null },
+  });
+  return r.count + c.count;
 }
 
 /** Days a resolved support ticket waits for a customer response before closing (C-16). */

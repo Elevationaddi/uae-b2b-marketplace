@@ -63,11 +63,18 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
     response: orderDetail,
     capability: ship,
   }),
-  seller('post', '/orders/{id}/dispatch', 'Record dispatch (paid orders only; full shipment)', {
-    body: f.shipmentDispatchRequest,
-    response: orderDetail,
-    capability: ship,
-  }),
+  seller(
+    'post',
+    '/orders/{id}/dispatch',
+    'Record dispatch or collection handover (paid orders only; full shipment; optional proof of dispatch)',
+    {
+      multipart: true,
+      body: f.shipmentDispatchRequest.extend({ file: file.file.optional() }),
+      response: orderDetail,
+      capability: ship,
+      errors: [403, 404, 409, 422, 429, 503],
+    },
+  ),
   seller(
     'post',
     '/orders/{id}/deliver',
@@ -84,6 +91,16 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
     binary: true,
     capability: memberS,
   }),
+  seller('get', '/orders/{id}/dispatch-proof', 'Download the proof of dispatch (audited)', {
+    binary: true,
+    capability: memberS,
+  }),
+  seller(
+    'post',
+    '/orders/{id}/buyer-cancel/decision',
+    "Accept or decline the buyer's cancellation of custom goods (accepting requests a full refund for finance approval)",
+    { body: f.buyerCancelDecisionRequest, response: orderDetail, capability: ship },
+  ),
   seller('post', '/orders/{id}/disputes', 'Open a dispute on the order', {
     body: f.disputeOpenRequest,
     response: f.disputeDetail,
@@ -120,12 +137,22 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
     response: orderDetail,
     capability: buyerAct,
   }),
+  buyer(
+    'post',
+    '/orders/{id}/cancel-request',
+    'Ask to cancel a paid order before dispatch (ready stock: refund review; custom goods: supplier review)',
+    { body: f.buyerCancelRequest, response: orderDetail, capability: buyerAct },
+  ),
   buyer('post', '/orders/{id}/review', 'Rate the supplier once the order is completed', {
     body: f.reviewCreateRequest,
     response: orderDetail,
     capability: buyerAct,
   }),
   buyer('get', '/orders/{id}/proof', 'Download the delivery proof (audited)', {
+    binary: true,
+    capability: memberB,
+  }),
+  buyer('get', '/orders/{id}/dispatch-proof', 'Download the proof of dispatch (audited)', {
     binary: true,
     capability: memberB,
   }),
@@ -211,6 +238,13 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
     body: f.adminDisputeCloseRequest,
     response: f.disputeDetail,
   }),
+  admin(
+    'post',
+    '/disputes/{id}/proof-review',
+    'Uphold or reject contested proof of delivery (FD-03)',
+    'admin.disputes.manage',
+    { body: f.adminProofReviewRequest, response: f.disputeDetail },
+  ),
   admin('post', '/disputes/{id}/messages', 'Message both parties', 'admin.disputes.manage', {
     body: f.disputeMessageRequest,
     response: f.disputeDetail,
@@ -293,6 +327,53 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
   }),
   admin(
     'post',
+    '/payouts/{id}/confirm',
+    'Confirm a payout proposed by the weekly schedule; it becomes a request that a different finance approver must approve',
+    'admin.payouts.request',
+    {
+      response: f.payoutItem,
+    },
+  ),
+  admin(
+    'post',
+    '/payouts/{id}/withdraw',
+    'Withdraw a payout proposed by the weekly schedule (reason recorded; its orders are released)',
+    'admin.payouts.request',
+    {
+      body: f.financeDecisionRequest,
+      response: f.payoutItem,
+    },
+  ),
+  admin(
+    'get',
+    '/payouts/holidays',
+    'UAE public holidays that move the weekly payout run',
+    'admin.finance.read',
+    {
+      response: z.array(fp.payoutHolidayItem),
+    },
+  ),
+  admin(
+    'post',
+    '/payouts/holidays',
+    'Record a UAE public holiday (a payout run due that day moves to the next working day)',
+    'admin.payouts.request',
+    {
+      body: fp.payoutHolidayCreateRequest,
+      response: fp.payoutHolidayItem,
+    },
+  ),
+  admin(
+    'delete',
+    '/payouts/holidays/{date}',
+    'Remove a recorded holiday',
+    'admin.payouts.request',
+    {
+      response: z.object({ date: z.string() }),
+    },
+  ),
+  admin(
+    'post',
     '/sandbox/operations/{ref}/complete',
     'SANDBOX ONLY: simulate the provider finishing a refund or payout',
     'admin.finance.read',
@@ -354,7 +435,7 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
   admin(
     'post',
     '/finance/commission',
-    'Record a new commission policy version (TOTP step-up; applies to new checkouts)',
+    'Record a new commission policy version (TOTP step-up; applies to new checkouts from its effective date, at least 30 days ahead; suppliers are notified)',
     'admin.commission.manage',
     {
       body: fp.commissionPolicyCreateRequest,

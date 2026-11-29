@@ -41,6 +41,21 @@ export function useLocalized() {
     (locale === 'ar' ? ar || en : en || ar) ?? '';
 }
 
+/**
+ * FD-18 A: on the Arabic site, say so when the supplier wrote no Arabic text and the English
+ * original is shown instead (never machine-translated).
+ */
+export function ArabicMissing({ ar, en }: { ar: string | null | undefined; en?: string | null }) {
+  const { locale } = useApp();
+  const t = useT();
+  if (locale !== 'ar' || (ar && ar.trim()) || !(en && en.trim())) return null;
+  return (
+    <p className="muted small" data-testid="arabic-missing">
+      {t('catalog.arabic_missing')}
+    </p>
+  );
+}
+
 export function Money({ fils }: { fils: string }) {
   const { locale } = useApp();
   return <bdi className="money">{formatFils(fils, locale)}</bdi>;

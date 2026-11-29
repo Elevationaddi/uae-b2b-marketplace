@@ -37,7 +37,7 @@ test('buyer requests a quotation, supplier quotes, buyer accepts', async ({ page
   await page
     .getByLabel('Specifications')
     .fill('Double-wall cartons 40x30x30 cm, two-colour print.');
-  await page.getByLabel('Quantity').fill('2000');
+  await page.getByLabel('Quantity', { exact: true }).fill('2000');
   await expect(page.getByRole('radio', { name: /Invited suppliers only/ })).toBeChecked();
   await expect(page.getByText('1 invited')).toBeVisible();
   await press(page.getByRole('button', { name: 'Save draft' }));

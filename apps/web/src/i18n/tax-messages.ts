@@ -42,6 +42,11 @@ export const taxEn = {
   'invoice.commission_vat_pending':
     'VAT on the commission is pending professional advice and is not shown.',
   'invoice.rate': 'Rate',
+  'invoice.credit_title': 'Credit note drafts',
+  'invoice.credit_note':
+    'Drafts for completed refunds only. They are not tax credit notes until the tax treatment is approved.',
+  'invoice.credit_vat': 'of which VAT',
+  'invoice.credit_reason': 'Reason',
 
   'admin.vat.title': 'VAT registration',
   'admin.vat.confirm': 'Confirm VAT status',
@@ -88,6 +93,11 @@ export const taxAr: Record<keyof typeof taxEn, string> = {
   'invoice.commission_title': 'عمولة المنصة (مسودة)',
   'invoice.commission_vat_pending': 'ضريبة القيمة المضافة على العمولة بانتظار رأي مختص ولا تُعرض.',
   'invoice.rate': 'النسبة',
+  'invoice.credit_title': 'مسودات إشعارات دائنة',
+  'invoice.credit_note':
+    'مسودات للمبالغ المستردة المكتملة فقط، وليست إشعارات دائنة ضريبية حتى تُعتمد المعاملة الضريبية.',
+  'invoice.credit_vat': 'منها ضريبة القيمة المضافة',
+  'invoice.credit_reason': 'السبب',
 
   'admin.vat.title': 'التسجيل في ضريبة القيمة المضافة',
   'admin.vat.confirm': 'تأكيد الحالة الضريبية',

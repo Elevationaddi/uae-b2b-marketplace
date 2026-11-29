@@ -55,6 +55,22 @@ export const fulfilmentEn = {
   'order.event.order.refunded': 'Refund confirmed by provider',
   'order.event.order.paid_out': 'Paid out to supplier',
   'order.event.dispute.opened': 'Dispute opened',
+  'order.event.delivery.proof_rejected': 'Proof of delivery rejected after review',
+  'order.event.delivery.proof_upheld': 'Proof of delivery upheld after review',
+  'proofrev.title': 'Proof of delivery review',
+  'proofrev.contest': "I contest the supplier's proof of delivery",
+  'proofrev.contest_hint': 'The marketplace team reviews the proof before anything else is decided',
+  'proofrev.pending':
+    'The buyer contests the proof of delivery. The marketplace team has not decided yet.',
+  'proofrev.hint':
+    'Rejecting the proof means it no longer verifies delivery: the supplier must deliver again with new proof, or the buyer confirms receipt. Payouts stay on hold meanwhile.',
+  'proofrev.decision': 'Decision',
+  'proofrev.decision.UPHELD': 'Proof upheld',
+  'proofrev.decision.REJECTED': 'Proof rejected',
+  'proofrev.submit': 'Record decision',
+  'proofrev.rejected_badge': 'Rejected after review',
+  'error.dispute.proof_not_contestable':
+    'This order has no proof of delivery that can be contested.',
 
   'ful.title': 'Fulfilment',
   'ful.no_shipment': 'Not dispatched yet.',
@@ -76,6 +92,11 @@ export const fulfilmentEn = {
   'ful.deliver': 'Report delivery',
   'ful.deliver_title': 'Report delivery',
   'ful.proof_file': 'Proof of delivery (PDF, PNG or JPEG)',
+  'ful.dispatch_proof_file': 'Proof of dispatch, such as a waybill (PDF, PNG or JPEG)',
+  'ful.dispatch_proof': 'Proof of dispatch',
+  'ful.ready_for_collection_title': 'Hand over for collection',
+  'ful.collection_handover':
+    'The buyer collects this order from your premises. Record the handover when the goods are ready.',
   'ful.confirm_receipt': 'Confirm receipt',
   'ful.confirm_receipt_title': 'Confirm you received this order?',
   'ful.confirm_receipt_body':
@@ -300,6 +321,20 @@ export const fulfilmentAr: Record<keyof typeof fulfilmentEn, string> = {
   'order.event.order.refunded': 'أكد مزود الدفع الاسترداد',
   'order.event.order.paid_out': 'تم التحويل إلى المورد',
   'order.event.dispute.opened': 'تم فتح نزاع',
+  'order.event.delivery.proof_rejected': 'رُفض إثبات التسليم بعد المراجعة',
+  'order.event.delivery.proof_upheld': 'تم تأكيد إثبات التسليم بعد المراجعة',
+  'proofrev.title': 'مراجعة إثبات التسليم',
+  'proofrev.contest': 'أعترض على إثبات التسليم المقدم من المورد',
+  'proofrev.contest_hint': 'يراجع فريق المنصة الإثبات قبل البت في أي أمر آخر',
+  'proofrev.pending': 'يعترض المشتري على إثبات التسليم. لم يتخذ فريق المنصة قرارًا بعد.',
+  'proofrev.hint':
+    'رفض الإثبات يعني أنه لم يعد يثبت التسليم: على المورد التسليم مجددًا بإثبات جديد، أو يؤكد المشتري الاستلام. تبقى المدفوعات معلقة خلال ذلك.',
+  'proofrev.decision': 'القرار',
+  'proofrev.decision.UPHELD': 'تم تأكيد الإثبات',
+  'proofrev.decision.REJECTED': 'تم رفض الإثبات',
+  'proofrev.submit': 'تسجيل القرار',
+  'proofrev.rejected_badge': 'مرفوض بعد المراجعة',
+  'error.dispute.proof_not_contestable': 'لا يوجد لهذا الطلب إثبات تسليم يمكن الاعتراض عليه.',
 
   'ful.title': 'التنفيذ',
   'ful.no_shipment': 'لم يتم الشحن بعد.',
@@ -321,6 +356,11 @@ export const fulfilmentAr: Record<keyof typeof fulfilmentEn, string> = {
   'ful.deliver': 'الإبلاغ عن التسليم',
   'ful.deliver_title': 'الإبلاغ عن التسليم',
   'ful.proof_file': 'إثبات التسليم (PDF أو PNG أو JPEG)',
+  'ful.dispatch_proof_file': 'إثبات الشحن، مثل بوليصة الشحن (PDF أو PNG أو JPEG)',
+  'ful.dispatch_proof': 'إثبات الشحن',
+  'ful.ready_for_collection_title': 'التسليم للاستلام',
+  'ful.collection_handover':
+    'يستلم المشتري هذا الطلب من مقرك. سجّل التسليم عندما تكون البضاعة جاهزة.',
   'ful.confirm_receipt': 'تأكيد الاستلام',
   'ful.confirm_receipt_title': 'هل تؤكد استلام هذا الطلب؟',
   'ful.confirm_receipt_body':

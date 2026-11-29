@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
@@ -18,6 +19,7 @@ import {
   adminDisputeCloseRequest,
   adminDisputeEvidenceRequest,
   adminDisputeProposeRequest,
+  adminProofReviewRequest,
   disputeListQuery,
   disputeMessageRequest,
   disputeOpenRequest,
@@ -27,6 +29,7 @@ import {
   orderHoldListQuery,
   orderHoldReleaseRequest,
   payoutCreateRequest,
+  payoutHolidayCreateRequest,
   payoutListQuery,
   refundCreateRequest,
   refundListQuery,
@@ -38,6 +41,8 @@ import {
   shipmentDeliverRequest,
   shipmentDispatchRequest,
   sellerCancelRequest,
+  buyerCancelRequest,
+  buyerCancelDecisionRequest,
   uuid,
 } from '@app/contracts';
 import type { Request, Response } from 'express';
@@ -120,19 +125,23 @@ export class SellerFulfilmentController {
 
   @Post('orders/:id/dispatch')
   @HttpCode(200)
+  @upload()
   async dispatch(
     @Auth() a: AuthContext,
     @Param('ws') ws: string,
     @Param('id') id: string,
     @Body() b: unknown,
+    @UploadedFile() file: Express.Multer.File | undefined,
     @Req() req: Request,
   ) {
+    if (file) await this.limits.consume('upload_user', a.user.id);
     await this.fulfilment.dispatch(
       a.user,
       ws,
       id,
-      parse(shipmentDispatchRequest, b),
+      parse(shipmentDispatchRequest, b ?? {}),
       requestMeta(req),
+      file,
     );
     return ok(await this.orders.sellerDetail(a.user, ws, id));
   }
@@ -169,6 +178,40 @@ export class SellerFulfilmentController {
     @Res({ passthrough: true }) res: Response,
   ) {
     return sendFile(res, await this.fulfilment.proof(a.user, 'seller', ws, id, requestMeta(req)));
+  }
+
+  /** FD-09: accept or decline a buyer's cancellation of custom goods. */
+  @Post('orders/:id/buyer-cancel/decision')
+  @HttpCode(200)
+  async decideBuyerCancel(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    await this.fulfilment.decideBuyerCancel(
+      a.user,
+      ws,
+      id,
+      parse(buyerCancelDecisionRequest, b),
+      requestMeta(req),
+    );
+    return ok(await this.orders.sellerDetail(a.user, ws, id));
+  }
+
+  @Get('orders/:id/dispatch-proof')
+  async dispatchProof(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return sendFile(
+      res,
+      await this.fulfilment.proof(a.user, 'seller', ws, id, requestMeta(req), 'dispatch'),
+    );
   }
 
   @Post('orders/:id/disputes')
@@ -269,6 +312,26 @@ export class BuyerFulfilmentController {
     return ok(await this.orders.buyerDetail(a.user, ws, id));
   }
 
+  /** FD-09: ask to cancel a paid order before dispatch. */
+  @Post('orders/:id/cancel-request')
+  @HttpCode(200)
+  async requestCancel(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    await this.fulfilment.requestCancel(
+      a.user,
+      ws,
+      id,
+      parse(buyerCancelRequest, b),
+      requestMeta(req),
+    );
+    return ok(await this.orders.buyerDetail(a.user, ws, id));
+  }
+
   @Post('orders/:id/review')
   async review(
     @Auth() a: AuthContext,
@@ -290,6 +353,20 @@ export class BuyerFulfilmentController {
     @Res({ passthrough: true }) res: Response,
   ) {
     return sendFile(res, await this.fulfilment.proof(a.user, 'buyer', ws, id, requestMeta(req)));
+  }
+
+  @Get('orders/:id/dispatch-proof')
+  async dispatchProof(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return sendFile(
+      res,
+      await this.fulfilment.proof(a.user, 'buyer', ws, id, requestMeta(req), 'dispatch'),
+    );
   }
 
   @Post('orders/:id/disputes')
@@ -427,6 +504,25 @@ export class AdminFulfilmentController {
         a.user,
         id,
         parse(adminDisputeProposeRequest, b),
+        requestMeta(req),
+      ),
+    );
+  }
+
+  @Post('disputes/:id/proof-review')
+  @HttpCode(200)
+  @RequireAdmin('admin.disputes.manage')
+  async proofReview(
+    @Auth() a: AuthContext,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.disputes.reviewProof(
+        a.user,
+        id,
+        parse(adminProofReviewRequest, b),
         requestMeta(req),
       ),
     );
@@ -602,6 +698,33 @@ export class AdminFulfilmentController {
     );
   }
 
+  /** Q9: a finance user confirms a scheduled proposal; it then needs a different approver. */
+  @Post('payouts/:id/confirm')
+  @HttpCode(200)
+  @RequireAdmin('admin.payouts.request')
+  async confirmPayout(@Auth() a: AuthContext, @Param('id') id: string, @Req() req: Request) {
+    return ok(await this.settlement.confirmProposal(a.user, id, requestMeta(req)));
+  }
+
+  @Post('payouts/:id/withdraw')
+  @HttpCode(200)
+  @RequireAdmin('admin.payouts.request')
+  async withdrawPayout(
+    @Auth() a: AuthContext,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.settlement.withdrawProposal(
+        a.user,
+        id,
+        parse(financeDecisionRequest, b),
+        requestMeta(req),
+      ),
+    );
+  }
+
   /** Sandbox only: stands in for the provider finishing a refund or payout (labelled in the UI). */
   @Post('sandbox/operations/:ref/complete')
   @HttpCode(200)
@@ -706,6 +829,26 @@ export class AdminFinancialPolicyController {
   @RequireAdmin('admin.finance.read')
   async payoutRun() {
     return ok(await this.policy.payoutRun());
+  }
+
+  @Get('payouts/holidays')
+  @RequireAdmin('admin.finance.read')
+  async holidays() {
+    return ok(await this.policy.holidays());
+  }
+
+  @Post('payouts/holidays')
+  @RequireAdmin('admin.payouts.request')
+  async addHoliday(@Auth() a: AuthContext, @Body() b: unknown, @Req() req: Request) {
+    return ok(
+      await this.policy.addHoliday(a.user, parse(payoutHolidayCreateRequest, b), requestMeta(req)),
+    );
+  }
+
+  @Delete('payouts/holidays/:date')
+  @RequireAdmin('admin.payouts.request')
+  async removeHoliday(@Auth() a: AuthContext, @Param('date') date: string, @Req() req: Request) {
+    return ok(await this.policy.removeHoliday(a.user, date, requestMeta(req)));
   }
 
   @Get('finance/commission')

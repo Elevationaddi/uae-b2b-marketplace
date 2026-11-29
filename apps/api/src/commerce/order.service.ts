@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type {
+  BuyerSpend,
   InvoiceDraft,
   TaxTreatment,
   VatStatus,
@@ -8,7 +9,7 @@ import type {
   orderListQuery,
   reconciliationQuery,
 } from '@app/contracts';
-import { LEDGER_ACCOUNTS } from '@app/contracts';
+import { LEDGER_ACCOUNTS, refundTaxFils } from '@app/contracts';
 import type { Prisma, PrismaClient, User } from '@app/db';
 import type { z } from 'zod';
 import { assertUuid, decodeOffset, encodeOffset } from '../catalog/access';
@@ -84,7 +85,11 @@ export class OrderService {
   ): Promise<InvoiceDraft> {
     const o = await this.prisma.order.findFirst({
       where,
-      include: { checkout: true, lines: true },
+      include: {
+        checkout: true,
+        lines: true,
+        refunds: { where: { state: 'SUCCEEDED' }, orderBy: { createdAt: 'asc' } },
+      },
     });
     if (!o) throw new ApiError('NOT_FOUND', 'common.not_found');
     const companies = await this.prisma.company.findMany({
@@ -138,6 +143,18 @@ export class OrderService {
               commission_bps: o.commissionBps,
               vat: 'pending_professional_advice',
             },
+      credit_notes: o.refunds.map((r) => {
+        const tax = refundTaxFils(r.amountFils, o.taxFils, o.totalFils);
+        return {
+          refund_number: r.number,
+          status: 'draft_not_tax_credit_note' as const,
+          amount_fils: r.amountFils.toString(),
+          tax_fils: tax.toString(),
+          net_fils: (r.amountFils - tax).toString(),
+          reason: r.reason,
+          completed_at: r.completedAt?.toISOString() ?? null,
+        };
+      }),
       created_at: o.createdAt.toISOString(),
     };
   }
@@ -165,6 +182,50 @@ export class OrderService {
     const ctx = await loadWorkspaceContext(this.prisma, user.id, ws, 'BUYER');
     requireCap(ctx, 'buyer.orders.read');
     return this.list({ buyerWorkspaceId: ctx.workspace.id }, q);
+  }
+
+  /**
+   * FD-21 B: monthly spend for the last 12 calendar months in Dubai time, including the current
+   * one. An order counts in the month its checkout was paid; refunds are shown as recorded so far
+   * (net = paid total minus refunded). Unpaid and expired checkouts never count.
+   */
+  async buyerSpend(user: User, ws: string): Promise<BuyerSpend> {
+    const ctx = await loadWorkspaceContext(this.prisma, user.id, ws, 'BUYER');
+    requireCap(ctx, 'buyer.orders.read');
+    const rows = await this.prisma.$queryRaw<
+      { month: string; orders: bigint; gross: bigint; refunded: bigint }[]
+    >`
+      SELECT to_char(date_trunc('month', c.paid_at AT TIME ZONE 'Asia/Dubai'), 'YYYY-MM') AS month,
+             count(*)::bigint AS orders,
+             coalesce(sum(o.total_fils), 0)::bigint AS gross,
+             coalesce(sum(o.refunded_fils), 0)::bigint AS refunded
+        FROM orders o
+        JOIN checkouts c ON c.id = o.checkout_id
+       WHERE o.buyer_workspace_id = ${ctx.workspace.id}::uuid
+         AND c.paid_at IS NOT NULL
+         AND c.paid_at >= (date_trunc('month', now() AT TIME ZONE 'Asia/Dubai')
+                            - interval '11 months') AT TIME ZONE 'Asia/Dubai'
+       GROUP BY 1`;
+    const byMonth = new Map(rows.map((r) => [r.month, r]));
+    const now = new Date(Date.now() + 4 * 3_600_000); // Asia/Dubai is UTC+4 all year
+    const months: BuyerSpend['months'] = [];
+    let total = 0n;
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+      const key = d.toISOString().slice(0, 7);
+      const r = byMonth.get(key);
+      const gross = r?.gross ?? 0n;
+      const refunded = r?.refunded ?? 0n;
+      total += gross - refunded;
+      months.push({
+        month: key,
+        orders: Number(r?.orders ?? 0n),
+        gross_fils: gross.toString(),
+        refunded_fils: refunded.toString(),
+        net_fils: (gross - refunded).toString(),
+      });
+    }
+    return { currency: 'AED', timezone: 'Asia/Dubai', months, total_net_fils: total.toString() };
   }
 
   async buyerDetail(user: User, ws: string, id: string) {

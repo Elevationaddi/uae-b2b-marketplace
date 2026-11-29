@@ -1,4 +1,5 @@
 'use client';
+import { CompanyDataRightsCard } from '@/components/data-rights-ui';
 import {
   ALLOWED_UPLOAD_MIME,
   CURRENT_TERMS_VERSION,
@@ -123,6 +124,7 @@ function CompanyPage({ companyId }: { companyId: string }) {
               ))}
             </ul>
           </section>
+          <CompanyDataRightsCard companyId={c.id} />
         </>
       )}
     </Resource>

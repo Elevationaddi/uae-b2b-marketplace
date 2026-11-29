@@ -19,6 +19,8 @@ import { SessionService } from './auth/session.service';
 import { UserTokenService } from './auth/tokens.service';
 import { CsrfMiddleware } from './common/csrf.middleware';
 import { ErrorEnvelopeFilter } from './common/error.filter';
+import { KvStore } from './common/kv-store';
+import { StagingMailboxController } from './operations/staging-mailbox.controller';
 import { RateLimitService } from './common/rate-limit.service';
 import { CompaniesController } from './companies/companies.controller';
 import { CompaniesService } from './companies/companies.service';
@@ -82,6 +84,11 @@ import { FulfilmentService } from './fulfilment/fulfilment.service';
 import { SettlementService } from './fulfilment/settlement.service';
 import { ExportService } from './operations/export.service';
 import { AdminOperationsController, SupportController } from './operations/operations.controller';
+import {
+  AdminDataRightsController,
+  CompanyDataRightsController,
+} from './data-rights/data-rights.controller';
+import { DataRightsService } from './data-rights/data-rights.service';
 import { OverviewService } from './operations/overview.service';
 import { SupportService } from './operations/support.service';
 
@@ -156,10 +163,15 @@ export class AppModule implements NestModule {
         AdminFinancialPolicyController,
         SupportController,
         AdminOperationsController,
+        StagingMailboxController,
+        CompanyDataRightsController,
+        AdminDataRightsController,
       ],
       providers: [
         { provide: APP_FILTER, useClass: ErrorEnvelopeFilter },
+        DataRightsService,
         CsrfMiddleware,
+        KvStore,
         RateLimitService,
         PasswordService,
         SessionService,

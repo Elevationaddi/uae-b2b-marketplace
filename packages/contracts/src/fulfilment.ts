@@ -42,6 +42,7 @@ export const REFUND_STATES = [
   'FAILED',
 ] as const;
 export const PAYOUT_STATES = [
+  'PROPOSED',
   'REQUESTED',
   'APPROVED',
   'REJECTED',
@@ -79,8 +80,9 @@ const positiveFils = z
 
 // ------------------------------------------------------------------ seller fulfilment
 
+/** Multipart (optional `file`: proof of dispatch) or JSON. Carrier is optional for collection. */
 export const shipmentDispatchRequest = z.object({
-  carrier: text(80),
+  carrier: optionalText(80),
   tracking_code: optionalText(80),
   expected_delivery_date: z
     .string()
@@ -90,6 +92,18 @@ export const shipmentDispatchRequest = z.object({
 /** Multipart form field next to the optional `file` (proof of delivery, PDF/PNG/JPEG). */
 /** C-07: supplier cancels an unfulfilled order; a full refund is requested for finance approval. */
 export const sellerCancelRequest = z.object({ reason: text(1000) });
+/** FD-09: buyer asks to cancel a paid order before dispatch. */
+export const buyerCancelRequest = z.object({ reason: text(1000) });
+/** FD-09: supplier decision on a buyer cancellation of custom goods; a decline needs a reason. */
+export const buyerCancelDecisionRequest = z
+  .object({ accept: z.boolean(), reason: optionalText(1000) })
+  .refine((v) => v.accept || !!v.reason, { path: ['reason'], message: 'required' });
+export const BUYER_CANCEL_STATES = [
+  'SUPPLIER_REVIEW',
+  'REFUND_REVIEW',
+  'DECLINED',
+  'REFUNDED',
+] as const;
 export const shipmentDeliverRequest = z.object({ note: optionalText(500) });
 
 export const shipmentView = z.object({
@@ -102,6 +116,9 @@ export const shipmentView = z.object({
   delivered_at: isoDateTime.nullable(),
   delivery_note: z.string().nullable(),
   has_proof: z.boolean(),
+  /** C-10: the supplier attached a proof of dispatch (waybill or handover note). */
+  has_dispatch_proof: z.boolean(),
+  proof_rejected: z.boolean(),
   items: z.array(z.object({ order_line_id: uuid, quantity: z.number().int() })),
 });
 
@@ -109,6 +126,13 @@ export const shipmentView = z.object({
 
 export const disputeOpenRequest = z.object({
   type: z.enum(DISPUTE_TYPES),
+  reason: text(2000),
+  /** FD-03: buyer contests the supplier's proof of delivery (only when it verified delivery). */
+  contest_proof: z.boolean().default(false),
+});
+export const PROOF_DECISIONS = ['UPHELD', 'REJECTED'] as const;
+export const adminProofReviewRequest = z.object({
+  decision: z.enum(PROOF_DECISIONS),
   reason: text(2000),
 });
 /** Multipart form field next to the optional `file` (evidence). */
@@ -163,6 +187,15 @@ export const disputeDetail = disputeSummary.extend({
   proposal_note: z.string().nullable(),
   resolution: z.string().nullable(),
   closed_at: isoDateTime.nullable(),
+  contests_proof: z.boolean(),
+  proof_review: z
+    .object({
+      decision: z.enum(PROOF_DECISIONS),
+      reason: z.string(),
+      decided_at: isoDateTime,
+    })
+    .nullable(),
+  can_review_proof: z.boolean(),
   messages: z.array(disputeMessage),
   refunds: z.array(
     z.object({
@@ -253,6 +286,8 @@ export const payoutItem = z.object({
   order_count: z.number().int(),
   requested_by: z.string().nullable(),
   requested_by_me: z.boolean(),
+  /** Set when the weekly schedule proposed this payout; finance must confirm it (Q9). */
+  proposed_at: isoDateTime.nullable(),
   approved_by: z.string().nullable(),
   decision_reason: z.string().nullable(),
   provider_ref: z.string().nullable(),
@@ -316,8 +351,23 @@ export const orderActions = z.object({
   can_review: z.boolean(),
   /** Seller: cancel this paid, not yet dispatched order (C-07). */
   can_cancel: z.boolean(),
+  /** Buyer: ask to cancel this paid, not yet dispatched order (FD-09). */
+  can_request_cancel: z.boolean(),
+  /** Seller: accept or decline a buyer cancellation of custom goods (FD-09). */
+  can_decide_cancel: z.boolean(),
+});
+export const buyerCancelView = z.object({
+  state: z.enum(BUYER_CANCEL_STATES),
+  requested_at: isoDateTime,
+  reason: z.string(),
+  /** Custom or made-to-order goods: the supplier reviews first. */
+  custom: z.boolean(),
+  decided_at: isoDateTime.nullable(),
+  decision_reason: z.string().nullable(),
 });
 export const orderFulfilment = z.object({
+  /** FD-09: the buyer's cancellation request, if any. */
+  buyer_cancel: buyerCancelView.nullable(),
   shipment: shipmentView.nullable(),
   /** Seller and admin only. */
   settlement_state: z.enum(SETTLEMENT_STATES).nullable(),

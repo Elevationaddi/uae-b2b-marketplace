@@ -35,10 +35,9 @@
 - [ ] Tax rules approved by a tax professional (`TAX_APPROVAL_REFERENCE`)
 
 ## 8B Staging deployment, monitoring, backups, DR
-- [ ] Code: `APP_ENV=staging` profile (C-20), Azure Blob adapter (C-21), Dockerfiles for web, api, worker and ops images
-- [ ] CI: image build, Trivy scan, SBOM, push to ACR by OIDC. GitHub environments with required reviewers.
-- [ ] Bootstrap applied; staging applied from a reviewed plan
-- [ ] Custom domains and TLS for staging; IP allowlist
+- [x] Code: `APP_ENV=staging` profile (C-20), Vercel API entry and Vercel Blob driver (C-21), PostgreSQL rate-limit fallback (PR #21)
+- [ ] Founder: Vercel plan, Spend Management and free services per [founder-setup-guide.md](founder-setup-guide.md), then written deployment authorisation
+- [ ] Staging deployed on `*.vercel.app` behind the staging password (no domain purchase)
 - [ ] Monitoring dashboards and alerts firing to on-call (test alert received)
 - [ ] Backup job running; PITR restore drill passes `pnpm db:restore-check` with timing recorded against RTO 4 h
 - [ ] Regional rebuild drill timed
@@ -47,25 +46,27 @@
 ## 8C Payments with test credentials
 - [ ] Stripe eligibility checklist answered in writing (or Mamo)
 - [ ] Provider adapter with signature verification; idempotent processing kept
-- [ ] Payout eligibility after verified delivery + 14 days, holds, weekly batch, dual approval (C-01, C-02, C-04)
+- [x] Payout eligibility after verified delivery + 14 days, holds, weekly batch, dual approval (C-01, C-02, C-04; sandbox)
 - [ ] Full and partial refunds, chargebacks, transfer reversals
 - [ ] Daily reconciliation job and mismatch alert
 - [ ] Apple Pay domain verification on staging
 
 ## 8D Email and malware scanning
 - [ ] Resend DPA approved; sending subdomain verified (SPF, DKIM, DMARC `p=none`)
-- [ ] Bilingual (EN/AR) templates for every listed message type
+- [ ] Resend adapter built and tested without sending (done); bilingual templates exist for current messages; review of every listed type pending
 - [ ] Live scanner adapter (ClamAV or Defender) with quarantine; production refusal updated
 
 ## 8E Tax, invoicing, commercial policy, admin configuration
-- [ ] Commission as a restricted admin setting, with history and a policy version on each order (C-05)
-- [ ] Commission reversal on merchandise refunds only (C-06)
-- [ ] Supplier VAT status and TRN; supplier invoices, platform commission invoices, credit notes, statements (C-08, C-09). **Tax adviser approval before activation.**
-- [ ] Delivery options, proof of dispatch and delivery, seller return policy (C-10, C-11)
+- [x] Commission as a restricted admin setting, with history and a policy version on each order (C-05)
+- [x] Commission reversal on merchandise refunds only (C-06)
+- [x] Supplier VAT status and TRN; non-binding invoice and credit-note drafts (C-08, C-09 drafts)
+- [ ] Binding supplier invoices, platform commission invoices, credit notes, statements. **Tax adviser approval before activation.**
+- [x] Delivery options, proof of dispatch and delivery, seller return policy (C-10, C-11; code done, policy text needs legal review)
 - [x] Auto-completion with holds (C-03); supplier cancellation with refund (C-07)
-- [ ] Support auto-close, per-company limit, urgent bypass; compliance exports (C-16 to C-18)
-- [ ] Account closure, data access and export requests, deletion requests, legal hold (C-19)
-- [ ] Review label, quote validity default, counteroffers (C-12 to C-14)
+- [x] Support auto-close, per-company limit, urgent bypass; compliance exports (C-16 to C-18)
+- [x] Account closure, company data export, legal hold (C-19)
+- [ ] Personal-data deletion after retention periods (needs the legal adviser)
+- [x] Review label, quote validity default, counteroffers (C-12 to C-14)
 
 ## 8F Security remediation and testing
 - [x] Nonce-based CSP, removing `'unsafe-inline'` where practical (SR-2)

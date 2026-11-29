@@ -22,11 +22,13 @@ type Req = z.infer<typeof exportCreateRequest>;
 type Cell = string | number | bigint | boolean | Date | null | undefined;
 const PAGE = 20;
 const FINANCE_TYPES: ReportType[] = ['orders', 'refunds', 'payouts'];
+const COMPLIANCE_TYPES: ReportType[] = ['verification_cases', 'company_compliance'];
 
 /**
  * Which admin may export what (docs/04-admin.md, docs/10-security.md, T41). Finance reports need
  * finance read access and cover everything; support may export only the disputes and tickets
- * assigned to them. Nobody exports every support ticket (P6-4).
+ * assigned to them. Nobody exports every support ticket (P6-4). Compliance exports verification
+ * cases and company compliance records (C-18).
  */
 export function exportAllowed(
   roles: readonly AdminRole[],
@@ -36,6 +38,9 @@ export function exportAllowed(
   const caps = new Set(adminCapabilities(roles));
   if (!caps.has('admin.reports.export')) return false;
   if (FINANCE_TYPES.includes(type)) return scope === 'all' && caps.has('admin.finance.read');
+  // C-18: compliance exports verification and compliance records, and nothing else.
+  if (COMPLIANCE_TYPES.includes(type))
+    return scope === 'all' && caps.has('admin.verification.review');
   if (type === 'disputes')
     return scope === 'all' ? caps.has('admin.finance.read') : caps.has('admin.disputes.manage');
   return scope === 'assigned' && caps.has('admin.support.manage');
@@ -374,6 +379,73 @@ export class ExportService {
             !!d.assignedAdminId,
             d.createdAt,
             d.updatedAt,
+          ]),
+        };
+      }
+      case 'verification_cases': {
+        const rows = await this.prisma.verificationCase.findMany({
+          where: { createdAt },
+          include: { company: true, _count: { select: { documents: true } } },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          take,
+        });
+        return {
+          header: [
+            'company',
+            'kind',
+            'state',
+            'documents',
+            'assigned',
+            'submitted_at_utc',
+            'decided_at_utc',
+            'decision_reason',
+            'created_at_utc',
+          ],
+          rows: rows.map((v) => [
+            v.company.displayName,
+            v.kind,
+            v.state,
+            v._count.documents,
+            !!v.assignedAdminId,
+            v.submittedAt,
+            v.decidedAt,
+            v.reason,
+            v.createdAt,
+          ]),
+        };
+      }
+      case 'company_compliance': {
+        const rows = await this.prisma.company.findMany({
+          where: { createdAt },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          take,
+        });
+        return {
+          header: [
+            'company',
+            'legal_name',
+            'status',
+            'suspension',
+            'emirate',
+            'licence_number',
+            'licence_issuer',
+            'licence_expiry',
+            'vat_status',
+            'vat_confirmed_at_utc',
+            'created_at_utc',
+          ],
+          rows: rows.map((c) => [
+            c.displayName,
+            c.legalName,
+            c.status,
+            c.suspensionKind,
+            c.emirate,
+            c.licenceNumber,
+            c.licenceIssuer,
+            c.licenceExpiry.toISOString().slice(0, 10),
+            c.vatStatus,
+            c.vatStatusConfirmedAt,
+            c.createdAt,
           ]),
         };
       }

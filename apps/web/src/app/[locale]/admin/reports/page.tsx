@@ -32,10 +32,14 @@ function NewExport({ onCreated }: { onCreated: () => void }) {
   const t = useT();
   const me = useAdmin();
   const finance = me.capabilities.includes('admin.finance.read');
+  // C-18: compliance staff export compliance records (all, not assigned).
+  const compliance = me.capabilities.includes('admin.verification.review');
   const m = useMutation();
   const fe = useFieldError(m.error);
-  const [type, setType] = useState<string>(finance ? 'orders' : 'support_tickets');
-  const [scope, setScope] = useState<string>(finance ? 'all' : 'assigned');
+  const [type, setType] = useState<string>(
+    finance ? 'orders' : compliance ? 'verification_cases' : 'support_tickets',
+  );
+  const [scope, setScope] = useState<string>(finance || compliance ? 'all' : 'assigned');
   const [done, setDone] = useState(false);
   const range = defaultRange();
   async function submit(e: FormEvent<HTMLFormElement>) {

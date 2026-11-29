@@ -80,7 +80,20 @@ export function FulfilmentCard({
           ? ([
               [
                 t('ful.proof'),
-                <a key="pf" href={`/api/v1${orderApi}/proof`}>
+                <span key="pf">
+                  <a href={`/api/v1${orderApi}/proof`}>{t('ful.download_proof')}</a>
+                  {s.proof_rejected ? (
+                    <span className="badge"> {t('proofrev.rejected_badge')}</span>
+                  ) : null}
+                </span>,
+              ],
+            ] as Row[])
+          : []),
+        ...(s.has_dispatch_proof && orderApi
+          ? ([
+              [
+                t('ful.dispatch_proof'),
+                <a key="dp" href={`/api/v1${orderApi}/dispatch-proof`}>
                   {t('ful.download_proof')}
                 </a>,
               ],
@@ -128,6 +141,17 @@ export function FulfilmentCard({
           })}
         </Alert>
       ) : null}
+      {f.buyer_cancel ? (
+        <Alert kind={f.buyer_cancel.state === 'DECLINED' ? 'info' : 'warning'}>
+          <span data-testid="buyer-cancel-status">
+            {t(`bcancel.state.${f.buyer_cancel.state}` as MessageKey, {
+              date: formatDubaiTime(f.buyer_cancel.requested_at, locale),
+              reason: f.buyer_cancel.reason,
+            })}
+            {f.buyer_cancel.decision_reason ? ` ${f.buyer_cancel.decision_reason}` : ''}
+          </span>
+        </Alert>
+      ) : null}
       {s ? null : <p className="muted">{t('ful.no_shipment')}</p>}
       {rows.length ? <DefinitionList items={rows} /> : null}
       {f.dispute ? (
@@ -142,7 +166,11 @@ export function FulfilmentCard({
         <div className="stack">
           {a.can_process ? <ProcessButton path={`${orderApi}/process`} onDone={onUpdated} /> : null}
           {a.can_dispatch ? (
-            <DispatchForm path={`${orderApi}/dispatch`} onDone={onUpdated} />
+            <DispatchForm
+              path={`${orderApi}/dispatch`}
+              collection={o.delivery_method === 'COLLECTION'}
+              onDone={onUpdated}
+            />
           ) : null}
           {a.can_deliver ? <DeliverForm path={`${orderApi}/deliver`} onDone={onUpdated} /> : null}
           {a.can_confirm_receipt ? (
@@ -151,9 +179,63 @@ export function FulfilmentCard({
           {a.can_cancel ? (
             <CancelOrder path={`${orderApi}/cancel`} number={o.number} onDone={onUpdated} />
           ) : null}
+          {a.can_request_cancel ? (
+            <CancelOrder
+              path={`${orderApi}/cancel-request`}
+              number={o.number}
+              onDone={onUpdated}
+              variant="secondary"
+              labels={{
+                button: 'bcancel.request',
+                title: 'bcancel.request_title',
+                body: 'bcancel.request_body',
+                reason: 'bcancel.reason',
+              }}
+            />
+          ) : null}
+          {a.can_decide_cancel ? (
+            <div className="cluster" data-testid="buyer-cancel-decision">
+              <CancelOrder
+                path={`${orderApi}/buyer-cancel/decision`}
+                number={o.number}
+                onDone={onUpdated}
+                variant="primary"
+                extra={{ accept: true }}
+                reasonOptional
+                labels={{
+                  button: 'bcancel.accept',
+                  title: 'bcancel.accept_title',
+                  body: 'bcancel.accept_body',
+                  reason: 'bcancel.note',
+                }}
+              />
+              <CancelOrder
+                path={`${orderApi}/buyer-cancel/decision`}
+                number={o.number}
+                onDone={onUpdated}
+                variant="secondary"
+                extra={{ accept: false }}
+                labels={{
+                  button: 'bcancel.decline',
+                  title: 'bcancel.decline_title',
+                  body: 'bcancel.decline_body',
+                  reason: 'bcancel.decline_reason',
+                }}
+              />
+            </div>
+          ) : null}
           {a.can_review ? <ReviewForm path={`${orderApi}/review`} onDone={onUpdated} /> : null}
           {a.can_dispute ? (
-            <OpenDisputeForm path={`${orderApi}/disputes`} disputesBase={disputesBase} />
+            <OpenDisputeForm
+              path={`${orderApi}/disputes`}
+              disputesBase={disputesBase}
+              canContest={
+                side === 'buyer' &&
+                f.delivery_verification === 'PROOF_OF_DELIVERY' &&
+                !!s?.has_proof &&
+                !s.proof_rejected
+              }
+            />
           ) : null}
         </div>
       ) : null}
@@ -198,10 +280,23 @@ function CancelOrder({
   path,
   number,
   onDone,
+  labels = {
+    button: 'order.cancel',
+    title: 'order.cancel_title',
+    body: 'order.cancel_body',
+    reason: 'order.cancel_reason',
+  },
+  extra = {},
+  variant = 'danger',
+  reasonOptional = false,
 }: {
   path: string;
   number: string;
   onDone: (o: OrderDetail) => void;
+  labels?: { button: MessageKey; title: MessageKey; body: MessageKey; reason: MessageKey };
+  extra?: Record<string, unknown>;
+  variant?: 'danger' | 'secondary' | 'primary';
+  reasonOptional?: boolean;
 }) {
   const t = useT();
   const m = useMutation();
@@ -210,13 +305,13 @@ function CancelOrder({
   const [reason, setReason] = useState('');
   return (
     <div>
-      <Button variant="danger" onClick={() => setOpen(true)}>
-        {t('order.cancel')}
+      <Button variant={variant} onClick={() => setOpen(true)}>
+        {t(labels.button)}
       </Button>
       <ConfirmDialog
         open={open}
-        title={t('order.cancel_title', { number })}
-        confirmLabel={t('order.cancel')}
+        title={t(labels.title, { number })}
+        confirmLabel={t(labels.button)}
         busy={m.busy}
         error={m.error && Object.keys(m.error.fieldErrors).length === 0 ? m.error : null}
         onClose={() => {
@@ -224,19 +319,22 @@ function CancelOrder({
           m.setError(null);
         }}
         onConfirm={async () => {
-          const r = await m.run<OrderDetail>(path, { method: 'POST', body: { reason } });
+          const r = await m.run<OrderDetail>(path, {
+            method: 'POST',
+            body: { ...extra, ...(reason.trim() || !reasonOptional ? { reason } : {}) },
+          });
           if (r.ok) {
             setOpen(false);
             onDone(r.data);
           }
         }}
       >
-        <p>{t('order.cancel_body')}</p>
+        <p>{t(labels.body)}</p>
         <TextArea
-          label={t('order.cancel_reason')}
+          label={t(labels.reason)}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          required
+          required={!reasonOptional}
           rows={2}
           error={fe('reason')}
         />
@@ -265,33 +363,44 @@ function ProcessButton({ path, onDone }: { path: string; onDone: (o: OrderDetail
   );
 }
 
-function DispatchForm({ path, onDone }: { path: string; onDone: (o: OrderDetail) => void }) {
+function DispatchForm({
+  path,
+  collection,
+  onDone,
+}: {
+  path: string;
+  collection: boolean;
+  onDone: (o: OrderDetail) => void;
+}) {
   const t = useT();
   const m = useMutation();
   const fe = useFieldError(m.error);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const r = await m.run<OrderDetail>(path, {
-      method: 'POST',
-      body: {
-        carrier: String(fd.get('carrier') ?? ''),
-        tracking_code: String(fd.get('tracking_code') ?? ''),
-        ...(fd.get('expected_delivery_date')
-          ? { expected_delivery_date: String(fd.get('expected_delivery_date')) }
-          : {}),
-      },
-    });
+    // Multipart so an optional proof of dispatch (C-10) can travel with the form; empty fields
+    // are dropped so optional values stay absent.
+    for (const k of ['carrier', 'tracking_code', 'expected_delivery_date']) {
+      if (!String(fd.get(k) ?? '').trim()) fd.delete(k);
+    }
+    const file = fd.get('file');
+    if (file instanceof File && file.size === 0) fd.delete('file');
+    const r = await m.run<OrderDetail>(path, { method: 'POST', form: fd });
     if (r.ok) onDone(r.data);
   }
   return (
     <form className="subcard" onSubmit={submit} data-testid="dispatch-form" noValidate>
-      <h3 className="h4">{t('ful.dispatch_title')}</h3>
-      <p className="muted small">{t('ful.full_shipment')}</p>
+      <h3 className="h4">
+        {collection ? t('ful.ready_for_collection_title') : t('ful.dispatch_title')}
+      </h3>
+      <p className="muted small">
+        {collection ? t('ful.collection_handover') : t('ful.full_shipment')}
+      </p>
       <Field
         label={t('ful.carrier')}
         name="carrier"
-        required
+        required={!collection}
+        optional={collection}
         maxLength={80}
         error={fe('carrier')}
       />
@@ -308,6 +417,14 @@ function DispatchForm({ path, onDone }: { path: string; onDone: (o: OrderDetail)
         type="date"
         optional
         error={fe('expected_delivery_date')}
+      />
+      <Field
+        label={t('ful.dispatch_proof_file')}
+        name="file"
+        type="file"
+        accept="application/pdf,image/png,image/jpeg"
+        optional
+        error={fe('file')}
       />
       {m.error && Object.keys(m.error.fieldErrors).length === 0 ? (
         <ApiErrorAlert error={m.error} />
@@ -435,7 +552,16 @@ function ReviewForm({ path, onDone }: { path: string; onDone: (o: OrderDetail) =
   );
 }
 
-function OpenDisputeForm({ path, disputesBase }: { path: string; disputesBase: string }) {
+function OpenDisputeForm({
+  path,
+  disputesBase,
+  canContest,
+}: {
+  path: string;
+  disputesBase: string;
+  /** FD-03: the buyer may contest the proof that verified delivery. */
+  canContest: boolean;
+}) {
   const t = useT();
   const router = useRouter();
   const m = useMutation();
@@ -445,7 +571,11 @@ function OpenDisputeForm({ path, disputesBase }: { path: string; disputesBase: s
     const fd = new FormData(e.currentTarget);
     const r = await m.run<DisputeDetail>(path, {
       method: 'POST',
-      body: { type: String(fd.get('type')), reason: String(fd.get('reason') ?? '') },
+      body: {
+        type: String(fd.get('type')),
+        reason: String(fd.get('reason') ?? ''),
+        contest_proof: canContest && fd.get('contest_proof') === 'on',
+      },
     });
     if (r.ok) router.push(`${disputesBase}/${r.data.id}`);
   }
@@ -467,6 +597,15 @@ function OpenDisputeForm({ path, disputesBase }: { path: string; disputesBase: s
           maxLength={2000}
           error={fe('reason')}
         />
+        {canContest ? (
+          <label className="check">
+            <input type="checkbox" name="contest_proof" />
+            <span>
+              {t('proofrev.contest')}
+              <span className="muted small"> · {t('proofrev.contest_hint')}</span>
+            </span>
+          </label>
+        ) : null}
         {m.error && Object.keys(m.error.fieldErrors).length === 0 ? (
           <ApiErrorAlert error={m.error} />
         ) : null}
@@ -666,6 +805,23 @@ export function DisputeView({
                 </li>
               ))}
             </ul>
+          </section>
+        ) : null}
+        {d.contests_proof ? (
+          <section className="card" aria-labelledby="dsp-proof" data-testid="proof-review">
+            <h2 id="dsp-proof" className="h3">
+              {t('proofrev.title')}
+            </h2>
+            {d.proof_review ? (
+              <p>
+                <strong>{t(`proofrev.decision.${d.proof_review.decision}`)}</strong> ·{' '}
+                {formatDubaiTime(d.proof_review.decided_at, locale)}
+                <br />
+                <span className="pre-wrap">{d.proof_review.reason}</span>
+              </p>
+            ) : (
+              <p className="muted">{t('proofrev.pending')}</p>
+            )}
           </section>
         ) : null}
         {d.resolution ? (

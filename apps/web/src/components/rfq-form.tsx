@@ -4,6 +4,7 @@ import {
   filsToDecimal,
   parseAedToFils,
   QUANTITY_UNITS,
+  RFQ_KINDS,
   type CategoryNode,
   type InviteCandidate,
   type RfqDetail,
@@ -57,6 +58,7 @@ export function RfqForm({
           : [],
     ),
   );
+  const [kind, setKind] = useState<string>(initial?.kind ?? 'STANDARD');
   const [q, setQ] = useState('');
   const cands = useResource<InviteCandidate[]>(`${wsApi}/invite-candidates`, {
     category_id: categoryId || undefined,
@@ -87,6 +89,7 @@ export function RfqForm({
       budget_fils: budgetFils === null ? null : budgetFils.toString(),
       deadline: s('deadline') ? dubaiLocalToIso(s('deadline')) : '',
       visibility,
+      kind,
       invitee_storefront_ids: [...invitees],
     });
   };
@@ -102,6 +105,24 @@ export function RfqForm({
   return (
     <form onSubmit={submit} className="form-grid" noValidate>
       {error ? <ApiErrorAlert error={error} /> : null}
+      <fieldset>
+        <legend>{t('sample.rfq_kind')}</legend>
+        {RFQ_KINDS.map((k) => (
+          <label key={k} className="check">
+            <input
+              type="radio"
+              name="kind"
+              value={k}
+              checked={kind === k}
+              onChange={() => setKind(k)}
+            />
+            <span>
+              {t(`sample.kind.${k}` as MessageKey)}
+              <span className="muted small"> · {t(`sample.kind_hint.${k}` as MessageKey)}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
       <Field
         label={t('rfq.title')}
         name="title"

@@ -3,6 +3,7 @@ import {
   filsToDecimal,
   parseAedToFils,
   QUANTITY_UNITS,
+  SAMPLE_TERMS,
   TAX_CODES,
   type QuoteVersionResponse,
   type RfqDetail,
@@ -42,6 +43,15 @@ export function QuoteForm({
   const [qty, setQty] = useState(String(initial?.quantity ?? rfq.quantity));
   const [price, setPrice] = useState(initial ? filsToDecimal(initial.unit_price_fils) : '');
   const [ship, setShip] = useState(initial ? filsToDecimal(initial.shipping_fils) : '0');
+  const isSample = rfq.kind === 'SAMPLE';
+  const [sampleTerms, setSampleTerms] = useState<string>(initial?.sample_terms ?? 'PAID');
+  // FD-13 B: a free sample has no unit price; an unavailable sample has nothing to charge.
+  const chooseTerms = (v: string) => {
+    setSampleTerms(v);
+    if (v === 'FREE' || v === 'UNAVAILABLE') setPrice('0');
+    if (v === 'UNAVAILABLE') setShip('0');
+  };
+  const priceLocked = isSample && sampleTerms !== 'PAID';
 
   const preview = (() => {
     const p = parseAedToFils(price);
@@ -74,12 +84,27 @@ export function QuoteForm({
       delivery_date: s('delivery_date'),
       valid_until: s('valid_until') ? dubaiLocalToIso(s('valid_until')) : '',
       terms: s('terms') || null,
+      ...(isSample && { sample_terms: sampleTerms }),
     });
   };
 
   return (
     <form onSubmit={submit} className="form-grid" noValidate data-testid="quote-form">
       {error ? <ApiErrorAlert error={error} /> : null}
+      {isSample ? (
+        <SelectField
+          label={t('sample.terms')}
+          name="sample_terms"
+          value={sampleTerms}
+          onChange={(e) => chooseTerms(e.target.value)}
+          hint={t('sample.terms_hint')}
+          options={SAMPLE_TERMS.map((v) => ({
+            value: v,
+            label: t(`sample.terms.${v}` as MessageKey),
+          }))}
+          error={fe('sample_terms')}
+        />
+      ) : null}
       <div className="field-row">
         <Field
           label={t('quote.quantity')}
@@ -105,6 +130,7 @@ export function QuoteForm({
           name="unit_price"
           inputMode="decimal"
           required
+          readOnly={priceLocked}
           value={price}
           onChange={(e) => setPrice(e.target.value)}
           error={fe('unit_price_fils')}
@@ -113,6 +139,7 @@ export function QuoteForm({
           label={t('quote.shipping_aed')}
           name="shipping"
           inputMode="decimal"
+          readOnly={isSample && sampleTerms === 'UNAVAILABLE'}
           value={ship}
           onChange={(e) => setShip(e.target.value)}
           error={fe('shipping_fils')}

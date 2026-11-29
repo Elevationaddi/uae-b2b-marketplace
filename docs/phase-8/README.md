@@ -25,7 +25,9 @@ The application stays in sandbox mode. Phase 8 is not complete until every launc
 |---|---|
 | Vercel-first architecture, diagram, services in the four cost categories, spend protection, worker, database, storage and residency plans, limits and questions | [vercel-architecture.md](vercel-architecture.md) |
 | Domain and DNS requirements; third-party integration requirements (Azure parts superseded) | [domains-and-integrations.md](domains-and-integrations.md) |
-| Environment variable inventory (no secret values; Azure parts superseded) | [environment-variables.md](environment-variables.md) |
+| **Founder setup guide:** Vercel plan check, spend controls, free-service sign-up with no card, staging checklist, data location wording | [founder-setup-guide.md](founder-setup-guide.md) |
+| Protected staging profile (C-20) | [staging.md](staging.md) |
+| Environment variable inventory for Vercel (no secret values) | [environment-variables.md](environment-variables.md) |
 | Payment provider comparison and eligibility checklist | [payment-providers.md](payment-providers.md) |
 | Contradictions between the decisions and the implementation | [contradictions.md](contradictions.md) |
 | Security risk register | [risk-register.md](risk-register.md) |

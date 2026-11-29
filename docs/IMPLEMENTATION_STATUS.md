@@ -11,9 +11,147 @@ Phases 0–7 are merged and were accepted by the founder on 2026-11-28 as comple
 | 5 | DONE (sandbox only) | Merged to `main` as 4575a7f (PR #7); CI green | Provisional decisions P5-1…P5-7; D05 for live refunds and payouts |
 | 6 | DONE | Merged to `main` as 2154837 (PR #8); CI green | Provisional decisions P6-1…P6-6; role-specific UAT with real staff not done |
 | 7 | DONE (sandbox-safe part; accepted 2026-11-28) | Merged to `main` as 2ccd947 (PR #9); CI green | Live integrations moved to Phase 8 workstreams |
-| 8 | IN PROGRESS (code only, nothing provisioned; sandbox) | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP and Vitest 4 (#18); Vercel-first architecture (#19). 14 of 24 conflicts fixed in code | Founder answers (Vercel plan, free-tier sign-ups, provisional rules P8-1 to P8-14, 21 UX questions); C-10, C-14, C-18 to C-24; launch blockers in the readiness checklist |
+| 8 | IN PROGRESS (code only, nothing provisioned; sandbox) | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP and Vitest 4 (#18); Vercel-first architecture (#19). Founder answered all questions on 28 Nov 16:33 UTC (P8-1 to P8-14 approved). Then: scheduled weekly payouts and 30-day commission notice (P8-15, P8-16) (#20); protected staging profile and Vercel adaptations (C-20, C-21). delivery options C-10 (#22), buyer cancellation FD-09 (#23), counteroffers C-14 (#24), sample requests FD-13 (#25), proof review, spend page, Arabic note, compliance exports, data rights and Resend adapter (#26), credit-note drafts, founder setup guide and Vercel environment list (#27). 22 of 24 conflicts fixed in code; C-23 and C-24 are provider questions | Remaining authorised code: none beyond fixes; founder: Vercel plan and spend controls, then deployment authorisation; launch blockers in the readiness checklist |
 
 For each completed phase record date, commit, implemented routes, migrations, tests actually executed with pass/fail counts, commands, known bugs, security review, decisions changed, and next gate. Do not mark DONE if an acceptance test is missing or failing. Keep this file current.
+
+## Phase 8: credit-note drafts (P8-25)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-credit-notes`. **Authority:** founder decisions of 2026-11-28 16:33 UTC ("credit-note drafts only; no binding invoices").
+- The non-binding invoice draft now lists one credit-note draft per refund that the provider reported as succeeded: refund number, amount, VAT share, net amount, reason and completion time. Pending, failed or rejected refunds are not shown.
+- The VAT share is the order's VAT in proportion to the refund (rounded half up to the nearest fils; a full refund returns all of it), so VAT plus net always equals the refund.
+- Every draft carries status `draft_not_tax_credit_note`, and the web card says they are not tax credit notes until the tax treatment is approved. No credit-note numbers are issued and nothing is stored as a binding document.
+- Tests run: contracts 63 passed (new `refundTaxFils` unit cases); the T30 integration test now checks the credit-note draft after a succeeded partial refund (passed). Lint, Prettier and typecheck clean.
+
+## Phase 8: Resend email adapter, prepared and not sending
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-data-rights`.
+
+- `apps/worker/src/resend.ts`: plain-text EN/AR emails posted to the Resend HTTP API with the outbox id as idempotency key; 429 and 5xx are retried by the outbox, other errors are permanent. Used only with `EMAIL_PROVIDER=live`, which needs `EMAIL_API_KEY` and `EMAIL_FROM`, is refused in staging, and has no key configured anywhere. Staging keeps the mail catcher. The existing EN/AR templates (`email-templates.ts`) are reused.
+- Tests: `apps/worker/test/resend.test.ts` (3, fake fetch, no network). Worker suite 15/15 passed.
+
+**Combined test run for this branch (2026-11-28, local):** full API suite 187 of 189 passed on the first run. The two failures were in this branch's own additions (an undocumented download route in the OpenAPI catalogue, and a compliance export test that reused a TOTP step already consumed); both were fixed and their files re-run: OpenAPI coverage 1/1, operations 10/10. API unit tests 32/32, contracts 62/62, web 15/15. Lint, Prettier and typecheck clean.
+
+## Phase 8: compliance exports and data rights (C-18, C-19)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-data-rights`.
+
+**Delivered** (decision P8-24)
+- C-18: report types `verification_cases` and `company_compliance` for COMPLIANCE (scope all, step-up TOTP, audited, 24 h); COMPLIANCE gains `admin.reports.export` but every other report stays refused for it.
+- Migration `20261215000000_phase8_data_rights` (additive): suspension kind `CLOSED`, `companies.closed_at`, `company_legal_holds`, `company_closure_requests` (one open request per company), `company_data_exports`.
+- Company routes: `GET /companies/{id}/data-rights`, `POST .../exports`, `GET .../exports/{id}/download`, `POST .../closure`, `POST .../closure/withdraw` (owners act; members 403; outsiders 404).
+- Admin routes (`admin.data_rights.manage`, COMPLIANCE): closure queue, company data-rights view with live blockers, place and release legal holds, decide closures. Reactivation refuses closed companies. The export cleanup task also clears company data files after 24 hours.
+- Web: "Company data and closure" card on the company page; "Legal holds and closure" card on the admin company page. EN/AR.
+- Not built: deletion or anonymisation of personal data after retention (needs legal advice on retention periods).
+
+**Tests:** `apps/api/test/data-rights.int.test.ts` (3 tests: export access and expiry, closure with legal hold and finality, withdraw and reject); compliance export checks added to `operations.int.test.ts` and `export.test.ts`. Only the legal-hold blocker is covered by an integration test; the order, dispute, funds and RFQ blockers are covered by code review only.
+
+## Phase 8: buyer monthly spend and missing Arabic text (FD-21, FD-18)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-buyer-spend`.
+
+**Delivered** (decision P8-23)
+- `GET /buyer/workspaces/{ws}/spend` (`buyer.orders.read`): 12 Dubai calendar months with paid orders, paid, refunded and net fils, plus the 12-month net total. Other tenants and seller workspaces get 404.
+- Web: "Spend" page in the buyer navigation (table with exact AED figures and relative bars; empty, loading and error states). EN/AR.
+- Arabic site: "Arabic description not provided by the supplier" note above product and supplier descriptions that only have English.
+
+**Tests:** new integration test in `apps/api/test/fulfilment.int.test.ts` (FD-21 block: empty months, paid order counted, unpaid checkout ignored, refunds netted, Dubai month boundary, tenant isolation) passed locally.
+
+## Phase 8: proof of delivery review (FD-03)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-proof-review`.
+
+**Delivered** (decision P8-22)
+- Migration `20261214000000_phase8_proof_review` (additive): hold kind `PROOF_REVIEW`; `disputes.contests_proof` and `proof_decision`, `proof_decision_reason`, `proof_decided_at`, `proof_decided_by_id` with a consistency check; `shipments.proof_rejected_at`.
+- `POST .../orders/{id}/disputes` accepts `contest_proof` (buyer only, proof must have verified delivery, else 409 `dispute.proof_not_contestable`).
+- `POST /admin/disputes/{id}/proof-review` (`admin.disputes.manage`, assigned admin, once): UPHELD or REJECTED with a reason; rejection clears verified delivery and the window, returns a delivered order to dispatched, audits `dispute.proof_reviewed` and adds an order event.
+- Views: dispute `contests_proof`, `proof_review`, `can_review_proof`; shipment `proof_rejected`. Web: contest checkbox on the buyer dispute form, review form on the admin dispute page, review section on dispute pages, "Rejected after review" badge on the proof, new hold kind. EN/AR.
+
+**Tests:** 2 new integration tests in `apps/api/test/fulfilment.int.test.ts` (FD-03 block); fulfilment suite 19/19 passed locally.
+
+## Phase 8: sample requests (FD-13 B)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-sample-requests`.
+
+**Delivered** (decision P8-21)
+- Migration `20261213000000_phase8_sample_requests` (additive): `rfqs.kind` (STANDARD or SAMPLE, default STANDARD), `quote_versions.sample_terms` (FREE, PAID, UNAVAILABLE) with checks that tie the terms to the price; `sample_terms` added to the immutable columns of submitted versions.
+- `POST /buyer/workspaces/{ws}/rfqs` accepts `kind`; summaries and details return it. Quote drafts, updates, submissions and revisions require `sample_terms` on sample requests and refuse it on quotations (422).
+- Accepting an unavailable sample: 409 `quote.sample_unavailable`. Accepting a free sample with a total of 0 records the award without an order or checkout; paid samples create the checkout as usual.
+- Fixed: editing an RFQ draft without `visibility`, `kind` or `invitee_storefront_ids` no longer resets them to their defaults.
+- Web: request type choice on the RFQ form, sample terms on the quote form (price locked for free or unavailable), "Sample" badge in RFQ lists, sample terms in quote figures, free-sample award notice; EN/AR.
+
+**Tests:** 3 new integration tests in `apps/api/test/rfq.int.test.ts` (FD-13 block). Full API suite: 181 of 182 passed; the one failure was the scheduled-payout test picking a random week already used by an earlier local run (holiday 409). The test now skips used weeks and passed on re-run. Lint, Prettier, typecheck clean; OpenAPI regenerated.
+
+## Phase 8: quotation counteroffers (C-14, FD-10 C)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-negotiation`.
+
+**Delivered** (decision P8-20)
+- Migration `20261212000000_phase8_counteroffers` (additive): `quote_counteroffers` (round per quote, unique; optional unit price, quantity, delivery date, note).
+- `POST /buyer/.../quotes/{id}/request-revision` accepts an optional counteroffer; at most 3 rounds per quote, one open round at a time (`quote.round_open`, `quote.negotiation_limit`); audited as `quote.counteroffer`.
+- Quote responses carry `negotiation` (rounds used, maximum, counteroffers with answered flag) and `changes` (current version against the previous one). Acceptance stays tied to the latest version.
+- Web: counteroffer fields in the revision dialog with rounds left; Negotiation panel with rounds and a before/now comparison for buyer and supplier. EN/AR.
+
+**Tests actually run locally (2026-11-28)**
+- New integration test in `apps/api/test/rfq.int.test.ts`: invalid counter values (422), three rounds with supplier revisions and change lists, open-round refusal, fourth round refused, old version not acceptable, latest accepted, 3 audit events.
+- Full API suite 170 passed (20 files). Lint, Prettier, typecheck clean.
+
+## Phase 8: buyer cancellation before dispatch (FD-09)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-buyer-cancellation`.
+
+**Delivered** (decision P8-19)
+- Migration `20261211000000_phase8_buyer_cancellation` (additive): `orders.buyer_cancel_*` with state check, `refunds.buyer_cancellation`.
+- `POST /buyer/workspaces/{ws}/orders/{id}/cancel-request` (reason required; once per order; 409 after dispatch). Ready stock: full refund requested for finance approval. Quote orders: supplier review.
+- `POST /seller/workspaces/{ws}/orders/{id}/buyer-cancel/decision` (accept requests the refund; decline needs a reason).
+- Process and dispatch refused while a request is pending; finance refusal declines the request; provider success cancels the order as `cancelled_by_buyer`.
+- Notifications (EN/AR) to the supplier on request, to the buyer on decision; order timeline events; web buttons, dialogs and status on order pages.
+
+**Tests actually run locally (2026-11-28)**
+- New `apps/api/test/buyer-cancellation.int.test.ts` (5): ready-stock refund review through provider success, finance refusal, refused after dispatch, custom order accepted by the supplier (no refund before acceptance), custom order declined.
+- Full API suite after merging main: 174 passed (21 files); web 15, worker 12. Lint, Prettier, typecheck clean.
+
+## Phase 8: delivery options (C-10, FD-08)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-delivery-options`.
+
+**Delivered**
+- Migration `20261210000000_phase8_delivery_options` (additive): `storefronts.delivery_rates` (backfilled from the old flat fee and emirate list, which stay in place unused), collection fields, `orders.delivery_method` (`DELIVERY`, `COLLECTION`, `QUOTE_TERMS`), `shipments.dispatch_proof_file_id`.
+- Storefront: per-emirate fee and days for all seven emirates; free buyer collection (emirate, days, EN/AR instructions; enabling it needs an emirate and English instructions).
+- Checkout: the buyer picks delivery or collection per supplier; unserved emirates block delivery only; collection is free; the method is covered by the preview hash. Orders snapshot method, charge, days and collection terms; quote orders record `QUOTE_TERMS`.
+- Collection instructions are hidden from the buyer until payment is confirmed; the supplier always sees them. Later storefront edits do not change an order.
+- Fulfilment: collection handover without a carrier; optional proof of dispatch upload (scanned, audited downloads `GET .../orders/{id}/dispatch-proof`, 404 for anyone outside the order).
+- Web: rate table and collection section on the storefront page, method choice at checkout, delivery method and collection on order pages, dispatch-proof field. EN/AR messages.
+
+**Tests actually run locally (2026-11-28)**
+- New integration suite `apps/api/test/delivery-options.int.test.ts` (5): per-emirate pricing and unserved emirate, invalid rates and collection settings (422), collection not offered, collection snapshot and post-payment reveal with carrier-free handover, dispatch proof with tenant isolation.
+- Full API suite 163 passed (18 files) before merging main; web 12 passed. Lint, Prettier, typecheck clean.
+
+## Phase 8: protected staging profile and Vercel adaptations (C-20, C-21)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-staging-vercel`. Code only; nothing deployed, provisioned or connected.
+
+**Delivered** (details in `docs/phase-8/staging.md`)
+- `APP_ENV` deployment profile (`development`, `test`, `staging`, `production`). Staging is a production build that refuses live payments, email sending, missing protection or weak secrets; the labelled sandbox provider is allowed there and still refused in production.
+- Staging protection: HTTP Basic password on every web and admin page (`STAGING_ACCESS_PASSWORD`), registration limited to fictional domains (`STAGING_ALLOWED_EMAIL_DOMAINS`), staging banner (fictional data only, no real or confidential documents).
+- Mail catcher `EMAIL_PROVIDER=catcher`: emails stored 7 days in `caught_emails` and shown in the admin Staging mailbox; never allowed in production.
+- Redis is optional: rate limits and TOTP replay markers fall back to PostgreSQL (`rate_limit_buckets`); readiness checks the store in use. `rate-limiter-flexible` removed.
+- Vercel Blob storage driver (`STORAGE_DRIVER=vercel-blob`, private store, streamed through the API).
+- Vercel API entry (`apps/api/api/index.js`, `src/vercel.ts`, `vercel.json`): Nest app built once per instance, 503 on a failed cold start. Prisma engines for Vercel Functions.
+- Migration `20261209000000_phase8_staging_profile` (additive).
+
+**Tests actually run locally (2026-11-28)**
+- New: config staging tests (3), web staging-auth tests (3), Blob driver tests (3, SDK mocked), API staging integration tests (3: PostgreSQL rate limits and readiness without Redis, TOTP replay store, staging registration allowlist), worker mail-catcher tests (2).
+- Smoke test of the Vercel entry on a local HTTP server: readiness 200 without Redis, public config 200, invalid configuration answers 503.
+- Full API suite 164 passed before the last test fix (1 failure in the new test from counters left by an earlier local run; fixed and re-run twice: 3 of 3 passed). Lint, Prettier and typecheck clean.
+- CI audit fix: `@vercel/blob` pulled zod 4.1.11 (GHSA-mrhx-c7xc-m3w5); overridden to 4.6.7, `pnpm audit --prod` clean.
+
+## Phase 8: scheduled weekly payouts and commission notice (founder decisions 2026-11-28 16:33 UTC)
+**Date:** 2026-11-28 (UTC). **Branch:** `phase-8-payout-schedule`.
+
+**Delivered**
+- Decision register: P8-1 to P8-14 marked approved; P8-15 (payout schedule) and P8-16 (commission notice) added; summary table of the evening decisions and FD-01 to FD-21 answers.
+- Migration `20261208000000_phase8_payout_schedule` (additive): payout state `PROPOSED`, `payouts.proposed_at` and nullable `requested_by_id` (only for proposals, enforced by a check constraint), `payout_runs.scheduled_for`, `proposed_at`, `proposed_count`, table `payout_holidays`, `commission_policies.effective_from`.
+- Scheduler task `payouts.weekly_proposal` (every 5 minutes, idempotent): once the run is due (Monday 10:00 Dubai by default, `PAYOUT_WEEKDAY`, `PAYOUT_TIME`; weekends and recorded holidays move it to the next working day), proposes one payout per supplier with eligible orders. No minimum amount.
+- Finance confirms a proposal (`POST /admin/payouts/{id}/confirm`, it becomes a request with the confirmer as requester) or withdraws it with a reason (`/withdraw`, orders released). A proposal cannot be approved directly; a different finance approver approves as before.
+- Holiday calendar: `GET/POST /admin/payouts/holidays`, `DELETE /admin/payouts/holidays/{date}` (audited). Admin payouts page shows the scheduled time, proposal status, next run and the holiday list, with Confirm and Withdraw on proposals.
+- Commission changes need an effective date at least `COMMISSION_NOTICE_DAYS` (30) ahead; suppliers' owners and finance users get an in-app notice (EN/AR); the history shows effective dates and scheduled versions.
+
+**Tests actually run locally (2026-11-28)**
+- New unit tests `apps/api/src/fulfilment/payout-schedule.test.ts` (4): default time, holiday shift, weekend skip, configured weekday.
+- New integration test (scheduled payouts): holiday CRUD and permissions, not proposed before the shifted time, proposed once after it, proposal cannot be approved directly, confirm then second-user approval, withdraw releases orders, system audit.
+- Commission test updated: under 30 days refused, scheduled version not in effect until its date, supplier notified.
+- Full API suite 163 passed (18 files); config 23, web 12, worker 10. Lint, Prettier, typecheck clean.
 
 ## Phase 8: Vercel-first architecture at zero added cost (founder message 2026-11-28 09:28 UTC)
 **Date:** 2026-11-28 (UTC). **Branch:** `phase-8-vercel-docs`. Documentation only; nothing provisioned, connected or subscribed.
@@ -103,7 +241,7 @@ For each completed phase record date, commit, implemented routes, migrations, te
 
 **Still needed before VAT is used for real**
 - A UAE tax professional must approve the rules (standard rate, delivery charge treatment, zero-rated and exempt supplies, the commission invoice and its VAT). Then set `TAX_APPROVAL_REFERENCE`.
-- Binding invoices, invoice numbering, credit notes and statements are not built; they wait for that approval.
+- Binding invoices, invoice numbering, binding credit notes and statements are not built; they wait for that approval (credit-note drafts were added under P8-25).
 
 ## Phase 8: financial policy conflicts (C-01 to C-06)
 **Date:** 2026-11-28 (UTC). **Branch:** `phase-8-financial-conflicts`. **Authority:** founder message of 2026-11-28 09:28 UTC: code-only changes for the approved business policies, financial conflicts first. Nothing provisioned, no live service connected, still sandbox mode.

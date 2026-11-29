@@ -4,6 +4,7 @@ import {
   type adminDisputeCloseRequest,
   type adminDisputeEvidenceRequest,
   type adminDisputeProposeRequest,
+  type adminProofReviewRequest,
   type DisputeDetail,
   type disputeListQuery,
   type disputeMessageRequest,
@@ -13,6 +14,7 @@ import type { AppEnv } from '@app/config';
 import {
   Prisma,
   recomputeSettlement,
+  verifyDelivery,
   writeAudit,
   type Dispute,
   type DisputeMessage,
@@ -151,6 +153,17 @@ export class DisputeService {
         if (!disputable(o)) throw new ApiError('CONFLICT', 'dispute.not_allowed');
         if (await tx.dispute.count({ where: { orderId: o.id, state: { not: 'CLOSED' } } }))
           throw new ApiError('CONFLICT', 'dispute.exists');
+        // FD-03: only the buyer can contest, and only a proof that verified delivery.
+        if (body.contest_proof) {
+          const ship = await tx.shipment.findUnique({ where: { orderId: o.id } });
+          if (
+            side !== 'buyer' ||
+            o.deliveryVerification !== 'PROOF_OF_DELIVERY' ||
+            !ship?.proofFileId ||
+            ship.proofRejectedAt
+          )
+            throw new ApiError('CONFLICT', 'dispute.proof_not_contestable');
+        }
         const d = await tx.dispute.create({
           data: {
             number: await nextCaseNumber(tx, 'dispute'),
@@ -159,6 +172,7 @@ export class DisputeService {
             openedSide: side === 'buyer' ? 'BUYER' : 'SELLER',
             type: body.type,
             reason: body.reason,
+            contestsProof: body.contest_proof,
             messages: {
               create: {
                 authorId: user.id,
@@ -181,7 +195,7 @@ export class DisputeService {
         await recomputeSettlement(tx, o.id);
         await this.audit(tx, user, false, 'dispute.opened', d.id, meta, {
           companyId: ctx.company.id,
-          details: { order_id: o.id, type: body.type },
+          details: { order_id: o.id, type: body.type, contests_proof: body.contest_proof },
         });
         await this.tell(tx, o, d, 'dispute.opened', side);
         return { id: d.id };
@@ -379,6 +393,76 @@ export class DisputeService {
     });
   }
 
+  /**
+   * FD-03 / P8-22: the assigned admin upholds or rejects a contested proof of delivery, once.
+   * Upheld: nothing changes and the dispute continues. Rejected: the proof no longer verifies
+   * delivery. A delivered order goes back to dispatched so the supplier can deliver again with
+   * new proof or the buyer can confirm receipt; an order the buyer already confirmed is verified
+   * by that confirmation instead (its window restarts from it, never shorter).
+   */
+  reviewProof(
+    admin: User,
+    id: string,
+    b: z.infer<typeof adminProofReviewRequest>,
+    meta: RequestMeta,
+  ) {
+    return this.adminStep(admin, id, meta, async (tx, d) => {
+      this.assignee(admin, d);
+      if (!d.contestsProof || d.proofDecision)
+        throw new ApiError('CONFLICT', 'dispute.invalid_transition');
+      const now = new Date();
+      await tx.dispute.update({
+        where: { id: d.id },
+        data: {
+          proofDecision: b.decision,
+          proofDecisionReason: b.reason,
+          proofDecidedAt: now,
+          proofDecidedById: admin.id,
+          version: { increment: 1 },
+        },
+      });
+      if (b.decision === 'REJECTED') {
+        const o = d.order;
+        await tx.shipment.update({
+          where: { orderId: o.id },
+          data: {
+            proofRejectedAt: now,
+            ...(o.state === 'DELIVERED' && { state: 'DISPATCHED', deliveredAt: null }),
+          },
+        });
+        await tx.order.update({
+          where: { id: o.id },
+          data: {
+            deliveryVerifiedAt: null,
+            deliveryVerification: null,
+            disputeWindowEndsAt: null,
+            ...(o.state === 'DELIVERED' && { state: 'DISPATCHED', deliveredAt: null }),
+            version: { increment: 1 },
+          },
+        });
+        if (o.state === 'COMPLETED' && o.completedAt)
+          await verifyDelivery(
+            tx,
+            { id: o.id, deliveryVerifiedAt: null },
+            now,
+            'BUYER_CONFIRMED',
+            this.env.DISPUTE_WINDOW_DAYS,
+          );
+        await recomputeSettlement(tx, o.id, now);
+      }
+      await tx.orderEvent.create({
+        data: {
+          orderId: d.orderId,
+          kind: b.decision === 'REJECTED' ? 'delivery.proof_rejected' : 'delivery.proof_upheld',
+          actorSide: 'ADMIN',
+          actorId: admin.id,
+          reason: b.reason,
+        },
+      });
+      return { action: 'dispute.proof_reviewed', reason: b.decision, message: b.reason };
+    });
+  }
+
   /** Close without a money action; a refund outcome closes only on provider confirmation. */
   close(admin: User, id: string, b: z.infer<typeof adminDisputeCloseRequest>, meta: RequestMeta) {
     return this.adminStep(admin, id, meta, async (tx, d) => {
@@ -556,6 +640,16 @@ export class DisputeService {
       proposal_note: d.proposalNote,
       resolution: d.resolution,
       closed_at: d.closedAt?.toISOString() ?? null,
+      contests_proof: d.contestsProof,
+      proof_review:
+        d.proofDecision && d.proofDecidedAt
+          ? {
+              decision: d.proofDecision as 'UPHELD' | 'REJECTED',
+              reason: d.proofDecisionReason ?? '',
+              decided_at: d.proofDecidedAt.toISOString(),
+            }
+          : null,
+      can_review_proof: canMessage && adminId !== null && d.contestsProof && !d.proofDecision,
       // Staff identities are not shown to companies: admin messages read as marketplace support.
       messages: d.messages.map((m) => ({
         id: m.id,

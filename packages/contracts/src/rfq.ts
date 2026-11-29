@@ -10,6 +10,9 @@ import { MAX_QUANTITY, MAX_UNIT_PRICE_FILS } from './money';
 
 export const RFQ_STATES = ['DRAFT', 'OPEN', 'AWARDED', 'CANCELLED', 'EXPIRED'] as const;
 export const RFQ_VISIBILITIES = ['POOL', 'INVITE'] as const;
+/** FD-13 B: a sample request is an RFQ type; suppliers answer free, paid or unavailable. */
+export const RFQ_KINDS = ['STANDARD', 'SAMPLE'] as const;
+export const SAMPLE_TERMS = ['FREE', 'PAID', 'UNAVAILABLE'] as const;
 export const QUOTE_STATES = [
   'DRAFT',
   'SUBMITTED',
@@ -64,11 +67,17 @@ export const rfqCreateRequest = z.object({
   budget_fils: money.nullable().optional(),
   deadline: isoDateTime,
   visibility: rfqVisibility.default('POOL'),
+  kind: z.enum(RFQ_KINDS).default('STANDARD'),
   invitee_storefront_ids: z.array(uuid).max(RFQ_LIMITS.maxInvites, 'max').default([]),
 });
-export const rfqUpdateRequest = rfqCreateRequest
-  .partial()
-  .extend({ expected_version: z.number().int().positive() });
+// partial() keeps zod defaults, so fields with a default are re-declared without one: a PATCH
+// that leaves them out must not reset them.
+export const rfqUpdateRequest = rfqCreateRequest.partial().extend({
+  expected_version: z.number().int().positive(),
+  visibility: rfqVisibility.optional(),
+  kind: z.enum(RFQ_KINDS).optional(),
+  invitee_storefront_ids: z.array(uuid).max(RFQ_LIMITS.maxInvites, 'max').optional(),
+});
 export const rfqCancelRequest = z.object({
   expected_version: z.number().int().positive(),
   reason: z.string().trim().max(1000).optional(),
@@ -96,6 +105,8 @@ export const quoteFields = z.object({
   delivery_date: isoDate,
   valid_until: isoDateTime,
   terms: optionalText(3000).nullable(),
+  /** Required on sample requests, refused on standard RFQs (FD-13 B). */
+  sample_terms: z.enum(SAMPLE_TERMS).nullable().optional(),
 });
 export const quoteDraftRequest = quoteFields;
 export const quoteUpdateRequest = quoteFields.partial().extend({
@@ -107,6 +118,20 @@ export const quoteReviseRequest = quoteFields.extend({
 export const quoteVersionActionRequest = z.object({
   version_id: uuid,
   reason: z.string().trim().max(1000).optional(),
+});
+/** C-14 (FD-10 C): at most this many buyer negotiation rounds per supplier quote. */
+export const NEGOTIATION_MAX_ROUNDS = 3;
+/**
+ * Revision request, optionally with a structured counteroffer (C-14). Each request is one round;
+ * the supplier answers with a new version, and only the latest version can be accepted.
+ */
+export const quoteRevisionRequest = quoteVersionActionRequest.extend({
+  unit_price_fils: z
+    .string()
+    .regex(/^[1-9]\d{0,14}$/, 'invalid')
+    .optional(),
+  quantity: quantity.optional(),
+  delivery_date: isoDate.optional(),
 });
 export const quoteExpectedRequest = z.object({ expected_version: z.number().int().positive() });
 /** docs/07-api.md: accept the exact version shown; totals are never taken from the client. */
@@ -152,6 +177,7 @@ export const quoteVersionResponse = z.object({
   delivery_date: isoDate,
   valid_until: isoDateTime,
   terms: z.string().nullable(),
+  sample_terms: z.enum(SAMPLE_TERMS).nullable(),
   submitted_at: isoDateTime.nullable(),
   files: z.array(rfqFileItem),
 });
@@ -166,6 +192,28 @@ export const quoteResponse = z.object({
   /** Older submitted versions, newest first (buyer and the quoting seller only). */
   history: z.array(quoteVersionResponse),
   revision_requested: z.boolean(),
+  /** C-14: negotiation rounds and the buyer's counteroffers, oldest first. */
+  negotiation: z.object({
+    rounds_used: z.number().int(),
+    rounds_max: z.number().int(),
+    counteroffers: z.array(
+      z.object({
+        round: z.number().int(),
+        version: z.number().int(),
+        unit_price_fils: filsString.nullable(),
+        quantity: z.number().int().nullable(),
+        delivery_date: isoDate.nullable(),
+        note: z.string().nullable(),
+        created_at: isoDateTime,
+        /** A newer version was submitted after this round. */
+        answered: z.boolean(),
+      }),
+    ),
+  }),
+  /** C-14: what changed in the current version against the previous submitted version. */
+  changes: z.array(
+    z.object({ field: z.string(), from: z.string().nullable(), to: z.string().nullable() }),
+  ),
   created_at: isoDateTime,
   updated_at: isoDateTime,
 });
@@ -186,6 +234,7 @@ export const rfqSummary = z.object({
   title: z.string(),
   state: z.enum(RFQ_STATES),
   visibility: rfqVisibility,
+  kind: z.enum(RFQ_KINDS),
   category_id: uuid,
   category_name_en: z.string(),
   category_name_ar: z.string(),
@@ -355,6 +404,11 @@ export const NOTIFICATION_TYPES = [
   /** Phase 8: completed automatically after the dispute window (C-03). */
   'order.auto_completed',
   'order.supplier_cancelled',
+  /** FD-09 buyer cancellation requests. */
+  'order.buyer_cancel_requested',
+  'order.buyer_cancel_review',
+  'order.cancel_declined',
+  'order.cancel_refund_review',
   'order.refunded',
   'dispute.opened',
   'dispute.updated',
