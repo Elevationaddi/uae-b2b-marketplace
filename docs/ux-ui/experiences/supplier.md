@@ -13,6 +13,11 @@ Seller workspace roles: OWNER (everything), SALES (catalogue, quotes, orders), W
 | Measure | Count |
 |---|---|
 | Screens in this experience | 110 |
+| Readiness: Functional | 86 |
+| Readiness: Functional in sandbox only | 2 |
+| Readiness: Planned, not built | 3 |
+| Readiness: Proposed, not built | 11 |
+| Readiness: Needs production approval, not built | 8 |
 | Implemented / Partial / Planned / Recommended / Blocked | 86 / 2 / 3 / 11 / 8 |
 | P0 / P1 / P2 | 67 / 32 / 11 |
 | Shared with another experience | 68 |
@@ -46,118 +51,120 @@ Journeys in section 5 of the full specification that involve this experience: J-
 
 ## Screen index
 
-| ID | Screen | Type | Status | Priority | Shared |
-|---|---|---|---|---|---|
-| PUB-01 | Marketplace home | Page | Implemented | P0 | Yes |
-| PUB-02 | Category directory | Page | Implemented | P0 | Yes |
-| PUB-03 | Category page | Page | Implemented | P0 | Yes |
-| PUB-04 | Search results | Page | Implemented | P0 | Yes |
-| PUB-05 | Filter panel / mobile filter sheet | Overlay | Partial | P0 | Yes |
-| PUB-06 | Search suggestions dropdown | Overlay | Implemented | P1 | Yes |
-| PUB-07 | Product detail | Page | Implemented | P0 | Yes |
-| PUB-08 | Product image viewer (lightbox) | Overlay | Recommended | P1 | Yes |
-| PUB-09 | Supplier directory | Page | Implemented | P0 | Yes |
-| PUB-10 | Supplier storefront (manufacturer profile) | Page | Implemented | P0 | Yes |
-| PUB-11 | Saved products and suppliers | Page | Implemented | P1 | Yes |
-| PUB-12 | Product comparison | Page | Implemented | P1 | Yes |
-| PUB-13 | Recently viewed | Page | Implemented | P2 | Yes |
-| PUB-14 | Marketplace preferences | Page | Implemented | P2 | Yes |
-| PUB-15 | System status | Page | Implemented | P2 | Yes |
-| PUB-16 | About the platform | Page | Recommended | P1 | Yes |
-| PUB-17 | How it works | Page | Recommended | P1 | Yes |
-| PUB-18 | Pricing and fees | Page | Recommended | P1 | Yes |
-| PUB-19 | Frequently asked questions | Page | Recommended | P1 | Yes |
-| PUB-20 | Help centre | Page | Recommended | P2 | Yes |
-| PUB-21 | Contact | Page | Recommended | P1 | Yes |
-| PUB-22 | Terms and conditions | Page | Blocked | P0 | Yes |
-| PUB-23 | Privacy policy | Page | Blocked | P0 | Yes |
-| PUB-24 | Returns, refunds and cancellation policy | Page | Blocked | P0 | Yes |
-| PUB-25 | Other policy pages (template) | Page | Blocked | P1 | Yes |
-| PUB-26 | Become a supplier | Page | Recommended | P1 | Yes |
-| PUB-27 | Site footer and legal centre | Page | Recommended | P0 | Yes |
-| AUTH-01 | Create account (register) | Page | Implemented | P0 | Yes |
-| AUTH-02 | Check your email | Page | Implemented | P0 | Yes |
-| AUTH-03 | Verify email | Page | Implemented | P0 | Yes |
-| AUTH-04 | Sign in | Page | Implemented | P0 | Yes |
-| AUTH-05 | Forgot password | Page | Implemented | P0 | Yes |
-| AUTH-06 | Reset password | Page | Implemented | P0 | Yes |
-| AUTH-07 | Email verification gate | Page | Implemented | P0 | Yes |
-| AUTH-08 | Accept team invitation | Page | Implemented | P0 | Yes |
-| AUTH-09 | Session expired / signed out | Page | Partial | P1 | Yes |
-| ACC-01 | Home (workspace hub) | Page | Implemented | P0 | Yes |
-| ACC-02 | Register a company (onboarding) | Page | Implemented | P0 | Yes |
-| ACC-03 | Company profile and verification | Page | Implemented | P0 | Yes |
-| ACC-04 | Edit company details | Page | Implemented | P0 | Yes |
-| ACC-05 | Verification document upload | Section | Implemented | P0 | Yes |
-| ACC-06 | Submit for verification (terms) | Section | Implemented | P0 | Yes |
-| ACC-07 | Licence renewal | Section | Implemented | P0 | Yes |
-| ACC-19 | VAT registration (company section) | Section | Implemented | P0 | Yes |
-| ACC-08 | Remove document dialog | Dialog | Implemented | P1 | Yes |
-| ACC-09 | Team management | Page | Implemented | P0 | Yes |
-| ACC-10 | Invite team member form | Section | Implemented | P0 | Yes |
-| ACC-11 | Change role dialog | Dialog | Implemented | P1 | Yes |
-| ACC-12 | Remove access dialog | Dialog | Implemented | P1 | Yes |
-| ACC-13 | Account settings | Page | Implemented | P0 | Yes |
-| ACC-14 | Notification centre | Page | Implemented | P0 | Yes |
-| ACC-15 | Workspace switcher | Page | Implemented | P0 | Yes |
-| ACC-16 | Company data and closure (company page section) | Section | Implemented | P1 | Yes |
-| ACC-17 | Billing, invoices and statements | Page | Blocked | P0 | Yes |
-| ACC-18 | Policy acceptance and re-acceptance (clickwrap) | Dialog | Blocked | P0 | Yes |
-| MSG-01 | Conversations list | Page | Implemented | P0 | Yes |
-| MSG-02 | Conversation thread | Page | Implemented | P0 | Yes |
-| MSG-04 | Message attachments | Section | Planned | P1 | Yes |
-| SYS-01 | Not found / not available | Page | Implemented | P0 | Yes |
-| SYS-02 | Error with retry and reference | Page | Implemented | P0 | Yes |
-| SYS-03 | Sandbox and staging banner | Page | Implemented | P0 | Yes |
-| SYS-04 | Trading unavailable / maintenance | Page | Recommended | P2 | Yes |
-| SHR-01 | Disputes list | Page | Implemented | P0 | Yes |
-| SHR-02 | Dispute detail | Page | Implemented | P0 | Yes |
-| SHR-03 | Support tickets list | Page | Implemented | P1 | Yes |
-| SHR-04 | New support ticket | Page | Implemented | P1 | Yes |
-| SHR-05 | Support ticket detail | Page | Implemented | P1 | Yes |
-| SHR-06 | Close or reopen ticket dialog | Dialog | Implemented | P2 | Yes |
-| SEL-01 | Seller overview (dashboard) | Page | Implemented | P0 |  |
-| SEL-02 | Storefront editor | Page | Implemented | P0 |  |
-| SEL-03 | Storefront media manager | Section | Implemented | P1 |  |
-| SEL-04 | Delivery terms | Section | Implemented | P0 |  |
-| SEL-05 | Publish or take storefront offline dialog | Dialog | Implemented | P1 |  |
-| SEL-06 | Product list | Page | Implemented | P0 |  |
-| SEL-07 | Add product | Page | Implemented | P0 |  |
-| SEL-08 | Product editor (content) | Page | Implemented | P0 |  |
-| SEL-09 | Product media manager | Section | Implemented | P0 |  |
-| SEL-10 | Variants (SKU) manager | Section | Implemented | P0 |  |
-| SEL-11 | Product pricing editor | Section | Implemented | P0 |  |
-| SEL-12 | Submit for review dialog | Dialog | Implemented | P0 |  |
-| SEL-13 | Listing lifecycle dialogs | Dialog | Implemented | P1 |  |
-| SEL-14 | Moderation history | Section | Implemented | P1 |  |
-| SEL-39 | Sample terms (quote form section) | Section | Implemented | P1 |  |
-| SEL-15 | Inventory | Page | Implemented | P0 |  |
-| SEL-16 | Stock adjustment dialog | Dialog | Implemented | P0 |  |
-| SEL-17 | Low-stock threshold and restock date | Section | Implemented | P2 |  |
-| SEL-18 | Stock movement history | Drawer | Implemented | P1 |  |
-| SEL-19 | Pricing overview | Page | Implemented | P1 |  |
-| SEL-20 | Quotation requests inbox | Page | Implemented | P0 |  |
-| SEL-21 | Request detail (seller) | Page | Implemented | P0 |  |
-| SEL-22 | Quote form | Section | Implemented | P0 |  |
-| SEL-23 | Submit quote dialog | Dialog | Implemented | P0 |  |
-| SEL-24 | Withdraw quote dialog | Dialog | Implemented | P1 |  |
-| SEL-25 | Ask the buyer a question | Dialog | Implemented | P1 |  |
-| SEL-40 | Answer a revision request with counteroffer | Section | Implemented | P0 |  |
-| SEL-26 | Quotes list (seller) | Page | Implemented | P1 |  |
-| SEL-27 | Orders list (seller) | Page | Implemented | P0 |  |
-| SEL-28 | Order detail (seller) | Page | Implemented | P0 |  |
-| SEL-29 | Record dispatch dialog | Dialog | Implemented | P0 |  |
-| SEL-30 | Report delivery dialog | Dialog | Implemented | P0 |  |
-| SEL-31 | Open dispute (seller) | Dialog | Implemented | P2 |  |
-| SEL-32 | Seller finance | Page | Implemented | P0 |  |
-| SEL-33 | Payout account onboarding | Page | Blocked | P0 |  |
-| SEL-34 | Statements and commission invoices | Page | Blocked | P1 |  |
-| SEL-35 | Seller analytics | Page | Planned | P2 |  |
-| SEL-36 | Supplier order cancellation | Dialog | Implemented | P0 |  |
-| SEL-41 | Accept or decline a buyer cancellation (custom goods) | Dialog | Implemented | P0 |  |
-| SEL-42 | Free sample delivery (supplier) | Section | Implemented | P1 |  |
-| SEL-37 | Returns handling | Page | Planned | P2 |  |
-| SEL-38 | Production milestones (made to order) | Section | Recommended | P2 |  |
+Readiness: **Functional**: Built on `main`, tested, and usable on private staging with fictional data. "Partial" screens work but have a recorded gap. · **Functional in sandbox only**: Built and tested, but every money movement is simulated. Going live needs a licensed payment processor, tax or legal sign-off and the founder's production approval. Staging-only tools (sandbox payment page, provider simulator, staging mailbox, staging banner) never appear in production. · **Planned, not built**: Approved or required by a founder decision, but not in the code. Design it as future work. · **Proposed, not built**: Recommended by the UX audit, not yet approved or built. Design it only as an option. · **Needs production approval, not built**: Not in the code and cannot be built or switched on until an external provider, legal or tax adviser, or the founder's production approval is in place.
+
+| ID | Screen | Type | Status | Readiness | Priority | Shared |
+|---|---|---|---|---|---|---|
+| PUB-01 | Marketplace home | Page | Implemented | Functional | P0 | Yes |
+| PUB-02 | Category directory | Page | Implemented | Functional | P0 | Yes |
+| PUB-03 | Category page | Page | Implemented | Functional | P0 | Yes |
+| PUB-04 | Search results | Page | Implemented | Functional | P0 | Yes |
+| PUB-05 | Filter panel / mobile filter sheet | Overlay | Partial | Functional | P0 | Yes |
+| PUB-06 | Search suggestions dropdown | Overlay | Implemented | Functional | P1 | Yes |
+| PUB-07 | Product detail | Page | Implemented | Functional | P0 | Yes |
+| PUB-08 | Product image viewer (lightbox) | Overlay | Recommended | Proposed, not built | P1 | Yes |
+| PUB-09 | Supplier directory | Page | Implemented | Functional | P0 | Yes |
+| PUB-10 | Supplier storefront (manufacturer profile) | Page | Implemented | Functional | P0 | Yes |
+| PUB-11 | Saved products and suppliers | Page | Implemented | Functional | P1 | Yes |
+| PUB-12 | Product comparison | Page | Implemented | Functional | P1 | Yes |
+| PUB-13 | Recently viewed | Page | Implemented | Functional | P2 | Yes |
+| PUB-14 | Marketplace preferences | Page | Implemented | Functional | P2 | Yes |
+| PUB-15 | System status | Page | Implemented | Functional | P2 | Yes |
+| PUB-16 | About the platform | Page | Recommended | Proposed, not built | P1 | Yes |
+| PUB-17 | How it works | Page | Recommended | Proposed, not built | P1 | Yes |
+| PUB-18 | Pricing and fees | Page | Recommended | Proposed, not built | P1 | Yes |
+| PUB-19 | Frequently asked questions | Page | Recommended | Proposed, not built | P1 | Yes |
+| PUB-20 | Help centre | Page | Recommended | Proposed, not built | P2 | Yes |
+| PUB-21 | Contact | Page | Recommended | Proposed, not built | P1 | Yes |
+| PUB-22 | Terms and conditions | Page | Blocked | Needs production approval, not built | P0 | Yes |
+| PUB-23 | Privacy policy | Page | Blocked | Needs production approval, not built | P0 | Yes |
+| PUB-24 | Returns, refunds and cancellation policy | Page | Blocked | Needs production approval, not built | P0 | Yes |
+| PUB-25 | Other policy pages (template) | Page | Blocked | Needs production approval, not built | P1 | Yes |
+| PUB-26 | Become a supplier | Page | Recommended | Proposed, not built | P1 | Yes |
+| PUB-27 | Site footer and legal centre | Page | Recommended | Proposed, not built | P0 | Yes |
+| AUTH-01 | Create account (register) | Page | Implemented | Functional | P0 | Yes |
+| AUTH-02 | Check your email | Page | Implemented | Functional | P0 | Yes |
+| AUTH-03 | Verify email | Page | Implemented | Functional | P0 | Yes |
+| AUTH-04 | Sign in | Page | Implemented | Functional | P0 | Yes |
+| AUTH-05 | Forgot password | Page | Implemented | Functional | P0 | Yes |
+| AUTH-06 | Reset password | Page | Implemented | Functional | P0 | Yes |
+| AUTH-07 | Email verification gate | Page | Implemented | Functional | P0 | Yes |
+| AUTH-08 | Accept team invitation | Page | Implemented | Functional | P0 | Yes |
+| AUTH-09 | Session expired / signed out | Page | Partial | Functional | P1 | Yes |
+| ACC-01 | Home (workspace hub) | Page | Implemented | Functional | P0 | Yes |
+| ACC-02 | Register a company (onboarding) | Page | Implemented | Functional | P0 | Yes |
+| ACC-03 | Company profile and verification | Page | Implemented | Functional | P0 | Yes |
+| ACC-04 | Edit company details | Page | Implemented | Functional | P0 | Yes |
+| ACC-05 | Verification document upload | Section | Implemented | Functional | P0 | Yes |
+| ACC-06 | Submit for verification (terms) | Section | Implemented | Functional | P0 | Yes |
+| ACC-07 | Licence renewal | Section | Implemented | Functional | P0 | Yes |
+| ACC-19 | VAT registration (company section) | Section | Implemented | Functional | P0 | Yes |
+| ACC-08 | Remove document dialog | Dialog | Implemented | Functional | P1 | Yes |
+| ACC-09 | Team management | Page | Implemented | Functional | P0 | Yes |
+| ACC-10 | Invite team member form | Section | Implemented | Functional | P0 | Yes |
+| ACC-11 | Change role dialog | Dialog | Implemented | Functional | P1 | Yes |
+| ACC-12 | Remove access dialog | Dialog | Implemented | Functional | P1 | Yes |
+| ACC-13 | Account settings | Page | Implemented | Functional | P0 | Yes |
+| ACC-14 | Notification centre | Page | Implemented | Functional | P0 | Yes |
+| ACC-15 | Workspace switcher | Page | Implemented | Functional | P0 | Yes |
+| ACC-16 | Company data and closure (company page section) | Section | Implemented | Functional | P1 | Yes |
+| ACC-17 | Billing, invoices and statements | Page | Blocked | Needs production approval, not built | P0 | Yes |
+| ACC-18 | Policy acceptance and re-acceptance (clickwrap) | Dialog | Blocked | Needs production approval, not built | P0 | Yes |
+| MSG-01 | Conversations list | Page | Implemented | Functional | P0 | Yes |
+| MSG-02 | Conversation thread | Page | Implemented | Functional | P0 | Yes |
+| MSG-04 | Message attachments | Section | Planned | Planned, not built | P1 | Yes |
+| SYS-01 | Not found / not available | Page | Implemented | Functional | P0 | Yes |
+| SYS-02 | Error with retry and reference | Page | Implemented | Functional | P0 | Yes |
+| SYS-03 | Sandbox and staging banner | Page | Implemented | Functional in sandbox only | P0 | Yes |
+| SYS-04 | Trading unavailable / maintenance | Page | Recommended | Proposed, not built | P2 | Yes |
+| SHR-01 | Disputes list | Page | Implemented | Functional | P0 | Yes |
+| SHR-02 | Dispute detail | Page | Implemented | Functional | P0 | Yes |
+| SHR-03 | Support tickets list | Page | Implemented | Functional | P1 | Yes |
+| SHR-04 | New support ticket | Page | Implemented | Functional | P1 | Yes |
+| SHR-05 | Support ticket detail | Page | Implemented | Functional | P1 | Yes |
+| SHR-06 | Close or reopen ticket dialog | Dialog | Implemented | Functional | P2 | Yes |
+| SEL-01 | Seller overview (dashboard) | Page | Implemented | Functional | P0 |  |
+| SEL-02 | Storefront editor | Page | Implemented | Functional | P0 |  |
+| SEL-03 | Storefront media manager | Section | Implemented | Functional | P1 |  |
+| SEL-04 | Delivery terms | Section | Implemented | Functional | P0 |  |
+| SEL-05 | Publish or take storefront offline dialog | Dialog | Implemented | Functional | P1 |  |
+| SEL-06 | Product list | Page | Implemented | Functional | P0 |  |
+| SEL-07 | Add product | Page | Implemented | Functional | P0 |  |
+| SEL-08 | Product editor (content) | Page | Implemented | Functional | P0 |  |
+| SEL-09 | Product media manager | Section | Implemented | Functional | P0 |  |
+| SEL-10 | Variants (SKU) manager | Section | Implemented | Functional | P0 |  |
+| SEL-11 | Product pricing editor | Section | Implemented | Functional | P0 |  |
+| SEL-12 | Submit for review dialog | Dialog | Implemented | Functional | P0 |  |
+| SEL-13 | Listing lifecycle dialogs | Dialog | Implemented | Functional | P1 |  |
+| SEL-14 | Moderation history | Section | Implemented | Functional | P1 |  |
+| SEL-39 | Sample terms (quote form section) | Section | Implemented | Functional | P1 |  |
+| SEL-15 | Inventory | Page | Implemented | Functional | P0 |  |
+| SEL-16 | Stock adjustment dialog | Dialog | Implemented | Functional | P0 |  |
+| SEL-17 | Low-stock threshold and restock date | Section | Implemented | Functional | P2 |  |
+| SEL-18 | Stock movement history | Drawer | Implemented | Functional | P1 |  |
+| SEL-19 | Pricing overview | Page | Implemented | Functional | P1 |  |
+| SEL-20 | Quotation requests inbox | Page | Implemented | Functional | P0 |  |
+| SEL-21 | Request detail (seller) | Page | Implemented | Functional | P0 |  |
+| SEL-22 | Quote form | Section | Implemented | Functional | P0 |  |
+| SEL-23 | Submit quote dialog | Dialog | Implemented | Functional | P0 |  |
+| SEL-24 | Withdraw quote dialog | Dialog | Implemented | Functional | P1 |  |
+| SEL-25 | Ask the buyer a question | Dialog | Implemented | Functional | P1 |  |
+| SEL-40 | Answer a revision request with counteroffer | Section | Implemented | Functional | P0 |  |
+| SEL-26 | Quotes list (seller) | Page | Implemented | Functional | P1 |  |
+| SEL-27 | Orders list (seller) | Page | Implemented | Functional | P0 |  |
+| SEL-28 | Order detail (seller) | Page | Implemented | Functional | P0 |  |
+| SEL-29 | Record dispatch dialog | Dialog | Implemented | Functional | P0 |  |
+| SEL-30 | Report delivery dialog | Dialog | Implemented | Functional | P0 |  |
+| SEL-31 | Open dispute (seller) | Dialog | Implemented | Functional | P2 |  |
+| SEL-32 | Seller finance | Page | Implemented | Functional in sandbox only | P0 |  |
+| SEL-33 | Payout account onboarding | Page | Blocked | Needs production approval, not built | P0 |  |
+| SEL-34 | Statements and commission invoices | Page | Blocked | Needs production approval, not built | P1 |  |
+| SEL-35 | Seller analytics | Page | Planned | Planned, not built | P2 |  |
+| SEL-36 | Supplier order cancellation | Dialog | Implemented | Functional | P0 |  |
+| SEL-41 | Accept or decline a buyer cancellation (custom goods) | Dialog | Implemented | Functional | P0 |  |
+| SEL-42 | Free sample delivery (supplier) | Section | Implemented | Functional | P1 |  |
+| SEL-37 | Returns handling | Page | Planned | Planned, not built | P2 |  |
+| SEL-38 | Production milestones (made to order) | Section | Recommended | Proposed, not built | P2 |  |
 
 
 ## How to read each screen
@@ -166,7 +173,7 @@ Each screen is specified with the 19 items the founder asked for on 28 November 
 
 ## Public website
 
-### PUB-01 · Marketplace home
+### PUB-01 · Marketplace home · Functional
 
 | Item | Specification |
 |---|---|
@@ -176,6 +183,7 @@ Each screen is specified with the 19 items the founder asked for on 28 November 
 | User roles | Guest, verified user, all company users |
 | Route / URL | `/{locale}` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Entry point of the marketplace: explains the verified-supplier promise and routes buyers to categories, products and suppliers. |
 | 2. Navigation location | Header: brand → home; sub-nav Categories, Suppliers, Saved, Compare, Recently viewed; signed-in: Seller centre (sellers), Preferences, My account |
 | 3. User permissions | Public. Prices, "for you" row only for email-verified users (A12). Only public listings (view marketplace_products). |
@@ -206,7 +214,7 @@ Form fields:
 
   - Search query (text, Optional): max 100 chars
 
-### PUB-15 · System status
+### PUB-15 · System status · Functional
 
 | Item | Specification |
 |---|---|
@@ -216,6 +224,7 @@ Form fields:
 | User roles | Anyone |
 | Route / URL | `/{locale}/status` |
 | Implementation status | Implemented · P2 |
+| Readiness | Functional |
 | 1. Purpose | Live API, database and queue-store status (former landing page). |
 | 2. Navigation location | Footer link (recommended) |
 | 3. User permissions | Public |
@@ -246,7 +255,7 @@ Form fields:
 
   - None
 
-### PUB-16 · About the platform
+### PUB-16 · About the platform · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -256,6 +265,7 @@ Form fields:
 | User roles | Anyone |
 | Route / URL | `/{locale}/about (recommended)` |
 | Implementation status | Recommended · P1 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Explain who the marketplace serves, the verified-business model and the UAE focus. |
 | 2. Navigation location | Footer and header "About" |
 | 3. User permissions | Public |
@@ -286,7 +296,7 @@ Form fields:
 
   - None
 
-### PUB-17 · How it works
+### PUB-17 · How it works · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -296,6 +306,7 @@ Form fields:
 | User roles | Anyone |
 | Route / URL | `/{locale}/how-it-works (recommended)` |
 | Implementation status | Recommended · P1 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Step-by-step explanation for buyers and for suppliers. |
 | 2. Navigation location | Header, footer |
 | 3. User permissions | Public |
@@ -326,7 +337,7 @@ Form fields:
 
   - None
 
-### PUB-18 · Pricing and fees
+### PUB-18 · Pricing and fees · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -336,6 +347,7 @@ Form fields:
 | User roles | Anyone |
 | Route / URL | `/{locale}/pricing (recommended)` |
 | Implementation status | Recommended · P1 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Disclose that registration, access, storefronts, listings and RFQs are free and that suppliers pay a commission on merchandise value. |
 | 2. Navigation location | Footer |
 | 3. User permissions | Public |
@@ -366,7 +378,7 @@ Form fields:
 
   - None
 
-### PUB-19 · Frequently asked questions
+### PUB-19 · Frequently asked questions · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -376,6 +388,7 @@ Form fields:
 | User roles | Anyone |
 | Route / URL | `/{locale}/faq (recommended)` |
 | Implementation status | Recommended · P1 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Answer common questions about verification, prices, RFQs, payment, delivery, disputes and payouts. |
 | 2. Navigation location | Footer, help centre |
 | 3. User permissions | Public |
@@ -406,7 +419,7 @@ Form fields:
 
   - Search FAQ (text, Optional): optional
 
-### PUB-20 · Help centre
+### PUB-20 · Help centre · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -416,6 +429,7 @@ Form fields:
 | User roles | Anyone; signed-in users see ticket shortcut |
 | Route / URL | `/{locale}/help (recommended)` |
 | Implementation status | Recommended · P2 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Self-service articles and a route into support tickets. |
 | 2. Navigation location | Footer, header help icon |
 | 3. User permissions | Public; ticket creation needs a workspace member (not VIEWER). |
@@ -446,7 +460,7 @@ Form fields:
 
   - Search (text, Optional)
 
-### PUB-21 · Contact
+### PUB-21 · Contact · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -456,6 +470,7 @@ Form fields:
 | User roles | Anyone |
 | Route / URL | `/{locale}/contact (recommended)` |
 | Implementation status | Recommended · P1 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Let prospects and guests reach the platform team; route customers to tickets. |
 | 2. Navigation location | Footer |
 | 3. User permissions | Public |
@@ -490,7 +505,7 @@ Form fields:
   - Topic (select, Required): Buyer, Supplier, Partnership, Press, Other
   - Message (textarea, Required): 1–4000
 
-### PUB-22 · Terms and conditions
+### PUB-22 · Terms and conditions · Needs production approval, not built
 
 | Item | Specification |
 |---|---|
@@ -500,6 +515,7 @@ Form fields:
 | User roles | Anyone |
 | Route / URL | `/{locale}/legal/terms (recommended)` |
 | Implementation status | Blocked · P0 |
+| Readiness | Needs production approval, not built |
 | 1. Purpose | Platform terms; accepted at company verification (current version label "dev-1"). |
 | 2. Navigation location | Footer legal links; links from registration, company submission and checkout terms checkboxes |
 | 3. User permissions | Public |
@@ -530,7 +546,7 @@ Form fields:
 
   - None
 
-### PUB-23 · Privacy policy
+### PUB-23 · Privacy policy · Needs production approval, not built
 
 | Item | Specification |
 |---|---|
@@ -540,6 +556,7 @@ Form fields:
 | User roles | Anyone |
 | Route / URL | `/{locale}/legal/privacy (recommended)` |
 | Implementation status | Blocked · P0 |
+| Readiness | Needs production approval, not built |
 | 1. Purpose | Privacy notice (PDPL-style), retention, rights and requests. |
 | 2. Navigation location | Footer; registration form |
 | 3. User permissions | Public |
@@ -570,7 +587,7 @@ Form fields:
 
   - None
 
-### PUB-24 · Returns, refunds and cancellation policy
+### PUB-24 · Returns, refunds and cancellation policy · Needs production approval, not built
 
 | Item | Specification |
 |---|---|
@@ -580,6 +597,7 @@ Form fields:
 | User roles | Anyone |
 | Route / URL | `/{locale}/legal/returns (recommended)` |
 | Implementation status | Blocked · P0 |
+| Readiness | Needs production approval, not built |
 | 1. Purpose | Explain dispute eligibility, change-of-mind returns, custom goods, supplier cancellation and refund routing. |
 | 2. Navigation location | Footer, order detail, checkout |
 | 3. User permissions | Public |
@@ -610,7 +628,7 @@ Form fields:
 
   - None
 
-### PUB-25 · Other policy pages (template)
+### PUB-25 · Other policy pages (template) · Needs production approval, not built
 
 | Item | Specification |
 |---|---|
@@ -620,6 +638,7 @@ Form fields:
 | User roles | Anyone |
 | Route / URL | `/{locale}/legal/[slug] (recommended)` |
 | Implementation status | Blocked · P1 |
+| Readiness | Needs production approval, not built |
 | 1. Purpose | One template for the remaining legal documents: buyer agreement, supplier and manufacturer agreement, commission and fee policy, payment and settlement policy, delivery and fulfilment policy, dispute resolution policy, prohibited and restricted products policy, data retention and deletion policy, cookie policy. |
 | 2. Navigation location | Footer legal centre |
 | 3. User permissions | Public |
@@ -650,7 +669,7 @@ Form fields:
 
   - None
 
-### PUB-27 · Site footer and legal centre
+### PUB-27 · Site footer and legal centre · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -660,6 +679,7 @@ Form fields:
 | User roles | Anyone |
 | Route / URL | `Global footer` |
 | Implementation status | Recommended · P0 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Persistent links to About, How it works, Pricing, FAQ, Help, Contact, legal documents, status and language. |
 | 2. Navigation location | Global |
 | 3. User permissions | Public |
@@ -692,7 +712,7 @@ Form fields:
 
 ## Authentication
 
-### AUTH-01 · Create account (register)
+### AUTH-01 · Create account (register) · Functional
 
 | Item | Specification |
 |---|---|
@@ -702,6 +722,7 @@ Form fields:
 | User roles | Guest |
 | Route / URL | `/{locale}/register` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Create a company user account with a work email (no admin self-registration, A03). |
 | 2. Navigation location | Public header |
 | 3. User permissions | Public; rate limited. |
@@ -735,7 +756,7 @@ Form fields:
   - Password (password, Required): 12–128 characters
   - Preferred language (select, Required): English, العربية (default en)
 
-### AUTH-02 · Check your email
+### AUTH-02 · Check your email · Functional
 
 | Item | Specification |
 |---|---|
@@ -745,6 +766,7 @@ Form fields:
 | User roles | Guest |
 | Route / URL | `/{locale}/register (success state)` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Confirm a verification link was sent (24-hour expiry) without revealing whether the address exists. |
 | 2. Navigation location | — |
 | 3. User permissions | Public |
@@ -775,7 +797,7 @@ Form fields:
 
   - None
 
-### AUTH-03 · Verify email
+### AUTH-03 · Verify email · Functional
 
 | Item | Specification |
 |---|---|
@@ -785,6 +807,7 @@ Form fields:
 | User roles | Guest or signed-in user |
 | Route / URL | `/{locale}/verify-email#token=…` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Consume the one-time verification token (read from the URL fragment, then stripped from history). |
 | 2. Navigation location | — |
 | 3. User permissions | Public |
@@ -815,7 +838,7 @@ Form fields:
 
   - None
 
-### AUTH-04 · Sign in
+### AUTH-04 · Sign in · Functional
 
 | Item | Specification |
 |---|---|
@@ -825,6 +848,7 @@ Form fields:
 | User roles | Company user |
 | Route / URL | `/{locale}/login?next=` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Start a company session. |
 | 2. Navigation location | Redirects to a safe `next` path (never /admin) or /app |
 | 3. User permissions | Public; rate limited; admin accounts must use the admin origin. |
@@ -856,7 +880,7 @@ Form fields:
   - Work email (email, Required): valid
   - Password (password, Required): 1–128
 
-### AUTH-05 · Forgot password
+### AUTH-05 · Forgot password · Functional
 
 | Item | Specification |
 |---|---|
@@ -866,6 +890,7 @@ Form fields:
 | User roles | Guest |
 | Route / URL | `/{locale}/forgot-password` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Request a reset link (1-hour expiry) without account enumeration. |
 | 2. Navigation location | — |
 | 3. User permissions | Public |
@@ -896,7 +921,7 @@ Form fields:
 
   - Email (email, Required): valid
 
-### AUTH-06 · Reset password
+### AUTH-06 · Reset password · Functional
 
 | Item | Specification |
 |---|---|
@@ -906,6 +931,7 @@ Form fields:
 | User roles | Guest |
 | Route / URL | `/{locale}/reset-password#token=…` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Set a new password; all sessions are revoked. |
 | 2. Navigation location | — |
 | 3. User permissions | Public with valid token |
@@ -936,7 +962,7 @@ Form fields:
 
   - New password (password, Required): 12–128
 
-### AUTH-07 · Email verification gate
+### AUTH-07 · Email verification gate · Functional
 
 | Item | Specification |
 |---|---|
@@ -946,6 +972,7 @@ Form fields:
 | User roles | Signed-in, unverified user |
 | Route / URL | `Any /app route before verification` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Block every company or workspace action until the email is verified (A07). |
 | 2. Navigation location | App header (reduced) |
 | 3. User permissions | Signed in, unverified |
@@ -976,7 +1003,7 @@ Form fields:
 
   - None
 
-### AUTH-08 · Accept team invitation
+### AUTH-08 · Accept team invitation · Functional
 
 | Item | Specification |
 |---|---|
@@ -986,6 +1013,7 @@ Form fields:
 | User roles | Invitee (guest or signed-in) |
 | Route / URL | `/{locale}/invitations/accept#token=…` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Join a workspace with the invited role. |
 | 2. Navigation location | After accepting → workspace |
 | 3. User permissions | Signed-in user whose email matches the invitation; single use; 7-day expiry. |
@@ -1016,7 +1044,7 @@ Form fields:
 
   - None
 
-### AUTH-09 · Session expired / signed out
+### AUTH-09 · Session expired / signed out · Functional
 
 | Item | Specification |
 |---|---|
@@ -1026,6 +1054,7 @@ Form fields:
 | User roles | Company user |
 | Route / URL | `Redirect to /{locale}/login?next=` |
 | Implementation status | Partial · P1 |
+| Readiness | Functional (partial: see gaps) |
 | 1. Purpose | Tell users their session ended and return them to where they were. |
 | 2. Navigation location | Returns to `next` after sign-in |
 | 3. User permissions | — |
@@ -1058,7 +1087,7 @@ Form fields:
 
 ## Buyer onboarding
 
-### ACC-02 · Register a company (onboarding)
+### ACC-02 · Register a company (onboarding) · Functional
 
 | Item | Specification |
 |---|---|
@@ -1068,6 +1097,7 @@ Form fields:
 | User roles | Verified user |
 | Route / URL | `/{locale}/app/onboarding` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Create the legal entity and request buyer and/or seller access (caller becomes OWNER of each). |
 | 2. Navigation location | → ACC-03 |
 | 3. User permissions | Email-verified user |
@@ -1108,7 +1138,7 @@ Form fields:
   - Company contact phone (tel, Required): E.164, e.g. +971501234567
   - Access requested (checkboxes, Required): Buyer and/or Seller (min 1)
 
-### ACC-03 · Company profile and verification
+### ACC-03 · Company profile and verification · Functional
 
 | Item | Specification |
 |---|---|
@@ -1118,6 +1148,7 @@ Form fields:
 | User roles | All company members (edit: OWNER) |
 | Route / URL | `/{locale}/app/company/[companyId]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Single place to view legal details, upload documents, submit for verification, read compliance messages, renew the licence and see history. |
 | 2. Navigation location | App header Company; seller/buyer nav "Company settings" |
 | 3. User permissions | Read: members. Edit, upload, submit, renew: company.manage (OWNER). Download legal documents: legal_documents.read (OWNER). Locked while SUBMITTED/UNDER_REVIEW and after approval ("Licence changes go through renewal"). |
@@ -1148,7 +1179,7 @@ Form fields:
 
   - See ACC-04, ACC-05, ACC-06, ACC-07 (mixed, Optional)
 
-### ACC-04 · Edit company details
+### ACC-04 · Edit company details · Functional
 
 | Item | Specification |
 |---|---|
@@ -1158,6 +1189,7 @@ Form fields:
 | User roles | OWNER |
 | Route / URL | `Mode of ACC-03` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Correct legal details while DRAFT, NEEDS_INFO or REJECTED. |
 | 2. Navigation location | Back to ACC-03 |
 | 3. User permissions | company.manage; editable states only |
@@ -1188,7 +1220,7 @@ Form fields:
 
   - Same as ACC-02 (no Access requested) (mixed, Optional): optimistic expected_version
 
-### ACC-05 · Verification document upload
+### ACC-05 · Verification document upload · Functional
 
 | Item | Specification |
 |---|---|
@@ -1198,6 +1230,7 @@ Form fields:
 | User roles | OWNER |
 | Route / URL | `Section of ACC-03` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Upload the trade licence and authorised-representative evidence (both required). |
 | 2. Navigation location | — |
 | 3. User permissions | company.manage while case editable |
@@ -1230,7 +1263,7 @@ Form fields:
   - Document expiry date (date, Optional): optional
   - File (file, Required): PDF/PNG/JPEG, ≤ UPLOAD_MAX_BYTES (10 MB default); magic bytes checked; malware scanned
 
-### ACC-06 · Submit for verification (terms)
+### ACC-06 · Submit for verification (terms) · Functional
 
 | Item | Specification |
 |---|---|
@@ -1240,6 +1273,7 @@ Form fields:
 | User roles | OWNER |
 | Route / URL | `Section of ACC-03` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Accept versioned terms and submit the case. |
 | 2. Navigation location | — |
 | 3. User permissions | company.manage; DRAFT, NEEDS_INFO, REJECTED |
@@ -1270,7 +1304,7 @@ Form fields:
 
   - Accept terms (checkbox, Required): must be checked; terms_version must match
 
-### ACC-07 · Licence renewal
+### ACC-07 · Licence renewal · Functional
 
 | Item | Specification |
 |---|---|
@@ -1280,6 +1314,7 @@ Form fields:
 | User roles | OWNER |
 | Route / URL | `Section of ACC-03` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Propose renewed licence details and documents; approval stays until decided unless expired. |
 | 2. Navigation location | — |
 | 3. User permissions | APPROVED companies or SUSPENDED for licence expiry |
@@ -1312,7 +1347,7 @@ Form fields:
   - Licence issuing authority (text, Required): 2–120
   - Licence expiry date (date, Required): future
 
-### ACC-19 · VAT registration (company section)
+### ACC-19 · VAT registration (company section) · Functional
 
 | Item | Specification |
 |---|---|
@@ -1322,6 +1357,7 @@ Form fields:
 | User roles | Company OWNER (edit); members (view) |
 | Route / URL | `Section of ACC-03 / ACC-04` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Company declares its VAT status (P8-10, PR #14); compliance confirms it before it is used for VAT. |
 | 2. Navigation location | Opened from ACC-03 Company profile and verification |
 | 3. User permissions | Company OWNER edits; any change clears the confirmation. |
@@ -1353,7 +1389,7 @@ Form fields:
   - VAT registration (radio, Required): UNKNOWN, REGISTERED, NOT_REGISTERED
   - TRN (text, Optional): 15 digits, required when registered
 
-### ACC-08 · Remove document dialog
+### ACC-08 · Remove document dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -1363,6 +1399,7 @@ Form fields:
 | User roles | OWNER |
 | Route / URL | `Dialog on ACC-03` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Confirm removing a document from an editable case. |
 | 2. Navigation location | — (opened from ACC-03 Company profile and verification) |
 | 3. User permissions | company.manage |
@@ -1393,7 +1430,7 @@ Form fields:
 
   - None
 
-### ACC-18 · Policy acceptance and re-acceptance (clickwrap)
+### ACC-18 · Policy acceptance and re-acceptance (clickwrap) · Needs production approval, not built
 
 | Item | Specification |
 |---|---|
@@ -1403,6 +1440,7 @@ Form fields:
 | User roles | All company users |
 | Route / URL | `Dialog shown at sign-in when a material policy version changes; checkbox on AUTH-03, ACC-06 and BUY-17` |
 | Implementation status | Blocked · P0 |
+| Readiness | Needs production approval, not built |
 | 1. Purpose | FD-16 (answer A): versioned clickwrap acceptance at registration and checkout, and re-acceptance after material policy changes. Legal texts are pending a UAE legal adviser, so publishing is blocked; design can proceed with placeholders. |
 | 2. Navigation location | Shown automatically after sign-in when a material policy version has changed; the same acceptance appears as checkboxes on AUTH-01 registration, ACC-06 and BUY-17 checkout. |
 | 3. User permissions | Any signed-in company user; acceptance recorded per user with version, time (UTC) and IP. |
@@ -1435,7 +1473,7 @@ Form fields:
 
 ## Manufacturer onboarding
 
-### PUB-26 · Become a supplier
+### PUB-26 · Become a supplier · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -1445,6 +1483,7 @@ Form fields:
 | User roles | Anyone |
 | Route / URL | `/{locale}/sell (recommended)` |
 | Implementation status | Recommended · P1 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Acquire UAE-licensed suppliers and manufacturers; explain eligibility and onboarding. |
 | 2. Navigation location | Header, footer |
 | 3. User permissions | Public |
@@ -1475,7 +1514,7 @@ Form fields:
 
   - None
 
-### SEL-02 · Storefront editor
+### SEL-02 · Storefront editor · Functional
 
 | Item | Specification |
 |---|---|
@@ -1485,6 +1524,7 @@ Form fields:
 | User roles | Seller OWNER, SALES (edit); others read |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/storefront` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Build the public manufacturer profile. |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -1525,7 +1565,7 @@ Form fields:
   - Fulfilment EN/AR (textarea, Optional): ≤1000
   - Certifications (repeater, Optional): ≤20
 
-### SEL-03 · Storefront media manager
+### SEL-03 · Storefront media manager · Functional
 
 | Item | Specification |
 |---|---|
@@ -1535,6 +1575,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `Section of SEL-02` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Upload logo, cover, factory, warehouse and other images. |
 | 2. Navigation location | Opened from SEL-02 Storefront editor |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -1567,7 +1608,7 @@ Form fields:
   - Image (file, Required): PNG/JPEG/WebP ≥200px ≤10 MB
   - Caption EN/AR (text, Optional): ≤150
 
-### SEL-04 · Delivery terms
+### SEL-04 · Delivery terms · Functional
 
 | Item | Specification |
 |---|---|
@@ -1577,6 +1618,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `Section of SEL-02` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | FD-08 (P8-18): the supplier sets a fee per order and typical days for each emirate served (up to all seven) and may offer free buyer collection in one emirate. An emirate without a rate cannot choose delivery. Quote orders use the delivery charge agreed in the quote. |
 | 2. Navigation location | Opened from SEL-02 Storefront editor |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -1614,7 +1656,7 @@ Form fields:
   - Collection instructions (English) (textarea, Required): ≤ 1000; required when collection is on
   - Collection instructions (Arabic) (textarea, Optional): ≤ 1000
 
-### SEL-05 · Publish or take storefront offline dialog
+### SEL-05 · Publish or take storefront offline dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -1624,6 +1666,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `Dialog on SEL-02` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Make the storefront public or remove it. |
 | 2. Navigation location | Opened from SEL-02 Storefront editor |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. Publish requires eligibility (approved company, valid licence). |
@@ -1654,7 +1697,7 @@ Form fields:
 
   - None
 
-### SEL-33 · Payout account onboarding
+### SEL-33 · Payout account onboarding · Needs production approval, not built
 
 | Item | Specification |
 |---|---|
@@ -1664,6 +1707,7 @@ Form fields:
 | User roles | Seller OWNER, FINANCE |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/finance/payout-account (proposed)` |
 | Implementation status | Blocked · P0 |
+| Readiness | Needs production approval, not built |
 | 1. Purpose | Connect the supplier's payout account with the future licensed payment processor (KYC and bank details). Not built and not to be designed in detail until the processor is chosen; supplier bank accounts must not be connected (founder 29 Nov). |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | seller.finance |
@@ -1696,7 +1740,7 @@ Form fields:
 
 ## Buyer dashboard
 
-### ACC-01 · Home (workspace hub)
+### ACC-01 · Home (workspace hub) · Functional
 
 | Item | Specification |
 |---|---|
@@ -1706,6 +1750,7 @@ Form fields:
 | User roles | All company users |
 | Route / URL | `/{locale}/app` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | After sign-in: show each company, its workspaces, role, status and next verification step. |
 | 2. Navigation location | App header (Home, Company, Team, RFQs or Seller centre, Messages, Notifications, Marketplace, Settings); mobile bottom nav |
 | 3. User permissions | Signed in, verified email. |
@@ -1736,7 +1781,7 @@ Form fields:
 
   - None
 
-### ACC-09 · Team management
+### ACC-09 · Team management · Functional
 
 | Item | Specification |
 |---|---|
@@ -1746,6 +1791,7 @@ Form fields:
 | User roles | All members (manage: OWNER) |
 | Route / URL | `/{locale}/app/team/[workspaceId]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Invite staff, change roles, remove/restore access; last-owner protection. |
 | 2. Navigation location | App header Team |
 | 3. User permissions | Read: members. Manage: role OWNER only. Owners can only grant roles valid for the workspace kind (buyer: OWNER, PROCUREMENT, VIEWER; seller: OWNER, SALES, WAREHOUSE, FINANCE, VIEWER). |
@@ -1776,7 +1822,7 @@ Form fields:
 
   - See ACC-10 (mixed, Optional)
 
-### ACC-10 · Invite team member form
+### ACC-10 · Invite team member form · Functional
 
 | Item | Specification |
 |---|---|
@@ -1786,6 +1832,7 @@ Form fields:
 | User roles | OWNER |
 | Route / URL | `Section of ACC-09` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Send an email invitation with a role. |
 | 2. Navigation location | — |
 | 3. User permissions | OWNER |
@@ -1817,7 +1864,7 @@ Form fields:
   - Email (email, Required): valid
   - Role (select, Required): roles valid for workspace kind
 
-### ACC-11 · Change role dialog
+### ACC-11 · Change role dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -1827,6 +1874,7 @@ Form fields:
 | User roles | OWNER |
 | Route / URL | `Dialog on ACC-09` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Confirm a role change. |
 | 2. Navigation location | — (opened from ACC-09 Team management) |
 | 3. User permissions | OWNER |
@@ -1857,7 +1905,7 @@ Form fields:
 
   - Role (select, Required)
 
-### ACC-12 · Remove access dialog
+### ACC-12 · Remove access dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -1867,6 +1915,7 @@ Form fields:
 | User roles | OWNER |
 | Route / URL | `Dialog on ACC-09` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Confirm revoking a member. |
 | 2. Navigation location | — (opened from ACC-09 Team management) |
 | 3. User permissions | OWNER |
@@ -1897,7 +1946,7 @@ Form fields:
 
   - None
 
-### ACC-13 · Account settings
+### ACC-13 · Account settings · Functional
 
 | Item | Specification |
 |---|---|
@@ -1907,6 +1956,7 @@ Form fields:
 | User roles | All company users |
 | Route / URL | `/{locale}/app/settings` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Profile, language, password, email notification preferences, marketing consent and sessions. |
 | 2. Navigation location | App header Settings |
 | 3. User permissions | Own account only |
@@ -1944,7 +1994,7 @@ Form fields:
   - Email: messages (toggle, Optional): default off
   - Email: marketing (toggle, Optional): default off; records consent time
 
-### ACC-15 · Workspace switcher
+### ACC-15 · Workspace switcher · Functional
 
 | Item | Specification |
 |---|---|
@@ -1954,6 +2004,7 @@ Form fields:
 | User roles | Users with more than one workspace |
 | Route / URL | `Header control (all /app pages)` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Switch between companies and buyer/seller workspaces. |
 | 2. Navigation location | Changes header nav items |
 | 3. User permissions | Own memberships |
@@ -1984,7 +2035,7 @@ Form fields:
 
   - Workspace (select, Optional)
 
-### ACC-16 · Company data and closure (company page section)
+### ACC-16 · Company data and closure (company page section) · Functional
 
 | Item | Specification |
 |---|---|
@@ -1994,6 +2045,7 @@ Form fields:
 | User roles | Company OWNER (act); other members see the owner-only note |
 | Route / URL | `Section of ACC-03` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | C-19 (P8-24): company owners download a JSON file of their company's own data and ask the marketplace to close the company. Nothing is deleted; retention and deletion rules wait for the legal adviser. Personal account deletion is not built. |
 | 2. Navigation location | Company page (ACC-03) → "Company data and closure" card |
 | 3. User permissions | Company OWNER only (company.manage); other members see "Only company owners can download company data or ask to close the company." |
@@ -2024,7 +2076,7 @@ Form fields:
 
   - Why do you want to close the company? (textarea, Required): 1–1000
 
-### ACC-17 · Billing, invoices and statements
+### ACC-17 · Billing, invoices and statements · Needs production approval, not built
 
 | Item | Specification |
 |---|---|
@@ -2034,6 +2086,7 @@ Form fields:
 | User roles | Buyer OWNER/PROCUREMENT; seller OWNER/FINANCE |
 | Route / URL | `Not built (spec /account/billing, /finance/invoices)` |
 | Implementation status | Blocked · P0 |
+| Readiness | Needs production approval, not built |
 | 1. Purpose | Download supplier merchandise invoices, platform commission invoices, credit notes, receipts and statements. |
 | 2. Navigation location | Buyer and seller finance nav |
 | 3. User permissions | Buyer invoice read: OWNER/PROCUREMENT (10-security); seller finance: OWNER/FINANCE |
@@ -2067,7 +2120,7 @@ Form fields:
 
 ## Manufacturer dashboard
 
-### SEL-01 · Seller overview (dashboard)
+### SEL-01 · Seller overview (dashboard) · Functional
 
 | Item | Specification |
 |---|---|
@@ -2077,6 +2130,7 @@ Form fields:
 | User roles | Seller OWNER, SALES, WAREHOUSE, FINANCE, VIEWER |
 | Route / URL | `/{locale}/app/seller/[workspaceId]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Seller home: listing eligibility, storefront status and real catalogue/inventory counts. |
 | 2. Navigation location | Seller sub-nav (Overview, Storefront, Products, Add product, Inventory, Pricing, Quotation requests, Quotes, Orders, Disputes, Finance, Support, Messages, Company settings) |
 | 3. User permissions | Any member of the seller workspace (seller.catalog.read / seller.orders.read). |
@@ -2107,7 +2161,7 @@ Form fields:
 
   - None
 
-### SEL-06 · Product list
+### SEL-06 · Product list · Functional
 
 | Item | Specification |
 |---|---|
@@ -2117,6 +2171,7 @@ Form fields:
 | User roles | Seller workspace members |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/products` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Manage every listing by lifecycle tab. |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | Any member of the seller workspace (seller.catalog.read / seller.orders.read). |
@@ -2147,7 +2202,7 @@ Form fields:
 
   - None
 
-### SEL-07 · Add product
+### SEL-07 · Add product · Functional
 
 | Item | Specification |
 |---|---|
@@ -2157,6 +2212,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/products/new` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Create a draft product with its first variant. |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -2191,7 +2247,7 @@ Form fields:
   - SKU code (text, Required): SKU regex
   - Unit (select, Required): 8 units (default PIECE)
 
-### SEL-08 · Product editor (content)
+### SEL-08 · Product editor (content) · Functional
 
 | Item | Specification |
 |---|---|
@@ -2201,6 +2257,7 @@ Form fields:
 | User roles | Seller OWNER, SALES (edit); others read |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/products/[productId]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Edit listing content; edits to a live listing create a new draft version that goes through review. |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -2247,7 +2304,7 @@ Form fields:
   - Certifications (repeater, Optional): ≤20
   - Video URL (url, Optional): YouTube or Vimeo only
 
-### SEL-09 · Product media manager
+### SEL-09 · Product media manager · Functional
 
 | Item | Specification |
 |---|---|
@@ -2257,6 +2314,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `Section of SEL-08` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Upload and order product images. |
 | 2. Navigation location | Opened from SEL-08 Product editor (content) |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -2287,7 +2345,7 @@ Form fields:
 
   - Image (file, Required): PNG/JPEG/WebP ≥200px ≤10 MB, ≤12
 
-### SEL-10 · Variants (SKU) manager
+### SEL-10 · Variants (SKU) manager · Functional
 
 | Item | Specification |
 |---|---|
@@ -2297,6 +2355,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `Section of SEL-08` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Add and edit variants. |
 | 2. Navigation location | Opened from SEL-08 Product editor (content) |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -2330,7 +2389,7 @@ Form fields:
   - Unit (select, Required)
   - Active (toggle, Optional)
 
-### SEL-11 · Product pricing editor
+### SEL-11 · Product pricing editor · Functional
 
 | Item | Specification |
 |---|---|
@@ -2340,6 +2399,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `Section of SEL-08` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Set live pricing without review (audited). |
 | 2. Navigation location | Opened from SEL-08 Product editor (content) |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -2373,7 +2433,7 @@ Form fields:
   - Order increment (integer, Required): ≥1
   - Tiers (table, Optional): FIXED 1; TIERED 2–10; first = MOQ; ascending qty; non-increasing price
 
-### SEL-12 · Submit for review dialog
+### SEL-12 · Submit for review dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -2383,6 +2443,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `Dialog on SEL-08` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Send the draft to moderation. |
 | 2. Navigation location | Opened from SEL-08 Product editor (content) |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -2413,7 +2474,7 @@ Form fields:
 
   - None
 
-### SEL-13 · Listing lifecycle dialogs
+### SEL-13 · Listing lifecycle dialogs · Functional
 
 | Item | Specification |
 |---|---|
@@ -2423,6 +2484,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `Dialogs on SEL-08` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Withdraw submission, unpublish, republish, archive, restore or duplicate. One component, six variations. |
 | 2. Navigation location | Opened from SEL-08 Product editor (content) |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -2453,7 +2515,7 @@ Form fields:
 
   - None
 
-### SEL-14 · Moderation history
+### SEL-14 · Moderation history · Functional
 
 | Item | Specification |
 |---|---|
@@ -2463,6 +2525,7 @@ Form fields:
 | User roles | Seller workspace members |
 | Route / URL | `Section of SEL-08` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | See every review decision and reason. |
 | 2. Navigation location | Opened from SEL-08 Product editor (content) |
 | 3. User permissions | Any member of the seller workspace (seller.catalog.read / seller.orders.read). |
@@ -2493,7 +2556,7 @@ Form fields:
 
   - None
 
-### SEL-15 · Inventory
+### SEL-15 · Inventory · Functional
 
 | Item | Specification |
 |---|---|
@@ -2503,6 +2566,7 @@ Form fields:
 | User roles | Seller workspace members |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/inventory` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | See stock per variant and act on it. |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | Any member of the seller workspace (seller.catalog.read / seller.orders.read). Adjust: seller.inventory.ship. |
@@ -2533,7 +2597,7 @@ Form fields:
 
   - None
 
-### SEL-16 · Stock adjustment dialog
+### SEL-16 · Stock adjustment dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -2543,6 +2607,7 @@ Form fields:
 | User roles | Seller OWNER, SALES, WAREHOUSE |
 | Route / URL | `Dialog on SEL-15` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Atomically change stock with a reason. |
 | 2. Navigation location | Opened from SEL-15 Inventory |
 | 3. User permissions | Seller OWNER or WAREHOUSE (seller.inventory.ship); trading-gated. |
@@ -2575,7 +2640,7 @@ Form fields:
   - Quantity (integer, Required): >0 (never negative result)
   - Note (text, Required): reason
 
-### SEL-17 · Low-stock threshold and restock date
+### SEL-17 · Low-stock threshold and restock date · Functional
 
 | Item | Specification |
 |---|---|
@@ -2585,6 +2650,7 @@ Form fields:
 | User roles | Seller OWNER, SALES, WAREHOUSE |
 | Route / URL | `Inline form on SEL-15` |
 | Implementation status | Implemented · P2 |
+| Readiness | Functional |
 | 1. Purpose | Configure alerts and the expected restock date. |
 | 2. Navigation location | Opened from SEL-15 Inventory |
 | 3. User permissions | Seller OWNER or WAREHOUSE (seller.inventory.ship); trading-gated. |
@@ -2616,7 +2682,7 @@ Form fields:
   - Low-stock threshold (integer, Optional): ≥0
   - Restock date (date, Optional)
 
-### SEL-18 · Stock movement history
+### SEL-18 · Stock movement history · Functional
 
 | Item | Specification |
 |---|---|
@@ -2626,6 +2692,7 @@ Form fields:
 | User roles | Seller workspace members |
 | Route / URL | `Drawer on SEL-15` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Append-only audit of stock changes. |
 | 2. Navigation location | Opened from SEL-15 Inventory |
 | 3. User permissions | Any member of the seller workspace (seller.catalog.read / seller.orders.read). |
@@ -2656,7 +2723,7 @@ Form fields:
 
   - None
 
-### SEL-19 · Pricing overview
+### SEL-19 · Pricing overview · Functional
 
 | Item | Specification |
 |---|---|
@@ -2666,6 +2733,7 @@ Form fields:
 | User roles | Seller workspace members |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/pricing` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | See prices across products; edit inside each product. |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | Any member of the seller workspace (seller.catalog.read / seller.orders.read). |
@@ -2696,7 +2764,7 @@ Form fields:
 
   - None
 
-### SEL-35 · Seller analytics
+### SEL-35 · Seller analytics · Planned, not built
 
 | Item | Specification |
 |---|---|
@@ -2706,6 +2774,7 @@ Form fields:
 | User roles | Seller OWNER, SALES, FINANCE |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/analytics (proposed)` |
 | Implementation status | Planned · P2 |
+| Readiness | Planned, not built |
 | 1. Purpose | Views, RFQ win rate, conversion, top products. Product view counts are not stored today; RFQ/quote/order metrics can be computed from existing tables. |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | OWNER, SALES, FINANCE |
@@ -2738,7 +2807,7 @@ Form fields:
 
 ## Marketplace discovery
 
-### PUB-02 · Category directory
+### PUB-02 · Category directory · Functional
 
 | Item | Specification |
 |---|---|
@@ -2748,6 +2817,7 @@ Form fields:
 | User roles | Guest, verified user |
 | Route / URL | `/{locale}/categories` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Browse the full, database-managed category tree (12 launch categories, A09). |
 | 2. Navigation location | Breadcrumb Marketplace › Categories |
 | 3. User permissions | Public; hidden, archived and BLOCKED categories are not shown. |
@@ -2778,7 +2848,7 @@ Form fields:
 
   - None
 
-### PUB-03 · Category page
+### PUB-03 · Category page · Functional
 
 | Item | Specification |
 |---|---|
@@ -2788,6 +2858,7 @@ Form fields:
 | User roles | Guest, verified user |
 | Route / URL | `/{locale}/categories/[id]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Landing page for one category: subcategories, seller requirements and the category's product results. |
 | 2. Navigation location | Breadcrumb Marketplace › Categories › Parent › Category |
 | 3. User permissions | Public; price filters verified only. |
@@ -2818,7 +2889,7 @@ Form fields:
 
   - Same filters as PUB-04 (mixed, Optional): see PUB-04
 
-### PUB-04 · Search results
+### PUB-04 · Search results · Functional
 
 | Item | Specification |
 |---|---|
@@ -2828,6 +2899,7 @@ Form fields:
 | User roles | Guest, verified user |
 | Route / URL | `/{locale}/search?q=&…` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Find approved products with wholesale filters and sorting. |
 | 2. Navigation location | Back to results preserved via URL |
 | 3. User permissions | Public; guests get 422 on price filters/sorts so the UI hides them and shows "Price filters are available after signing in with a verified email." |
@@ -2873,7 +2945,7 @@ Form fields:
   - samples (checkbox, Optional)
   - attrs (attribute filters, Optional): up to 10 key:value pairs
 
-### PUB-05 · Filter panel / mobile filter sheet
+### PUB-05 · Filter panel / mobile filter sheet · Functional
 
 | Item | Specification |
 |---|---|
@@ -2883,6 +2955,7 @@ Form fields:
 | User roles | Guest, verified user |
 | Route / URL | `Overlay on PUB-03/PUB-04` |
 | Implementation status | Partial · P0 |
+| Readiness | Functional (partial: see gaps) |
 | 1. Purpose | Narrow results on small screens without leaving the results page. |
 | 2. Navigation location | Close returns to results |
 | 3. User permissions | As PUB-04 |
@@ -2913,7 +2986,7 @@ Form fields:
 
   - As PUB-04 (mixed, Optional)
 
-### PUB-06 · Search suggestions dropdown
+### PUB-06 · Search suggestions dropdown · Functional
 
 | Item | Specification |
 |---|---|
@@ -2923,6 +2996,7 @@ Form fields:
 | User roles | Guest, verified user |
 | Route / URL | `Overlay on header search` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Autocomplete products, suppliers and categories while typing. |
 | 2. Navigation location | Enter submits; arrow keys move |
 | 3. User permissions | Public |
@@ -2953,7 +3027,7 @@ Form fields:
 
   - q (text, Optional): min 2, max 100
 
-### PUB-07 · Product detail
+### PUB-07 · Product detail · Functional
 
 | Item | Specification |
 |---|---|
@@ -2963,6 +3037,7 @@ Form fields:
 | User roles | Guest, verified user, approved buyer (OWNER/PROCUREMENT) |
 | Route / URL | `/{locale}/products/[id]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Evaluate a product and act: add to cart (ready stock), request a quotation, save, compare or contact the supplier. |
 | 2. Navigation location | Breadcrumb; Back to results |
 | 3. User permissions | Guest: no prices, buttons disabled with reason. Verified: prices, save, compare. Trading (approved buyer, OWNER/PROCUREMENT): cart and RFQ. Reasons: sign_in, requires_approved_buyer, quote_only, made_to_order, checkout_disabled. |
@@ -2994,7 +3069,7 @@ Form fields:
   - Variant (SKU) (select, Optional): active SKUs
   - Quantity (integer, Optional): ≥ MOQ, follows increment, ≤ available
 
-### PUB-08 · Product image viewer (lightbox)
+### PUB-08 · Product image viewer (lightbox) · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -3004,6 +3079,7 @@ Form fields:
 | User roles | All marketplace viewers |
 | Route / URL | `Overlay on PUB-07` |
 | Implementation status | Recommended · P1 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Inspect product photography at full size (product imagery is the main visual focus). |
 | 2. Navigation location | Arrow keys, Escape |
 | 3. User permissions | Public (images served only while attached to public content) |
@@ -3034,7 +3110,7 @@ Form fields:
 
   - None
 
-### PUB-09 · Supplier directory
+### PUB-09 · Supplier directory · Functional
 
 | Item | Specification |
 |---|---|
@@ -3044,6 +3120,7 @@ Form fields:
 | User roles | Guest, verified user |
 | Route / URL | `/{locale}/suppliers` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Discover verified suppliers and manufacturers. |
 | 2. Navigation location | Sub-nav Suppliers |
 | 3. User permissions | Public; only published, non-hidden storefronts of eligible approved sellers. |
@@ -3081,7 +3158,7 @@ Form fields:
   - white_label (checkbox, Optional)
   - samples (checkbox, Optional)
 
-### PUB-10 · Supplier storefront (manufacturer profile)
+### PUB-10 · Supplier storefront (manufacturer profile) · Functional
 
 | Item | Specification |
 |---|---|
@@ -3091,6 +3168,7 @@ Form fields:
 | User roles | Guest, verified user, approved buyer |
 | Route / URL | `/{locale}/suppliers/[id]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Present a supplier's verified business profile, capabilities, catalogue and anonymised reviews. |
 | 2. Navigation location | Breadcrumb Suppliers › Name |
 | 3. User permissions | Public profile; RFQ and messaging only for approved buyers (A12); reviews anonymised (P5-6; founder: "verified business buyer"). |
@@ -3121,7 +3199,7 @@ Form fields:
 
   - None
 
-### PUB-11 · Saved products and suppliers
+### PUB-11 · Saved products and suppliers · Functional
 
 | Item | Specification |
 |---|---|
@@ -3131,6 +3209,7 @@ Form fields:
 | User roles | Email-verified user |
 | Route / URL | `/{locale}/saved` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Shortlist products and suppliers for later. |
 | 2. Navigation location | Sub-nav Saved |
 | 3. User permissions | Email-verified users only (A12); guests see a sign-in prompt. |
@@ -3161,7 +3240,7 @@ Form fields:
 
   - None
 
-### PUB-12 · Product comparison
+### PUB-12 · Product comparison · Functional
 
 | Item | Specification |
 |---|---|
@@ -3171,6 +3250,7 @@ Form fields:
 | User roles | Email-verified user |
 | Route / URL | `/{locale}/compare` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Compare up to 4 products side by side. |
 | 2. Navigation location | Sub-nav Compare |
 | 3. User permissions | Email-verified only. |
@@ -3201,7 +3281,7 @@ Form fields:
 
   - None
 
-### PUB-13 · Recently viewed
+### PUB-13 · Recently viewed · Functional
 
 | Item | Specification |
 |---|---|
@@ -3211,6 +3291,7 @@ Form fields:
 | User roles | Email-verified user |
 | Route / URL | `/{locale}/recent` |
 | Implementation status | Implemented · P2 |
+| Readiness | Functional |
 | 1. Purpose | Return to products viewed recently (last 30). |
 | 2. Navigation location | Sub-nav Recently viewed |
 | 3. User permissions | Email-verified only. |
@@ -3241,7 +3322,7 @@ Form fields:
 
   - None
 
-### PUB-14 · Marketplace preferences
+### PUB-14 · Marketplace preferences · Functional
 
 | Item | Specification |
 |---|---|
@@ -3251,6 +3332,7 @@ Form fields:
 | User roles | Email-verified user |
 | Route / URL | `/{locale}/preferences` |
 | Implementation status | Implemented · P2 |
+| Readiness | Functional |
 | 1. Purpose | Tell the marketplace what you buy to personalise the home page and defaults. |
 | 2. Navigation location | Header link Preferences |
 | 3. User permissions | Email-verified only. |
@@ -3286,7 +3368,7 @@ Form fields:
 
 ## RFQ and quotation workflows
 
-### SEL-39 · Sample terms (quote form section)
+### SEL-39 · Sample terms (quote form section) · Functional
 
 | Item | Specification |
 |---|---|
@@ -3296,6 +3378,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `Section of SEL-22 (sample requests only)` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | FD-13 B (P8-21): on a sample request the supplier must state the sample terms. There are no per-product sample settings. |
 | 2. Navigation location | Seller → RFQs → sample request (badge "Sample") → Submit quote |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -3326,7 +3409,7 @@ Form fields:
 
   - Sample terms (radio, Required): FREE: unit price 0, delivery charge allowed; PAID: unit price > 0; UNAVAILABLE: every amount 0
 
-### SEL-20 · Quotation requests inbox
+### SEL-20 · Quotation requests inbox · Functional
 
 | Item | Specification |
 |---|---|
@@ -3336,6 +3419,7 @@ Form fields:
 | User roles | Seller workspace members |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/rfqs` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Find requests to quote on: invitations and open requests in categories where the seller has public listings. |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | Any member of the seller workspace (seller.catalog.read / seller.orders.read). Never sees other sellers' quotes. |
@@ -3366,7 +3450,7 @@ Form fields:
 
   - None
 
-### SEL-21 · Request detail (seller)
+### SEL-21 · Request detail (seller) · Functional
 
 | Item | Specification |
 |---|---|
@@ -3376,6 +3460,7 @@ Form fields:
 | User roles | Seller workspace members |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/rfqs/[rfqId]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Read the buyer's request and manage the seller's own quote. |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | Any member of the seller workspace (seller.catalog.read / seller.orders.read). Quote actions: seller.catalog.edit. 404 when not visible. |
@@ -3406,7 +3491,7 @@ Form fields:
 
   - None
 
-### SEL-22 · Quote form
+### SEL-22 · Quote form · Functional
 
 | Item | Specification |
 |---|---|
@@ -3416,6 +3501,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `Form on SEL-21` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Prepare or revise a quote; server computes totals. |
 | 2. Navigation location | Opened from SEL-21 Request detail (seller) |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -3456,7 +3542,7 @@ Form fields:
   - Terms (textarea, Optional): ≤3000
   - Attachments (file, Optional): PDF/PNG/JPEG ≤10 MB
 
-### SEL-23 · Submit quote dialog
+### SEL-23 · Submit quote dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -3466,6 +3552,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `Dialog on SEL-21` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Confirm submission. |
 | 2. Navigation location | Opened from SEL-21 Request detail (seller) |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -3496,7 +3583,7 @@ Form fields:
 
   - None
 
-### SEL-24 · Withdraw quote dialog
+### SEL-24 · Withdraw quote dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -3506,6 +3593,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `Dialog on SEL-21` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Withdraw before acceptance. |
 | 2. Navigation location | Opened from SEL-21 Request detail (seller) |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -3536,7 +3624,7 @@ Form fields:
 
   - None
 
-### SEL-25 · Ask the buyer a question
+### SEL-25 · Ask the buyer a question · Functional
 
 | Item | Specification |
 |---|---|
@@ -3546,6 +3634,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `Dialog on SEL-21` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Start an RFQ-linked conversation. |
 | 2. Navigation location | Opened from SEL-21 Request detail (seller) |
 | 3. User permissions | Messaging roles (OWNER, SALES) |
@@ -3576,7 +3665,7 @@ Form fields:
 
   - Message (textarea, Required): ≤4000
 
-### SEL-40 · Answer a revision request with counteroffer
+### SEL-40 · Answer a revision request with counteroffer · Functional
 
 | Item | Specification |
 |---|---|
@@ -3586,6 +3675,7 @@ Form fields:
 | User roles | Seller OWNER, SALES |
 | Route / URL | `Section of SEL-21` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | P8-20: the supplier answers an open round by submitting a new immutable version (SEL-23). There is no "decline counteroffer" action: the supplier can leave the current version to expire, or withdraw the quote (SEL-24). |
 | 2. Navigation location | Opened from SEL-21 Request detail (seller) |
 | 3. User permissions | Seller OWNER or SALES (seller.catalog.edit); trading-gated: needs an ACTIVE workspace. |
@@ -3616,7 +3706,7 @@ Form fields:
 
   - As SEL-22 (new version) (, Optional)
 
-### SEL-26 · Quotes list (seller)
+### SEL-26 · Quotes list (seller) · Functional
 
 | Item | Specification |
 |---|---|
@@ -3626,6 +3716,7 @@ Form fields:
 | User roles | Seller workspace members |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/quotes` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | All own quotes and their states. |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | Any member of the seller workspace (seller.catalog.read / seller.orders.read). |
@@ -3656,7 +3747,7 @@ Form fields:
 
   - None
 
-### SEL-42 · Free sample delivery (supplier)
+### SEL-42 · Free sample delivery (supplier) · Functional
 
 | Item | Specification |
 |---|---|
@@ -3666,6 +3757,7 @@ Form fields:
 | User roles | Seller OWNER, WAREHOUSE (act); other members (view) |
 | Route / URL | `Section of SEL-21 (awarded free sample)` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | P8-26: the supplier dispatches an awarded free sample (carrier, optional tracking), makes it ready for collection (instructions), or cancels it before dispatch with a reason. |
 | 2. Navigation location | Seller → RFQs → awarded sample request → "Free sample delivery" card |
 | 3. User permissions | Seller OWNER or WAREHOUSE (seller.inventory.ship); trading-gated. |
@@ -3702,7 +3794,7 @@ Form fields:
 
 ## Order management
 
-### SEL-27 · Orders list (seller)
+### SEL-27 · Orders list (seller) · Functional
 
 | Item | Specification |
 |---|---|
@@ -3712,6 +3804,7 @@ Form fields:
 | User roles | Seller workspace members |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/orders` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | All orders received. |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | Any member of the seller workspace (seller.catalog.read / seller.orders.read). |
@@ -3742,7 +3835,7 @@ Form fields:
 
   - None
 
-### SEL-28 · Order detail (seller)
+### SEL-28 · Order detail (seller) · Functional
 
 | Item | Specification |
 |---|---|
@@ -3752,6 +3845,7 @@ Form fields:
 | User roles | Seller workspace members |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/orders/[orderId]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Fulfil the order and see what will be paid out. |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | Any member of the seller workspace (seller.catalog.read / seller.orders.read). Actions: seller.inventory.ship. |
@@ -3782,7 +3876,7 @@ Form fields:
 
   - None
 
-### SEL-29 · Record dispatch dialog
+### SEL-29 · Record dispatch dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -3792,6 +3886,7 @@ Form fields:
 | User roles | Seller OWNER, WAREHOUSE |
 | Route / URL | `Dialog on SEL-28` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Record full shipment. |
 | 2. Navigation location | Opened from SEL-28 Order detail (seller) |
 | 3. User permissions | Seller OWNER or WAREHOUSE (seller.inventory.ship); trading-gated. |
@@ -3825,7 +3920,7 @@ Form fields:
   - Expected delivery (date, Optional)
   - Proof of dispatch, such as a waybill (file, Optional): optional; PDF, PNG or JPEG; malware scan
 
-### SEL-30 · Report delivery dialog
+### SEL-30 · Report delivery dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -3835,6 +3930,7 @@ Form fields:
 | User roles | Seller OWNER, SALES, WAREHOUSE |
 | Route / URL | `Dialog on SEL-28` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Report delivery with optional proof. |
 | 2. Navigation location | Opened from SEL-28 Order detail (seller) |
 | 3. User permissions | Seller OWNER or WAREHOUSE (seller.inventory.ship); trading-gated. |
@@ -3866,7 +3962,7 @@ Form fields:
   - Delivery note (textarea, Optional)
   - Proof of delivery (PDF, PNG or JPEG) (file, Optional): ≤10 MB, scanned
 
-### SEL-31 · Open dispute (seller)
+### SEL-31 · Open dispute (seller) · Functional
 
 | Item | Specification |
 |---|---|
@@ -3876,6 +3972,7 @@ Form fields:
 | User roles | Seller OWNER, SALES, WAREHOUSE |
 | Route / URL | `Dialog on SEL-28` |
 | Implementation status | Implemented · P2 |
+| Readiness | Functional |
 | 1. Purpose | Seller can open a dispute on an order. |
 | 2. Navigation location | Opened from SEL-28 Order detail (seller) |
 | 3. User permissions | Seller OWNER or WAREHOUSE (seller.inventory.ship); trading-gated. |
@@ -3907,7 +4004,7 @@ Form fields:
   - Problem (select, Required): 6 types
   - What happened? (textarea, Required): ≤2000
 
-### SEL-36 · Supplier order cancellation
+### SEL-36 · Supplier order cancellation · Functional
 
 | Item | Specification |
 |---|---|
@@ -3917,6 +4014,7 @@ Form fields:
 | User roles | Seller OWNER, WAREHOUSE |
 | Route / URL | `Dialog on SEL-28` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Supplier cancels a paid order that has not been dispatched; this requests a full refund that a finance approver decides (P8-14, PR #17). |
 | 2. Navigation location | Opened from SEL-28 Order detail (seller) |
 | 3. User permissions | Seller OWNER or WAREHOUSE (seller.inventory.ship); trading-gated. |
@@ -3947,7 +4045,7 @@ Form fields:
 
   - Reason for the buyer (textarea, Required): required, ≤ 1000
 
-### SEL-41 · Accept or decline a buyer cancellation (custom goods)
+### SEL-41 · Accept or decline a buyer cancellation (custom goods) · Functional
 
 | Item | Specification |
 |---|---|
@@ -3957,6 +4055,7 @@ Form fields:
 | User roles | Seller OWNER, WAREHOUSE |
 | Route / URL | `Dialog on SEL-28` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | FD-09 (P8-19): for custom goods (quote orders) the supplier decides a buyer's cancellation request. Accepting requests a full refund for finance approval; declining needs a reason. No partial deduction. Ready-stock requests skip this step. |
 | 2. Navigation location | Opened from SEL-28 Order detail (seller) |
 | 3. User permissions | Seller OWNER or WAREHOUSE (seller.inventory.ship); trading-gated. |
@@ -3988,7 +4087,7 @@ Form fields:
   - Note for the buyer (textarea, Optional): optional on accept, ≤ 1000
   - Reason for the buyer (textarea, Required): required on decline, ≤ 1000
 
-### SEL-37 · Returns handling
+### SEL-37 · Returns handling · Planned, not built
 
 | Item | Specification |
 |---|---|
@@ -3998,6 +4097,7 @@ Form fields:
 | User roles | Seller OWNER, SALES, WAREHOUSE |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/returns (proposed)` |
 | Implementation status | Planned · P2 |
+| Readiness | Planned, not built |
 | 1. Purpose | Founder asked for a provisional returns policy; there is no returns flow (disputes cover refunds only). |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | Seller roles |
@@ -4028,7 +4128,7 @@ Form fields:
 
   - None
 
-### SEL-38 · Production milestones (made to order)
+### SEL-38 · Production milestones (made to order) · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -4038,6 +4138,7 @@ Form fields:
 | User roles | Seller OWNER, SALES, WAREHOUSE |
 | Route / URL | `Section of SEL-28 (proposed)` |
 | Implementation status | Recommended · P2 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Share progress on long lead-time made-to-order orders (e.g. materials sourced, production started, QC passed). Only order state PROCESSING exists today. |
 | 2. Navigation location | Opened from SEL-28 Order detail (seller) |
 | 3. User permissions | seller.inventory.ship |
@@ -4070,7 +4171,7 @@ Form fields:
 
 ## Financial workflows
 
-### SEL-32 · Seller finance
+### SEL-32 · Seller finance · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -4080,6 +4181,7 @@ Form fields:
 | User roles | Seller OWNER, FINANCE |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/finance` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only |
 | 1. Purpose | See paid order value, commission, refunds, net payable and settlement buckets; payouts list. Sandbox only. |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | seller.finance (OWNER, FINANCE). |
@@ -4110,7 +4212,7 @@ Form fields:
 
   - None
 
-### SEL-34 · Statements and commission invoices
+### SEL-34 · Statements and commission invoices · Needs production approval, not built
 
 | Item | Specification |
 |---|---|
@@ -4120,6 +4222,7 @@ Form fields:
 | User roles | Seller OWNER, FINANCE |
 | Route / URL | `/{locale}/app/seller/[workspaceId]/finance/statements (proposed)` |
 | Implementation status | Blocked · P1 |
+| Readiness | Needs production approval, not built |
 | 1. Purpose | Weekly payout statements and platform commission invoices (founder: platform invoices suppliers for commission). Needs tax approval. |
 | 2. Navigation location | Seller centre sub-nav |
 | 3. User permissions | seller.finance |
@@ -4152,7 +4255,7 @@ Form fields:
 
 ## Notifications and communication
 
-### ACC-14 · Notification centre
+### ACC-14 · Notification centre · Functional
 
 | Item | Specification |
 |---|---|
@@ -4162,6 +4265,7 @@ Form fields:
 | User roles | All company users |
 | Route / URL | `/{locale}/app/notifications` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | In-app list of events with links to the resource. |
 | 2. Navigation location | Header badge (refreshes every 60 s) |
 | 3. User permissions | Own notifications |
@@ -4192,7 +4296,7 @@ Form fields:
 
   - Unread only (toggle, Optional)
 
-### MSG-01 · Conversations list
+### MSG-01 · Conversations list · Functional
 
 | Item | Specification |
 |---|---|
@@ -4202,6 +4306,7 @@ Form fields:
 | User roles | Buyer OWNER/PROCUREMENT; seller OWNER/SALES |
 | Route / URL | `/{locale}/app/messages/[workspaceId]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | All buyer↔supplier conversations of the workspace with unread counts. |
 | 2. Navigation location | Header Messages with unread badge |
 | 3. User permissions | messaging capability (OWNER, PROCUREMENT, SALES); viewers and other roles have no messages. |
@@ -4232,7 +4337,7 @@ Form fields:
 
   - None
 
-### MSG-02 · Conversation thread
+### MSG-02 · Conversation thread · Functional
 
 | Item | Specification |
 |---|---|
@@ -4242,6 +4347,7 @@ Form fields:
 | User roles | Buyer OWNER/PROCUREMENT; seller OWNER/SALES |
 | Route / URL | `/{locale}/app/messages/[workspaceId]/[conversationId]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Read and send text messages; RFQ context shown. |
 | 2. Navigation location | Back to list |
 | 3. User permissions | Participants only; sending is trading-gated (approved company). |
@@ -4272,7 +4378,7 @@ Form fields:
 
   - Your message (textarea, Required): 1–4000; 60 messages per user per minute
 
-### MSG-04 · Message attachments
+### MSG-04 · Message attachments · Planned, not built
 
 | Item | Specification |
 |---|---|
@@ -4282,6 +4388,7 @@ Form fields:
 | User roles | Messaging roles |
 | Route / URL | `Part of MSG-02` |
 | Implementation status | Planned · P1 |
+| Readiness | Planned, not built |
 | 1. Purpose | Attach files to messages (column reserved; not built). |
 | 2. Navigation location | — |
 | 3. User permissions | Participants |
@@ -4314,7 +4421,7 @@ Form fields:
 
 ## Customer support and disputes
 
-### SHR-01 · Disputes list
+### SHR-01 · Disputes list · Functional
 
 | Item | Specification |
 |---|---|
@@ -4324,6 +4431,7 @@ Form fields:
 | User roles | Buyer and seller workspace members |
 | Route / URL | `/{locale}/app/buyer/[workspaceId]/disputes and /{locale}/app/seller/[workspaceId]/disputes` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | All disputes on the workspace's orders. |
 | 2. Navigation location | Buyer or seller sub-nav › Disputes |
 | 3. User permissions | Any member of the workspace. |
@@ -4354,7 +4462,7 @@ Form fields:
 
   - None
 
-### SHR-02 · Dispute detail
+### SHR-02 · Dispute detail · Functional
 
 | Item | Specification |
 |---|---|
@@ -4364,6 +4472,7 @@ Form fields:
 | User roles | Buyer and seller workspace members |
 | Route / URL | `/{locale}/app/buyer/[workspaceId]/disputes/[disputeId] and /{locale}/app/seller/[workspaceId]/disputes/[disputeId]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Exchange messages and evidence with the other party and platform support; see the proposed resolution. |
 | 2. Navigation location | Buyer or seller sub-nav → Disputes / Support |
 | 3. User permissions | Read: any member. Post: buyer.orders.act or seller.inventory.ship. |
@@ -4395,7 +4504,7 @@ Form fields:
   - Message (textarea, Required): ≤2000 (≤200 messages per dispute)
   - Evidence (PDF, PNG or JPEG) (file, Optional): ≤10 MB, scanned
 
-### SHR-03 · Support tickets list
+### SHR-03 · Support tickets list · Functional
 
 | Item | Specification |
 |---|---|
@@ -4405,6 +4514,7 @@ Form fields:
 | User roles | Any workspace member |
 | Route / URL | `/{locale}/app/buyer/[workspaceId]/support and /{locale}/app/seller/[workspaceId]/support` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Workspace tickets with the platform team. |
 | 2. Navigation location | Buyer or seller sub-nav → Disputes / Support |
 | 3. User permissions | Any member; VIEWER cannot create or reply. |
@@ -4435,7 +4545,7 @@ Form fields:
 
   - None
 
-### SHR-04 · New support ticket
+### SHR-04 · New support ticket · Functional
 
 | Item | Specification |
 |---|---|
@@ -4445,6 +4555,7 @@ Form fields:
 | User roles | Workspace members except VIEWER |
 | Route / URL | `/{locale}/app/buyer/[workspaceId]/support/new and /{locale}/app/seller/[workspaceId]/support/new` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Open a ticket, optionally linked to an order or RFQ. |
 | 2. Navigation location | Buyer or seller sub-nav → Disputes / Support |
 | 3. User permissions | Any member except VIEWER; ≤20 open per workspace today (founder: 10 per company). |
@@ -4479,7 +4590,7 @@ Form fields:
   - Linked order (select, Optional): own orders
   - Linked request (select, Optional): own RFQs
 
-### SHR-05 · Support ticket detail
+### SHR-05 · Support ticket detail · Functional
 
 | Item | Specification |
 |---|---|
@@ -4489,6 +4600,7 @@ Form fields:
 | User roles | Any workspace member |
 | Route / URL | `/{locale}/app/buyer/[workspaceId]/support/[ticketId] and /{locale}/app/seller/[workspaceId]/support/[ticketId]` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Converse with support until resolved. |
 | 2. Navigation location | Buyer or seller sub-nav → Disputes / Support |
 | 3. User permissions | Reply/close/reopen: members except VIEWER. |
@@ -4519,7 +4631,7 @@ Form fields:
 
   - Reply (textarea, Required): ≤4000 (≤200 messages)
 
-### SHR-06 · Close or reopen ticket dialog
+### SHR-06 · Close or reopen ticket dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -4529,6 +4641,7 @@ Form fields:
 | User roles | Workspace members except VIEWER |
 | Route / URL | `Dialog on SHR-05` |
 | Implementation status | Implemented · P2 |
+| Readiness | Functional |
 | 1. Purpose | Close a ticket or reopen a resolved one. |
 | 2. Navigation location | Opened from SHR-05 Support ticket detail |
 | 3. User permissions | Members except VIEWER |
@@ -4561,7 +4674,7 @@ Form fields:
 
 ## Empty and error states
 
-### SYS-01 · Not found / not available
+### SYS-01 · Not found / not available · Functional
 
 | Item | Specification |
 |---|---|
@@ -4571,6 +4684,7 @@ Form fields:
 | User roles | All |
 | Route / URL | `Any unknown or inaccessible resource` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | One response for missing and forbidden resources so existence is never leaked. |
 | 2. Navigation location | — |
 | 3. User permissions | — |
@@ -4601,7 +4715,7 @@ Form fields:
 
   - None
 
-### SYS-02 · Error with retry and reference
+### SYS-02 · Error with retry and reference · Functional
 
 | Item | Specification |
 |---|---|
@@ -4611,6 +4725,7 @@ Form fields:
 | User roles | All |
 | Route / URL | `Any failed load or action` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Recoverable error with request reference. |
 | 2. Navigation location | — |
 | 3. User permissions | — |
@@ -4641,7 +4756,7 @@ Form fields:
 
   - None
 
-### SYS-03 · Sandbox and staging banner
+### SYS-03 · Sandbox and staging banner · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -4651,6 +4766,7 @@ Form fields:
 | User roles | All |
 | Route / URL | `Global (top of every page)` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only (staging tool, never shown in production) |
 | 1. Purpose | Make sandbox mode unmistakable: "Sandbox environment: test adapters only. No real payments, and emails go to the local mail catcher." |
 | 2. Navigation location | — |
 | 3. User permissions | Shown from public config (sandbox / staging flags) |
@@ -4681,7 +4797,7 @@ Form fields:
 
   - None
 
-### SYS-04 · Trading unavailable / maintenance
+### SYS-04 · Trading unavailable / maintenance · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -4691,6 +4807,7 @@ Form fields:
 | User roles | All |
 | Route / URL | `Recommended` |
 | Implementation status | Recommended · P2 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Explain when checkout or trading is disabled (TRADING_ENABLED off, provider outage) while records stay readable. |
 | 2. Navigation location | — |
 | 3. User permissions | — |

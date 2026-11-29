@@ -22,6 +22,10 @@ Status legend: **Implemented** (on `main`, tested) · **Partial** (works but inc
 | Founder decisions | 21 answered on 28 Nov 2026, 0 pending |
 
 
+## Claude Design package
+
+The same files are also delivered as one organised package for Claude Design, arranged by the 18 contents the founder listed on 29 November 2026, with a README giving the reading order, named flow diagrams and a ZIP archive (project files, `ux-ui/claude-design-package/`). Section 29 marks every screen as functional, functional in sandbox only, planned or proposed, or needing production approval.
+
 ## Three experiences, documented independently
 
 Each file below is self-contained and repeats the full 19-item specification of every screen that experience uses, including shared screens:
@@ -61,6 +65,7 @@ Each file below is self-contained and repeats the full 19-item specification of 
 - [26. Missing features and UX gaps](26-gaps.md)
 - [27. Founder decisions](27-founder-decisions.md)
 - [28. Brand identity (deferred) and approved visual direction](28-visual-direction.md)
+- [29. Implementation status, priority and planned or blocked register](29-readiness-register.md)
 
 ## Deliverables generated from these files
 

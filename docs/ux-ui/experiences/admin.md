@@ -13,6 +13,11 @@ Admin roles: SUPER_ADMIN, COMPLIANCE, MODERATOR, SUPPORT, FINANCE, FINANCE_APPRO
 | Measure | Count |
 |---|---|
 | Screens in this experience | 70 |
+| Readiness: Functional | 47 |
+| Readiness: Functional in sandbox only | 16 |
+| Readiness: Planned, not built | 1 |
+| Readiness: Proposed, not built | 5 |
+| Readiness: Needs production approval, not built | 1 |
 | Implemented / Partial / Planned / Recommended / Blocked | 63 / 0 / 1 / 5 / 1 |
 | P0 / P1 / P2 | 36 / 22 / 12 |
 | Shared with another experience | 4 |
@@ -37,78 +42,80 @@ Journeys in section 5 of the full specification that involve this experience: J-
 
 ## Screen index
 
-| ID | Screen | Type | Status | Priority | Shared |
-|---|---|---|---|---|---|
-| AUTH-10 | Admin sign in | Page | Implemented | P0 |  |
-| AUTH-11 | Admin MFA enrolment | Page | Implemented | P0 |  |
-| AUTH-12 | Admin recovery codes | Page | Implemented | P0 |  |
-| AUTH-13 | Admin MFA verification | Page | Implemented | P0 |  |
-| SYS-01 | Not found / not available | Page | Implemented | P0 | Yes |
-| SYS-02 | Error with retry and reference | Page | Implemented | P0 | Yes |
-| SYS-03 | Sandbox and staging banner | Page | Implemented | P0 | Yes |
-| SYS-04 | Trading unavailable / maintenance | Page | Recommended | P2 | Yes |
-| ADM-01 | Admin overview and operations | Page | Implemented | P0 |  |
-| ADM-02 | Verification queue | Page | Implemented | P0 |  |
-| ADM-03 | Verification case detail | Page | Implemented | P0 |  |
-| ADM-04 | Verification decision dialog | Dialog | Implemented | P0 |  |
-| ADM-05 | Companies | Page | Implemented | P0 |  |
-| ADM-06 | Company detail (admin) | Page | Implemented | P0 |  |
-| ADM-07 | Suspend or reactivate company dialog | Dialog | Implemented | P0 |  |
-| ADM-54 | Confirm VAT status dialog | Dialog | Implemented | P0 |  |
-| ADM-55 | Support ticket limit exception | Section | Implemented | P1 |  |
-| ADM-08 | Users | Page | Implemented | P1 |  |
-| ADM-09 | Revoke sessions dialog | Dialog | Implemented | P1 |  |
-| ADM-10 | Catalogue moderation overview | Page | Implemented | P0 |  |
-| ADM-11 | Moderation queue | Page | Implemented | P0 |  |
-| ADM-12 | Listing version review (diff) | Page | Implemented | P0 |  |
-| ADM-13 | Review decision dialog | Dialog | Implemented | P0 |  |
-| ADM-14 | All listings | Page | Implemented | P1 |  |
-| ADM-15 | Listing detail (admin) | Page | Implemented | P1 |  |
-| ADM-16 | Listing enforcement dialog | Dialog | Implemented | P1 |  |
-| ADM-17 | Storefront oversight | Page | Implemented | P1 |  |
-| ADM-18 | Storefront detail (admin) | Page | Planned | P2 |  |
-| ADM-19 | Hide or restore storefront dialog | Dialog | Implemented | P1 |  |
-| ADM-20 | Categories | Page | Implemented | P1 |  |
-| ADM-21 | Category editor | Page | Implemented | P1 |  |
-| ADM-22 | Category attribute editor | Dialog | Implemented | P2 |  |
-| ADM-23 | Restricted and prohibited terms | Page | Implemented | P2 |  |
-| ADM-24 | Featured placements | Page | Implemented | P2 |  |
-| ADM-25 | RFQ oversight | Page | Implemented | P1 |  |
-| ADM-26 | RFQ detail (admin) | Page | Implemented | P1 |  |
-| ADM-27 | Hide or unhide RFQ dialog | Dialog | Implemented | P2 |  |
-| ADM-28 | Orders (admin) | Page | Implemented | P0 |  |
-| ADM-29 | Order detail (admin) | Page | Implemented | P0 |  |
-| ADM-30 | Finance overview | Page | Implemented | P0 |  |
-| ADM-31 | Reconciliation case resolution | Dialog | Implemented | P0 |  |
-| ADM-32 | Refunds | Page | Implemented | P0 |  |
-| ADM-33 | Request refund form | Section | Implemented | P0 |  |
-| ADM-34 | Approve or reject refund dialog | Dialog | Implemented | P0 |  |
-| ADM-35 | Payouts | Page | Implemented | P0 |  |
-| ADM-61 | Confirm or withdraw a proposed payout | Dialog | Implemented | P0 |  |
-| ADM-62 | UAE public holidays (payout section) | Section | Implemented | P1 |  |
-| ADM-60 | Staging mailbox | Page | Implemented | P1 |  |
-| ADM-36 | Request payout dialog | Dialog | Implemented | P0 |  |
-| ADM-37 | Approve or reject payout dialog | Dialog | Implemented | P0 |  |
-| ADM-38 | Disputes queue | Page | Implemented | P0 |  |
-| ADM-39 | Dispute detail (admin) | Page | Implemented | P0 |  |
-| ADM-40 | Dispute action dialogs | Dialog | Implemented | P0 |  |
-| ADM-59 | Proof of delivery review (dispute section) | Section | Implemented | P1 |  |
-| ADM-41 | Supplier reviews moderation | Page | Implemented | P2 |  |
-| ADM-42 | Support queue | Page | Implemented | P1 |  |
-| ADM-43 | Ticket detail (admin) | Page | Implemented | P1 |  |
-| ADM-44 | Reports (scoped CSV exports) | Page | Implemented | P1 |  |
-| ADM-45 | Audit log | Page | Implemented | P1 |  |
-| ADM-46 | Staff and roles | Page | Implemented | P1 |  |
-| ADM-47 | Platform settings (not built) | Page | Recommended | P2 |  |
-| ADM-56 | Commission policy | Page | Implemented | P0 |  |
-| ADM-57 | Settlement holds | Page | Implemented | P0 |  |
-| ADM-58 | Release hold dialog | Dialog | Implemented | P0 |  |
-| ADM-48 | Logistics and delivery settings | Page | Recommended | P2 |  |
-| ADM-49 | System health and webhooks | Page | Recommended | P2 |  |
-| ADM-50 | Tax configuration and invoicing | Page | Blocked | P1 |  |
-| ADM-51 | Legal holds and closure (company detail section) | Section | Implemented | P1 |  |
-| ADM-52 | Executive analytics | Page | Recommended | P2 |  |
-| ADM-53 | Sandbox provider simulator | Action | Implemented | P2 |  |
+Readiness: **Functional**: Built on `main`, tested, and usable on private staging with fictional data. "Partial" screens work but have a recorded gap. · **Functional in sandbox only**: Built and tested, but every money movement is simulated. Going live needs a licensed payment processor, tax or legal sign-off and the founder's production approval. Staging-only tools (sandbox payment page, provider simulator, staging mailbox, staging banner) never appear in production. · **Planned, not built**: Approved or required by a founder decision, but not in the code. Design it as future work. · **Proposed, not built**: Recommended by the UX audit, not yet approved or built. Design it only as an option. · **Needs production approval, not built**: Not in the code and cannot be built or switched on until an external provider, legal or tax adviser, or the founder's production approval is in place.
+
+| ID | Screen | Type | Status | Readiness | Priority | Shared |
+|---|---|---|---|---|---|---|
+| AUTH-10 | Admin sign in | Page | Implemented | Functional | P0 |  |
+| AUTH-11 | Admin MFA enrolment | Page | Implemented | Functional | P0 |  |
+| AUTH-12 | Admin recovery codes | Page | Implemented | Functional | P0 |  |
+| AUTH-13 | Admin MFA verification | Page | Implemented | Functional | P0 |  |
+| SYS-01 | Not found / not available | Page | Implemented | Functional | P0 | Yes |
+| SYS-02 | Error with retry and reference | Page | Implemented | Functional | P0 | Yes |
+| SYS-03 | Sandbox and staging banner | Page | Implemented | Functional in sandbox only | P0 | Yes |
+| SYS-04 | Trading unavailable / maintenance | Page | Recommended | Proposed, not built | P2 | Yes |
+| ADM-01 | Admin overview and operations | Page | Implemented | Functional | P0 |  |
+| ADM-02 | Verification queue | Page | Implemented | Functional | P0 |  |
+| ADM-03 | Verification case detail | Page | Implemented | Functional | P0 |  |
+| ADM-04 | Verification decision dialog | Dialog | Implemented | Functional | P0 |  |
+| ADM-05 | Companies | Page | Implemented | Functional | P0 |  |
+| ADM-06 | Company detail (admin) | Page | Implemented | Functional | P0 |  |
+| ADM-07 | Suspend or reactivate company dialog | Dialog | Implemented | Functional | P0 |  |
+| ADM-54 | Confirm VAT status dialog | Dialog | Implemented | Functional | P0 |  |
+| ADM-55 | Support ticket limit exception | Section | Implemented | Functional | P1 |  |
+| ADM-08 | Users | Page | Implemented | Functional | P1 |  |
+| ADM-09 | Revoke sessions dialog | Dialog | Implemented | Functional | P1 |  |
+| ADM-10 | Catalogue moderation overview | Page | Implemented | Functional | P0 |  |
+| ADM-11 | Moderation queue | Page | Implemented | Functional | P0 |  |
+| ADM-12 | Listing version review (diff) | Page | Implemented | Functional | P0 |  |
+| ADM-13 | Review decision dialog | Dialog | Implemented | Functional | P0 |  |
+| ADM-14 | All listings | Page | Implemented | Functional | P1 |  |
+| ADM-15 | Listing detail (admin) | Page | Implemented | Functional | P1 |  |
+| ADM-16 | Listing enforcement dialog | Dialog | Implemented | Functional | P1 |  |
+| ADM-17 | Storefront oversight | Page | Implemented | Functional | P1 |  |
+| ADM-18 | Storefront detail (admin) | Page | Planned | Planned, not built | P2 |  |
+| ADM-19 | Hide or restore storefront dialog | Dialog | Implemented | Functional | P1 |  |
+| ADM-20 | Categories | Page | Implemented | Functional | P1 |  |
+| ADM-21 | Category editor | Page | Implemented | Functional | P1 |  |
+| ADM-22 | Category attribute editor | Dialog | Implemented | Functional | P2 |  |
+| ADM-23 | Restricted and prohibited terms | Page | Implemented | Functional | P2 |  |
+| ADM-24 | Featured placements | Page | Implemented | Functional | P2 |  |
+| ADM-25 | RFQ oversight | Page | Implemented | Functional | P1 |  |
+| ADM-26 | RFQ detail (admin) | Page | Implemented | Functional | P1 |  |
+| ADM-27 | Hide or unhide RFQ dialog | Dialog | Implemented | Functional | P2 |  |
+| ADM-28 | Orders (admin) | Page | Implemented | Functional | P0 |  |
+| ADM-29 | Order detail (admin) | Page | Implemented | Functional | P0 |  |
+| ADM-30 | Finance overview | Page | Implemented | Functional in sandbox only | P0 |  |
+| ADM-31 | Reconciliation case resolution | Dialog | Implemented | Functional in sandbox only | P0 |  |
+| ADM-32 | Refunds | Page | Implemented | Functional in sandbox only | P0 |  |
+| ADM-33 | Request refund form | Section | Implemented | Functional in sandbox only | P0 |  |
+| ADM-34 | Approve or reject refund dialog | Dialog | Implemented | Functional in sandbox only | P0 |  |
+| ADM-35 | Payouts | Page | Implemented | Functional in sandbox only | P0 |  |
+| ADM-61 | Confirm or withdraw a proposed payout | Dialog | Implemented | Functional in sandbox only | P0 |  |
+| ADM-62 | UAE public holidays (payout section) | Section | Implemented | Functional in sandbox only | P1 |  |
+| ADM-60 | Staging mailbox | Page | Implemented | Functional in sandbox only | P1 |  |
+| ADM-36 | Request payout dialog | Dialog | Implemented | Functional in sandbox only | P0 |  |
+| ADM-37 | Approve or reject payout dialog | Dialog | Implemented | Functional in sandbox only | P0 |  |
+| ADM-38 | Disputes queue | Page | Implemented | Functional | P0 |  |
+| ADM-39 | Dispute detail (admin) | Page | Implemented | Functional | P0 |  |
+| ADM-40 | Dispute action dialogs | Dialog | Implemented | Functional | P0 |  |
+| ADM-59 | Proof of delivery review (dispute section) | Section | Implemented | Functional | P1 |  |
+| ADM-41 | Supplier reviews moderation | Page | Implemented | Functional | P2 |  |
+| ADM-42 | Support queue | Page | Implemented | Functional | P1 |  |
+| ADM-43 | Ticket detail (admin) | Page | Implemented | Functional | P1 |  |
+| ADM-44 | Reports (scoped CSV exports) | Page | Implemented | Functional | P1 |  |
+| ADM-45 | Audit log | Page | Implemented | Functional | P1 |  |
+| ADM-46 | Staff and roles | Page | Implemented | Functional | P1 |  |
+| ADM-47 | Platform settings (not built) | Page | Recommended | Proposed, not built | P2 |  |
+| ADM-56 | Commission policy | Page | Implemented | Functional in sandbox only | P0 |  |
+| ADM-57 | Settlement holds | Page | Implemented | Functional in sandbox only | P0 |  |
+| ADM-58 | Release hold dialog | Dialog | Implemented | Functional in sandbox only | P0 |  |
+| ADM-48 | Logistics and delivery settings | Page | Recommended | Proposed, not built | P2 |  |
+| ADM-49 | System health and webhooks | Page | Recommended | Proposed, not built | P2 |  |
+| ADM-50 | Tax configuration and invoicing | Page | Blocked | Needs production approval, not built | P1 |  |
+| ADM-51 | Legal holds and closure (company detail section) | Section | Implemented | Functional | P1 |  |
+| ADM-52 | Executive analytics | Page | Recommended | Proposed, not built | P2 |  |
+| ADM-53 | Sandbox provider simulator | Action | Implemented | Functional in sandbox only | P2 |  |
 
 
 ## How to read each screen
@@ -117,7 +124,7 @@ Each screen is specified with the 19 items the founder asked for on 28 November 
 
 ## Authentication
 
-### AUTH-10 · Admin sign in
+### AUTH-10 · Admin sign in · Functional
 
 | Item | Specification |
 |---|---|
@@ -127,6 +134,7 @@ Each screen is specified with the 19 items the founder asked for on 28 November 
 | User roles | Platform staff |
 | Route / URL | `/{locale}/admin/login (admin origin only)` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Password step for staff on the separate admin origin (A03). |
 | 2. Navigation location | Then AUTH-11 or AUTH-13 |
 | 3. User permissions | Admin accounts only (provisioned by CLI); company pages return 404 on this host. |
@@ -158,7 +166,7 @@ Form fields:
   - Email (email, Required): valid
   - Password (password, Required): 1–128
 
-### AUTH-11 · Admin MFA enrolment
+### AUTH-11 · Admin MFA enrolment · Functional
 
 | Item | Specification |
 |---|---|
@@ -168,6 +176,7 @@ Form fields:
 | User roles | Platform staff (first sign-in) |
 | Route / URL | `/{locale}/admin/mfa` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Mandatory TOTP enrolment. |
 | 2. Navigation location | Then AUTH-12 |
 | 3. User permissions | Password step done, MFA pending |
@@ -198,7 +207,7 @@ Form fields:
 
   - 6-digit code (otp, Required): ^\d{6}$
 
-### AUTH-12 · Admin recovery codes
+### AUTH-12 · Admin recovery codes · Functional
 
 | Item | Specification |
 |---|---|
@@ -208,6 +217,7 @@ Form fields:
 | User roles | Platform staff |
 | Route / URL | `/{locale}/admin/mfa (step)` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Show 10 single-use recovery codes once. |
 | 2. Navigation location | → ADM-01 |
 | 3. User permissions | Just enrolled |
@@ -238,7 +248,7 @@ Form fields:
 
   - I have saved these codes (checkbox, Required): required
 
-### AUTH-13 · Admin MFA verification
+### AUTH-13 · Admin MFA verification · Functional
 
 | Item | Specification |
 |---|---|
@@ -248,6 +258,7 @@ Form fields:
 | User roles | Platform staff |
 | Route / URL | `/{locale}/admin/mfa (verify)` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Second factor on every admin sign-in. |
 | 2. Navigation location | → ADM-01 |
 | 3. User permissions | Password step done |
@@ -281,7 +292,7 @@ Form fields:
 
 ## Administration portal
 
-### ADM-01 · Admin overview and operations
+### ADM-01 · Admin overview and operations · Functional
 
 | Item | Specification |
 |---|---|
@@ -291,6 +302,7 @@ Form fields:
 | User roles | All admin roles (content varies by capability) |
 | Route / URL | `/{locale}/admin` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Live platform health: verification pipeline counts, operational queues and (finance roles only) commerce figures for a Dubai date range. |
 | 2. Navigation location | Admin nav filtered by capability |
 | 3. User permissions | admin.companies.read for counts; commerce needs admin.finance.read. |
@@ -322,7 +334,7 @@ Form fields:
   - From (date, Optional): Dubai date
   - To (date, Optional): Dubai date
 
-### ADM-02 · Verification queue
+### ADM-02 · Verification queue · Functional
 
 | Item | Specification |
 |---|---|
@@ -332,6 +344,7 @@ Form fields:
 | User roles | COMPLIANCE |
 | Route / URL | `/{locale}/admin/verification` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Work through company verification cases. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.verification.review |
@@ -362,7 +375,7 @@ Form fields:
 
   - None
 
-### ADM-03 · Verification case detail
+### ADM-03 · Verification case detail · Functional
 
 | Item | Specification |
 |---|---|
@@ -372,6 +385,7 @@ Form fields:
 | User roles | COMPLIANCE |
 | Route / URL | `/{locale}/admin/verification/[caseId]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Review submitted company data and documents and decide. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.verification.review |
@@ -402,7 +416,7 @@ Form fields:
 
   - None
 
-### ADM-04 · Verification decision dialog
+### ADM-04 · Verification decision dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -412,6 +426,7 @@ Form fields:
 | User roles | COMPLIANCE |
 | Route / URL | `Dialog on ADM-03` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Record approve, needs-info or reject. |
 | 2. Navigation location | Opened from ADM-03 Verification case detail |
 | 3. User permissions | admin.verification.review |
@@ -443,7 +458,7 @@ Form fields:
   - Decision (radio, Required): APPROVE, NEEDS_INFO, REJECT
   - Reason (textarea, Optional): required unless APPROVE
 
-### ADM-05 · Companies
+### ADM-05 · Companies · Functional
 
 | Item | Specification |
 |---|---|
@@ -453,6 +468,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPPORT, FINANCE, FINANCE_APPROVER, SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/companies` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Find any company. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.companies.read |
@@ -483,7 +499,7 @@ Form fields:
 
   - None
 
-### ADM-06 · Company detail (admin)
+### ADM-06 · Company detail (admin) · Functional
 
 | Item | Specification |
 |---|---|
@@ -493,6 +509,7 @@ Form fields:
 | User roles | Admin roles with companies.read |
 | Route / URL | `/{locale}/admin/companies/[companyId]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Full company record with members and verification cases. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.companies.read; suspend/reactivate admin.companies.suspend |
@@ -523,7 +540,7 @@ Form fields:
 
   - None
 
-### ADM-07 · Suspend or reactivate company dialog
+### ADM-07 · Suspend or reactivate company dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -533,6 +550,7 @@ Form fields:
 | User roles | COMPLIANCE |
 | Route / URL | `Dialog on ADM-06` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Restrict or restore a company. |
 | 2. Navigation location | Opened from ADM-06 Company detail (admin) |
 | 3. User permissions | admin.companies.suspend |
@@ -563,7 +581,7 @@ Form fields:
 
   - Reason (textarea, Required): required
 
-### ADM-54 · Confirm VAT status dialog
+### ADM-54 · Confirm VAT status dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -573,6 +591,7 @@ Form fields:
 | User roles | COMPLIANCE (admin.verification.review) |
 | Route / URL | `Dialog on ADM-06` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Compliance confirms a company's declared VAT status and TRN with a reason (P8-10, PR #14). |
 | 2. Navigation location | Opened from ADM-06 Company detail (admin) |
 | 3. User permissions | admin.verification.review |
@@ -603,7 +622,7 @@ Form fields:
 
   - Reason and evidence checked (textarea, Required): required
 
-### ADM-55 · Support ticket limit exception
+### ADM-55 · Support ticket limit exception · Functional
 
 | Item | Specification |
 |---|---|
@@ -613,6 +632,7 @@ Form fields:
 | User roles | SUPPORT (admin.support.manage) |
 | Route / URL | `Section of ADM-06` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Support managers set a per-company exception to the 10 open tickets limit with an audited reason (P8-13, PR #16). |
 | 2. Navigation location | Opened from ADM-06 Company detail (admin) |
 | 3. User permissions | admin.support.manage |
@@ -644,7 +664,7 @@ Form fields:
   - Limit (1 to 100) (integer, Required): 1–100
   - Reason (textarea, Required)
 
-### ADM-08 · Users
+### ADM-08 · Users · Functional
 
 | Item | Specification |
 |---|---|
@@ -654,6 +674,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPPORT, SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/users` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Find users and revoke sessions. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.users.read; revoke admin.users.revoke_sessions |
@@ -684,7 +705,7 @@ Form fields:
 
   - None
 
-### ADM-09 · Revoke sessions dialog
+### ADM-09 · Revoke sessions dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -694,6 +715,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPER_ADMIN |
 | Route / URL | `Dialog on ADM-08` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Sign a user out everywhere. |
 | 2. Navigation location | Opened from ADM-08 Users |
 | 3. User permissions | admin.users.revoke_sessions |
@@ -724,7 +746,7 @@ Form fields:
 
   - Reason (textarea, Required)
 
-### ADM-10 · Catalogue moderation overview
+### ADM-10 · Catalogue moderation overview · Functional
 
 | Item | Specification |
 |---|---|
@@ -734,6 +756,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPPORT, SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/catalog` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Moderation health: pending count, oldest pending, flags. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.catalog.read |
@@ -764,7 +787,7 @@ Form fields:
 
   - None
 
-### ADM-11 · Moderation queue
+### ADM-11 · Moderation queue · Functional
 
 | Item | Specification |
 |---|---|
@@ -774,6 +797,7 @@ Form fields:
 | User roles | COMPLIANCE (decide); SUPPORT, SUPER_ADMIN (read) |
 | Route / URL | `/{locale}/admin/catalog (queue section)` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Pending submissions, oldest first. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.catalog.read; decisions admin.catalog.review |
@@ -804,7 +828,7 @@ Form fields:
 
   - None
 
-### ADM-12 · Listing version review (diff)
+### ADM-12 · Listing version review (diff) · Functional
 
 | Item | Specification |
 |---|---|
@@ -814,6 +838,7 @@ Form fields:
 | User roles | COMPLIANCE |
 | Route / URL | `/{locale}/admin/catalog/reviews/[versionId]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Compare the submitted version with the live version and decide. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.catalog.review |
@@ -844,7 +869,7 @@ Form fields:
 
   - None
 
-### ADM-13 · Review decision dialog
+### ADM-13 · Review decision dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -854,6 +879,7 @@ Form fields:
 | User roles | COMPLIANCE |
 | Route / URL | `Dialog on ADM-12` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Record the moderation decision. |
 | 2. Navigation location | Opened from ADM-12 Listing version review (diff) |
 | 3. User permissions | admin.catalog.review |
@@ -885,7 +911,7 @@ Form fields:
   - Decision (radio, Required): APPROVE, CHANGES_REQUESTED, REJECT
   - Reason (textarea, Optional): required unless approve
 
-### ADM-14 · All listings
+### ADM-14 · All listings · Functional
 
 | Item | Specification |
 |---|---|
@@ -895,6 +921,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPPORT, SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/catalog/products` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Search every listing. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.catalog.read |
@@ -925,7 +952,7 @@ Form fields:
 
   - None
 
-### ADM-15 · Listing detail (admin)
+### ADM-15 · Listing detail (admin) · Functional
 
 | Item | Specification |
 |---|---|
@@ -935,6 +962,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPPORT, SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/catalog/products/[id]` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Inspect a listing and enforce. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.catalog.read; enforce admin.catalog.enforce |
@@ -965,7 +993,7 @@ Form fields:
 
   - None
 
-### ADM-16 · Listing enforcement dialog
+### ADM-16 · Listing enforcement dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -975,6 +1003,7 @@ Form fields:
 | User roles | COMPLIANCE |
 | Route / URL | `Dialog on ADM-15` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Suspend, restore or remove (irreversible for the seller). |
 | 2. Navigation location | Opened from ADM-15 Listing detail (admin) |
 | 3. User permissions | admin.catalog.enforce |
@@ -1005,7 +1034,7 @@ Form fields:
 
   - Reason (textarea, Required)
 
-### ADM-17 · Storefront oversight
+### ADM-17 · Storefront oversight · Functional
 
 | Item | Specification |
 |---|---|
@@ -1015,6 +1044,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPPORT, SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/catalog/storefronts` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | See all storefronts and hide/restore. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.catalog.read; enforce admin.catalog.enforce |
@@ -1045,7 +1075,7 @@ Form fields:
 
   - None
 
-### ADM-18 · Storefront detail (admin)
+### ADM-18 · Storefront detail (admin) · Planned, not built
 
 | Item | Specification |
 |---|---|
@@ -1055,6 +1085,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPPORT, SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/catalog/storefronts/[id] (proposed)` |
 | Implementation status | Planned · P2 |
+| Readiness | Planned, not built |
 | 1. Purpose | API exists (GET /admin/storefronts/{id}) but there is no page; admins act from the list. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.catalog.read |
@@ -1085,7 +1116,7 @@ Form fields:
 
   - None
 
-### ADM-19 · Hide or restore storefront dialog
+### ADM-19 · Hide or restore storefront dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -1095,6 +1126,7 @@ Form fields:
 | User roles | COMPLIANCE |
 | Route / URL | `Dialog on ADM-17` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Hide a storefront with reason. |
 | 2. Navigation location | Opened from ADM-17 Storefront oversight |
 | 3. User permissions | admin.catalog.enforce |
@@ -1125,7 +1157,7 @@ Form fields:
 
   - Reason (textarea, Required)
 
-### ADM-20 · Categories
+### ADM-20 · Categories · Functional
 
 | Item | Specification |
 |---|---|
@@ -1135,6 +1167,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPER_ADMIN (manage); others read |
 | Route / URL | `/{locale}/admin/catalog/categories` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Manage the category tree. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.catalog.read; manage admin.categories.manage |
@@ -1168,7 +1201,7 @@ Form fields:
   - Parent (select, Optional)
   - Restriction (select, Required): OPEN, REVIEW_REQUIRED, BLOCKED
 
-### ADM-21 · Category editor
+### ADM-21 · Category editor · Functional
 
 | Item | Specification |
 |---|---|
@@ -1178,6 +1211,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/catalog/categories/[id]` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Edit category, image and attributes. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.categories.manage |
@@ -1213,7 +1247,7 @@ Form fields:
   - Hidden / Archived (toggle, Optional): reason required
   - Image (file, Optional)
 
-### ADM-22 · Category attribute editor
+### ADM-22 · Category attribute editor · Functional
 
 | Item | Specification |
 |---|---|
@@ -1223,6 +1257,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPER_ADMIN |
 | Route / URL | `Dialog on ADM-21` |
 | Implementation status | Implemented · P2 |
+| Readiness | Functional |
 | 1. Purpose | Define attributes sellers fill and buyers filter by. |
 | 2. Navigation location | Opened from ADM-21 Category editor |
 | 3. User permissions | admin.categories.manage |
@@ -1258,7 +1293,7 @@ Form fields:
   - Required (checkbox, Optional)
   - Filterable (checkbox, Optional)
 
-### ADM-23 · Restricted and prohibited terms
+### ADM-23 · Restricted and prohibited terms · Functional
 
 | Item | Specification |
 |---|---|
@@ -1268,6 +1303,7 @@ Form fields:
 | User roles | COMPLIANCE |
 | Route / URL | `/{locale}/admin/catalog/restricted` |
 | Implementation status | Implemented · P2 |
+| Readiness | Functional |
 | 1. Purpose | Maintain screening terms (provisional policy A10). |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.restricted.manage |
@@ -1300,7 +1336,7 @@ Form fields:
   - Action (select, Required): BLOCK (prohibited) or REVIEW (route to moderation)
   - Active (toggle, Optional)
 
-### ADM-24 · Featured placements
+### ADM-24 · Featured placements · Functional
 
 | Item | Specification |
 |---|---|
@@ -1310,6 +1346,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/catalog/featured` |
 | Implementation status | Implemented · P2 |
+| Readiness | Functional |
 | 1. Purpose | Labelled featured slots (never used for ranking). |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.featured.manage |
@@ -1345,7 +1382,7 @@ Form fields:
   - Ends (datetime, Optional)
   - Reason (text, Optional)
 
-### ADM-25 · RFQ oversight
+### ADM-25 · RFQ oversight · Functional
 
 | Item | Specification |
 |---|---|
@@ -1355,6 +1392,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPPORT, SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/rfqs` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Metadata view of requests (no quote contents). |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.rfqs.read |
@@ -1385,7 +1423,7 @@ Form fields:
 
   - None
 
-### ADM-26 · RFQ detail (admin)
+### ADM-26 · RFQ detail (admin) · Functional
 
 | Item | Specification |
 |---|---|
@@ -1395,6 +1433,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPPORT, SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/rfqs/[id]` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Inspect metadata and quote states; moderate abuse. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.rfqs.read; moderate admin.rfqs.moderate |
@@ -1425,7 +1464,7 @@ Form fields:
 
   - None
 
-### ADM-27 · Hide or unhide RFQ dialog
+### ADM-27 · Hide or unhide RFQ dialog · Functional
 
 | Item | Specification |
 |---|---|
@@ -1435,6 +1474,7 @@ Form fields:
 | User roles | COMPLIANCE |
 | Route / URL | `Dialog on ADM-26` |
 | Implementation status | Implemented · P2 |
+| Readiness | Functional |
 | 1. Purpose | Hide an abusive request (sellers lose access). |
 | 2. Navigation location | Opened from ADM-26 RFQ detail (admin) |
 | 3. User permissions | admin.rfqs.moderate |
@@ -1465,7 +1505,7 @@ Form fields:
 
   - Reason (textarea, Required)
 
-### ADM-28 · Orders (admin)
+### ADM-28 · Orders (admin) · Functional
 
 | Item | Specification |
 |---|---|
@@ -1475,6 +1515,7 @@ Form fields:
 | User roles | SUPPORT, FINANCE, FINANCE_APPROVER |
 | Route / URL | `/{locale}/admin/orders` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Find any order. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.orders.read |
@@ -1505,7 +1546,7 @@ Form fields:
 
   - None
 
-### ADM-29 · Order detail (admin)
+### ADM-29 · Order detail (admin) · Functional
 
 | Item | Specification |
 |---|---|
@@ -1515,6 +1556,7 @@ Form fields:
 | User roles | SUPPORT, FINANCE, FINANCE_APPROVER |
 | Route / URL | `/{locale}/admin/orders/[orderId]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Full order record for support and finance. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.orders.read |
@@ -1545,7 +1587,7 @@ Form fields:
 
   - None
 
-### ADM-30 · Finance overview
+### ADM-30 · Finance overview · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -1555,6 +1597,7 @@ Form fields:
 | User roles | FINANCE, FINANCE_APPROVER |
 | Route / URL | `/{locale}/admin/finance` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only |
 | 1. Purpose | Read-only ledger balances, payment attempts and reconciliation cases (sandbox). |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.finance.read |
@@ -1585,7 +1628,7 @@ Form fields:
 
   - None
 
-### ADM-31 · Reconciliation case resolution
+### ADM-31 · Reconciliation case resolution · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -1595,6 +1638,7 @@ Form fields:
 | User roles | FINANCE_APPROVER |
 | Route / URL | `Dialog on ADM-30` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only |
 | 1. Purpose | FINANCE_APPROVER resolves an open reconciliation case with a reason; orders it held are re-evaluated (P8-8, PR #13). |
 | 2. Navigation location | Opened from ADM-30 Finance overview |
 | 3. User permissions | admin.reconciliation.resolve (FINANCE_APPROVER) |
@@ -1625,7 +1669,7 @@ Form fields:
 
   - How was it resolved? (textarea, Required): required, ≤ 1000
 
-### ADM-32 · Refunds
+### ADM-32 · Refunds · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -1635,6 +1679,7 @@ Form fields:
 | User roles | FINANCE, FINANCE_APPROVER |
 | Route / URL | `/{locale}/admin/refunds` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only |
 | 1. Purpose | Request, approve and track refunds (dual control). |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.finance.read; request admin.refunds.request; approve admin.refunds.approve |
@@ -1665,7 +1710,7 @@ Form fields:
 
   - None
 
-### ADM-33 · Request refund form
+### ADM-33 · Request refund form · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -1675,6 +1720,7 @@ Form fields:
 | User roles | FINANCE |
 | Route / URL | `Form on ADM-32` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only |
 | 1. Purpose | Request a refund up to the remaining refundable amount. Works, but takes a raw order ID; it should start from the order or dispute. |
 | 2. Navigation location | Opened from ADM-32 Refunds |
 | 3. User permissions | admin.refunds.request |
@@ -1711,7 +1757,7 @@ Form fields:
   - Dispute ID (uuid, Optional): optional
   - Reason (textarea, Required)
 
-### ADM-34 · Approve or reject refund dialog
+### ADM-34 · Approve or reject refund dialog · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -1721,6 +1767,7 @@ Form fields:
 | User roles | FINANCE_APPROVER |
 | Route / URL | `Dialog on ADM-32` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only |
 | 1. Purpose | Second-person decision. |
 | 2. Navigation location | Opened from ADM-32 Refunds |
 | 3. User permissions | admin.refunds.approve; not the requester |
@@ -1751,7 +1798,7 @@ Form fields:
 
   - Reason for the decision (textarea, Optional): required to reject
 
-### ADM-35 · Payouts
+### ADM-35 · Payouts · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -1761,6 +1808,7 @@ Form fields:
 | User roles | FINANCE, FINANCE_APPROVER |
 | Route / URL | `/{locale}/admin/payouts` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only |
 | 1. Purpose | Pay eligible, undisputed, completed orders to sellers (dual control, sandbox). |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.finance.read; request/approve capabilities |
@@ -1791,7 +1839,7 @@ Form fields:
 
   - None
 
-### ADM-61 · Confirm or withdraw a proposed payout
+### ADM-61 · Confirm or withdraw a proposed payout · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -1801,6 +1849,7 @@ Form fields:
 | User roles | FINANCE (admin.payouts.request) |
 | Route / URL | `Dialog on ADM-35` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only |
 | 1. Purpose | P8-15: a payout proposed by the weekly schedule has no requester. A finance user confirms it (becoming the requester) or withdraws it with a reason; a different finance approver still approves it (ADM-37). |
 | 2. Navigation location | Opened from ADM-35 Payouts |
 | 3. User permissions | admin.payouts.request (FINANCE) |
@@ -1831,7 +1880,7 @@ Form fields:
 
   - Reason (textarea, Required): required to withdraw, ≤ 1000
 
-### ADM-62 · UAE public holidays (payout section)
+### ADM-62 · UAE public holidays (payout section) · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -1841,6 +1890,7 @@ Form fields:
 | User roles | FINANCE (admin.payouts.request); FINANCE_APPROVER view |
 | Route / URL | `Section of ADM-35` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional in sandbox only |
 | 1. Purpose | FD-04 (P8-15): a payout run due on a weekend or a recorded UAE public holiday moves to the next working day. Finance records each holiday once it is announced. |
 | 2. Navigation location | Opened from ADM-35 Payouts |
 | 3. User permissions | admin.payouts.request (FINANCE) |
@@ -1872,7 +1922,7 @@ Form fields:
   - Date (date, Required): Dubai date; one per date ("A holiday is already recorded on that date.")
   - Holiday name (text, Required): 1–100
 
-### ADM-60 · Staging mailbox
+### ADM-60 · Staging mailbox · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -1882,6 +1932,7 @@ Form fields:
 | User roles | SUPPORT and roles with admin.support.read |
 | Route / URL | `/{locale}/admin/staging-mailbox` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional in sandbox only (staging tool, never shown in production) |
 | 1. Purpose | P8-17: in staging no email leaves the platform. The in-app mail catcher keeps for 7 days every email the platform would have sent, so testers can follow verification and invitation links. The page exists only while EMAIL_PROVIDER=catcher, which production refuses. |
 | 2. Navigation location | Admin navigation → "Staging mailbox" (staging only) |
 | 3. User permissions | admin.support.read; 404 outside staging |
@@ -1912,7 +1963,7 @@ Form fields:
 
   - None
 
-### ADM-36 · Request payout dialog
+### ADM-36 · Request payout dialog · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -1922,6 +1973,7 @@ Form fields:
 | User roles | FINANCE |
 | Route / URL | `Dialog on ADM-35` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only |
 | 1. Purpose | Request payout of all eligible orders for one seller. |
 | 2. Navigation location | Opened from ADM-35 Payouts |
 | 3. User permissions | admin.payouts.request |
@@ -1952,7 +2004,7 @@ Form fields:
 
   - None
 
-### ADM-37 · Approve or reject payout dialog
+### ADM-37 · Approve or reject payout dialog · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -1962,6 +2014,7 @@ Form fields:
 | User roles | FINANCE_APPROVER |
 | Route / URL | `Dialog on ADM-35` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only |
 | 1. Purpose | Second-person decision. |
 | 2. Navigation location | Opened from ADM-35 Payouts |
 | 3. User permissions | admin.payouts.approve; not the requester |
@@ -1992,7 +2045,7 @@ Form fields:
 
   - Reason (textarea, Optional): required to reject
 
-### ADM-38 · Disputes queue
+### ADM-38 · Disputes queue · Functional
 
 | Item | Specification |
 |---|---|
@@ -2002,6 +2055,7 @@ Form fields:
 | User roles | SUPPORT (manage); FINANCE roles (read) |
 | Route / URL | `/{locale}/admin/disputes` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Triage disputes. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.disputes.read |
@@ -2032,7 +2086,7 @@ Form fields:
 
   - None
 
-### ADM-39 · Dispute detail (admin)
+### ADM-39 · Dispute detail (admin) · Functional
 
 | Item | Specification |
 |---|---|
@@ -2042,6 +2096,7 @@ Form fields:
 | User roles | SUPPORT (manage); FINANCE roles (read) |
 | Route / URL | `/{locale}/admin/disputes/[disputeId]` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Review evidence, message both parties and propose an outcome. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.disputes.read; actions admin.disputes.manage |
@@ -2072,7 +2127,7 @@ Form fields:
 
   - Note to both parties (textarea, Optional)
 
-### ADM-40 · Dispute action dialogs
+### ADM-40 · Dispute action dialogs · Functional
 
 | Item | Specification |
 |---|---|
@@ -2082,6 +2137,7 @@ Form fields:
 | User roles | SUPPORT |
 | Route / URL | `Dialogs on ADM-39` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Request evidence (from Under review or Resolution proposed), propose a resolution (No financial action / Refund + amount, from Under review or Awaiting evidence) or close a dispute whose proposal is No financial action. One component, three variations. |
 | 2. Navigation location | Opened from ADM-39 Dispute detail (admin) |
 | 3. User permissions | admin.disputes.manage |
@@ -2114,7 +2170,7 @@ Form fields:
   - Amount (AED) (money, Optional): required for REFUND
   - Note (textarea, Required)
 
-### ADM-59 · Proof of delivery review (dispute section)
+### ADM-59 · Proof of delivery review (dispute section) · Functional
 
 | Item | Specification |
 |---|---|
@@ -2124,6 +2180,7 @@ Form fields:
 | User roles | SUPPORT (admin.disputes.manage, assigned) |
 | Route / URL | `Section of ADM-39` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | FD-03 (P8-22): when a buyer contests the supplier's proof while opening a dispute, the assigned support admin records one decision with a reason. Suspicious proof without a complaint is handled with a "Suspicious proof of delivery" hold (ADM-57). There is no separate delivery review queue. |
 | 2. Navigation location | Admin → Disputes → dispute detail (ADM-39) → "Proof of delivery review" |
 | 3. User permissions | admin.disputes.manage (assigned SUPPORT) |
@@ -2155,7 +2212,7 @@ Form fields:
   - Decision (radio, Required): UPHELD / REJECTED
   - Reason (textarea, Required): 1–1000
 
-### ADM-41 · Supplier reviews moderation
+### ADM-41 · Supplier reviews moderation · Functional
 
 | Item | Specification |
 |---|---|
@@ -2165,6 +2222,7 @@ Form fields:
 | User roles | COMPLIANCE |
 | Route / URL | `/{locale}/admin/supplier-reviews` |
 | Implementation status | Implemented · P2 |
+| Readiness | Functional |
 | 1. Purpose | Hide or republish reviews; text is never edited. Admin sees buyer identity. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.reviews.moderate |
@@ -2195,7 +2253,7 @@ Form fields:
 
   - Reason (recorded in the audit log) (textarea, Required)
 
-### ADM-42 · Support queue
+### ADM-42 · Support queue · Functional
 
 | Item | Specification |
 |---|---|
@@ -2205,6 +2263,7 @@ Form fields:
 | User roles | SUPPORT |
 | Route / URL | `/{locale}/admin/support` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Customer tickets from all workspaces. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.support.read |
@@ -2235,7 +2294,7 @@ Form fields:
 
   - None
 
-### ADM-43 · Ticket detail (admin)
+### ADM-43 · Ticket detail (admin) · Functional
 
 | Item | Specification |
 |---|---|
@@ -2245,6 +2304,7 @@ Form fields:
 | User roles | SUPPORT |
 | Route / URL | `/{locale}/admin/support/[ticketId]` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Take, reply, resolve or reopen. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.support.read; actions admin.support.manage |
@@ -2276,7 +2336,7 @@ Form fields:
   - Reply (textarea, Required): ≤4000
   - Resolution note (textarea, Optional)
 
-### ADM-44 · Reports (scoped CSV exports)
+### ADM-44 · Reports (scoped CSV exports) · Functional
 
 | Item | Specification |
 |---|---|
@@ -2286,6 +2346,7 @@ Form fields:
 | User roles | SUPPORT, FINANCE, FINANCE_APPROVER, COMPLIANCE |
 | Route / URL | `/{locale}/admin/reports` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Create audited CSV exports with reason and TOTP step-up; downloads expire after 24 hours. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.reports.export; report types scoped by role (P6-4, P8-24) |
@@ -2321,7 +2382,7 @@ Form fields:
   - Reason (textarea, Required): 1–500
   - Authenticator code (otp, Required): 6 digits
 
-### ADM-45 · Audit log
+### ADM-45 · Audit log · Functional
 
 | Item | Specification |
 |---|---|
@@ -2331,6 +2392,7 @@ Form fields:
 | User roles | COMPLIANCE, SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/audit` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Append-only audit trail. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.audit.read |
@@ -2361,7 +2423,7 @@ Form fields:
 
   - None
 
-### ADM-46 · Staff and roles
+### ADM-46 · Staff and roles · Functional
 
 | Item | Specification |
 |---|---|
@@ -2371,6 +2433,7 @@ Form fields:
 | User roles | SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/staff` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | Assign staff roles (last super-admin protected). Staff accounts are provisioned by script, not registration. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | admin.staff.manage |
@@ -2402,7 +2465,7 @@ Form fields:
   - Roles (checkboxes, Optional): COMPLIANCE, SUPPORT, FINANCE, FINANCE_APPROVER, SUPER_ADMIN
   - Reason (textarea, Required)
 
-### ADM-47 · Platform settings (not built)
+### ADM-47 · Platform settings (not built) · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -2412,6 +2475,7 @@ Form fields:
 | User roles | SUPER_ADMIN or finance approver (to be decided) |
 | Route / URL | `/{locale}/admin/settings (proposed)` |
 | Implementation status | Recommended · P2 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Not built. The payout schedule is set by deployment variables (PAYOUT_WEEKDAY, PAYOUT_TIME; default Monday 10:00 Dubai) and the commission notice by COMMISSION_NOTICE_DAYS. UAE public holidays are recorded in the payouts screen (ADM-62). A settings screen is only recommended if the founder wants these changed without a deployment. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | New restricted capability with dual control |
@@ -2442,7 +2506,7 @@ Form fields:
 
   - None
 
-### ADM-56 · Commission policy
+### ADM-56 · Commission policy · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -2452,6 +2516,7 @@ Form fields:
 | User roles | FINANCE, FINANCE_APPROVER (view); FINANCE_APPROVER (change) |
 | Route / URL | `/{locale}/admin/commission` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only |
 | 1. Purpose | Versioned commission rate on merchandise value (excluding VAT and delivery). Only a finance approver records a new version, with reason and TOTP (P8-6, PR #13), and an effective date at least 30 days ahead with in-app supplier notice (FD-05, P8-16, PR #20). |
 | 2. Navigation location | Admin nav → Commission |
 | 3. User permissions | View: FINANCE, FINANCE_APPROVER; change: admin.commission.manage (FINANCE_APPROVER) with TOTP step-up and reason. |
@@ -2486,7 +2551,7 @@ Form fields:
   - Effective from (planned) (date, Optional): ≥ today + 30 days (FD-05)
   - Effective from (date, Required): at least 30 days ahead (COMMISSION_NOTICE_DAYS); "The effective date must give suppliers the full notice period."
 
-### ADM-57 · Settlement holds
+### ADM-57 · Settlement holds · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -2496,6 +2561,7 @@ Form fields:
 | User roles | COMPLIANCE, FINANCE, FINANCE_APPROVER |
 | Route / URL | `/{locale}/admin/holds` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only |
 | 1. Purpose | Place and release holds that stop an order's supplier payout: Compliance, Fraud, Reconciliation, Payment investigation (P8-4, PR #13). |
 | 2. Navigation location | Admin nav → Settlement holds |
 | 3. User permissions | admin.holds.manage (COMPLIANCE, FINANCE, FINANCE_APPROVER). |
@@ -2528,7 +2594,7 @@ Form fields:
   - Type (select, Required): COMPLIANCE, FRAUD, RECONCILIATION, PAYMENT_INVESTIGATION
   - Reason (textarea, Required)
 
-### ADM-58 · Release hold dialog
+### ADM-58 · Release hold dialog · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -2538,6 +2604,7 @@ Form fields:
 | User roles | COMPLIANCE, FINANCE, FINANCE_APPROVER |
 | Route / URL | `Dialog on ADM-57` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only |
 | 1. Purpose | Release a hold with a reason. |
 | 2. Navigation location | Opened from ADM-57 Settlement holds |
 | 3. User permissions | COMPLIANCE, FINANCE, FINANCE_APPROVER |
@@ -2568,7 +2635,7 @@ Form fields:
 
   - Reason for releasing (textarea, Required)
 
-### ADM-48 · Logistics and delivery settings
+### ADM-48 · Logistics and delivery settings · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -2578,6 +2645,7 @@ Form fields:
 | User roles | SUPER_ADMIN |
 | Route / URL | `/{locale}/admin/logistics (proposed)` |
 | Implementation status | Recommended · P2 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Platform-wide logistics settings are not needed for the current scope: delivery fees, emirates, typical days and collection are set per supplier (SEL-04, P8-18) and quote orders use quoted delivery. A platform screen is only recommended if the marketplace later arranges couriers itself. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | No capability exists yet (new screen). Proposed: a new admin capability granted to the roles listed above; to be defined with the founder (see section 27). |
@@ -2608,7 +2676,7 @@ Form fields:
 
   - None
 
-### ADM-49 · System health and webhooks
+### ADM-49 · System health and webhooks · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -2618,6 +2686,7 @@ Form fields:
 | User roles | SUPER_ADMIN, FINANCE (webhooks) |
 | Route / URL | `/{locale}/admin/system (proposed)` |
 | Implementation status | Recommended · P2 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Integration status, quarantined webhooks, queue depth, worker jobs. Public /status exists; admin view only shows a quarantine count. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | No capability exists yet (new screen). Proposed: a new admin capability granted to the roles listed above; to be defined with the founder (see section 27). |
@@ -2648,7 +2717,7 @@ Form fields:
 
   - None
 
-### ADM-50 · Tax configuration and invoicing
+### ADM-50 · Tax configuration and invoicing · Needs production approval, not built
 
 | Item | Specification |
 |---|---|
@@ -2658,6 +2727,7 @@ Form fields:
 | User roles | FINANCE_APPROVER |
 | Route / URL | `/{locale}/admin/tax (proposed)` |
 | Implementation status | Blocked · P1 |
+| Readiness | Needs production approval, not built |
 | 1. Purpose | Founder chose the disclosed-intermediary model pending professional approval: supplier TRNs, VAT only for registered suppliers, commission invoices, credit notes. Today tax applies regardless of supplier registration. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | No capability exists yet (new screen). Proposed: a new admin capability granted to the roles listed above; to be defined with the founder (see section 27). |
@@ -2688,7 +2758,7 @@ Form fields:
 
   - None
 
-### ADM-51 · Legal holds and closure (company detail section)
+### ADM-51 · Legal holds and closure (company detail section) · Functional
 
 | Item | Specification |
 |---|---|
@@ -2698,6 +2768,7 @@ Form fields:
 | User roles | COMPLIANCE (admin.data_rights.manage) |
 | Route / URL | `Section of ADM-06` |
 | Implementation status | Implemented · P1 |
+| Readiness | Functional |
 | 1. Purpose | C-19 (P8-24): compliance places and releases legal holds and decides closure requests. The company never sees legal holds. A list page of all closure requests is not built (the API exists: GET /admin/closure-requests). |
 | 2. Navigation location | Admin → Companies → company detail (ADM-06) → "Legal holds and closure" |
 | 3. User permissions | admin.data_rights.manage (COMPLIANCE); card hidden for other roles |
@@ -2729,7 +2800,7 @@ Form fields:
   - Reason (textarea, Required): 1–1000; required for every hold, release and decision
   - Decision (radio, Required): Approve closure / Decline closure
 
-### ADM-52 · Executive analytics
+### ADM-52 · Executive analytics · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -2739,6 +2810,7 @@ Form fields:
 | User roles | SUPER_ADMIN, FINANCE |
 | Route / URL | `/{locale}/admin/analytics (proposed)` |
 | Implementation status | Recommended · P2 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Trends beyond the operations overview: GMV over time, active buyers/suppliers, RFQ conversion, category performance. |
 | 2. Navigation location | Admin nav |
 | 3. User permissions | No capability exists yet (new screen). Proposed: a new admin capability granted to the roles listed above; to be defined with the founder (see section 27). |
@@ -2769,7 +2841,7 @@ Form fields:
 
   - None
 
-### ADM-53 · Sandbox provider simulator
+### ADM-53 · Sandbox provider simulator · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -2779,6 +2851,7 @@ Form fields:
 | User roles | FINANCE, FINANCE_APPROVER (development only) |
 | Route / URL | `Action on ADM-32 / ADM-35` |
 | Implementation status | Implemented · P2 |
+| Readiness | Functional in sandbox only (staging tool, never shown in production) |
 | 1. Purpose | SANDBOX ONLY: simulate the provider finishing a refund or payout. Must never appear in production. |
 | 2. Navigation location | Opened from ADM-32 Refunds |
 | 3. User permissions | Finance roles; only when PAYMENT_MODE=mock |
@@ -2811,7 +2884,7 @@ Form fields:
 
 ## Empty and error states
 
-### SYS-01 · Not found / not available
+### SYS-01 · Not found / not available · Functional
 
 | Item | Specification |
 |---|---|
@@ -2821,6 +2894,7 @@ Form fields:
 | User roles | All |
 | Route / URL | `Any unknown or inaccessible resource` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | One response for missing and forbidden resources so existence is never leaked. |
 | 2. Navigation location | — |
 | 3. User permissions | — |
@@ -2851,7 +2925,7 @@ Form fields:
 
   - None
 
-### SYS-02 · Error with retry and reference
+### SYS-02 · Error with retry and reference · Functional
 
 | Item | Specification |
 |---|---|
@@ -2861,6 +2935,7 @@ Form fields:
 | User roles | All |
 | Route / URL | `Any failed load or action` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional |
 | 1. Purpose | Recoverable error with request reference. |
 | 2. Navigation location | — |
 | 3. User permissions | — |
@@ -2891,7 +2966,7 @@ Form fields:
 
   - None
 
-### SYS-03 · Sandbox and staging banner
+### SYS-03 · Sandbox and staging banner · Functional in sandbox only
 
 | Item | Specification |
 |---|---|
@@ -2901,6 +2976,7 @@ Form fields:
 | User roles | All |
 | Route / URL | `Global (top of every page)` |
 | Implementation status | Implemented · P0 |
+| Readiness | Functional in sandbox only (staging tool, never shown in production) |
 | 1. Purpose | Make sandbox mode unmistakable: "Sandbox environment: test adapters only. No real payments, and emails go to the local mail catcher." |
 | 2. Navigation location | — |
 | 3. User permissions | Shown from public config (sandbox / staging flags) |
@@ -2931,7 +3007,7 @@ Form fields:
 
   - None
 
-### SYS-04 · Trading unavailable / maintenance
+### SYS-04 · Trading unavailable / maintenance · Proposed, not built
 
 | Item | Specification |
 |---|---|
@@ -2941,6 +3017,7 @@ Form fields:
 | User roles | All |
 | Route / URL | `Recommended` |
 | Implementation status | Recommended · P2 |
+| Readiness | Proposed, not built |
 | 1. Purpose | Explain when checkout or trading is disabled (TRADING_ENABLED off, provider outage) while records stay readable. |
 | 2. Navigation location | — |
 | 3. User permissions | — |
