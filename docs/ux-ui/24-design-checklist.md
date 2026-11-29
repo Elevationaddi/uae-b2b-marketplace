@@ -1,6 +1,6 @@
 # 24. UI/UX design production checklist (Figma)
 
-352 checklist items in 19 groups. The same list, with tracking columns, is in **05 — Design Production Checklist.xlsx**.
+362 checklist items in 19 groups. The same list, with tracking columns, is in **05 — Design Production Checklist.xlsx**.
 
 ## 24.1 Totals
 
@@ -8,15 +8,15 @@
 |---|---|
 | Unique screens (section 4) | 218 |
 | …of which P0 / P1 / P2 | 130 / 64 / 24 |
-| Reusable components | 76 |
-| Component variants listed | 234 |
+| Reusable components | 86 |
+| Component variants listed | 266 |
 | Screen state variations | 254 |
 | Estimated screen frames | 1077 |
 | Tablet frames | 12 |
-| Component documentation frames | 152 |
+| Component documentation frames | 172 |
 | Foundation frames | 15 |
 | Email frames (17 families × EN/AR) | 34 |
-| **Estimated Figma frames in total** | **1290** |
+| **Estimated Figma frames in total** | **1310** |
 | Prototype flows | 12 |
 | User journeys covered | 33 |
 
@@ -34,7 +34,7 @@
 | Group | Items |
 |---|---|
 | 1. Design system foundations | 15 |
-| 2. Reusable UI components | 76 |
+| 2. Reusable UI components | 86 |
 | 3. Public website | 13 |
 | 4. Authentication | 13 |
 | 5. Buyer onboarding | 9 |
@@ -56,8 +56,8 @@
 
 | Priority | Items |
 |---|---|
-| P0 | 236 |
-| P1 | 88 |
+| P0 | 241 |
+| P1 | 93 |
 | P2 | 28 |
 
 
@@ -162,6 +162,16 @@
 | ☐ | C-74 Capability / role pill — variants: Role, Capability list | — | P2 | To design | 2 |
 | ☐ | C-75 Footer — variants: Public, App (minimal) | — | P1 | To design | 2 |
 | ☐ | C-76 Email template — variants: Notification, Action required, Security | — | P0 | To design | 2 |
+| ☐ | C-77 Negotiation panel and version comparison — variants: Buyer view, Supplier view, Limit reached, No rounds yet | — | P0 | To design | 2 |
+| ☐ | C-78 Sample request type and sample terms — variants: Request type, Badge, Sample terms | — | P1 | To design | 2 |
+| ☐ | C-79 Emirate delivery rates table and collection settings — variants: Rates table, Collection block, Mobile stacked rows | — | P0 | To design | 2 |
+| ☐ | C-80 Delivery method chooser and delivery snapshot — variants: Checkout chooser, Cart hint, Order snapshot (Delivery / Collection / Quote terms) | — | P0 | To design | 2 |
+| ☐ | C-81 Request state line — variants: Waiting for supplier, Awaiting finance, Declined, Completed | — | P0 | To design | 2 |
+| ☐ | C-82 Free sample delivery card — variants: Supplier (dispatch / ready / cancel), Buyer (confirm arrival), Read-only | — | P1 | To design | 2 |
+| ☐ | C-83 Company data and closure card / legal holds card — variants: Company owner, Other member (owner-only note), Closed company, Admin compliance | — | P1 | To design | 2 |
+| ☐ | C-84 Proof of delivery review panel — variants: Admin decision, Buyer contest checkbox, Outcome badge | — | P1 | To design | 2 |
+| ☐ | C-85 Payout schedule block and holiday list — variants: Schedule summary, Proposed row actions, Holiday table and form | — | P0 | To design | 2 |
+| ☐ | C-86 Staging banner and staging mailbox item — variants: Banner, Mailbox list item (collapsed / expanded) | — | P1 | To design | 2 |
 
 
 ## 3. Public website

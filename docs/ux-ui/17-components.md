@@ -1,6 +1,6 @@
 # 17. UI components inventory
 
-76 reusable components with 234 listed variants. No final colours or typography are assigned here (preliminary styling is in section 28). "Exists" refers to the current implementation in `apps/web/src/components/ui.tsx`, `resource.tsx`, the domain UI files and `apps/web/src/app/globals.css`.
+86 reusable components with 266 listed variants. No final colours or typography are assigned here (preliminary styling is in section 28). "Exists" refers to the current implementation in `apps/web/src/components/ui.tsx`, `resource.tsx`, the domain UI files and `apps/web/src/app/globals.css`.
 
 | ID | Component | Group | Purpose | Variants | Interaction states | Exists in code | Used in | Priority |
 |---|---|---|---|---|---|---|---|---|
@@ -80,6 +80,16 @@
 | C-74 | Capability / role pill | Status | Show role and capabilities | Role, Capability list | Static | Yes (CapabilityPills) | Team, admin | P2 |
 | C-75 | Footer | Layout | Site links, legal, language | Public, App (minimal) | Static | No | Public | P1 |
 | C-76 | Email template | Communication | Transactional email layout EN/AR | Notification, Action required, Security | — | Partial (plain-text templates) | Email | P0 |
+| C-77 | Negotiation panel and version comparison | Commerce | Rounds used, each revision round with counteroffer values and state, field-by-field "Changes in version {n}" (Item, Before, Now) | Buyer view, Supplier view, Limit reached, No rounds yet | Waiting for the supplier, Answered with a new version, Read-only (VIEWER) | Yes (rfq-ui.tsx) | BUY-05, BUY-13, BUY-15, BUY-34, SEL-21, SEL-40 | P0 |
+| C-78 | Sample request type and sample terms | Commerce | Request type radio cards (Quotation / Sample request), "Sample" badge, supplier sample terms (Free / Paid / Not available) with hint | Request type, Badge, Sample terms | Default, Selected, Disabled, Error | Yes (rfq-ui.tsx, quote-form.tsx) | BUY-03, BUY-32, SEL-20, SEL-22, SEL-39, BUY-10 | P1 |
+| C-79 | Emirate delivery rates table and collection settings | Commerce | Seven emirates with "Deliver here", fee per order and typical days; free collection in one emirate with EN/AR instructions | Rates table, Collection block, Mobile stacked rows | Default, Ticked, Unticked (fee disabled), Error | Yes (commerce-ui.tsx) | SEL-04, SEL-02, PUB-10 | P0 |
+| C-80 | Delivery method chooser and delivery snapshot | Commerce | Per supplier group: "Supplier delivery" (fee, days) or "Collect it myself in {emirate} (free)"; order shows the snapshotted method and collection instructions after payment | Checkout chooser, Cart hint, Order snapshot (Delivery / Collection / Quote terms) | Default, Selected, Unavailable, Instructions pending | Yes (commerce-ui.tsx, order pages) | BUY-16, BUY-17, BUY-35, BUY-36, SEL-28 | P0 |
+| C-81 | Request state line | Feedback | One-sentence status of a pending request with date and reason (buyer cancellation, supplier cancellation, closure request, proof review) | Waiting for supplier, Awaiting finance, Declined, Completed | Info, Warning, Danger, Success tone | Yes (fulfilment-ui.tsx, data-rights-ui.tsx) | BUY-24, BUY-31, SEL-28, SEL-36, SEL-41, ACC-16, ADM-39 | P0 |
+| C-82 | Free sample delivery card | Commerce | Status, method, carrier or collection instructions, dates and cancel reason for an awarded free sample, with role-based actions | Supplier (dispatch / ready / cancel), Buyer (confirm arrival), Read-only | Waiting for the supplier, Dispatched, Ready for collection, Received, Cancelled | Yes (sample-fulfilment-ui.tsx) | BUY-38, SEL-42, BUY-05, SEL-21 | P1 |
+| C-83 | Company data and closure card / legal holds card | Account | Owner data file list and closure request (company side); legal holds, closure blockers and decision (admin side) | Company owner, Other member (owner-only note), Closed company, Admin compliance | Empty, Ready, Expired, Requested, Approved, Declined, Withdrawn, Blocked | Yes (data-rights-ui.tsx) | ACC-16, ACC-03, ADM-51, ADM-06 | P1 |
+| C-84 | Proof of delivery review panel | Admin | Contested-proof notice, proof file, decision Proof upheld / Proof rejected with reason; buyer contest checkbox on the dispute form | Admin decision, Buyer contest checkbox, Outcome badge | Pending, Upheld, Rejected after review | Yes (admin dispute page, fulfilment-ui.tsx) | ADM-59, ADM-39, BUY-27, SEL-30 | P1 |
+| C-85 | Payout schedule block and holiday list | Admin | Schedule status ("{count} payouts proposed on {date}", next run), proposed-payout actions Confirm / Withdraw, UAE public holidays add/remove | Schedule summary, Proposed row actions, Holiday table and form | Not proposed yet, Proposed, Empty holidays, Duplicate date error | Yes (admin payouts page) | ADM-35, ADM-61, ADM-62, SEL-32 | P0 |
+| C-86 | Staging banner and staging mailbox item | System | Staging notice on every page; caught email card with recipient, subject, template, language and expandable body | Banner, Mailbox list item (collapsed / expanded) | Default, Empty mailbox | Yes (layout, admin staging-mailbox page) | SYS-03, ADM-60, AUTH-01 | P1 |
 
 
 ## 17.1 Interaction state definitions
@@ -790,3 +800,93 @@
 - **In code:** Partial (plain-text templates)
 - **Used in:** Email
 - **Priority:** P0
+
+### C-77 Negotiation panel and version comparison
+
+- **Purpose:** Rounds used, each revision round with counteroffer values and state, field-by-field "Changes in version {n}" (Item, Before, Now)
+- **Variants:** Buyer view, Supplier view, Limit reached, No rounds yet
+- **States:** Waiting for the supplier, Answered with a new version, Read-only (VIEWER)
+- **In code:** Yes (rfq-ui.tsx)
+- **Used in:** BUY-05, BUY-13, BUY-15, BUY-34, SEL-21, SEL-40
+- **Priority:** P0
+
+### C-78 Sample request type and sample terms
+
+- **Purpose:** Request type radio cards (Quotation / Sample request), "Sample" badge, supplier sample terms (Free / Paid / Not available) with hint
+- **Variants:** Request type, Badge, Sample terms
+- **States:** Default, Selected, Disabled, Error
+- **In code:** Yes (rfq-ui.tsx, quote-form.tsx)
+- **Used in:** BUY-03, BUY-32, SEL-20, SEL-22, SEL-39, BUY-10
+- **Priority:** P1
+
+### C-79 Emirate delivery rates table and collection settings
+
+- **Purpose:** Seven emirates with "Deliver here", fee per order and typical days; free collection in one emirate with EN/AR instructions
+- **Variants:** Rates table, Collection block, Mobile stacked rows
+- **States:** Default, Ticked, Unticked (fee disabled), Error
+- **In code:** Yes (commerce-ui.tsx)
+- **Used in:** SEL-04, SEL-02, PUB-10
+- **Priority:** P0
+
+### C-80 Delivery method chooser and delivery snapshot
+
+- **Purpose:** Per supplier group: "Supplier delivery" (fee, days) or "Collect it myself in {emirate} (free)"; order shows the snapshotted method and collection instructions after payment
+- **Variants:** Checkout chooser, Cart hint, Order snapshot (Delivery / Collection / Quote terms)
+- **States:** Default, Selected, Unavailable, Instructions pending
+- **In code:** Yes (commerce-ui.tsx, order pages)
+- **Used in:** BUY-16, BUY-17, BUY-35, BUY-36, SEL-28
+- **Priority:** P0
+
+### C-81 Request state line
+
+- **Purpose:** One-sentence status of a pending request with date and reason (buyer cancellation, supplier cancellation, closure request, proof review)
+- **Variants:** Waiting for supplier, Awaiting finance, Declined, Completed
+- **States:** Info, Warning, Danger, Success tone
+- **In code:** Yes (fulfilment-ui.tsx, data-rights-ui.tsx)
+- **Used in:** BUY-24, BUY-31, SEL-28, SEL-36, SEL-41, ACC-16, ADM-39
+- **Priority:** P0
+
+### C-82 Free sample delivery card
+
+- **Purpose:** Status, method, carrier or collection instructions, dates and cancel reason for an awarded free sample, with role-based actions
+- **Variants:** Supplier (dispatch / ready / cancel), Buyer (confirm arrival), Read-only
+- **States:** Waiting for the supplier, Dispatched, Ready for collection, Received, Cancelled
+- **In code:** Yes (sample-fulfilment-ui.tsx)
+- **Used in:** BUY-38, SEL-42, BUY-05, SEL-21
+- **Priority:** P1
+
+### C-83 Company data and closure card / legal holds card
+
+- **Purpose:** Owner data file list and closure request (company side); legal holds, closure blockers and decision (admin side)
+- **Variants:** Company owner, Other member (owner-only note), Closed company, Admin compliance
+- **States:** Empty, Ready, Expired, Requested, Approved, Declined, Withdrawn, Blocked
+- **In code:** Yes (data-rights-ui.tsx)
+- **Used in:** ACC-16, ACC-03, ADM-51, ADM-06
+- **Priority:** P1
+
+### C-84 Proof of delivery review panel
+
+- **Purpose:** Contested-proof notice, proof file, decision Proof upheld / Proof rejected with reason; buyer contest checkbox on the dispute form
+- **Variants:** Admin decision, Buyer contest checkbox, Outcome badge
+- **States:** Pending, Upheld, Rejected after review
+- **In code:** Yes (admin dispute page, fulfilment-ui.tsx)
+- **Used in:** ADM-59, ADM-39, BUY-27, SEL-30
+- **Priority:** P1
+
+### C-85 Payout schedule block and holiday list
+
+- **Purpose:** Schedule status ("{count} payouts proposed on {date}", next run), proposed-payout actions Confirm / Withdraw, UAE public holidays add/remove
+- **Variants:** Schedule summary, Proposed row actions, Holiday table and form
+- **States:** Not proposed yet, Proposed, Empty holidays, Duplicate date error
+- **In code:** Yes (admin payouts page)
+- **Used in:** ADM-35, ADM-61, ADM-62, SEL-32
+- **Priority:** P0
+
+### C-86 Staging banner and staging mailbox item
+
+- **Purpose:** Staging notice on every page; caught email card with recipient, subject, template, language and expandable body
+- **Variants:** Banner, Mailbox list item (collapsed / expanded)
+- **States:** Default, Empty mailbox
+- **In code:** Yes (layout, admin staging-mailbox page)
+- **Used in:** SYS-03, ADM-60, AUTH-01
+- **Priority:** P1

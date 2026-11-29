@@ -2,7 +2,7 @@
 
 > Working title only. Brand name, logo and typography are deferred; the colour palette is approved (section 28).
 
-Single source of truth for designing the platform, based on an audit of the code on `main` (first at `2ccd947`, updated to `d1fc621` with Phase 8 pull requests #13–#28 and re-checked screen by screen on 29 November 2026), the decision register (`docs/00-decisions.md`), product and roadmap docs, the implementation status report, the security reviews, screenshots from each phase, the founder's Phase 8 decisions and the founder's answers to all 21 UX decisions (28 November 2026) and the founder's platform restriction (29 November 2026). Where an earlier draft proposed a design that differs from what was built, this version describes the built behaviour. It is organised so it can be handed to a designer (for example Claude Design) without other context. This directory is documentation only: no application code, styling or branding was changed.
+Single source of truth for designing the platform, based on an audit of the code on `main` (first at `2ccd947`, updated to `d1fc621` with Phase 8 pull requests #13–#28 and re-checked screen by screen on 29 November 2026), the decision register (`docs/00-decisions.md`), product and roadmap docs, the implementation status report, the security reviews, screenshots from each phase, the founder's Phase 8 decisions and the founder's answers to all 21 UX decisions (28 November 2026) and the founder's platform restriction (29 November 2026). Where an earlier draft proposed a design that differs from what was built, this version describes the built behaviour. It is organised so it can be handed to a designer (for example Claude Design) without other context: start with [00. Claude Design brief](00-claude-design-brief.md). This directory is documentation only: no application code, styling or branding was changed.
 
 Status legend: **Implemented** (on `main`, tested) · **Partial** (works but incomplete or conflicts with a founder decision) · **Planned** (approved or required, not built) · **Recommended** (proposed by this audit) · **Blocked** (needs external approval, provider or legal input). Priority: **P0** essential for launch · **P1** important for launch · **P2** post-launch.
 
@@ -13,9 +13,9 @@ Status legend: **Implemented** (on `main`, tested) · **Partial** (works but inc
 | Unique screens | 218 |
 | Implemented / Partial / Planned / Recommended / Blocked | 182 / 2 / 6 / 16 / 12 |
 | P0 / P1 / P2 screens | 130 / 64 / 24 |
-| Reusable components | 76 |
+| Reusable components | 86 |
 | Screen variations | 254 |
-| Estimated Figma frames | 1290 |
+| Estimated Figma frames | 1310 |
 | User journeys | 33 |
 | Forms | 105 |
 | Missing features and UX gaps | 41 (Critical 3, High 10, Medium 15, Low 13) |
@@ -32,6 +32,7 @@ Each file below is self-contained and repeats the full 19-item specification of 
 
 ## Contents
 
+- [00. Claude Design brief](00-claude-design-brief.md)
 - [1. Product overview](01-product-overview.md)
 - [2. User types and permissions](02-roles-permissions.md)
 - [3. Application sitemap](03-sitemap.md)

@@ -89,7 +89,7 @@ This document never assumes a commission rate, tax rule or payment policy beyond
 | 8 (open) | Buyer dashboard with counts (BUY-01); staging on Option A (Vercel + Render PostgreSQL, Frankfurt), approved as architecture only, not deployed | Not built / waiting for written deployment authorisation |
 | Launch | Licensed payment processor, production email provider, legal texts, public registration | Not authorised: only Claude, ChatGPT, Vercel, GitHub and Render are approved platforms; all payments stay in sandbox |
 
-Test evidence (Phase 7 report): 219 unit/integration tests and 76 browser E2E tests, axe-core WCAG 2.1 A/AA checks with no serious or critical findings on tested pages. The app runs only in sandbox mode; production refuses to start without required integrations.
+Test evidence: 317 unit and integration tests and 146 browser tests reported for PR #28 (acknowledged by the founder on 29 November 2026); the Phase 7 report recorded axe-core WCAG 2.1 A/AA checks with no serious or critical findings on tested pages. The app runs only in sandbox mode; production refuses to start without required integrations.
 
 ## 1.9 Implemented versus planned (summary)
 
