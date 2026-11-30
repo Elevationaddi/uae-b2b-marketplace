@@ -1,0 +1,17 @@
+# Phase 9A (SEC-15): dependency scanning on GitHub (free). Routine version bumps are switched off
+# (open-pull-requests-limit: 0) because versions are pinned and upgraded deliberately; GitHub still
+# raises security-update pull requests once "Dependabot alerts" and "Dependabot security updates"
+# are switched on in the repository settings (Settings, Code security). Nothing is merged
+# automatically.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0

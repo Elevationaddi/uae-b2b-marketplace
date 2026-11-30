@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { AppEnv } from '@app/config';
+import { weakPasswordReason } from '@app/contracts';
 import { enqueueEmail, writeAudit, type PrismaClient, type User } from '@app/db';
 import { ApiError } from '../common/api-error';
 import { RateLimitService } from '../common/rate-limit.service';
@@ -37,6 +38,7 @@ export class AuthService {
       if (!this.env.stagingEmailDomains.includes(domain))
         throw new ApiError('VALIDATION_FAILED', 'auth.staging_domain', { email: 'staging_domain' });
     }
+    assertNotPersonal(input.password, 'password', input.email, [input.full_name]);
     const existing = await this.prisma.user.findUnique({ where: { email: input.email } });
     if (existing) {
       // Tell the real owner instead of the requester. Rate limited per account to avoid mail bombing.
@@ -134,10 +136,26 @@ export class AuthService {
     meta: RequestMeta,
   ): Promise<{ token: string; user: User }> {
     await this.limits.consume('login_ip', meta.ip ?? 'unknown');
+    await this.limits.consume('login_account_ip', `${email}|${meta.ip ?? 'unknown'}`);
     await this.limits.consume('login_account', email);
     const user = await this.prisma.user.findUnique({ where: { email } });
     const ok = await this.passwords.verify(user?.passwordHash, password);
     if (!user || !ok || user.accountType !== 'COMPANY' || user.status !== 'ACTIVE') {
+      // SEC-07: tell the owner once per window when failed sign-ins pile up on their account.
+      if (user && user.accountType === 'COMPANY' && user.status === 'ACTIVE') {
+        const failures = await this.limits.hit('login_failures_account', email);
+        if (failures === LOGIN_ALERT_AFTER)
+          await enqueueEmail(this.prisma, {
+            template: 'login_failures',
+            to: user.email,
+            locale: user.locale,
+            vars: {
+              name: user.fullName ?? '',
+              attempts: String(failures),
+              reset_url: `${this.env.WEB_ORIGIN}/${user.locale}/forgot-password`,
+            },
+          });
+      }
       await writeAudit(this.prisma, {
         actorId: user?.id ?? null,
         actorType: user ? 'user' : 'anonymous',
@@ -149,7 +167,8 @@ export class AuthService {
       });
       throw new ApiError('UNAUTHENTICATED', 'auth.invalid_credentials');
     }
-    await this.limits.reset('login_account', email);
+    await this.limits.reset('login_account_ip', `${email}|${meta.ip ?? 'unknown'}`);
+    await this.limits.reset('login_failures_account', email);
     if (user.passwordHash && this.passwords.needsRehash(user.passwordHash)) {
       await this.prisma.user.update({
         where: { id: user.id },
@@ -210,6 +229,9 @@ export class AuthService {
       const userId = await this.tokens.consume(tx, token, 'RESET_PASSWORD');
       if (!userId)
         throw new ApiError('VALIDATION_FAILED', 'auth.token_invalid', { token: 'invalid' });
+      const owner = await tx.user.findUniqueOrThrow({ where: { id: userId } });
+      // Rolls back the token use, so the person can try again with the same link.
+      assertNotPersonal(newPassword, 'new_password', owner.email, [owner.fullName]);
       const user = await tx.user.update({
         where: { id: userId },
         // Receiving the reset email also proves control of the inbox.
@@ -253,6 +275,7 @@ export class AuthService {
         current_password: 'invalid',
       });
     }
+    assertNotPersonal(next, 'new_password', user.email, [user.fullName]);
     const passwordHash = await this.passwords.hash(next);
     await this.prisma.$transaction(async (tx) => {
       await tx.user.update({ where: { id: user.id }, data: { passwordHash } });
@@ -279,3 +302,18 @@ export class AuthService {
     });
   }
 }
+
+/** SEC-13: refuse a password built mostly from the account's own email name or full name. */
+function assertNotPersonal(
+  pw: string,
+  field: string,
+  email: string,
+  names: (string | null | undefined)[],
+): void {
+  const reason = weakPasswordReason(pw, { email, names });
+  if (reason)
+    throw new ApiError('VALIDATION_FAILED', 'common.validation_failed', { [field]: reason });
+}
+
+/** SEC-07: failed sign-ins on one account within 15 minutes before its owner is emailed. */
+export const LOGIN_ALERT_AFTER = 5;

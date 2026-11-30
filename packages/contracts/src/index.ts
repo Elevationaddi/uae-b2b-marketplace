@@ -3,6 +3,7 @@ export * from './runtime';
 export * from './envelope';
 export * from './health';
 export * from './common';
+export * from './password-policy';
 export * from './permissions';
 export * from './auth';
 export * from './companies';

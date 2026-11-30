@@ -34,6 +34,7 @@ Nothing is deployed. Staging waits for the founder's written authorisation (see 
 | `API_ORIGIN` | no | same as `WEB_ORIGIN` | same as `WEB_ORIGIN` | Browsers reach the API through the web origin's `/api/v1` rewrite |
 | `API_INTERNAL_ORIGIN` | no | the API project's `vercel.app` address | API address | Read by the Next.js rewrite **at build time** |
 | `TRUST_PROXY` | no | `1` | `1` | One proxy hop (Vercel's edge) |
+| `CLIENT_IP_HEADER` | no | unset | unset until confirmed | Phase 9A (SEC-05): `x-real-ip`, `x-vercel-forwarded-for` or `x-forwarded-for`. Set only after the first staging deployment shows which header carries the real client IP through the web-to-API rewrite |
 | `API_PORT` / `WORKER_HEALTH_PORT` | no | not used on Vercel | not used on Vercel | Local and long-running worker only (defaults 4000 / 4100) |
 
 ## Data stores

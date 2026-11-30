@@ -6,6 +6,8 @@ export const EMAIL_TEMPLATES = [
   'account_exists',
   'password_reset',
   'password_changed',
+  /** SEC-07: repeated failed sign-ins on the account. */
+  'login_failures',
   'invitation',
   'verification_submitted',
   'verification_decided',

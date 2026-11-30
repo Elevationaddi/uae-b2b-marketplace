@@ -39,6 +39,16 @@ export const TEMPLATES: Record<EmailTemplate, { en: Render; ar: Render }> = {
       text: `حاول شخص ما التسجيل باستخدام هذا البريد الإلكتروني المرتبط بحساب قائم.\nإذا كنت أنت، سجّل الدخول: ${v.login_url}\nيمكنك إعادة تعيين كلمة المرور من صفحة تسجيل الدخول.`,
     }),
   },
+  login_failures: {
+    en: (v, app) => ({
+      subject: `${app}: failed sign-in attempts on your account`,
+      text: `Hello ${v.name},\n\nThere were ${v.attempts} failed attempts to sign in to your account in the last 15 minutes. If this was you, you can ignore this message. If not, change your password: ${v.reset_url}`,
+    }),
+    ar: (v, app) => ({
+      subject: `${app}: محاولات تسجيل دخول فاشلة إلى حسابك`,
+      text: `مرحباً ${v.name}،\n\nحدثت ${v.attempts} محاولات فاشلة لتسجيل الدخول إلى حسابك خلال آخر 15 دقيقة. إذا كنت أنت، يمكنك تجاهل هذه الرسالة. وإلا فقد ترغب في تغيير كلمة المرور: ${v.reset_url}`,
+    }),
+  },
   password_reset: {
     en: (v, app) => ({
       subject: `${app}: reset your password`,

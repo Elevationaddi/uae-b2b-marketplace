@@ -71,11 +71,39 @@ export class PaymentWebhookService {
             processedAt: new Date(),
           },
         });
+        // SEC-12: one open case (and one audit record) per source IP per hour; later attempts in
+        // that hour only increase its count, so forged traffic cannot flood the finance queue.
+        const ip = meta.ip ?? 'unknown';
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'invalid-webhook:' + ip}))`;
+        const recent = await tx.reconciliationCase.findFirst({
+          where: {
+            kind: 'INVALID_SIGNATURE',
+            state: 'OPEN',
+            createdAt: { gte: new Date(Date.now() - 3_600_000) },
+            details: { path: ['ip'], equals: ip },
+          },
+          orderBy: { createdAt: 'desc' },
+        });
+        if (recent) {
+          const d = recent.details as { attempts?: number };
+          await tx.reconciliationCase.update({
+            where: { id: recent.id },
+            data: {
+              details: {
+                ...(recent.details as object),
+                attempts: (d.attempts ?? 1) + 1,
+                last_at: new Date().toISOString(),
+                last_request_id: meta.requestId,
+              } as Prisma.InputJsonValue,
+            },
+          });
+          return;
+        }
         await tx.reconciliationCase.create({
           data: {
             kind: 'INVALID_SIGNATURE',
             paymentEventId: ev.id,
-            details: { ip: meta.ip, request_id: meta.requestId } as Prisma.InputJsonValue,
+            details: { ip, request_id: meta.requestId, attempts: 1 } as Prisma.InputJsonValue,
           },
         });
         await writeAudit(tx, {

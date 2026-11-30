@@ -405,6 +405,12 @@ const en = {
   'field.staging_domain': 'Staging accepts only fictional test email addresses.',
   'auth.staging_domains': 'Staging: use a fictional address ending in {domains}.',
   'field.min': 'Too short.',
+  'field.weak':
+    'This password is too easy to guess. Use a longer phrase that is not a common password.',
+  'field.common':
+    'This password is too easy to guess. Use a longer phrase that is not a common password.',
+  'field.pattern': 'Avoid repeated characters and keyboard or number sequences.',
+  'field.personal': 'Do not build your password from your name or email address.',
   'field.max': 'Too long.',
   'field.email': 'Enter a valid email address.',
   'field.phone': 'Enter a phone number in international format, for example +971501234567.',
@@ -855,6 +861,10 @@ const ar: Messages = {
   'field.staging_domain': 'لا تقبل بيئة الاختبار إلا عناوين بريد اختبارية وهمية.',
   'auth.staging_domains': 'بيئة الاختبار: استخدم عنواناً وهمياً ينتهي بـ {domains}.',
   'field.min': 'قصير جداً.',
+  'field.weak': 'كلمة المرور هذه سهلة التخمين. استخدم عبارة أطول ليست من كلمات المرور الشائعة.',
+  'field.common': 'كلمة المرور هذه سهلة التخمين. استخدم عبارة أطول ليست من كلمات المرور الشائعة.',
+  'field.pattern': 'تجنب الأحرف المكررة وتسلسلات لوحة المفاتيح أو الأرقام.',
+  'field.personal': 'لا تبنِ كلمة المرور من اسمك أو بريدك الإلكتروني.',
   'field.max': 'طويل جداً.',
   'field.email': 'أدخل بريداً إلكترونياً صالحاً.',
   'field.phone': 'أدخل رقم الهاتف بالصيغة الدولية، مثل ‎+971501234567.',

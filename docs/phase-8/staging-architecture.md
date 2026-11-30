@@ -105,7 +105,7 @@ Not created: no Render web service, background worker, cron job or disk; no Verc
 
 ### 4a. Scheduler on each Vercel plan
 
-The scheduler is not optional housekeeping. These tasks run only through it: `outbox.dispatch` (every email, including verification emails into the mail catcher, and in-app notifications), `payments.process` and `sandbox.webhooks` (sandbox payment confirmation), `checkout.expiry` (releasing 15-minute stock holds), `quote.expired`, `rfq.expiry`, `licence.expiry`, `settlement.sweep` and `settlement.submit`, `payouts.weekly_proposal`, `support.auto_close`, `export.cleanup`.
+The scheduler is not optional housekeeping. These tasks run only through it: `outbox.dispatch` (every email, including verification emails into the mail catcher, and in-app notifications), `payments.process` and `sandbox.webhooks` (sandbox payment confirmation), `checkout.expiry` (releasing 15-minute stock holds), `quote.expired`, `rfq.expiry`, `licence.expiry`, `settlement.sweep` and `settlement.submit`, `payouts.weekly_proposal`, `support.auto_close`, `export.cleanup`, `audit.checkpoint` (hourly hash-chain checkpoint of the audit log, Phase 9A).
 
 | Plan | What runs | Effect on staging |
 |---|---|---|

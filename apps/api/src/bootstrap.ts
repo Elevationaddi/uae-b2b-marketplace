@@ -7,6 +7,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
+import { clientIpMiddleware } from './common/client-ip';
 import { stagingGuard } from './common/staging-guard';
 
 export const API_PREFIX = 'api/v1';
@@ -32,6 +33,7 @@ export async function createApp(
   // The web app proxies /api/v1 to the API; trust only the configured proxy hops for client IPs.
   const hops = Number(env.TRUST_PROXY);
   app.set('trust proxy', Number.isInteger(hops) ? hops : env.TRUST_PROXY);
+  app.use(clientIpMiddleware(env.CLIENT_IP_HEADER));
   // Staging: every API request needs the staging password, before any other processing.
   if (env.isStaging) app.use(stagingGuard(env.STAGING_ACCESS_USER, env.STAGING_ACCESS_PASSWORD));
   app.use(cookieParser());
