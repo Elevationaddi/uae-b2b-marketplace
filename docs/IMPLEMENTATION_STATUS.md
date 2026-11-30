@@ -15,6 +15,14 @@ Phases 0–7 are merged and were accepted by the founder on 2026-11-28 as comple
 
 For each completed phase record date, commit, implemented routes, migrations, tests actually executed with pass/fail counts, commands, known bugs, security review, decisions changed, and next gate. Do not mark DONE if an acceptance test is missing or failing. Keep this file current.
 
+## Market readiness audit (2026-11-30, audit only, no feature changes)
+Independent internal audit of `main` at `194410a`, requested by the founder on 2026-11-30. Package: `docs/market-readiness-audit/` (18 documents, starting with `MASTER_MARKET_READINESS_REPORT.md`). No code, deployment, provisioning or spending.
+- **Commands run 2026-11-30:** `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm db:migrate` (24 migrations), `pnpm test` (**317 passed, 0 failed, 0 skipped**), `pnpm audit --prod --audit-level high` (no known vulnerabilities), `NODE_ENV=production pnpm build`, `pnpm check:production-refusal` (8 of 8 refused), OpenAPI up to date, `pnpm db:seed`, `pnpm test:e2e --project=chromium --project=mobile-360` (**76 passed, 8 skipped by design, 0 failed**; WebKit not available locally), `pnpm perf:check` (6,936 requests, p95 218 ms, 0 errors, small seed).
+- **Test count clarification:** the earlier "146 browser tests" are 42 distinct browser tests run in four profiles (CI run 46237394182: 146 passed, 22 skipped).
+- **Defect found:** company suspension does not hold payouts (`packages/db/src/financial-policy.ts` `settlementBlockers` ignores company status). Roadmap P0-01; not fixed in this audit.
+- **Scores:** functional completion about 65%, sandbox about 90%, private staging about 75%, closed pilot about 30%, full commercial about 20%.
+- **Awaiting founder:** approval of the roadmap and answers to `FOUNDER_DECISION_QUESTIONNAIRE.md` before further implementation.
+
 ## Phase 8: founder acceptance and staging-plan corrections (2026-11-29 07:03 UTC)
 The founder accepted Phase 8 as complete within the authorised code-development scope, acknowledged PR #28 and its test counts, approved **Option A with Frankfurt** as the staging architecture (not deployment), and asked for corrections before any deployment. Documentation only (PR #29); no code changed and nothing provisioned.
 - **Cron correction:** Vercel Cron Jobs on Hobby run at most **once per day** (more frequent schedules fail to deploy); Pro and Enterprise run every minute. The earlier "every 15 minutes" figure came from Vercel's separate Schedules product. The scheduler needs Pro or Enterprise; Hobby options are listed for the founder's decision (staging-architecture.md section 4a).
