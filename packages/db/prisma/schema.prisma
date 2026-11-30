@@ -1375,6 +1375,8 @@ enum ReconciliationKind {
   INVALID_SIGNATURE
   REFUND_FAILED
   PAYOUT_FAILED
+  /// P0-01: the supplier was suspended while a payout was already with the provider.
+  PAYOUT_SUPPLIER_RESTRICTED
 }
 
 enum ReconciliationState {
@@ -2075,6 +2077,9 @@ enum OrderHoldKind {
   PAYMENT_INVESTIGATION
   /// FD-03: suspicious proof of delivery under review.
   PROOF_REVIEW
+  /// P0-01: placed automatically when the supplier company is suspended or restricted. Released
+  /// only by a finance approver after the company is approved and active again.
+  SUPPLIER_SUSPENDED
 }
 
 /// Versioned, append-only commission policy (C-05). The newest version prices new checkouts.
@@ -2103,7 +2108,8 @@ model OrderHold {
   orderId       String        @map("order_id") @db.Uuid
   kind          OrderHoldKind
   reason        String
-  placedById    String        @map("placed_by_id") @db.Uuid
+  /// Null for a hold placed by the system (for example on licence expiry).
+  placedById    String?       @map("placed_by_id") @db.Uuid
   placedAt      DateTime      @default(now()) @map("placed_at") @db.Timestamptz(3)
   releasedById  String?       @map("released_by_id") @db.Uuid
   releasedAt    DateTime?     @map("released_at") @db.Timestamptz(3)

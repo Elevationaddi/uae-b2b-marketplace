@@ -386,8 +386,10 @@ export class SettlementService {
         const o = await tx.order.findUniqueOrThrow({ where: { id: a.orderId } });
         const left = await remainingPayable(tx, a.orderId);
         if (left < a.amountFils) throw new ApiError('CONFLICT', 'payout.order_changed');
-        if ((await settlementBlockers(tx, o, left, now)).length)
-          throw new ApiError('CONFLICT', 'payout.order_held');
+        const blockers = await settlementBlockers(tx, o, left, now);
+        if (blockers.includes('supplier_restricted'))
+          throw new ApiError('CONFLICT', 'payout.supplier_restricted');
+        if (blockers.length) throw new ApiError('CONFLICT', 'payout.order_held');
       }
       await tx.payout.update({
         where: { id },
@@ -450,6 +452,8 @@ export class SettlementService {
           const left = await remainingPayable(tx, a.orderId);
           if (left < a.amountFils) throw new ApiError('CONFLICT', 'payout.order_changed');
           const blockers = await settlementBlockers(tx, o, left, now);
+          if (blockers.includes('supplier_restricted'))
+            throw new ApiError('CONFLICT', 'payout.supplier_restricted');
           if (blockers.includes('dispute_active'))
             throw new ApiError('CONFLICT', 'payout.order_disputed');
           if (

@@ -818,6 +818,7 @@ export class AdminFinancialPolicyController {
     return ok(
       await this.policy.releaseHold(
         a.user,
+        a.adminRoles ?? [],
         id,
         parse(orderHoldReleaseRequest, b),
         requestMeta(req),

@@ -247,6 +247,11 @@ Full text in the build thread. Summary:
 | UX/UI | PR #11 to reflect everything through PR #28; name and logo pending; visual design approved before final frontend styling. |
 | Staging | No deployment until plan, usage, spending controls, Render capacity, GitHub restrictions and scheduler are confirmed and the founder gives explicit authorisation. |
 
+### Phase 9 (authorised 2026-11-30 10:23 UTC: code-only roadmap from the market readiness audit)
+| ID | Rule | Why | Where |
+|---|---|---|---|
+| P9-1 | **Suspended or restricted suppliers receive no payout (P0-01).** A supplier whose company is not approved or whose supplier workspace is not active is a holding settlement blocker (`supplier_restricted`), checked at proposal, request, confirmation, approval, provider submission and retries. Suspension (compliance, licence expiry, closure) places automatic `SUPPLIER_SUSPENDED` holds on all unsettled orders and cancels payouts not yet sent to the provider; a payout already with the provider opens a `PAYOUT_SUPPLIER_RESTRICTED` reconciliation case and is never called cancelled. Suspension never releases, transfers or refunds funds; buyer refunds stay available. Reactivation keeps the holds; only a finance approver releases them, and only after the supplier is approved and active again. Provider submission claims each payout under the supplier and payout locks after re-checking it; interrupted submissions are resent with the same idempotency key. | Founder instruction of 2026-11-30 (9A); audit defect P0-01 | `packages/db/src/supplier-restriction.ts`, `financial-policy.ts`, `settlement.ts`, `payout-schedule.ts`, `admin.service.ts`, `financial-policy.service.ts`, worker `jobs.ts`, `data-rights.service.ts`; [docs/phase-9/README.md](phase-9/README.md) |
+
 ### Still open
 - D01 (mobile launch scope).
 - D02 category-specific documentation rules.

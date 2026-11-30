@@ -25,6 +25,7 @@ import {
   writeAudit,
   type PrismaClient,
   type User,
+  supplierRestricted,
 } from '@app/db';
 import type { z } from 'zod';
 import { MfaService } from '../admin/mfa.service';
@@ -116,7 +117,7 @@ export class FinancialPolicyService {
       seller_company_name: companies.get(h.order.sellerCompanyId) ?? '',
       kind: h.kind,
       reason: h.reason,
-      placed_by: names.get(h.placedById) ?? '',
+      placed_by: h.placedById ? (names.get(h.placedById) ?? '') : null,
       placed_at: h.placedAt.toISOString(),
       released_by: h.releasedById ? (names.get(h.releasedById) ?? '') : null,
       released_at: h.releasedAt?.toISOString() ?? null,
@@ -158,14 +159,23 @@ export class FinancialPolicyService {
 
   async releaseHold(
     admin: User,
+    roles: readonly AdminRole[],
     id: string,
     b: z.infer<typeof orderHoldReleaseRequest>,
     meta: RequestMeta,
   ) {
     assertUuid(id);
     await this.prisma.$transaction(async (tx) => {
-      const h = await tx.orderHold.findUnique({ where: { id } });
+      const h = await tx.orderHold.findUnique({ where: { id }, include: { order: true } });
       if (!h) throw new ApiError('NOT_FOUND', 'common.not_found');
+      if (h.kind === 'SUPPLIER_SUSPENDED') {
+        // P0-01: only a finance approver, and only once the supplier is approved and active again.
+        if (!adminCapabilities(roles).includes('admin.payouts.approve'))
+          throw new ApiError('FORBIDDEN', 'hold.finance_approver_required');
+        await tx.$queryRaw`SELECT id FROM companies WHERE id = ${h.order.sellerCompanyId}::uuid FOR SHARE`;
+        if (await supplierRestricted(tx, h.order.sellerCompanyId, h.order.sellerWorkspaceId))
+          throw new ApiError('CONFLICT', 'hold.supplier_still_restricted');
+      }
       await tx.$queryRaw`SELECT id FROM orders WHERE id = ${h.orderId}::uuid FOR UPDATE`;
       const r = await tx.orderHold.updateMany({
         where: { id, releasedAt: null },

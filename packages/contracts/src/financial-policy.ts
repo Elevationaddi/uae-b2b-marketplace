@@ -10,18 +10,21 @@ const text = (max: number) => z.string().trim().min(1, 'required').max(max, 'max
 
 // ------------------------------------------------------------------ settlement holds
 
-export const ORDER_HOLD_KINDS = [
+/** Hold kinds an admin may place by hand. */
+export const MANUAL_ORDER_HOLD_KINDS = [
   'COMPLIANCE',
   'FRAUD',
   'RECONCILIATION',
   'PAYMENT_INVESTIGATION',
   'PROOF_REVIEW',
 ] as const;
+/** All hold kinds; SUPPLIER_SUSPENDED is placed automatically on supplier suspension (P0-01). */
+export const ORDER_HOLD_KINDS = [...MANUAL_ORDER_HOLD_KINDS, 'SUPPLIER_SUSPENDED'] as const;
 export type OrderHoldKind = (typeof ORDER_HOLD_KINDS)[number];
 
 export const orderHoldCreateRequest = z.object({
   order_id: uuid,
-  kind: z.enum(ORDER_HOLD_KINDS),
+  kind: z.enum(MANUAL_ORDER_HOLD_KINDS),
   reason: text(1000),
 });
 export const orderHoldReleaseRequest = z.object({ reason: text(1000) });
@@ -37,7 +40,8 @@ export const orderHoldItem = z.object({
   seller_company_name: z.string(),
   kind: z.enum(ORDER_HOLD_KINDS),
   reason: z.string(),
-  placed_by: z.string(),
+  /** Null when the system placed the hold (for example on supplier suspension). */
+  placed_by: z.string().nullable(),
   placed_at: isoDateTime,
   released_by: z.string().nullable(),
   released_at: isoDateTime.nullable(),

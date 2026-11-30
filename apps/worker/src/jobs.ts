@@ -13,6 +13,7 @@ import {
   type EmailPayload,
   type Prisma,
   type PrismaClient,
+  restrictSupplierSettlement,
 } from '@app/db';
 import nodemailer, { type Transporter } from 'nodemailer';
 import type { Logger } from 'pino';
@@ -224,6 +225,13 @@ export async function runLicenceExpiry(
       });
       if (res.count === 0) return;
       await tx.workspace.updateMany({ where: { companyId: c.id }, data: { status: 'RESTRICTED' } });
+      // P0-01: the UPDATE above holds the company row lock; hold settlement in the same transaction.
+      await restrictSupplierSettlement(tx, {
+        companyId: c.id,
+        actorId: null,
+        trigger: 'licence_expired',
+        reason: `Trade licence expired on ${toIsoDate(c.licenceExpiry)}`,
+      });
       const seen = new Set<string>();
       for (const o of await ownersOf(c.id)) {
         if (seen.has(o.userId)) continue;

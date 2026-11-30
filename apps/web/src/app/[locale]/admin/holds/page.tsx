@@ -1,5 +1,5 @@
 'use client';
-import { ORDER_HOLD_KINDS, type OrderHoldItem } from '@app/contracts';
+import { MANUAL_ORDER_HOLD_KINDS, type OrderHoldItem } from '@app/contracts';
 import { useState, type FormEvent } from 'react';
 import { AdminShell } from '@/components/admin-shell';
 import { useApp, useT } from '@/components/app-context';
@@ -58,7 +58,7 @@ function PlaceHold({ onDone }: { onDone: () => void }) {
           name="kind"
           required
           error={fe('kind')}
-          options={ORDER_HOLD_KINDS.map((k) => ({ value: k, label: t(`hold.kind.${k}`) }))}
+          options={MANUAL_ORDER_HOLD_KINDS.map((k) => ({ value: k, label: t(`hold.kind.${k}`) }))}
         />
         <TextArea label={t('hold.reason')} name="reason" required rows={2} error={fe('reason')} />
         {m.error && Object.keys(m.error.fieldErrors).length === 0 ? (
@@ -172,8 +172,10 @@ function Holds() {
                         <td>
                           {h.reason}
                           <span className="muted small block">
-                            {t('hold.placed_by', { name: h.placed_by })} ·{' '}
-                            {formatDubaiTime(h.placed_at, locale)}
+                            {h.placed_by === null
+                              ? t('hold.placed_by_system')
+                              : t('hold.placed_by', { name: h.placed_by })}{' '}
+                            · {formatDubaiTime(h.placed_at, locale)}
                           </span>
                           {h.released_at ? (
                             <span className="muted small block">

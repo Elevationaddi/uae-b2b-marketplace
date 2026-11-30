@@ -205,6 +205,8 @@ export const HOLDING_BLOCKERS = [
   'hold_active',
   'reconciliation_open',
   'refund_pending',
+  // P0-01: the supplier company is suspended or its supplier workspace is restricted.
+  'supplier_restricted',
 ] as const;
 export type SettlementBlocker =
   | (typeof HOLDING_BLOCKERS)[number]
@@ -212,6 +214,32 @@ export type SettlementBlocker =
   | 'delivery_not_verified'
   | 'dispute_window_open'
   | 'nothing_payable';
+
+/**
+ * P0-01: true when the supplier may not be paid: its company is not APPROVED (suspended for
+ * compliance, licence expiry or closure) or its supplier workspace is not ACTIVE. Callers that must
+ * not race a suspension lock the company row first (see lockSupplierForPayout).
+ */
+export async function supplierRestricted(
+  tx: TxClient,
+  sellerCompanyId: string,
+  sellerWorkspaceId: string,
+): Promise<boolean> {
+  const [company, workspace] = await Promise.all([
+    tx.company.findUnique({ where: { id: sellerCompanyId }, select: { status: true } }),
+    tx.workspace.findUnique({ where: { id: sellerWorkspaceId }, select: { status: true } }),
+  ]);
+  return company?.status !== 'APPROVED' || workspace?.status !== 'ACTIVE';
+}
+
+/**
+ * Lock a supplier company row FOR SHARE before a payout is submitted, so a concurrent suspension
+ * (which takes the row FOR UPDATE) either finishes first, and is seen, or waits until the
+ * submission is recorded, and then treats the payout as already with the provider.
+ */
+export async function lockSupplierForPayout(tx: TxClient, companyId: string): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM companies WHERE id = ${companyId}::uuid FOR SHARE`;
+}
 
 /** Why an order's seller payable cannot be paid out now (empty: eligible). */
 export async function settlementBlockers(
@@ -224,13 +252,14 @@ export async function settlementBlockers(
   if (o.state !== 'DELIVERED' && o.state !== 'COMPLETED') out.push('order_state');
   if (!o.deliveryVerifiedAt || !o.disputeWindowEndsAt) out.push('delivery_not_verified');
   else if (now.getTime() < o.disputeWindowEndsAt.getTime()) out.push('dispute_window_open');
-  const [disputes, holds, refunds, payments] = await Promise.all([
+  const [disputes, holds, refunds, payments, supplier] = await Promise.all([
     tx.dispute.count({ where: { orderId: o.id, state: { not: 'CLOSED' } } }),
     tx.orderHold.count({ where: { orderId: o.id, releasedAt: null } }),
     tx.refund.count({
       where: { orderId: o.id, state: { in: ['REQUESTED', 'APPROVED', 'SUBMITTED'] } },
     }),
     tx.payment.findMany({ where: { checkoutId: o.checkoutId }, select: { id: true } }),
+    supplierRestricted(tx, o.sellerCompanyId, o.sellerWorkspaceId),
   ]);
   const cases = await tx.reconciliationCase.count({
     where: {
@@ -242,6 +271,7 @@ export async function settlementBlockers(
   if (holds) out.push('hold_active');
   if (cases) out.push('reconciliation_open');
   if (refunds) out.push('refund_pending');
+  if (supplier) out.push('supplier_restricted');
   if (remaining <= 0n) out.push('nothing_payable');
   return out;
 }

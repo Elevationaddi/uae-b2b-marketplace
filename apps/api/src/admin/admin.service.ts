@@ -5,6 +5,8 @@ import {
   Prisma,
   enqueueEmail,
   isLicenceExpired,
+  recheckSupplierAfterReactivation,
+  restrictSupplierSettlement,
   toIsoDate,
   todayUtc,
   writeAudit,
@@ -292,6 +294,8 @@ export class AdminService {
             where: { companyId: company.id },
             data: { status: 'ACTIVE' },
           });
+          // P0-01: supplier settlement holds from the suspension stay active.
+          await recheckSupplierAfterReactivation(tx, company.id);
         } else if (c.kind === 'INITIAL') {
           await tx.company.update({
             where: { id: company.id },
@@ -426,6 +430,15 @@ export class AdminService {
         data: { status: 'SUSPENDED', suspensionKind: 'COMPLIANCE', version: { increment: 1 } },
       });
       await tx.workspace.updateMany({ where: { companyId: c.id }, data: { status: 'RESTRICTED' } });
+      // P0-01: hold the supplier's settlement and stop payouts not yet with the provider.
+      await restrictSupplierSettlement(tx, {
+        companyId: c.id,
+        actorId: admin.id,
+        trigger: 'compliance_suspension',
+        reason,
+        requestId: meta.requestId,
+        ip: meta.ip,
+      });
       await this.notifyOwners(tx, c.id, 'company_suspended', { company: c.displayName, reason });
       await writeAudit(tx, {
         actorId: admin.id,
@@ -509,6 +522,8 @@ export class AdminService {
         data: { status: 'APPROVED', suspensionKind: null, version: { increment: 1 } },
       });
       await tx.workspace.updateMany({ where: { companyId: c.id }, data: { status: 'ACTIVE' } });
+      // P0-01: supplier settlement holds stay until a finance approver releases them.
+      const recheck = await recheckSupplierAfterReactivation(tx, c.id);
       await this.notifyOwners(tx, c.id, 'company_reactivated', { company: c.displayName });
       await writeAudit(tx, {
         actorId: admin.id,
@@ -518,6 +533,7 @@ export class AdminService {
         resourceId: c.id,
         companyId: c.id,
         reason,
+        details: recheck,
         requestId: meta.requestId,
         ip: meta.ip,
       });

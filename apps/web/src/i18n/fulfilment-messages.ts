@@ -46,6 +46,7 @@ export const fulfilmentEn = {
   'payment.state.REFUNDED': 'Refunded',
   'finance.case.REFUND_FAILED': 'Refund failed at provider',
   'finance.case.PAYOUT_FAILED': 'Payout failed at provider',
+  'finance.case.PAYOUT_SUPPLIER_RESTRICTED': 'Supplier suspended after payout was submitted',
 
   'order.event.order.processing': 'Processing started',
   'order.event.order.dispatched': 'Dispatched',
@@ -312,6 +313,7 @@ export const fulfilmentAr: Record<keyof typeof fulfilmentEn, string> = {
   'payment.state.REFUNDED': 'مسترد',
   'finance.case.REFUND_FAILED': 'فشل الاسترداد لدى مزود الدفع',
   'finance.case.PAYOUT_FAILED': 'فشل التحويل لدى مزود الدفع',
+  'finance.case.PAYOUT_SUPPLIER_RESTRICTED': 'أوقف المورد بعد إرسال التحويل',
 
   'order.event.order.processing': 'بدأ التجهيز',
   'order.event.order.dispatched': 'تم الشحن',

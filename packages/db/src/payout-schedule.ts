@@ -1,6 +1,6 @@
 import type { Payout, Prisma, PrismaClient } from '@prisma/client';
 import { writeAudit } from './audit';
-import { dubaiWeekStart, settlementBlockers } from './financial-policy';
+import { dubaiWeekStart, settlementBlockers, supplierRestricted } from './financial-policy';
 import { recomputeSettlement, remainingPayable } from './settlement';
 
 /**
@@ -76,7 +76,10 @@ export async function payoutSchedule(
 
 export type SellerPayoutResult =
   | { ok: true; payout: Payout; orders: number }
-  | { ok: false; error: 'payout.already_in_run' | 'payout.nothing_eligible' };
+  | {
+      ok: false;
+      error: 'payout.already_in_run' | 'payout.nothing_eligible' | 'payout.supplier_restricted';
+    };
 
 async function nextPayoutNumber(tx: TxClient): Promise<string> {
   const r = await tx.$queryRaw<{ n: bigint }[]>`SELECT nextval('payout_number_seq') AS n`;
@@ -104,6 +107,13 @@ export async function createSellerPayout(
     },
   });
   if (live) return { ok: false, error: 'payout.already_in_run' };
+  // P0-01: a suspended or restricted supplier gets no payout (its orders are held as well).
+  const ws = await tx.workspace.findUnique({
+    where: { id: input.sellerWorkspaceId },
+    select: { companyId: true },
+  });
+  if (!ws || (await supplierRestricted(tx, ws.companyId, input.sellerWorkspaceId)))
+    return { ok: false, error: 'payout.supplier_restricted' };
   const allocations: { orderId: string; amountFils: bigint }[] = [];
   let companyId: string | null = null;
   for (const { id: orderId } of ids) {
