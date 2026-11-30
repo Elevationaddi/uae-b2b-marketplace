@@ -131627,7 +131627,8 @@
                               "UNKNOWN_REFERENCE",
                               "INVALID_SIGNATURE",
                               "REFUND_FAILED",
-                              "PAYOUT_FAILED"
+                              "PAYOUT_FAILED",
+                              "PAYOUT_SUPPLIER_RESTRICTED"
                             ]
                           },
                           "state": {
@@ -161376,14 +161377,18 @@
                               "FRAUD",
                               "RECONCILIATION",
                               "PAYMENT_INVESTIGATION",
-                              "PROOF_REVIEW"
+                              "PROOF_REVIEW",
+                              "SUPPLIER_SUSPENDED"
                             ]
                           },
                           "reason": {
                             "type": "string"
                           },
                           "placed_by": {
-                            "type": "string"
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "placed_at": {
                             "type": "string",
@@ -161793,14 +161798,18 @@
                             "FRAUD",
                             "RECONCILIATION",
                             "PAYMENT_INVESTIGATION",
-                            "PROOF_REVIEW"
+                            "PROOF_REVIEW",
+                            "SUPPLIER_SUSPENDED"
                           ]
                         },
                         "reason": {
                           "type": "string"
                         },
                         "placed_by": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "placed_at": {
                           "type": "string",
@@ -162206,14 +162215,18 @@
                             "FRAUD",
                             "RECONCILIATION",
                             "PAYMENT_INVESTIGATION",
-                            "PROOF_REVIEW"
+                            "PROOF_REVIEW",
+                            "SUPPLIER_SUSPENDED"
                           ]
                         },
                         "reason": {
                           "type": "string"
                         },
                         "placed_by": {
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "placed_at": {
                           "type": "string",

@@ -101,6 +101,8 @@ export const financialPolicyEn = {
   'hold.kind.RECONCILIATION': 'Reconciliation',
   'hold.kind.PAYMENT_INVESTIGATION': 'Payment investigation',
   'hold.kind.PROOF_REVIEW': 'Suspicious proof of delivery',
+  'hold.kind.SUPPLIER_SUSPENDED': 'Supplier suspended (automatic)',
+  'hold.placed_by_system': 'Placed automatically',
   'dr.title': 'Company data and closure',
   'dr.closed':
     'This company was closed on {date}. It cannot trade. Its records are kept as the law requires.',
@@ -187,6 +189,8 @@ export const financialPolicyEn = {
   'error.refund.exceeds_component':
     'A part is more than what remains refundable of it, or the parts do not add up to the amount.',
   'error.payout.already_in_run': 'This supplier already has a payout in this week’s run.',
+  'error.payout.supplier_restricted':
+    'This supplier is suspended or restricted. No payout can be created, approved or sent.',
   'error.payout.order_held':
     'An order in this payout is on hold, has an open reconciliation case or pending refund, or is still inside its dispute window.',
   'error.payout.order_changed':
@@ -196,6 +200,10 @@ export const financialPolicyEn = {
   'error.hold.order_paid_out': 'This order has already been paid out.',
   'error.hold.exists': 'This order already has an active hold of that type.',
   'error.hold.already_released': 'This hold has already been released.',
+  'error.hold.supplier_still_restricted':
+    'The supplier is still suspended or restricted. Reactivate the company before releasing this hold.',
+  'error.hold.finance_approver_required':
+    'Only a finance approver can release a supplier suspension hold.',
   'error.reconciliation.not_open': 'This case is already resolved.',
 
   'payout.state.PROPOSED': 'Proposed by the schedule',
@@ -327,6 +335,8 @@ export const financialPolicyAr: Record<keyof typeof financialPolicyEn, string> =
   'hold.kind.RECONCILIATION': 'تسوية',
   'hold.kind.PAYMENT_INVESTIGATION': 'تحقيق في الدفع',
   'hold.kind.PROOF_REVIEW': 'إثبات تسليم مشكوك فيه',
+  'hold.kind.SUPPLIER_SUSPENDED': 'المورد موقوف (تلقائي)',
+  'hold.placed_by_system': 'أضافه النظام تلقائياً',
   'dr.title': 'بيانات الشركة وإغلاقها',
   'dr.closed':
     'أُغلقت هذه الشركة في {date}. لا يمكنها التداول. تُحفظ سجلاتها وفق ما يتطلبه القانون.',
@@ -412,6 +422,8 @@ export const financialPolicyAr: Record<keyof typeof financialPolicyEn, string> =
   'error.refund.exceeds_component':
     'أحد الأجزاء أكبر من المتبقي القابل للاسترداد منه، أو أن الأجزاء لا تساوي المبلغ.',
   'error.payout.already_in_run': 'لدى هذا المورد تحويل في دورة هذا الأسبوع بالفعل.',
+  'error.payout.supplier_restricted':
+    'هذا المورد موقوف أو مقيد. لا يمكن إنشاء تحويل له أو اعتماده أو إرساله.',
   'error.payout.order_held':
     'أحد طلبات هذا التحويل معلّق أو لديه حالة تسوية مفتوحة أو استرداد معلّق، أو ما زال ضمن فترة النزاع.',
   'error.payout.order_changed': 'تغيّر أحد طلبات هذا التحويل بعد طلبه. ارفضه واطلبه من جديد.',
@@ -420,6 +432,9 @@ export const financialPolicyAr: Record<keyof typeof financialPolicyEn, string> =
   'error.hold.order_paid_out': 'تم تحويل مستحقات هذا الطلب بالفعل.',
   'error.hold.exists': 'لدى هذا الطلب تعليق نشط من هذا النوع بالفعل.',
   'error.hold.already_released': 'تم رفع هذا التعليق بالفعل.',
+  'error.hold.supplier_still_restricted':
+    'المورد لا يزال موقوفاً أو مقيداً. أعد تفعيل الشركة قبل رفع هذا التعليق.',
+  'error.hold.finance_approver_required': 'يرفع تعليق إيقاف المورد معتمد مالي فقط.',
   'error.reconciliation.not_open': 'تم حل هذه الحالة بالفعل.',
 
   'payout.state.PROPOSED': 'مقترح من الجدول',

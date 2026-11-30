@@ -7,6 +7,7 @@ import {
   type CompanyDataRights,
 } from '@app/contracts';
 import {
+  restrictSupplierSettlement,
   writeAudit,
   type CompanyClosureRequest,
   type CompanyDataExport,
@@ -509,6 +510,15 @@ export class DataRightsService {
         await tx.workspace.updateMany({
           where: { companyId: r.companyId },
           data: { status: 'RESTRICTED' },
+        });
+        // P0-01: closure never releases funds; any unsettled order stays held.
+        await restrictSupplierSettlement(tx, {
+          companyId: r.companyId,
+          actorId: admin.id,
+          trigger: 'closure',
+          reason: b.reason,
+          requestId: meta.requestId,
+          ip: meta.ip,
         });
       }
       await tx.companyClosureRequest.update({

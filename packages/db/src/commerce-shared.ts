@@ -37,7 +37,8 @@ export async function openCase(
     | 'UNKNOWN_REFERENCE'
     | 'INVALID_SIGNATURE'
     | 'REFUND_FAILED'
-    | 'PAYOUT_FAILED',
+    | 'PAYOUT_FAILED'
+    | 'PAYOUT_SUPPLIER_RESTRICTED',
   ids: { checkoutId?: string; paymentId?: string; paymentEventId?: string },
   details: Record<string, string | null>,
 ) {

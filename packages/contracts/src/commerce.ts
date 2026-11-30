@@ -44,6 +44,7 @@ export const RECONCILIATION_KINDS = [
   'INVALID_SIGNATURE',
   'REFUND_FAILED',
   'PAYOUT_FAILED',
+  'PAYOUT_SUPPLIER_RESTRICTED',
 ] as const;
 export const CART_ISSUES = [
   'unavailable',

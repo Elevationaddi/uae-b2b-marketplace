@@ -1,8 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { type Prisma, type PrismaClient, type PaymentEvent } from '@prisma/client';
+import { type Payout, type Prisma, type PrismaClient, type PaymentEvent } from '@prisma/client';
+import { writeAudit } from './audit';
 import type { PspAdapter, PspEvent } from './commerce';
 import { BUYER_ROLES, notifyWorkspace, openCase, SELLER_ORDER_ROLES } from './commerce-shared';
-import { canAutoComplete, settlementBlockers, settlementStateFor } from './financial-policy';
+import {
+  HOLDING_BLOCKERS,
+  canAutoComplete,
+  settlementBlockers,
+  settlementStateFor,
+  lockSupplierForPayout,
+  supplierRestricted,
+} from './financial-policy';
 
 /**
  * Phase 5 settlement: sandbox refunds and payouts, settlement eligibility and holds
@@ -120,6 +128,92 @@ export async function runSettlementSweep(
   return { auto_completed: autoCompleted, recomputed };
 }
 
+/** A claimed payout without a provider reference after this long is treated as interrupted. */
+export const SUBMISSION_RETRY_AFTER_MS = 2 * 60_000;
+
+type ClaimedPayout = Pick<Payout, 'id' | 'number' | 'amountFils' | 'currency'>;
+
+/**
+ * P0-01: check a payout's supplier and orders again under lock and claim it for submission. A
+ * payout that may no longer be paid (supplier restricted, an order held, disputed or refunded since
+ * approval) is cancelled with a system reason and its orders return to eligibility checks; finance
+ * must request it again once the cause is resolved. Returns the claimed payout, or null.
+ */
+export async function claimPayoutForSubmission(
+  prisma: PrismaClient,
+  id: string,
+  now: Date = new Date(),
+): Promise<ClaimedPayout | null> {
+  return prisma.$transaction(async (tx) => {
+    const head = await tx.payout.findUnique({ where: { id }, select: { sellerCompanyId: true } });
+    if (!head) return null;
+    await lockSupplierForPayout(tx, head.sellerCompanyId);
+    await tx.$queryRaw`SELECT id FROM payouts WHERE id = ${id}::uuid FOR UPDATE`;
+    const p = await tx.payout.findUniqueOrThrow({ where: { id }, include: { allocations: true } });
+    if (p.state !== 'APPROVED') return null;
+    let blocked: string | null = null;
+    if (await supplierRestricted(tx, p.sellerCompanyId, p.sellerWorkspaceId))
+      blocked = 'supplier_restricted';
+    for (const a of p.allocations) {
+      if (blocked) break;
+      const o = await tx.order.findUniqueOrThrow({ where: { id: a.orderId } });
+      const left = await remainingPayable(tx, a.orderId);
+      if (left < a.amountFils) blocked = 'order_changed';
+      else {
+        const holding = (await settlementBlockers(tx, o, left, now)).filter((b) =>
+          (HOLDING_BLOCKERS as readonly string[]).includes(b),
+        );
+        if (holding.length) blocked = holding[0]!;
+      }
+    }
+    if (blocked) {
+      await tx.payout.update({
+        where: { id },
+        data: { state: 'REJECTED', decisionReason: `submission_blocked:${blocked}` },
+      });
+      const orderIds = p.allocations.map((a) => a.orderId);
+      await tx.order.updateMany({
+        where: { id: { in: orderIds }, settlementState: 'IN_PAYOUT' },
+        data: { settlementState: 'NOT_ELIGIBLE' },
+      });
+      for (const oid of orderIds) await recomputeSettlement(tx, oid, now);
+      await writeAudit(tx, {
+        actorType: 'system',
+        action: 'payout.submission_blocked',
+        resourceType: 'payout',
+        resourceId: id,
+        companyId: p.sellerCompanyId,
+        details: { blocker: blocked, amount_fils: p.amountFils.toString() },
+      });
+      return null;
+    }
+    await tx.payout.update({ where: { id }, data: { state: 'PENDING', submittedAt: now } });
+    await writeAudit(tx, {
+      actorType: 'system',
+      action: 'payout.submitted',
+      resourceType: 'payout',
+      resourceId: id,
+      companyId: p.sellerCompanyId,
+      details: { amount_fils: p.amountFils.toString() },
+    });
+    return p;
+  });
+}
+
+async function sendPayoutToProvider(prisma: PrismaClient, psp: PspAdapter, p: ClaimedPayout) {
+  const { providerRef } = await psp.submitOperation({
+    kind: 'PAYOUT',
+    amountFils: p.amountFils,
+    currency: p.currency,
+    reference: p.number,
+    idempotencyKey: `payout:${p.id}`,
+  });
+  await prisma.payout.updateMany({
+    where: { id: p.id, providerRef: null },
+    data: { providerRef },
+  });
+}
+
 /** Worker: submit approved refunds and payouts to the provider (APPROVED→SUBMITTED/PENDING). */
 export async function submitApprovedSettlements(prisma: PrismaClient, psp: PspAdapter | null) {
   if (!psp) return { refunds: 0, payouts: 0 };
@@ -139,19 +233,41 @@ export async function submitApprovedSettlements(prisma: PrismaClient, psp: PspAd
     });
     refunds += u.count;
   }
-  for (const p of await prisma.payout.findMany({ where: { state: 'APPROVED' }, take: 20 })) {
-    const { providerRef } = await psp.submitOperation({
-      kind: 'PAYOUT',
-      amountFils: p.amountFils,
-      currency: p.currency,
-      reference: p.number,
-      idempotencyKey: `payout:${p.id}`,
-    });
-    const u = await prisma.payout.updateMany({
-      where: { id: p.id, state: 'APPROVED' },
-      data: { state: 'PENDING', providerRef, submittedAt: new Date() },
-    });
-    payouts += u.count;
+  // P0-01: each payout is claimed (APPROVED → PENDING) under the supplier and payout locks after
+  // its supplier and orders are checked again, and only then sent to the provider. A suspension
+  // that wins the lock cancels the payout first; one that loses it sees the payout as submitted.
+  const now = new Date();
+  const approved = await prisma.payout.findMany({
+    where: { state: 'APPROVED' },
+    select: { id: true },
+    orderBy: { id: 'asc' },
+    take: 20,
+  });
+  for (const { id } of approved) {
+    const claimed = await claimPayoutForSubmission(prisma, id, now);
+    if (!claimed) continue;
+    await sendPayoutToProvider(prisma, psp, claimed);
+    payouts++;
+  }
+  // Interrupted submissions (claimed, but no provider reference recorded): send again with the
+  // same idempotency key, so the provider returns the original transfer instead of a new one.
+  // Never for a supplier restricted since: its reconciliation case is followed up by finance.
+  const interrupted = await prisma.payout.findMany({
+    where: {
+      state: 'PENDING',
+      providerRef: null,
+      submittedAt: { lt: new Date(now.getTime() - SUBMISSION_RETRY_AFTER_MS) },
+    },
+    orderBy: { id: 'asc' },
+    take: 20,
+  });
+  for (const p of interrupted) {
+    const restricted = await prisma.$transaction((tx) =>
+      supplierRestricted(tx, p.sellerCompanyId, p.sellerWorkspaceId),
+    );
+    if (restricted) continue;
+    await sendPayoutToProvider(prisma, psp, p);
+    payouts++;
   }
   return { refunds, payouts };
 }
