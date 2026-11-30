@@ -538,11 +538,26 @@ model AuditEvent {
   requestId    String?  @map("request_id")
   ip           String?
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// SEC-08: insertion order for the tamper-evident checkpoint chain.
+  seq          BigInt   @unique @default(autoincrement())
 
   @@index([resourceType, resourceId, createdAt])
   @@index([actorId, createdAt])
   @@index([createdAt])
   @@map("audit_events")
+}
+
+/// SEC-08: append-only checkpoints of the audit log hash chain (see audit-chain.ts).
+model AuditCheckpoint {
+  id        BigInt   @id @default(autoincrement())
+  fromSeq   BigInt   @map("from_seq")
+  toSeq     BigInt   @unique @map("to_seq")
+  rowCount  Int      @map("row_count")
+  prevHash  String   @map("prev_hash")
+  hash      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("audit_checkpoints")
 }
 
 model OutboxEvent {

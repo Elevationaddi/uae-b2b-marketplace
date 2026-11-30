@@ -44,7 +44,8 @@ describe('without Redis (PostgreSQL rate limits)', () => {
     const row = await prisma.rateLimitBucket.findUniqueOrThrow({
       where: { key: `rl:login_account:${email}` },
     });
-    expect(row.points).toBe(13);
+    // SEC-07: the per-account-and-IP limit refuses attempts 11 to 13 before the account cap counts them.
+    expect(row.points).toBe(10);
   });
 
   it('blocks TOTP replay with the PostgreSQL store', async () => {

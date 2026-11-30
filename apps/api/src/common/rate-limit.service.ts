@@ -7,7 +7,12 @@ import { KvStore } from './kv-store';
 /** Named policies: points per duration (seconds). Scaled by RATE_LIMIT_SCALE outside production. */
 const POLICIES = {
   login_ip: { points: 50, duration: 15 * 60 },
-  login_account: { points: 10, duration: 15 * 60 },
+  // SEC-07: the hard limit is per account and source IP, so someone who knows an email cannot
+  // lock its owner out from elsewhere; a looser per-account cap still stops distributed guessing.
+  login_account_ip: { points: 10, duration: 15 * 60 },
+  login_account: { points: 50, duration: 15 * 60 },
+  /** Failed sign-ins per account; the owner is emailed when it reaches LOGIN_ALERT_AFTER. */
+  login_failures_account: { points: 1_000_000, duration: 15 * 60 },
   register_ip: { points: 10, duration: 60 * 60 },
   email_action_account: { points: 3, duration: 60 * 60 },
   email_action_ip: { points: 20, duration: 60 * 60 },
@@ -56,6 +61,11 @@ export class RateLimitService {
       throw new ApiError('RATE_LIMITED', 'common.rate_limited', {
         retry_after: String(Math.max(1, Math.ceil(c.msBeforeNext / 1000))),
       });
+  }
+
+  /** Count one event without limiting it; returns the count in the current window. */
+  async hit(policy: RateLimitPolicy, key: string): Promise<number> {
+    return (await this.kv.increment(this.key(policy, key), POLICIES[policy].duration)).points;
   }
 
   async reset(policy: RateLimitPolicy, key: string): Promise<void> {

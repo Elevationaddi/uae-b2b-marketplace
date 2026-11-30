@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { weakPasswordReason } from './password-policy';
 
 export const uuid = z.string().uuid();
 export const isoDateTime = z.string().datetime();
@@ -12,8 +13,16 @@ export const email = z
   .email('email')
   .transform((v) => v.toLowerCase());
 
-/** Password policy: length-based (NIST 800-63B); max bound protects the hasher. */
-export const password = z.string().min(12, 'min').max(128, 'max');
+/**
+ * Password policy: length-based (NIST 800-63B); max bound protects the hasher. SEC-13: well-known
+ * passwords and trivial patterns are refused offline (`weak`); the API also refuses passwords
+ * built from the account's own email name (`personal`).
+ */
+export const password = z
+  .string()
+  .min(12, 'min')
+  .max(128, 'max')
+  .refine((v) => v.length < 12 || weakPasswordReason(v) === null, 'weak');
 
 /** UAE or international phone in E.164 form, e.g. +971501234567. Eligibility policy is separate. */
 export const phone = z

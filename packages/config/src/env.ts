@@ -95,6 +95,11 @@ export const rawEnvSchema = z.object({
   API_ORIGIN: z.string().url(),
   /** Express "trust proxy" setting: number of hops, or 'loopback'. */
   TRUST_PROXY: z.string().default('loopback'),
+  /**
+   * SEC-05: header carrying the client IP set by the hosting platform (for example `x-real-ip` on
+   * Vercel). Unset: Express's TRUST_PROXY handling. Confirm on staging before setting it.
+   */
+  CLIENT_IP_HEADER: z.enum(['x-real-ip', 'x-vercel-forwarded-for', 'x-forwarded-for']).optional(),
   API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   WORKER_HEALTH_PORT: z.coerce.number().int().min(1).max(65535).default(4100),
 

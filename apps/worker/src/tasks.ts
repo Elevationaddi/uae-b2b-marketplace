@@ -11,6 +11,7 @@ import {
   submitApprovedSettlements,
   type PrismaClient,
   type TaskDef,
+  runAuditCheckpoint,
 } from '@app/db';
 import type { Logger } from 'pino';
 import {
@@ -29,6 +30,8 @@ import {
  * - system.heartbeat: proves the scheduler loop and DB connectivity (readiness).
  * - outbox.dispatch: delivers transactional emails from the outbox table.
  * - licence.expiry: licence reminders and expiry restriction (idempotent).
+ * - audit.checkpoint: SEC-08 tamper-evident audit log; records a hash-chain checkpoint and
+ *   re-verifies the whole chain (a mismatch is written as audit.chain_broken).
  * - retention.report: report-only count of documents past the provisional retention schedule
  *   (A13); writes an audit event, deletes nothing.
  * - rfq.expiry: expires lapsed quotes and RFQs past their deadline.
@@ -58,6 +61,7 @@ export const TASK = {
   payoutProposal: 'payouts.weekly_proposal',
   exportCleanup: 'export.cleanup',
   supportAutoClose: 'support.auto_close',
+  auditCheckpoint: 'audit.checkpoint',
   sandboxWebhooks: 'sandbox.webhooks',
 } as const;
 
@@ -196,6 +200,15 @@ export function buildTasks(
       run: async () => {
         const res = await runRetentionReport(prisma, env);
         log.info(res, 'retention report (no deletion)');
+        return res;
+      },
+    },
+    {
+      name: TASK.auditCheckpoint,
+      everySeconds: 3_600,
+      run: async () => {
+        const res = await runAuditCheckpoint(prisma);
+        if (!res.verified) log.error(res, 'audit chain verification failed');
         return res;
       },
     },
