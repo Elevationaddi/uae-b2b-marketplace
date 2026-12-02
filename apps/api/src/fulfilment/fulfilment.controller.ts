@@ -20,6 +20,10 @@ import {
   adminDisputeEvidenceRequest,
   adminDisputeProposeRequest,
   adminProofReviewRequest,
+  adminReturnCancelRequest,
+  adminReturnRequest,
+  returnReceiveRequest,
+  returnShipRequest,
   disputeListQuery,
   disputeMessageRequest,
   disputeOpenRequest,
@@ -329,6 +333,27 @@ export class SellerFulfilmentController {
     );
   }
 
+  /** P2-10: the supplier confirms the returned goods arrived, and their condition. */
+  @Post('disputes/:id/return/receive')
+  @HttpCode(200)
+  async receiveReturn(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.disputes.receiveReturn(
+        a.user,
+        ws,
+        id,
+        parse(returnReceiveRequest, b),
+        requestMeta(req),
+      ),
+    );
+  }
+
   @Get('disputes/:id/files/:fileId')
   async file(
     @Auth() a: AuthContext,
@@ -521,6 +546,21 @@ export class BuyerFulfilmentController {
     );
   }
 
+  /** P2-10: the buyer records the return carrier and tracking. */
+  @Post('disputes/:id/return/ship')
+  @HttpCode(200)
+  async shipReturn(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.disputes.shipReturn(a.user, ws, id, parse(returnShipRequest, b), requestMeta(req)),
+    );
+  }
+
   @Get('disputes/:id/files/:fileId')
   async file(
     @Auth() a: AuthContext,
@@ -567,6 +607,40 @@ export class AdminFulfilmentController {
   @RequireAdmin('admin.disputes.manage')
   async assign(@Auth() a: AuthContext, @Param('id') id: string, @Req() req: Request) {
     return ok(await this.disputes.assign(a.user, id, requestMeta(req)));
+  }
+
+  /** P2-10: ask the buyer to send the goods back. */
+  @Post('disputes/:id/return')
+  @HttpCode(200)
+  @RequireAdmin('admin.disputes.manage')
+  async requestReturn(
+    @Auth() a: AuthContext,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.disputes.requestReturn(a.user, id, parse(adminReturnRequest, b), requestMeta(req)),
+    );
+  }
+
+  @Post('disputes/:id/return/cancel')
+  @HttpCode(200)
+  @RequireAdmin('admin.disputes.manage')
+  async cancelReturn(
+    @Auth() a: AuthContext,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.disputes.cancelReturn(
+        a.user,
+        id,
+        parse(adminReturnCancelRequest, b),
+        requestMeta(req),
+      ),
+    );
   }
 
   @Post('disputes/:id/request-evidence')

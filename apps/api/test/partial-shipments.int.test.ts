@@ -2,7 +2,8 @@
  * Phase 9E (P1-04, P1-05) integration tests against PostgreSQL: production progress updates on a
  * paid order (photo, buyer timeline, notification, audit), an order shipped in two parts with
  * per-shipment delivery and proof, the dispute window starting at the last delivery, a dispute on
- * one part, no full cancellation once part has left, and tenant isolation.
+ * one part, no full cancellation once part has left, return shipments inside a dispute (P2-10)
+ * and tenant isolation.
  */
 import type { INestApplication } from '@nestjs/common';
 import { completeSandboxSession, type PrismaClient } from '@app/db';
@@ -14,10 +15,11 @@ import {
   type CommerceCtx,
   type Seller,
 } from './commerce-fixtures';
-import { SAMPLE_PDF, processEvents } from './helpers';
+import { Client, SAMPLE_PDF, loggedInAdmin, processEvents } from './helpers';
 
 let app: INestApplication;
 let prisma: PrismaClient;
+let support: Client;
 
 const ctx = {} as CommerceCtx;
 const { seller, buyer, product, addToCart, checkoutFor, startPayment, deliverQueued } =
@@ -33,6 +35,7 @@ const DAY = 86_400_000;
 beforeAll(async () => {
   Object.assign(ctx, await setupCommerce());
   ({ app, prisma } = ctx);
+  support = (await loggedInAdmin(app, ctx.env, prisma, ['SUPPORT'])).client;
 }, 180_000);
 
 afterAll(async () => {
@@ -289,5 +292,84 @@ describe('Phase 9E partial shipments', () => {
     expect(done.fulfilment.delivery_verified_at).toBeNull();
     const c = (await b.client.post(`${buyerOrder(b, o.id)}/confirm-receipt`).expect(200)).body.data;
     expect(c.fulfilment.delivery_verification).toBe('BUYER_CONFIRMED');
+  });
+});
+
+describe('Phase 9E return shipments in disputes', () => {
+  it('support asks for the goods back, the buyer ships them, the supplier confirms receipt', async () => {
+    const s = await seller();
+    const b = await buyer();
+    const o = await paidOrder(s, b);
+    await s.client
+      .post(`${sellerOrder(s, o.id)}/dispatch`, { carrier: 'Test Freight' })
+      .expect(200);
+    await s.client.post(`${sellerOrder(s, o.id)}/deliver`, {}).expect(200);
+    const { id } = (
+      await b.client
+        .post(`${buyerOrder(b, o.id)}/disputes`, { type: 'WRONG_ITEMS', reason: 'Wrong size' })
+        .expect(201)
+    ).body.data;
+    const bDispute = `/buyer/workspaces/${b.ws}/disputes/${id}`;
+    const sDispute = `/seller/workspaces/${s.ws}/disputes/${id}`;
+
+    // Only the assigned case handler can ask; the buyer cannot ship before a request.
+    await support
+      .post(`/admin/disputes/${id}/return`, { instructions: 'Send to Warehouse 7' })
+      .expect(403);
+    await b.client.post(`${bDispute}/return/ship`, { carrier: 'Aramex' }).expect(409);
+    await support.post(`/admin/disputes/${id}/assign`).expect(200);
+    const asked = (
+      await support
+        .post(`/admin/disputes/${id}/return`, { instructions: 'Send to Warehouse 7, Al Quoz' })
+        .expect(200)
+    ).body.data;
+    expect(asked.return_shipment).toMatchObject({ state: 'REQUESTED' });
+    await support.post(`/admin/disputes/${id}/return`, { instructions: 'Again' }).expect(409);
+
+    let view = (await b.client.get(bDispute).expect(200)).body.data;
+    expect(view.can_ship_return).toBe(true);
+    // The supplier cannot record the buyer's shipment, nor confirm before it is sent.
+    await s.client.post(`${sDispute}/return/receive`, { condition_note: 'ok' }).expect(409);
+    view = (
+      await b.client
+        .post(`${bDispute}/return/ship`, { carrier: 'Aramex', tracking_code: 'AX-123' })
+        .expect(200)
+    ).body.data;
+    expect(view.return_shipment).toMatchObject({
+      state: 'SHIPPED',
+      carrier: 'Aramex',
+      tracking_code: 'AX-123',
+    });
+    await b.client.post(`${bDispute}/return/ship`, { carrier: 'Aramex' }).expect(409);
+    await support.post(`/admin/disputes/${id}/return/cancel`, { reason: 'Not needed' }).expect(409);
+
+    const sv = (
+      await s.client
+        .post(`${sDispute}/return/receive`, { condition_note: 'All 100 cartons back, unopened' })
+        .expect(200)
+    ).body.data;
+    expect(sv.return_shipment).toMatchObject({
+      state: 'RECEIVED',
+      condition_note: 'All 100 cartons back, unopened',
+    });
+    expect(sv.messages.map((m: { body: string }) => m.body)).toEqual(
+      expect.arrayContaining([
+        'Return sent with Aramex, tracking AX-123.',
+        'Return received. Condition: All 100 cartons back, unopened',
+      ]),
+    );
+    // No money moved: nothing refunded, the case is still with support.
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: o.id } })).refundedFils).toBe(0n);
+    expect(
+      await prisma.auditEvent.count({
+        where: { resourceId: id, action: { startsWith: 'dispute.return_' } },
+      }),
+    ).toBe(3);
+
+    // Another company sees nothing.
+    const other = await buyer();
+    await other.client
+      .post(`/buyer/workspaces/${other.ws}/disputes/${id}/return/ship`, { carrier: 'X' })
+      .expect(404);
   });
 });

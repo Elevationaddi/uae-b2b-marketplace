@@ -1958,10 +1958,12 @@ model Dispute {
   /// P1-04: the shipment the dispute is about, when the order was shipped in parts.
   shipmentId String? @map("shipment_id") @db.Uuid
 
-  order    Order            @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  shipment Shipment?        @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
-  messages DisputeMessage[]
-  refunds  Refund[]
+  order          Order            @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  shipment       Shipment?        @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
+  messages       DisputeMessage[]
+  /// P2-10: goods sent back during the case, if support asked for them.
+  returnShipment DisputeReturn?
+  refunds        Refund[]
 
   @@index([state, createdAt])
   @@map("disputes")
@@ -2650,4 +2652,36 @@ model OrderProgressUpdate {
 
   @@index([orderId, createdAt])
   @@map("order_progress_updates")
+}
+
+enum ReturnState {
+  REQUESTED
+  SHIPPED
+  RECEIVED
+  CANCELLED
+}
+
+/// Phase 9E (P2-10): a return shipment inside a dispute. Moves no money.
+model DisputeReturn {
+  id            String      @id @default(uuid()) @db.Uuid
+  disputeId     String      @unique @map("dispute_id") @db.Uuid
+  state         ReturnState @default(REQUESTED)
+  instructions  String
+  requestedById String      @map("requested_by_id") @db.Uuid
+  carrier       String?
+  trackingCode  String?     @map("tracking_code")
+  shippedAt     DateTime?   @map("shipped_at") @db.Timestamptz(3)
+  shippedById   String?     @map("shipped_by_id") @db.Uuid
+  receivedAt    DateTime?   @map("received_at") @db.Timestamptz(3)
+  receivedById  String?     @map("received_by_id") @db.Uuid
+  conditionNote String?     @map("condition_note")
+  cancelledAt   DateTime?   @map("cancelled_at") @db.Timestamptz(3)
+  cancelReason  String?     @map("cancel_reason")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  dispute Dispute @relation(fields: [disputeId], references: [id], onDelete: Restrict)
+
+  @@index([state])
+  @@map("dispute_returns")
 }

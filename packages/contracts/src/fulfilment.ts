@@ -222,6 +222,27 @@ export const disputeMessage = z.object({
   file: z.object({ id: uuid, name: z.string() }).nullable(),
   created_at: isoDateTime,
 });
+/** P2-10: return shipments inside a dispute (no money moves; refunds stay with the proposal). */
+export const RETURN_STATES = ['REQUESTED', 'SHIPPED', 'RECEIVED', 'CANCELLED'] as const;
+export const adminReturnRequest = z.object({ instructions: text(2000) });
+export const adminReturnCancelRequest = z.object({ reason: text(1000) });
+export const returnShipRequest = z.object({
+  carrier: text(80),
+  tracking_code: optionalText(80),
+});
+export const returnReceiveRequest = z.object({ condition_note: text(1000) });
+export const returnView = z.object({
+  state: z.enum(RETURN_STATES),
+  instructions: z.string(),
+  carrier: z.string().nullable(),
+  tracking_code: z.string().nullable(),
+  shipped_at: isoDateTime.nullable(),
+  received_at: isoDateTime.nullable(),
+  condition_note: z.string().nullable(),
+  cancelled_at: isoDateTime.nullable(),
+  cancel_reason: z.string().nullable(),
+  requested_at: isoDateTime,
+});
 export const disputeSummary = z.object({
   id: uuid,
   number: z.string(),
@@ -257,6 +278,14 @@ export const disputeDetail = disputeSummary.extend({
     })
     .nullable(),
   can_review_proof: z.boolean(),
+  /** P2-10: the return shipment, if support asked for the goods back. */
+  return_shipment: returnView.nullable(),
+  /** Admin (assigned): ask for the goods back / cancel that request. */
+  can_request_return: z.boolean(),
+  can_cancel_return: z.boolean(),
+  /** Buyer: record the return carrier and tracking. Seller: confirm the goods came back. */
+  can_ship_return: z.boolean(),
+  can_receive_return: z.boolean(),
   messages: z.array(disputeMessage),
   refunds: z.array(
     z.object({
