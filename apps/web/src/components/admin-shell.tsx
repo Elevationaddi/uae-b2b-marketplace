@@ -134,6 +134,11 @@ export function AdminFrame({ me, children }: { me?: AdminMe; children: ReactNode
       label: t('admin.nav.platform'),
       cap: 'admin.platform.control',
     },
+    {
+      href: `${base}/settings`,
+      label: t('admin.nav.settings'),
+      cap: 'admin.platform.control',
+    },
     ...(staging
       ? [
           {

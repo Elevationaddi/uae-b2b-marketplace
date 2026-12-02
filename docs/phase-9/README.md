@@ -5,7 +5,7 @@
 | Workstream | Scope | Status |
 |---|---|---|
 | 9A | Critical financial defects and security; first P0-01 (suspended supplier payouts) | P0-01 merged (PR #31); security hardening (PR #32) |
-| 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33); emergency controls (P9-4); operational settings next |
+| 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33); emergency controls (P9-4) and operational settings (P9-5) |
 | 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Not started |
 | 9D | Buyer features, supplier bulk import, certification verification | Not started |
 | 9E | Made-to-order stages, partial shipments, structured returns | Not started |
@@ -100,3 +100,18 @@ Super-admins (new capability `admin.platform.control`) can pause nine platform f
 **Provisional rules (P9-4, for the founder):** only super-admins can pause (not finance or compliance); a quote acceptance counts as checkout because it starts the payment deadline; a long payments pause can let quote payment deadlines (72 hours) and reservations (15 minutes) run out, and there is no automatic extension yet.
 
 **Tests:** `apps/api/test/platform-switches.serial.test.ts` (5 tests: only super-admins, wrong code and missing reason refused, unknown switch; registration paused and resumed, public status, double pause refused, audit; maintenance refuses company changes while reading, sign-in and staff tools work; onboarding and uploads; payout and refund submission leave approved items waiting). Because the switches are platform-wide, these run alone after the parallel suite (`vitest.serial.config.ts`, part of `pnpm test`).
+
+## 9B: operational settings (decision P9-5)
+
+Four limits that previously needed a code or environment change can be adjusted by super-admins on **Operational settings** (`admin.platform.control`), each within fixed bounds checked by both the API and the database (migration `20261220000100_phase9_operational_settings`). Each change needs a reason and a fresh authenticator code and writes `settings.changed` with the previous and new value. New values apply to new work only.
+
+| Setting | Default | Bounds | Applies to |
+|---|---|---|---|
+| Open support tickets per company | 10 (C-17) | 1 to 100 | New tickets of companies without their own exception |
+| Auto-close resolved tickets after | 7 days (C-16) | 1 to 60 days | The next run of the auto-close task |
+| Time to pay after accepting a quote | `QUOTE_PAYMENT_WINDOW_HOURS`, 72 hours (A05) | 12 to 336 hours | Quotes accepted after the change |
+| Stock reservation at checkout | `RESERVATION_MINUTES`, 15 minutes | 5 to 120 minutes | Checkouts started after the change |
+
+Deliberately excluded because they are founder, financial or legal decisions: commission (its own versioned policy, C-05), dispute window, payout schedule, VAT treatment and data retention. The founder-approved defaults stay in force until someone changes them, and every change is visible on the screen and in the audit log.
+
+**Tests:** one more test in `platform-switches.serial.test.ts` (bounds, unknown key, unchanged value refused, change applied to a company's support limit, audit with previous and new value, finance refused); `e2e/tests/platform.spec.ts` views both screens.

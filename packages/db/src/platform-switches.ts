@@ -26,3 +26,9 @@ export async function pausedSwitches(db: Db): Promise<Set<PlatformSwitchKey>> {
 export async function isSwitchPaused(db: Db, key: PlatformSwitchKey): Promise<boolean> {
   return (await db.platformSwitch.count({ where: { key, paused: true } })) > 0;
 }
+
+/** Phase 9B operational settings: the stored value, or `fallback` when none is set. */
+export async function operationalSetting(db: Db, key: string, fallback: number): Promise<number> {
+  const row = await db.operationalSetting.findUnique({ where: { key }, select: { value: true } });
+  return row?.value ?? fallback;
+}

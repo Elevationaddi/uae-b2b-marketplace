@@ -27,6 +27,7 @@ import { companyNames } from '../commerce/commerce-common';
 import { APP_ENV, PRISMA } from '../infra/tokens';
 import { loadWorkspaceContext, type WorkspaceContext } from '../rfq/access';
 import { notify } from '../rfq/notify';
+import { OperationalSettingsService } from '../platform/settings.service';
 
 type Tx = Prisma.TransactionClient;
 type Full = SupportTicket & { messages: SupportMessage[] };
@@ -47,6 +48,7 @@ export class SupportService {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     @Inject(APP_ENV) private readonly env: AppEnv,
+    private readonly settings: OperationalSettingsService,
   ) {}
 
   // ---------------------------------------------------------------- customer
@@ -98,6 +100,7 @@ export class SupportService {
           rfq_id: 'not_found',
         });
     }
+    const defaultLimit = await this.settings.get('SUPPORT_OPEN_TICKETS_DEFAULT');
     const id = await this.prisma.$transaction(async (tx) => {
       // Serialise ticket creation per company so the open-ticket cap holds under concurrency.
       const [company] = await tx.$queryRaw<{ support_ticket_limit: number | null }[]>`
@@ -107,7 +110,7 @@ export class SupportService {
         const open = await tx.supportTicket.count({
           where: { companyId: ctx.company.id, state: { in: [...LIVE] } },
         });
-        const limit = company?.support_ticket_limit ?? OPERATIONS_LIMITS.openTicketsPerCompany;
+        const limit = company?.support_ticket_limit ?? defaultLimit;
         if (open >= limit)
           throw new ApiError('CONFLICT', 'support.too_many_open', { limit: String(limit) });
       }
@@ -247,10 +250,11 @@ export class SupportService {
     const open = await this.prisma.supportTicket.count({
       where: { companyId, state: { in: [...LIVE] } },
     });
+    const defaultLimit = await this.settings.get('SUPPORT_OPEN_TICKETS_DEFAULT');
     return {
       company_id: c.id,
-      limit: c.supportTicketLimit ?? OPERATIONS_LIMITS.openTicketsPerCompany,
-      default_limit: OPERATIONS_LIMITS.openTicketsPerCompany,
+      limit: c.supportTicketLimit ?? defaultLimit,
+      default_limit: defaultLimit,
       exception: c.supportTicketLimit !== null,
       open_tickets: open,
     };

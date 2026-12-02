@@ -121,6 +121,8 @@ Columns: **Auth** = session required; **CSRF** = token and origin checked; **Req
 | `GET` | `/api/v1/admin/platform/switches` | Emergency controls and their last change | admin session | no | admin.platform.control | 200 | 401, 403 |
 | `POST` | `/api/v1/admin/platform/switches/{key}` | Pause or resume a platform function (reason, fresh TOTP code) | admin session | yes | admin.platform.control | 200 | 401, 403, 404, 409, 422, 429 |
 | `GET` | `/api/v1/platform/status` | Functions currently paused (public) | none | no | public | 200 | |
+| `GET` | `/api/v1/admin/platform/settings` | Operational settings with bounds, defaults and last change | admin session | no | admin.platform.control | 200 | 401, 403 |
+| `POST` | `/api/v1/admin/platform/settings/{key}` | Change an operational setting within its bounds (reason, fresh TOTP code) | admin session | yes | admin.platform.control | 200 | 401, 403, 404, 409, 422, 429 |
 
 ## Phase 2 conventions
 - Marketplace routes accept guests. A company session cookie, when present, only changes what is shown: wholesale tiers, price filters/sorts and buyer-list state appear for email-verified users (A12). Responses are `Cache-Control: private, no-store` with `Vary: Cookie`.

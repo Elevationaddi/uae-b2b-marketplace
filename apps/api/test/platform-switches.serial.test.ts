@@ -59,10 +59,12 @@ async function setSwitch(key: string, paused: boolean) {
 beforeAll(async () => {
   ({ app, env, prisma } = await makeApp({ REDIS_URL: '' }));
   await prisma.platformSwitch.updateMany({ data: { paused: false } });
+  await prisma.operationalSetting.deleteMany();
   sa = await loggedInAdmin(app, env, prisma, ['SUPER_ADMIN']);
 }, 60_000);
 afterAll(async () => {
   await prisma?.platformSwitch.updateMany({ data: { paused: false } });
+  await prisma?.operationalSetting.deleteMany();
   await app?.close();
   await prisma?.$disconnect();
 });
@@ -217,5 +219,57 @@ describe('Phase 9B emergency controls', () => {
       await setSwitch('PAYOUT_SUBMISSION', false);
       await setSwitch('REFUND_SUBMISSION', false);
     }
+  }, 120_000);
+
+  it('operational settings change within bounds, apply to new work and are audited', async () => {
+    const list = (await sa.client.get('/admin/platform/settings').expect(200)).body.data as {
+      key: string;
+      value: number;
+      default_value: number;
+    }[];
+    expect(list.map((x) => x.key)).toEqual([
+      'SUPPORT_OPEN_TICKETS_DEFAULT',
+      'SUPPORT_AUTO_CLOSE_DAYS',
+      'QUOTE_PAYMENT_WINDOW_HOURS',
+      'RESERVATION_MINUTES',
+    ]);
+    expect(list.find((x) => x.key === 'SUPPORT_OPEN_TICKETS_DEFAULT')).toMatchObject({
+      value: 10,
+      default_value: 10,
+    });
+
+    const admin = await loggedInAdmin(app, env, prisma, ['SUPER_ADMIN']);
+    const change = async (key: string, value: number) =>
+      admin.client.post(`/admin/platform/settings/${key}`, {
+        value,
+        reason: 'Pilot capacity review',
+        totp_code: await code(admin.secret),
+      });
+    const tooBig = await change('SUPPORT_OPEN_TICKETS_DEFAULT', 101);
+    expect(tooBig.status).toBe(422);
+    expect(tooBig.body.error.field_errors.value).toBe('max');
+    expect((await change('NOT_A_SETTING', 5)).status).toBe(404);
+    expect((await change('SUPPORT_OPEN_TICKETS_DEFAULT', 10)).status).toBe(409);
+    const ok = await change('SUPPORT_OPEN_TICKETS_DEFAULT', 4);
+    expect(ok.status).toBe(200);
+    expect(ok.body.data).toMatchObject({ value: 4, default_value: 10, changed_by: admin.email });
+
+    const { client: user } = await signedInUser(app, env, prisma, 'settings');
+    const company = (await user.post('/companies', companyInput()).expect(201)).body.data;
+    const support = await loggedInAdmin(app, env, prisma, ['SUPPORT']);
+    const limit = (
+      await support.client.get(`/admin/companies/${company.id}/support-limit`).expect(200)
+    ).body.data;
+    expect(limit).toMatchObject({ limit: 4, default_limit: 4, exception: false });
+
+    const audit = await prisma.auditEvent.findFirstOrThrow({
+      where: { action: 'settings.changed', resourceId: 'SUPPORT_OPEN_TICKETS_DEFAULT' },
+      orderBy: { seq: 'desc' },
+    });
+    expect(audit.redactedDiff).toMatchObject({ previous: 10, value: 4 });
+    expect((await change('SUPPORT_OPEN_TICKETS_DEFAULT', 10)).status).toBe(200);
+    await sa.client.get('/admin/platform/settings').expect(200);
+    const finance = await loggedInAdmin(app, env, prisma, ['FINANCE']);
+    await finance.client.get('/admin/platform/settings').expect(403);
   }, 120_000);
 });

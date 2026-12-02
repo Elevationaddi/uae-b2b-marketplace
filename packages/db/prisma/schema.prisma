@@ -273,15 +273,16 @@ model User {
   createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  sessions           Session[]
-  tokens             UserToken[]
-  recoveryCodes      MfaRecoveryCode[]
-  memberships        Membership[]
-  adminMemberships   AdminMembership[]
-  mfaResetsTarget    AdminMfaReset[]   @relation("MfaResetTarget")
-  mfaResetsRequested AdminMfaReset[]   @relation("MfaResetRequester")
-  mfaResetsDecided   AdminMfaReset[]   @relation("MfaResetDecider")
-  platformSwitches   PlatformSwitch[]
+  sessions            Session[]
+  tokens              UserToken[]
+  recoveryCodes       MfaRecoveryCode[]
+  memberships         Membership[]
+  adminMemberships    AdminMembership[]
+  mfaResetsTarget     AdminMfaReset[]      @relation("MfaResetTarget")
+  mfaResetsRequested  AdminMfaReset[]      @relation("MfaResetRequester")
+  mfaResetsDecided    AdminMfaReset[]      @relation("MfaResetDecider")
+  platformSwitches    PlatformSwitch[]
+  operationalSettings OperationalSetting[]
 
   @@map("users")
 }
@@ -339,6 +340,20 @@ model PlatformSwitch {
   changedBy User? @relation(fields: [changedById], references: [id], onDelete: Restrict)
 
   @@map("platform_switches")
+}
+
+/// Phase 9B operational settings. A missing row means the default (environment or built-in).
+model OperationalSetting {
+  /// One of OPERATIONAL_SETTINGS in @app/contracts (checked by the database).
+  key         String   @id
+  value       Int
+  reason      String
+  changedById String   @map("changed_by_id") @db.Uuid
+  changedAt   DateTime @map("changed_at") @db.Timestamptz(3)
+
+  changedBy User @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@map("operational_settings")
 }
 
 model UserToken {

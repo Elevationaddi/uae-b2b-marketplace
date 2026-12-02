@@ -23,6 +23,7 @@ import { AdminPlatformController, PlatformStatusController } from './platform/pl
 import { PlatformMiddleware } from './platform/platform.middleware';
 import { PlatformService } from './platform/platform.service';
 import { PausableGuard } from './platform/pausable';
+import { OperationalSettingsService } from './platform/settings.service';
 import { ErrorEnvelopeFilter } from './common/error.filter';
 import { KvStore } from './common/kv-store';
 import { StagingMailboxController } from './operations/staging-mailbox.controller';
@@ -182,6 +183,7 @@ export class AppModule implements NestModule {
         CsrfMiddleware,
         PlatformMiddleware,
         PlatformService,
+        OperationalSettingsService,
         KvStore,
         RateLimitService,
         PasswordService,

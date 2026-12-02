@@ -66,6 +66,37 @@ export const platformEn = {
   'error.platform.paused.UPLOADS': 'File uploads are paused for now. Please try again later.',
   'error.platform.already_in_state':
     'This function is already in that state. Reload to see the latest change.',
+  'admin.nav.settings': 'Operational settings',
+  'settings.title': 'Operational settings',
+  'settings.intro':
+    'Limits you can adjust without a release, each within fixed bounds. Every change needs a reason and your authenticator code and is recorded in the audit log with the old and new value. Commission, dispute window, VAT and retention are not here: they are founder or legal decisions.',
+  'settings.setting': 'Setting',
+  'settings.value': 'Current value',
+  'settings.default_range': 'Default {def}; allowed {min} to {max}',
+  'settings.default_in_use': 'Default in use',
+  'settings.change': 'Change',
+  'settings.change_title': 'Change {name}',
+  'settings.applies_to_new':
+    'The new value applies to new work only. Tickets, reservations and payment deadlines that already exist keep their current timing.',
+  'settings.new_value': 'New value',
+  'settings.range': 'Between {min} and {max}.',
+  'settings.unit.tickets': '{n} tickets',
+  'settings.unit.days': '{n} days',
+  'settings.unit.hours': '{n} hours',
+  'settings.unit.minutes': '{n} minutes',
+  'settings.key.SUPPORT_OPEN_TICKETS_DEFAULT': 'Open support tickets per company',
+  'settings.key.SUPPORT_AUTO_CLOSE_DAYS': 'Auto-close resolved tickets after',
+  'settings.key.QUOTE_PAYMENT_WINDOW_HOURS': 'Time to pay after accepting a quote',
+  'settings.key.RESERVATION_MINUTES': 'Stock reservation at checkout',
+  'settings.help.SUPPORT_OPEN_TICKETS_DEFAULT':
+    'Default cap for companies without their own exception. Payment, security and compliance tickets are always accepted.',
+  'settings.help.SUPPORT_AUTO_CLOSE_DAYS':
+    'A resolved ticket with no reply from the customer closes after this many days.',
+  'settings.help.QUOTE_PAYMENT_WINDOW_HOURS':
+    'Fixed when the buyer accepts; changing it does not move deadlines already set.',
+  'settings.help.RESERVATION_MINUTES':
+    'How long stock is held while the buyer pays; separate from the quote payment time.',
+  'error.settings.unchanged': 'That is already the current value.',
 };
 
 export const platformAr: Record<keyof typeof platformEn, string> = {
@@ -133,4 +164,35 @@ export const platformAr: Record<keyof typeof platformEn, string> = {
   'error.platform.paused.UPLOADS': 'رفع الملفات متوقف مؤقتاً. يُرجى المحاولة لاحقاً.',
   'error.platform.already_in_state':
     'هذه الوظيفة في هذه الحالة بالفعل. أعد التحميل لرؤية آخر تغيير.',
+  'admin.nav.settings': 'الإعدادات التشغيلية',
+  'settings.title': 'الإعدادات التشغيلية',
+  'settings.intro':
+    'حدود يمكنك تعديلها دون إصدار جديد، كلٌّ ضمن نطاق ثابت. يتطلب كل تغيير سبباً ورمز المصادقة الخاص بك ويُسجَّل في سجل التدقيق مع القيمة القديمة والجديدة. العمولة وفترة النزاع وضريبة القيمة المضافة والاحتفاظ بالبيانات ليست هنا لأنها قرارات المؤسِّسة أو قرارات قانونية.',
+  'settings.setting': 'الإعداد',
+  'settings.value': 'القيمة الحالية',
+  'settings.default_range': 'الافتراضي {def}؛ المسموح من {min} إلى {max}',
+  'settings.default_in_use': 'القيمة الافتراضية مستخدمة',
+  'settings.change': 'تغيير',
+  'settings.change_title': 'تغيير {name}',
+  'settings.applies_to_new':
+    'تنطبق القيمة الجديدة على العمل الجديد فقط. تحتفظ التذاكر والحجوزات ومواعيد الدفع الحالية بتوقيتها.',
+  'settings.new_value': 'القيمة الجديدة',
+  'settings.range': 'بين {min} و{max}.',
+  'settings.unit.tickets': '{n} تذاكر',
+  'settings.unit.days': '{n} أيام',
+  'settings.unit.hours': '{n} ساعات',
+  'settings.unit.minutes': '{n} دقائق',
+  'settings.key.SUPPORT_OPEN_TICKETS_DEFAULT': 'تذاكر الدعم المفتوحة لكل شركة',
+  'settings.key.SUPPORT_AUTO_CLOSE_DAYS': 'الإغلاق التلقائي للتذاكر المحلولة بعد',
+  'settings.key.QUOTE_PAYMENT_WINDOW_HOURS': 'مهلة الدفع بعد قبول عرض السعر',
+  'settings.key.RESERVATION_MINUTES': 'حجز المخزون عند إتمام الشراء',
+  'settings.help.SUPPORT_OPEN_TICKETS_DEFAULT':
+    'الحد الافتراضي للشركات التي ليس لها استثناء خاص. تُقبل تذاكر الدفع والأمان والامتثال دائماً.',
+  'settings.help.SUPPORT_AUTO_CLOSE_DAYS':
+    'تُغلق التذكرة المحلولة دون رد من العميل بعد هذا العدد من الأيام.',
+  'settings.help.QUOTE_PAYMENT_WINDOW_HOURS':
+    'تُحدَّد عند قبول المشتري؛ ولا يؤدي تغييرها إلى نقل المواعيد المحددة مسبقاً.',
+  'settings.help.RESERVATION_MINUTES':
+    'مدة حجز المخزون أثناء الدفع؛ وهي منفصلة عن مهلة دفع عرض السعر.',
+  'error.settings.unchanged': 'هذه هي القيمة الحالية بالفعل.',
 };

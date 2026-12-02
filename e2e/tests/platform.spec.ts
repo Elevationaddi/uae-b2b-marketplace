@@ -16,5 +16,10 @@ test('a super-admin sees the emergency controls and what each pause does', async
   await expect(dialog.getByText('Buyers cannot start a checkout')).toBeVisible();
   await expect(dialog.getByLabel('Your authenticator code')).toBeVisible();
   await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+  await page.getByRole('link', { name: 'Operational settings' }).click();
+  const settings = page.getByTestId('operational-settings');
+  await expect(settings.getByRole('row')).toHaveCount(5);
+  await expect(settings.getByText('Stock reservation at checkout')).toBeVisible();
   await ctx.close();
 });

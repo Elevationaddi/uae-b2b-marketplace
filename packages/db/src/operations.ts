@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import { writeAudit } from './audit';
+import { operationalSetting } from './platform-switches';
 
 /**
  * Expire report exports past their retention window: the CSV bytes are deleted, the row (who
@@ -18,7 +19,7 @@ export async function expireExports(prisma: PrismaClient, now: Date = new Date()
   return r.count + c.count;
 }
 
-/** Days a resolved support ticket waits for a customer response before closing (C-16). */
+/** Default days a resolved support ticket waits for a customer response before closing (C-16). */
 export const SUPPORT_AUTO_CLOSE_DAYS = 7;
 
 /**
@@ -31,7 +32,9 @@ export async function autoCloseResolvedTickets(
   now: Date = new Date(),
   batch = 200,
 ): Promise<number> {
-  const cutoff = new Date(now.getTime() - SUPPORT_AUTO_CLOSE_DAYS * 86_400_000);
+  // Phase 9B: staff may tune the waiting period (operational setting); 7 days by default.
+  const days = await operationalSetting(prisma, 'SUPPORT_AUTO_CLOSE_DAYS', SUPPORT_AUTO_CLOSE_DAYS);
+  const cutoff = new Date(now.getTime() - days * 86_400_000);
   const due = await prisma.supportTicket.findMany({
     where: { state: 'RESOLVED', resolvedAt: { lte: cutoff } },
     select: { id: true, companyId: true, number: true },
@@ -54,7 +57,7 @@ export async function autoCloseResolvedTickets(
         resourceType: 'support_ticket',
         resourceId: t.id,
         companyId: t.companyId,
-        details: { number: t.number, days: SUPPORT_AUTO_CLOSE_DAYS },
+        details: { number: t.number, days },
       });
     });
   }
