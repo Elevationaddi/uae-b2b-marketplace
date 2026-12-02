@@ -136,6 +136,12 @@ Columns: **Auth** = session required; **CSRF** = token and origin checked; **Req
 | `GET` | `/api/v1/admin/settlement-reports/{id}` | One report with every line and its match | admin session | no | admin.finance.read | 200 | 401, 403, 404 |
 | `POST` | `/api/v1/admin/settlement-reports` | Check (`dry_run=true`) or import a report (multipart CSV `file`, `report_date`) | admin session | yes | admin.payouts.request | 200 | 401, 403, 409, 422 |
 | `POST` | `/api/v1/admin/settlement-reports/sandbox` | SANDBOX ONLY: build and import the sandbox provider report for a past date | admin session | yes | admin.payouts.request | 200 | 401, 403, 404, 409, 422 |
+| `GET` | `/api/v1/seller/workspaces/{ws}/finance/statements` | Months (Asia/Dubai) with ledger activity, newest first | company session | no | seller.finance | 200 | 401, 403, 404 |
+| `GET` | `/api/v1/seller/workspaces/{ws}/finance/statements/{month}` | Monthly statement built from the ledger (`YYYY-MM`) | company session | no | seller.finance | 200 | 401, 403, 404, 422 |
+| `GET` | `/api/v1/seller/workspaces/{ws}/finance/statements/{month}/csv` | Statement as CSV (audited) | company session | no | seller.finance | 200 | 401, 403, 404, 422 |
+| `GET` | `/api/v1/admin/suppliers/{ws}/statements` | A supplier's statement months | admin session | no | admin.finance.read | 200 | 401, 403, 404 |
+| `GET` | `/api/v1/admin/suppliers/{ws}/statements/{month}` | A supplier's monthly statement | admin session | no | admin.finance.read | 200 | 401, 403, 404, 422 |
+| `GET` | `/api/v1/admin/suppliers/{ws}/statements/{month}/csv` | A supplier's statement as CSV (audited) | admin session | no | admin.finance.read | 200 | 401, 403, 404, 422 |
 
 ## Phase 2 conventions
 - Marketplace routes accept guests. A company session cookie, when present, only changes what is shown: wholesale tiers, price filters/sorts and buyer-list state appear for email-verified users (A12). Responses are `Cache-Control: private, no-store` with `Vary: Cookie`.
