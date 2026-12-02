@@ -189,6 +189,18 @@ export async function fulfilmentJourney(page: Page, browser: Browser) {
   // Supplier finance shows the payout; the order is paid out and no longer disputable.
   await sp.getByRole('link', { name: 'Finance', exact: true }).first().click();
   await expect(sp.getByTestId('seller-payouts')).toContainText('Paid by provider');
+  // P1-07: this month's statement lists the sale, refund and payout and ties to the ledger.
+  const st = sp.getByTestId('seller-statement');
+  await expect(sp.getByRole('heading', { name: 'Monthly statements' })).toBeVisible();
+  await expect(st.getByText('Ties to the ledger')).toBeVisible();
+  const lines = sp.getByTestId('statement-lines');
+  for (const kind of ['Sale', 'Refund', 'Payout'])
+    await expect(lines.getByRole('cell', { name: kind, exact: true }).first()).toBeVisible();
+  const csvHref = await st.getByRole('link', { name: 'Download CSV' }).getAttribute('href');
+  const csv = await sp.request.get(csvHref!);
+  expect(csv.status()).toBe(200);
+  expect(csv.headers()['content-type']).toContain('text/csv');
+  expect(await csv.text()).toContain('Reconciles to ledger,yes');
   await page.goto(orderUrl);
   await expect(page.getByTestId('dispute-form')).toHaveCount(0);
   await sellerCtx.close();

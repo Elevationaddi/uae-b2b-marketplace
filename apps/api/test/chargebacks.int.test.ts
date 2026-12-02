@@ -367,6 +367,29 @@ describe('P0-06 chargebacks', () => {
     expect(view.chargebacks[0].state).toBe('LOST');
     expect(view.recoveries[0].state).toBe('RECOVERED');
     expect(view.recoveries[0].outstanding_fils).toBe('0');
+
+    // P1-07: the monthly statement shows the lost share, the recovery and its deduction, and ties
+    // to the ledger (summed over months in case the test crossed a Dubai month boundary).
+    const months: string[] = (
+      await s.client.get(`/seller/workspaces/${s.ws}/finance/statements`).expect(200)
+    ).body.data.months;
+    const sum = { chargebacks: 0n, raised: 0n, deducted: 0n, payouts: 0n };
+    for (const m of months) {
+      const st = (
+        await s.client.get(`/seller/workspaces/${s.ws}/finance/statements/${m}`).expect(200)
+      ).body.data;
+      expect(st.reconciles).toBe(true);
+      sum.chargebacks += BigInt(st.chargebacks_fils);
+      sum.raised += BigInt(st.recoveries_raised_fils);
+      sum.deducted += BigInt(st.recovery_deducted_fils);
+      sum.payouts += BigInt(st.payouts_fils);
+    }
+    expect(sum).toEqual({
+      chargebacks: 0n, // the lost share was already paid out: it became a recovery instead
+      raised: recovery.amountFils,
+      deducted: recovery.amountFils,
+      payouts: first.sellerPayableFils + second.sellerPayableFils,
+    });
   }, 90_000);
 
   it('refuses a payout fully offset by recoveries; finance writes the recovery off with TOTP', async () => {

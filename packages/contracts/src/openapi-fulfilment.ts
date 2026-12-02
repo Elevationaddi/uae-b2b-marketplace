@@ -7,6 +7,7 @@ import { orderDetail } from './commerce';
 import * as cb from './chargebacks';
 import * as fp from './financial-policy';
 import * as sr from './settlement-reports';
+import * as st from './supplier-statements';
 import * as f from './fulfilment';
 import type { CatalogRoute } from './openapi-catalog';
 
@@ -135,6 +136,19 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
   }),
   seller('get', '/finance/chargebacks', 'Chargebacks on your orders and recoveries owed', {
     response: cb.sellerChargebacksResponse,
+    capability: 'seller.finance (OWNER, FINANCE)',
+  }),
+  seller('get', '/finance/statements', 'Months (Asia/Dubai) with ledger activity', {
+    response: st.supplierStatementMonths,
+    capability: 'seller.finance (OWNER, FINANCE)',
+  }),
+  seller('get', '/finance/statements/{month}', 'Monthly statement built from the ledger', {
+    response: st.supplierStatement,
+    capability: 'seller.finance (OWNER, FINANCE)',
+    errors: [401, 403, 404, 422],
+  }),
+  seller('get', '/finance/statements/{month}/csv', 'Monthly statement as CSV (audited)', {
+    binary: true,
     capability: 'seller.finance (OWNER, FINANCE)',
   }),
 
@@ -438,6 +452,30 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
     'SANDBOX ONLY: queue a simulated decision for an open chargeback',
     'admin.finance.read',
     { body: cb.sandboxChargebackDecideRequest, response: cb.sandboxChargebackOpenResponse },
+  ),
+  // ---------------------------------------------------------------- Phase 9C supplier statements
+  admin(
+    'get',
+    '/suppliers/{ws}/statements',
+    "A supplier's statement months",
+    'admin.finance.read',
+    {
+      response: st.supplierStatementMonths,
+    },
+  ),
+  admin(
+    'get',
+    '/suppliers/{ws}/statements/{month}',
+    "A supplier's monthly statement",
+    'admin.finance.read',
+    { response: st.supplierStatement },
+  ),
+  admin(
+    'get',
+    '/suppliers/{ws}/statements/{month}/csv',
+    "A supplier's monthly statement as CSV (audited)",
+    'admin.finance.read',
+    { binary: true },
   ),
   // ---------------------------------------------------------------- Phase 9C settlement reports
   admin(

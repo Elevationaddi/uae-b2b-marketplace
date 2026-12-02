@@ -6,7 +6,7 @@
 |---|---|---|
 | 9A | Critical financial defects and security; first P0-01 (suspended supplier payouts) | P0-01 merged (PR #31); security hardening (PR #32) |
 | 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33 merged); emergency controls (P9-4) and operational settings (P9-5), PR #34 merged |
-| 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6, PR #35); settlement reports and daily reconciliation (P9-7); failure and recovery handling (P9-8); statements next |
+| 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6, PR #35); settlement reports and daily reconciliation (P9-7); failure and recovery handling (P9-8); supplier statements (P9-9) |
 | 9D | Buyer features, supplier bulk import, certification verification | Not started |
 | 9E | Made-to-order stages, partial shipments, structured returns | Not started |
 | 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Not started |
@@ -158,3 +158,16 @@ Migration `20261223000000_phase9_failure_recovery` adds `attempts` and `last_att
 - **Not done (needs a live provider):** the provider status query is implemented for the sandbox provider only.
 
 **Tests:** `apps/api/test/failure-recovery.int.test.ts`, 3 tests (poison event quarantined after 5 attempts while others proceed; failed payout holds the supplier until resolved; stuck payout flagged once). The T31 payout test in `fulfilment.int.test.ts` now expects the hold.
+
+## 9C: supplier statements (decision P9-9, roadmap P1-07)
+
+A supplier's OWNER and FINANCE members get a monthly statement on the **Finance** screen; platform finance can fetch any supplier's statement (JSON or CSV) and download it from each payout row on the admin **Payouts** screen. No migration: statements are computed from the ledger on request.
+
+- **Period.** Calendar month in Asia/Dubai (UTC+4, so a month starts at 20:00 UTC on the last day of the previous month). The current month is marked "in progress".
+- **Content.** Opening balance owed to the supplier, gross sales, commission charged and reversed, net sales, refunds (supplier share), lost chargebacks (supplier share, when not yet paid out), payouts and closing balance; then what the supplier owes back: opening, recoveries raised, recovered from payouts, repaid outside the platform, written off, closing. One line per ledger movement and order.
+- **Ties to the ledger.** Opening and closing balances are read directly from `seller_payable` and `supplier_recovery_receivable`; the statement checks that opening plus movements equals closing and shows a warning if not. Any unknown ledger movement is shown as "other" rather than dropped.
+- **CSV.** AED with two decimals, the "statement of account, not a tax invoice" label and the sandbox label; every download is audited (`supplier_statement.downloaded`).
+- **Not done:** VAT on commission is shown as pending professional tax advice (no amount); PDF comes with the other commercial documents (P1-13); the tax adviser should confirm the format.
+
+**Tests:** `apps/api/test/supplier-statements.int.test.ts`, 3 tests (Dubai month boundaries; a sale, partial refund and paid payout tie to the ledger, CSV and audit, admin view, past, future and malformed months; SALES role 403 and other companies 404). The lost-after-payout test in `chargebacks.int.test.ts` also checks the statement's recovery lines.
+
