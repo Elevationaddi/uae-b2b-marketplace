@@ -132,6 +132,10 @@ Columns: **Auth** = session required; **CSRF** = token and origin checked; **Req
 | `POST` | `/api/v1/admin/sandbox/chargebacks` | SANDBOX ONLY: queue a simulated chargeback notice | admin session | yes | admin.finance.read | 200 | 401, 403, 404, 409, 422 |
 | `POST` | `/api/v1/admin/sandbox/chargebacks/{id}/decide` | SANDBOX ONLY: queue a simulated decision | admin session | yes | admin.finance.read | 200 | 401, 403, 404, 409 |
 | `GET` | `/api/v1/seller/workspaces/{ws}/finance/chargebacks` | Supplier's chargebacks (its share) and recoveries | company session | no | seller.finance | 200 | 401, 404 |
+| `GET` | `/api/v1/admin/settlement-reports` | Imported provider settlement reports | admin session | no | admin.finance.read | 200 | 401, 403, 422 |
+| `GET` | `/api/v1/admin/settlement-reports/{id}` | One report with every line and its match | admin session | no | admin.finance.read | 200 | 401, 403, 404 |
+| `POST` | `/api/v1/admin/settlement-reports` | Check (`dry_run=true`) or import a report (multipart CSV `file`, `report_date`) | admin session | yes | admin.payouts.request | 200 | 401, 403, 409, 422 |
+| `POST` | `/api/v1/admin/settlement-reports/sandbox` | SANDBOX ONLY: build and import the sandbox provider report for a past date | admin session | yes | admin.payouts.request | 200 | 401, 403, 404, 409, 422 |
 
 ## Phase 2 conventions
 - Marketplace routes accept guests. A company session cookie, when present, only changes what is shown: wholesale tiers, price filters/sorts and buyer-list state appear for email-verified users (A12). Responses are `Cache-Control: private, no-store` with `Vary: Cookie`.

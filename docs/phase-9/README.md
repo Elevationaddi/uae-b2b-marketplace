@@ -5,8 +5,8 @@
 | Workstream | Scope | Status |
 |---|---|---|
 | 9A | Critical financial defects and security; first P0-01 (suspended supplier payouts) | P0-01 merged (PR #31); security hardening (PR #32) |
-| 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33 merged); emergency controls (P9-4) and operational settings (P9-5), PR #34 |
-| 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6); reconciliation, failure handling and statements next |
+| 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33 merged); emergency controls (P9-4) and operational settings (P9-5), PR #34 merged |
+| 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6, PR #35); settlement reports and daily reconciliation (P9-7); failure handling and statements next |
 | 9D | Buyer features, supplier bulk import, certification verification | Not started |
 | 9E | Made-to-order stages, partial shipments, structured returns | Not started |
 | 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Not started |
@@ -133,3 +133,17 @@ Card chargebacks now have a complete, sandbox-only flow. A chargeback arrives as
 **Provisional decision P9-6 (founder and legal to confirm, audit Q9):** the supplier bears its share of a lost chargeback and the platform its commission share; recoveries are deducted from later payouts. The supplier agreement must say so before go-live. Evidence is submitted to the provider outside the platform until a live provider is connected (C-23/C-24 provider questions).
 
 **Tests:** `apps/api/test/chargebacks.int.test.ts`, 9 tests (split rounding; opened, refund and payout refused, won; lost before payout; partial loss; payout cancelled; lost after payout with recovery deducted and settled; payout fully offset and write-off with TOTP and authorisation; quarantine of an excessive amount, evidence note, summary; tenant isolation); `e2e/tests/chargebacks.spec.ts` checks the finance screen and its sandbox labels. Payment event processing in tests now waits for events a parallel test file was processing (`processEvents` helper), which removes an intermittent failure in `commerce.int.test.ts`.
+
+## 9C: settlement reports and daily reconciliation (decision P9-7, part of roadmap P0-05)
+
+The provider's daily settlement report is now matched against the platform's own records. Migration `20261222000000_phase9_settlement_reports` adds `settlement_reports` and `settlement_report_lines` (both immutable once imported, enforced by database triggers) and four reconciliation case kinds.
+
+- **Format.** Until a provider is chosen, reports use the platform's normalised CSV: `type,provider_ref,amount_fils,fee_fils,currency,occurred_at`, money in integer fils, AED only, up to 10,000 rows and 2 MB. Types: payment, refund, payout, chargeback, chargeback_reversal, fee. A live provider adapter will convert the provider's own format into these rows. The file is parsed in memory and not stored; its rows are.
+- **Matching.** Each line is matched by type and provider reference: `MATCHED`; `AMOUNT_DIFFERS`, `UNKNOWN_REFERENCE` or `NOT_CONFIRMED` (the provider reports something the platform has not confirmed, for example a lost webhook) each open a reconciliation case; `FEE` lines are recorded. Every platform record of the report day (captures, refunds, payouts, chargebacks and reversals) that the report does not contain is listed as `MISSING_FROM_REPORT`.
+- **Timing.** A missing record that appears in the next day's report becomes `REPORTED_LATER`; otherwise importing the next day's report opens a `REPORT_MISSING` case. Cases on a payment hold that checkout's orders (C-01 `reconciliation_open`) until finance resolves them on the existing finance screen.
+- **Daily task.** In sandbox mode the worker task `reconciliation.daily` builds the sandbox provider's report for yesterday (Dubai) from the sandbox provider's own tables and reconciles it once. Finance can also upload a report (dry-run check first, row-by-row errors) or, in sandbox mode only, build the sandbox report for a past date. One report per provider and day.
+- **Not done (needs the provider and tax adviser):** provider fees are shown on the report but not posted to the ledger; there is no live provider format yet (C-23, C-24); the sandbox provider charges no fees.
+
+Screen: admin **Settlement reports** (`/admin/settlement-reports`, read `admin.finance.read`, import `admin.payouts.request`), EN/AR.
+
+**Tests:** `apps/api/test/settlement-reports.int.test.ts`, 6 tests (CSV parsing and row errors; sandbox report matches; daily task runs once; differences open cases and hold the payout; missing records reported later or opening a case; validation, dates, permissions and immutability); `e2e/tests/settlement-reports.spec.ts` checks a file with errors on the screen.

@@ -40,3 +40,4 @@ export * from './supplier-restriction';
 export * from './audit-chain';
 export * from './platform-switches';
 export * from './chargebacks';
+export * from './settlement-reports';

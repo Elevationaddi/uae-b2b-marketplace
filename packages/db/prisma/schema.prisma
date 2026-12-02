@@ -284,8 +284,9 @@ model User {
   platformSwitches    PlatformSwitch[]
   operationalSettings OperationalSetting[]
 
-  chargebackEvidence Chargeback[]       @relation("ChargebackEvidence")
-  recoveriesResolved SupplierRecovery[] @relation("SupplierRecoveryResolver")
+  chargebackEvidence        Chargeback[]       @relation("ChargebackEvidence")
+  recoveriesResolved        SupplierRecovery[] @relation("SupplierRecoveryResolver")
+  settlementReportsImported SettlementReport[] @relation("SettlementReportImporter")
 
   @@map("users")
 }
@@ -1452,6 +1453,14 @@ enum ReconciliationKind {
   PAYOUT_FAILED
   /// P0-01: the supplier was suspended while a payout was already with the provider.
   PAYOUT_SUPPLIER_RESTRICTED
+  /// Phase 9C settlement reports: the provider reports a different amount than the platform.
+  REPORT_AMOUNT_DIFFERS
+  /// The provider reports a reference the platform does not know.
+  REPORT_UNKNOWN_REFERENCE
+  /// The provider reports something the platform has not confirmed (e.g. a lost webhook).
+  REPORT_NOT_CONFIRMED
+  /// The platform recorded something the provider has not reported within a day.
+  REPORT_MISSING
 }
 
 enum ReconciliationState {
@@ -1757,6 +1766,8 @@ model ReconciliationCase {
   resolvedById   String?             @map("resolved_by_id") @db.Uuid
   resolvedAt     DateTime?           @map("resolved_at") @db.Timestamptz(3)
   createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  reportLines SettlementReportLine[]
 
   @@index([state, createdAt])
   @@map("reconciliation_cases")
@@ -2468,4 +2479,81 @@ model PayoutRecovery {
   @@unique([payoutId, recoveryId])
   @@index([recoveryId])
   @@map("payout_recoveries")
+}
+
+// ------------------------------------------------------------------ Phase 9C: settlement reports
+
+enum SettlementReportSource {
+  SANDBOX
+  UPLOAD
+}
+
+enum SettlementLineType {
+  PAYMENT
+  REFUND
+  PAYOUT
+  CHARGEBACK
+  CHARGEBACK_REVERSAL
+  FEE
+}
+
+enum SettlementLineStatus {
+  MATCHED
+  AMOUNT_DIFFERS
+  UNKNOWN_REFERENCE
+  NOT_CONFIRMED
+  /// A platform record of the report day that the report does not contain.
+  MISSING_FROM_REPORT
+  /// Was missing, then appeared in the next day's report (timing difference).
+  REPORTED_LATER
+  FEE
+}
+
+/// One provider settlement report per provider and day (Dubai), immutable once imported.
+model SettlementReport {
+  id              String                 @id @default(uuid()) @db.Uuid
+  provider        String
+  reportDate      DateTime               @map("report_date") @db.Date
+  source          SettlementReportSource
+  fileName        String?                @map("file_name")
+  importedById    String?                @map("imported_by_id") @db.Uuid
+  lineCount       Int                    @map("line_count")
+  matchedCount    Int                    @map("matched_count")
+  differenceCount Int                    @map("difference_count")
+  casesOpened     Int                    @map("cases_opened")
+  grossInFils     BigInt                 @map("gross_in_fils")
+  grossOutFils    BigInt                 @map("gross_out_fils")
+  feesFils        BigInt                 @map("fees_fils")
+  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  importedBy User?                  @relation("SettlementReportImporter", fields: [importedById], references: [id], onDelete: Restrict)
+  lines      SettlementReportLine[]
+
+  @@unique([provider, reportDate])
+  @@map("settlement_reports")
+}
+
+model SettlementReportLine {
+  id           String               @id @default(uuid()) @db.Uuid
+  reportId     String               @map("report_id") @db.Uuid
+  /// Row in the provider file; null for platform records missing from the report.
+  lineNo       Int?                 @map("line_no")
+  type         SettlementLineType
+  providerRef  String               @map("provider_ref")
+  amountFils   BigInt               @map("amount_fils")
+  feeFils      BigInt               @default(0) @map("fee_fils")
+  currency     String               @default("AED")
+  occurredAt   DateTime?            @map("occurred_at") @db.Timestamptz(3)
+  status       SettlementLineStatus
+  platformFils BigInt?              @map("platform_fils")
+  resourceType String?              @map("resource_type")
+  resourceId   String?              @map("resource_id") @db.Uuid
+  caseId       String?              @map("case_id") @db.Uuid
+
+  report SettlementReport    @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  case   ReconciliationCase? @relation(fields: [caseId], references: [id], onDelete: Restrict)
+
+  @@index([reportId])
+  @@index([providerRef])
+  @@map("settlement_report_lines")
 }

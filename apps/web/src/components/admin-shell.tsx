@@ -121,6 +121,11 @@ export function AdminFrame({ me, children }: { me?: AdminMe; children: ReactNode
     { href: `${base}/payouts`, label: t('admin.nav.payouts'), cap: 'admin.finance.read' },
     { href: `${base}/holds`, label: t('admin.nav.holds'), cap: 'admin.holds.manage' },
     {
+      href: `${base}/settlement-reports`,
+      label: t('admin.nav.settlement_reports'),
+      cap: 'admin.finance.read',
+    },
+    {
       href: `${base}/chargebacks`,
       label: t('admin.nav.chargebacks'),
       cap: 'admin.finance.read',

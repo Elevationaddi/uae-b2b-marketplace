@@ -12,6 +12,7 @@ import {
   type PrismaClient,
   type TaskDef,
   runAuditCheckpoint,
+  runDailyReconciliation,
 } from '@app/db';
 import type { Logger } from 'pino';
 import {
@@ -46,6 +47,8 @@ import {
  * - export.cleanup: deletes the bytes of report exports past their 24 h retention, and staging
  *   mail-catcher emails older than 7 days.
  * - support.auto_close: closes resolved tickets after 7 days without a customer response (C-16).
+ * - reconciliation.daily: PAYMENT_MODE=mock only; imports the sandbox provider's settlement report
+ *   for yesterday (Dubai) once and matches it against the platform's records (Phase 9C).
  * - sandbox.webhooks: PAYMENT_MODE=mock only; posts signed sandbox PSP events to the API.
  */
 export const TASK = {
@@ -63,6 +66,7 @@ export const TASK = {
   supportAutoClose: 'support.auto_close',
   auditCheckpoint: 'audit.checkpoint',
   sandboxWebhooks: 'sandbox.webhooks',
+  reconciliationDaily: 'reconciliation.daily',
 } as const;
 
 export function buildTasks(
@@ -219,6 +223,17 @@ export function buildTasks(
       everySeconds: 2,
       leaseSeconds: 120,
       run: async () => ({ delivered: await deliverSandboxWebhooks(prisma, env, log) }),
+    });
+  if (env.PAYMENT_MODE === 'mock')
+    tasks.push({
+      name: TASK.reconciliationDaily,
+      everySeconds: 3600,
+      leaseSeconds: 300,
+      run: async () => {
+        const res = await runDailyReconciliation(prisma);
+        if (res.imported) log.info(res, 'sandbox settlement report reconciled');
+        return res;
+      },
     });
   return tasks;
 }
