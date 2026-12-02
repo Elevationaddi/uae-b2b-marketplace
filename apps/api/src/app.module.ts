@@ -104,6 +104,7 @@ import {
 } from './fulfilment/statement.controller';
 import { StatementService } from './fulfilment/statement.service';
 import { ProductImportService } from './catalog/product-import.service';
+import { SupplierToolsService } from './catalog/supplier-tools.service';
 import {
   AdminCertificateController,
   SellerCertificateController,
@@ -265,6 +266,7 @@ export class AppModule implements NestModule {
         ChargebackService,
         StatementService,
         ProductImportService,
+        SupplierToolsService,
         CertificateService,
         SettlementReportService,
         FinancialPolicyService,

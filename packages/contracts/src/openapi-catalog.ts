@@ -7,6 +7,7 @@ import { z, type ZodTypeAny } from 'zod';
 import { reasonRequest } from './admin';
 import * as c from './catalog';
 import * as pi from './product-import';
+import * as st from './supplier-tools';
 import * as cert from './certificates';
 
 type Method = 'get' | 'post' | 'patch' | 'delete';
@@ -335,6 +336,44 @@ export const CATALOG_ROUTES: CatalogRoute[] = [
       multipart: true,
       body: pi.productImportFields.extend(file),
       response: pi.productImportResult,
+    },
+  ),
+  seller(
+    'get',
+    '/catalog-export.csv',
+    'Catalogue export, one row per variant (stock, MOQ, prices); also the bulk-update file. Audited',
+    'seller.catalog.read',
+    { binary: true },
+  ),
+  seller(
+    'post',
+    '/bulk-update',
+    'Check (dry_run) or apply a bulk stock and price update from CSV/XLSX; all rows or none',
+    'seller.inventory.ship or seller.catalog.edit (prices: seller.catalog.edit; trading-gated)',
+    {
+      multipart: true,
+      body: st.bulkUpdateFields.extend(file),
+      response: st.bulkUpdateResult,
+    },
+  ),
+  seller(
+    'get',
+    '/analytics',
+    'Sales analytics for a period of Dubai days (P1-08)',
+    'seller.orders.read',
+    {
+      query: st.salesAnalyticsQuery,
+      response: st.salesAnalytics,
+    },
+  ),
+  seller(
+    'get',
+    '/analytics.csv',
+    'Paid orders and merchandise by Dubai day (CSV)',
+    'seller.orders.read',
+    {
+      query: st.salesAnalyticsQuery,
+      binary: true,
     },
   ),
   seller('get', '/products', 'Own products by tab (cursor paginated)', 'seller.catalog.read', {

@@ -33,6 +33,8 @@ import {
   storefrontUpdateRequest,
   uuid,
   productImportFields,
+  bulkUpdateFields,
+  salesAnalyticsQuery,
 } from '@app/contracts';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
@@ -42,6 +44,8 @@ import { parse } from '../common/validation';
 import { importTemplateCsv, IMPORT_MAX_BYTES } from './bulk-import';
 import { InventoryService } from './inventory.service';
 import { ProductImportService } from './product-import.service';
+import { SupplierToolsService } from './supplier-tools.service';
+import { BULK_UPDATE_MAX_BYTES } from './bulk-update';
 import { MediaAccessService } from './media-access.service';
 import { SellerProductsService } from './seller-products.service';
 import { StorefrontService } from './storefront.service';
@@ -65,6 +69,7 @@ export class SellerCatalogController {
     private readonly inventory: InventoryService,
     private readonly mediaAccess: MediaAccessService,
     private readonly imports: ProductImportService,
+    private readonly tools: SupplierToolsService,
   ) {}
 
   @Get('overview')
@@ -412,6 +417,62 @@ export class SellerCatalogController {
   ) {
     const { expected_version: v } = parse(expectedVersionRequest, body);
     return ok(await this.products.restore(a.user, ws, id, v, requestMeta(req)));
+  }
+
+  // ---------------------------------------------------------- supplier tools
+
+  /** Catalogue export, one row per variant; the same file is the bulk-update file. */
+  @Get('catalog-export.csv')
+  async catalogExport(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const csv = await this.tools.exportCsv(a.user, ws, requestMeta(req));
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="catalogue-export.csv"');
+    res.setHeader('Cache-Control', 'private, no-store');
+    return new StreamableFile(csv);
+  }
+
+  /** Check (dry_run=true) or apply a bulk stock and price update; all rows or none. */
+  @Post('bulk-update')
+  @HttpCode(200)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: BULK_UPDATE_MAX_BYTES + 1, files: 1, fields: 3 },
+    }),
+  )
+  async bulkUpdate(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Body() body: unknown,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Req() req: Request,
+  ) {
+    const { dry_run } = parse(bulkUpdateFields, body);
+    return ok(await this.tools.bulkUpdate(a.user, ws, dry_run, file, requestMeta(req)));
+  }
+
+  /** P1-08: sales analytics for a period of Dubai days (default the last 30). */
+  @Get('analytics')
+  async analytics(@Auth() a: AuthContext, @Param('ws') ws: string, @Query() q: unknown) {
+    return ok(await this.tools.analytics(a.user, ws, parse(salesAnalyticsQuery, q)));
+  }
+
+  @Get('analytics.csv')
+  async analyticsCsv(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Query() q: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const csv = await this.tools.analyticsCsv(a.user, ws, parse(salesAnalyticsQuery, q));
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="sales-by-day.csv"');
+    res.setHeader('Cache-Control', 'private, no-store');
+    return new StreamableFile(csv);
   }
 
   // ---------------------------------------------------------------- inventory

@@ -228,6 +228,10 @@ Columns: **Auth** = session required; **CSRF** = token and origin checked; **Req
 | `POST` | `/api/v1/admin/alerts/run` | Run the health checks now (audited) | admin | yes | admin.alerts.manage | 403 |
 | `POST` | `/api/v1/admin/alerts/{id}/acknowledge` | Acknowledge an open alert (audited) | admin | yes | admin.alerts.manage | 403, 404, 409 |
 | `POST` | `/api/v1/admin/alerts/{id}/resolve` | Resolve with a `note` (at least 5 characters, audited) | admin | yes | admin.alerts.manage | 403, 404, 409, 422 |
+| `GET` | `/api/v1/seller/workspaces/{ws}/catalog-export.csv` | Catalogue export, one row per variant; also the bulk-update file (audited) | company | no | seller.catalog.read | 403, 404 |
+| `POST` | `/api/v1/seller/workspaces/{ws}/bulk-update` | Check (`dry_run=true`) or apply a bulk stock and price update (multipart `file`); all rows or none | company | yes | seller.inventory.ship or seller.catalog.edit (prices: seller.catalog.edit) | 403, 404, 422 |
+| `GET` | `/api/v1/seller/workspaces/{ws}/analytics` | Sales analytics for `from`/`to` Dubai dates (default last 30 days, at most a year) | company | no | seller.orders.read | 403, 404, 422 |
+| `GET` | `/api/v1/seller/workspaces/{ws}/analytics.csv` | Paid orders and merchandise by day (CSV) | company | no | seller.orders.read | 403, 404, 422 |
 | `GET` | `/api/v1/seller/workspaces/{ws}/product-import/template` | Bulk import template (CSV, fictional examples) | company | no | seller.catalog.edit | 403, 404 |
 | `POST` | `/api/v1/seller/workspaces/{ws}/product-import` | Check (`dry_run=true`) or import up to 500 products from a CSV or XLSX `file` as drafts; all rows or none, row-level errors | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |
 | `POST` | `/api/v1/seller/workspaces/{ws}/products` | Create a draft product with its first SKU | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |

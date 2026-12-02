@@ -255,3 +255,14 @@ Migration `20261229000000_phase9_ops_alerts` (additive) adds `ops_alerts` with t
 - **Not done:** no email, SMS or chat notification of alerts and no external uptime monitor (no approved provider); no on-call rota (founder to name who watches alerts); response targets are proposals.
 
 **Tests:** `apps/api/test/alerts.serial.test.ts` (open, refresh without duplicates, severity, read versus manage permissions, acknowledge, auto-resolve, manual resolve needs a note, reopen as a new alert; capacity, sign-in and ledger checks); accessibility audit covers the alerts page.
+
+## Supplier tools: bulk stock and prices, catalogue export, sales analytics (decision P9-17, roadmap P1-08)
+
+No migration. Founder message section 6.
+
+- **Catalogue export.** **Bulk stock and prices** (seller centre, also linked from Inventory) downloads a CSV with one row per variant: stock, MOQ, order increment, prices, and reference columns (product, status, price model, unit, variant, reserved, set aside, available, low-stock threshold). Audited (`catalog.exported`). Every seller role can download it.
+- **Bulk update.** Upload the edited CSV or XLSX. **Check file** lists every change (old and new stock, old and new prices) without changing anything; **Apply changes** applies all rows or none, re-checking inside one transaction with the products locked. Row errors name the row, column and reason. Stock changes leave a stock movement per variant; price changes refresh the listing's lowest price and are audited per product (`product.pricing_updated`, source `bulk_update`) plus one `catalog.bulk_updated` entry. Warehouse staff can change stock but not prices; viewers and finance can only download.
+- **Sales analytics** (P1-08). **Sales analytics** in the seller centre: paid orders, merchandise sales, average order, returning and new buying companies, quote win rate, amounts (delivery, VAT as recorded, totals, refunds; commission and payable only for owner and finance), order status now, top products and sales by day, with a CSV by day. Only the supplier's own orders; another workspace answers 404.
+- **Not done:** no scheduled analytics emails (no email connected); no product-level views or conversion figures (page views are not recorded).
+
+**Tests:** `apps/api/src/catalog/bulk-update.test.ts` (4: price parsing to fils, export round trip, column and row errors, empty cells keep values); `apps/api/test/supplier-tools.int.test.ts` (4: export, check then apply, repeat upload changes nothing, all-or-nothing with held stock and another supplier's SKU, warehouse versus viewer, analytics figures, finance-only amounts, isolation, date range limits); `e2e/tests/supplier-tools.spec.ts` (chromium and mobile-360); accessibility audit covers both pages.
