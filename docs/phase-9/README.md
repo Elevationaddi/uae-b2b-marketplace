@@ -7,7 +7,7 @@
 | 9A | Critical financial defects and security; first P0-01 (suspended supplier payouts) | P0-01 merged (PR #31); security hardening (PR #32) |
 | 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33 merged); emergency controls (P9-4) and operational settings (P9-5), PR #34 merged |
 | 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6, PR #35); settlement reports and daily reconciliation (P9-7); failure and recovery handling (P9-8); supplier statements (P9-9) |
-| 9D | Buyer features, supplier bulk import, certification verification | Not started |
+| 9D | Buyer features, supplier bulk import, certification verification | PO references everywhere and Buy again (P9-10); bulk product import (P9-11); platform-verified certificates (P9-12) |
 | 9E | Made-to-order stages, partial shipments, structured returns | Not started |
 | 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Not started |
 | 9G | First-party monitoring and in-app alerts | Not started |
@@ -170,4 +170,35 @@ A supplier's OWNER and FINANCE members get a monthly statement on the **Finance*
 - **Not done:** VAT on commission is shown as pending professional tax advice (no amount); PDF comes with the other commercial documents (P1-13); the tax adviser should confirm the format.
 
 **Tests:** `apps/api/test/supplier-statements.int.test.ts`, 3 tests (Dubai month boundaries; a sale, partial refund and paid payout tie to the ledger, CSV and audit, admin view, past, future and malformed months; SALES role 403 and other companies 404). The lost-after-payout test in `chargebacks.int.test.ts` also checks the statement's recovery lines.
+
+## 9D: purchase-order references and Buy again (decision P9-10, roadmap P1-03 and P1-06)
+
+- **PO reference (P1-03).** Buyers could already give a PO reference at checkout and on quote acceptance, shown on the checkout and order pages. It now also appears on the buyer and supplier invoice drafts, in the "payment confirmed" (buyer) and "new paid order" (supplier) notifications and emails, and as a column of the orders export. No migration.
+- **Buy again (P1-06).** On a catalogue order the buyer's OWNER and PROCUREMENT members can press **Buy again**: each line goes back in the cart at today's price, with the same checks as adding it by hand (listing live, ready stock, minimum and order step, stock, cart line limit, no self-trade). Lines that cannot be added are listed with the reason, and changed prices are shown. Quote orders have no button (quoted prices are not reused); a new request is needed.
+
+**Tests:** `apps/api/test/buyer-features.int.test.ts`, 3 tests (PO on both invoice drafts and both notifications, absent when not given; Buy again at the new price, sold-out and withdrawn lines reported, quantities add up; other buyers and the supplier get 404). The orders export test checks the new column. The checkout browser journey presses Buy again on the paid order.
+
+## 9D: bulk product import (decision P9-11, roadmap P1-09)
+
+Suppliers with catalogue editing rights (OWNER, SALES) open **Products > Import products**, download the template, fill it in a spreadsheet and upload it as CSV or Excel (.xlsx).
+
+- **Columns.** `sku_code`, `title_en` and `category` (category code, listed on the screen) are required; optional `title_ar`, `description_en`, `description_ar`, `mode` (READY_STOCK or MADE_TO_ORDER), `unit`, `price_aed` (AED with up to two decimals, converted to fils without floating point; empty means price on request), `moq`, `order_increment`, `stock` (ready stock only), `lead_time_min_days`, `lead_time_max_days`, `country_of_origin`.
+- **Check, then import.** "Check file" validates every row against the same rules as the product form, the category list and the supplier's existing SKU codes, and lists problems by spreadsheet row and column. "Import as drafts" creates nothing unless every row is valid, then creates all rows in one transaction (audited as `product.bulk_imported`; each product gets an `imported` moderation event; opening stock is a `RECEIVE` stock movement).
+- **Nothing is published by an import.** Products are drafts; the supplier adds images and submits each one for review as usual.
+- **Limits.** 500 rows, 2 MB. The .xlsx reader is our own code using Node's zlib with strict size limits (zip-bomb safe); it reads cell text from the first sheet only (no macros, formulas evaluated or external links).
+- **Not done:** tiered prices, variants, attributes and images are not part of the file; there is no XLSX template download (the CSV template opens in Excel).
+
+**Tests:** `apps/api/src/catalog/bulk-import.test.ts`, 6 unit tests (AED to fils without floats, XLSX reading, unreadable files, template, row errors, header and row limit); `apps/api/test/product-import.int.test.ts`, 4 integration tests (check then import drafts with price, stock and history, not in the marketplace, re-import refused; all or nothing with unknown category; 500-row file; other suppliers and buyers 404); `e2e/tests/product-import.spec.ts` (file with an error, fixed, imported, draft opened).
+
+## 9D: platform-verified certificates (decision P9-12, roadmap P1-14)
+
+Migration `20261224000000_phase9_certificates` (additive) adds `supplier_certificates`, the `CertificateState` enum and the `CERTIFICATE` file purpose.
+
+- **Supplier.** **Certificates** in the seller centre lists every certificate with its state (being checked, verified, not accepted with the reason, withdrawn, expired). The OWNER submits a PDF, JPG or PNG with the certificate name, issuer, optional number and validity date (not in the past), and can withdraw a pending or verified certificate. Other roles can view only.
+- **Compliance.** Admin **Certificates** (COMPLIANCE and SUPER_ADMIN through `admin.verification.review`) shows the queue by state, the file download (audited) and Verify / Reject (reason required). The supplier owner is notified either way.
+- **Public page.** The supplier page shows "Certificates verified by the platform" with the badge for verified certificates until their validity date; the existing certification list is labelled "Declared by the supplier; not checked by the platform".
+- **Uploads follow the same rule as company documents:** they need the malware scanner and storage configured. With no scanner the upload is refused with a clear message (C-22 production blocker unchanged). A file that fails the scan is recorded and rejected, never stored.
+- **Not done:** no reminder before a certificate expires (it simply stops showing); products cannot yet be linked to a verified certificate.
+
+**Tests:** `apps/api/test/certificates.int.test.ts`, 3 tests (verify flow with file download audit, notification and public badge, expiry hides the badge; rejection needs a reason, withdrawal removes the badge, past dates refused; SALES can view but not upload or withdraw, other companies 404, support 403); `e2e/tests/certificates.spec.ts` (submit, verify as compliance, badge on the supplier page, withdraw).
 

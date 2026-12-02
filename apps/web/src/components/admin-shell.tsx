@@ -92,6 +92,11 @@ export function AdminFrame({ me, children }: { me?: AdminMe; children: ReactNode
       label: t('admin.nav.verification'),
       cap: 'admin.verification.review',
     },
+    {
+      href: `${base}/certificates`,
+      label: t('admin.nav.certificates'),
+      cap: 'admin.verification.review',
+    },
     { href: `${base}/companies`, label: t('admin.nav.companies'), cap: 'admin.companies.read' },
     { href: `${base}/users`, label: t('admin.nav.users'), cap: 'admin.users.read' },
     { href: `${base}/catalog`, label: t('admin.nav.catalog'), cap: 'admin.catalog.read' },

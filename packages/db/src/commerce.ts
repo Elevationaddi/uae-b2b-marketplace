@@ -534,7 +534,11 @@ export async function processPaymentEvent(prisma: PrismaClient, eventRowId: stri
             creditFils: o.commissionFils,
             orderId: o.id,
           });
-        const p = { order_id: o.id, order_number: o.number };
+        const p = {
+          order_id: o.id,
+          order_number: o.number,
+          ...(checkout.poReference ? { po_reference: checkout.poReference } : {}),
+        };
         await notifyWorkspace(tx, o.buyerWorkspaceId, BUYER_ROLES, 'order.paid', {
           ...p,
           path: `/app/buyer/${o.buyerWorkspaceId}/orders/${o.id}`,

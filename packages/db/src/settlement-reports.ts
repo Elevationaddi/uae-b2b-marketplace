@@ -79,7 +79,7 @@ export function previousDubaiDate(now: Date = new Date()): Date {
 }
 
 /** Minimal RFC 4180 CSV parser (quoted fields, doubled quotes, CRLF or LF). */
-function parseCsv(text: string): string[][] {
+export function parseCsv(text: string, keepEmptyRows = false): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -108,7 +108,7 @@ function parseCsv(text: string): string[][] {
     row.push(field);
     rows.push(row);
   }
-  return rows.filter((r) => r.some((c) => c.trim() !== ''));
+  return keepEmptyRows ? rows : rows.filter((r) => r.some((c) => c.trim() !== ''));
 }
 
 /**

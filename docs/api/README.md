@@ -197,6 +197,14 @@ Columns: **Auth** = session required; **CSRF** = token and origin checked; **Req
 | `POST` | `/api/v1/seller/workspaces/{ws}/storefront/media` | Upload storefront image (logo, cover, factory, warehouse, other; sanitised) | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422, 429, 503 |
 | `DELETE` | `/api/v1/seller/workspaces/{ws}/storefront/media/{mediaId}` | Remove storefront image | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |
 | `GET` | `/api/v1/seller/workspaces/{ws}/products` | Own products by tab (cursor paginated) | company | no | seller.catalog.read | 403, 404, 409, 422 |
+| `GET` | `/api/v1/seller/workspaces/{ws}/certificates` | The supplier's certificates and their checking status | company | no | seller.catalog.read | 403, 404 |
+| `POST` | `/api/v1/seller/workspaces/{ws}/certificates` | Submit a certificate (multipart `file`, `name`, `issuer`, `number`, `valid_until`); scanned like any upload | company | yes | company.manage (OWNER) | 403, 404, 409, 422, 429, 503 |
+| `POST` | `/api/v1/seller/workspaces/{ws}/certificates/{id}/withdraw` | Withdraw a pending or verified certificate | company | yes | company.manage (OWNER) | 403, 404, 409 |
+| `GET` | `/api/v1/admin/certificates` | Certificates by state | admin | no | admin.verification.review | 403, 422 |
+| `GET` | `/api/v1/admin/certificates/{id}/file` | Download the certificate file (audited) | admin | no | admin.verification.review | 403, 404, 409 |
+| `POST` | `/api/v1/admin/certificates/{id}/decide` | Verify, or reject with a reason; notifies the supplier owner | admin | yes | admin.verification.review | 403, 404, 409, 422 |
+| `GET` | `/api/v1/seller/workspaces/{ws}/product-import/template` | Bulk import template (CSV, fictional examples) | company | no | seller.catalog.edit | 403, 404 |
+| `POST` | `/api/v1/seller/workspaces/{ws}/product-import` | Check (`dry_run=true`) or import up to 500 products from a CSV or XLSX `file` as drafts; all rows or none, row-level errors | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |
 | `POST` | `/api/v1/seller/workspaces/{ws}/products` | Create a draft product with its first SKU | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |
 | `GET` | `/api/v1/seller/workspaces/{ws}/products/{id}` | Product detail with working and published versions, SKUs, history and allowed actions | company | no | seller.catalog.read | 403, 404, 409, 422 |
 | `PATCH` | `/api/v1/seller/workspaces/{ws}/products/{id}` | Edit content (creates a new draft version when the live one is approved) | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |
@@ -344,6 +352,7 @@ Columns: **Auth** = session required; **CSRF** = token and origin checked; **Req
 | `DELETE` | `/api/v1/buyer/workspaces/{ws}/addresses/{id}` | Archive an address (checkouts keep their snapshot) | company | yes | buyer.purchase (OWNER, PROCUREMENT; approved trading workspace, A12) | 403, 404, 409, 422 |
 | `GET` | `/api/v1/buyer/workspaces/{ws}/cart` | Cart grouped by seller, priced from live data with line issues | company | no | buyer.purchase (OWNER, PROCUREMENT; approved trading workspace, A12) | 403, 404, 409, 422 |
 | `POST` | `/api/v1/buyer/workspaces/{ws}/cart/items` | Add a ready-stock SKU (MOQ, increment, stock, no self-trade) | company | yes | buyer.purchase (OWNER, PROCUREMENT; approved trading workspace, A12) | 403, 404, 409, 422 |
+| `POST` | `/api/v1/buyer/workspaces/{ws}/orders/{id}/reorder` | Buy again: put an earlier catalogue order back in the cart at today's prices; unavailable lines reported with a reason | company | no | buyer.purchase (OWNER, PROCUREMENT; approved trading workspace, A12) | 403, 404 |
 | `PATCH` | `/api/v1/buyer/workspaces/{ws}/cart/items/{id}` | Change a cart line quantity | company | yes | buyer.purchase (OWNER, PROCUREMENT; approved trading workspace, A12) | 403, 404, 409, 422 |
 | `DELETE` | `/api/v1/buyer/workspaces/{ws}/cart/items/{id}` | Remove a cart line | company | yes | buyer.purchase (OWNER, PROCUREMENT; approved trading workspace, A12) | 403, 404, 409, 422 |
 | `POST` | `/api/v1/buyer/workspaces/{ws}/checkout/preview` | Per-seller delivery, tax and totals with a preview hash | company | yes | buyer.purchase (OWNER, PROCUREMENT; approved trading workspace, A12) | 403, 404, 409, 422 |

@@ -110,6 +110,7 @@ export class OrderService {
     return {
       order_id: o.id,
       order_number: o.number,
+      po_reference: o.checkout.poReference,
       binding: false,
       status: 'draft_not_tax_invoice',
       tax_treatment: snap?.treatment ?? 'provisional_standard',

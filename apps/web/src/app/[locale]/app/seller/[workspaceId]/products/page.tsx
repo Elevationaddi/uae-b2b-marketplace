@@ -53,6 +53,11 @@ function Products({ ws, base }: { ws: Workspace; base: string }) {
   return (
     <>
       <PageHeader title={t('seller.nav.products')}>
+        {ws.capabilities.includes('seller.catalog.edit') ? (
+          <Link className="btn btn-secondary" href={`${base}/products/import`}>
+            {t('pimp.link')}
+          </Link>
+        ) : null}
         <Link className="btn btn-primary" href={`${base}/products/new`}>
           {t('seller.nav.add_product')}
         </Link>

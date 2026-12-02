@@ -95,12 +95,16 @@ const SUMMARY: Record<
     ar: (p) => `رسالة جديدة من ${p.company}`,
   },
   'order.paid': {
-    en: (p) => `Payment confirmed for ${p.order_number}`,
-    ar: (p) => `تم تأكيد الدفع للطلب ${p.order_number}`,
+    en: (p) =>
+      `Payment confirmed for ${p.order_number}${p.po_reference ? ` (PO ${p.po_reference})` : ''}`,
+    ar: (p) =>
+      `تم تأكيد الدفع للطلب ${p.order_number}${p.po_reference ? ` (أمر الشراء ${p.po_reference})` : ''}`,
   },
   'order.received': {
-    en: (p) => `New paid order ${p.order_number}`,
-    ar: (p) => `طلب مدفوع جديد ${p.order_number}`,
+    en: (p) =>
+      `New paid order ${p.order_number}${p.po_reference ? ` (buyer PO ${p.po_reference})` : ''}`,
+    ar: (p) =>
+      `طلب مدفوع جديد ${p.order_number}${p.po_reference ? ` (أمر شراء المشتري ${p.po_reference})` : ''}`,
   },
   'order.cancelled': {
     en: (p) => `${p.order_number} was cancelled`,
@@ -181,6 +185,14 @@ const SUMMARY: Record<
   'order.chargeback_lost': {
     en: (p) => `The chargeback on ${p.order_number} was lost; see Finance for the amount`,
     ar: (p) => `خُسر الاعتراض على الطلب ${p.order_number}؛ راجعوا صفحة المالية لمعرفة المبلغ`,
+  },
+  'certificate.verified': {
+    en: (p) => `Certificate verified: ${p.name}`,
+    ar: (p) => `تم التحقق من الشهادة: ${p.name}`,
+  },
+  'certificate.rejected': {
+    en: (p) => `Certificate not accepted: ${p.name}`,
+    ar: (p) => `لم تُقبل الشهادة: ${p.name}`,
   },
   'support.replied': {
     en: (p) => `Platform support replied to ${p.ticket_number}`,

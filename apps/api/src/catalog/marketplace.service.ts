@@ -18,6 +18,7 @@ import { PRISMA } from '../infra/tokens';
 import { CommerceConfig } from '../commerce/commerce-common';
 import { assertUuid, decodeOffset, encodeOffset, searchTokens } from './access';
 import { mapCertifications, mediaUrl } from './mappers';
+import { CertificateService } from './certificate.service';
 
 /**
  * Who is looking. Guests browse approved listings; email-verified users additionally see wholesale
@@ -83,6 +84,7 @@ export class MarketplaceService {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     private readonly commerce: CommerceConfig,
+    private readonly certificates: CertificateService,
   ) {}
 
   // ------------------------------------------------------------------ viewer
@@ -748,6 +750,7 @@ export class MarketplaceService {
       fulfilment_en: s.fulfilmentEn,
       fulfilment_ar: s.fulfilmentAr,
       certifications: mapCertifications(s.certifications),
+      verified_certificates: await this.certificates.verifiedFor(s.companyId),
       gallery: s.media
         .filter((m) => m.kind !== 'LOGO' && m.kind !== 'COVER')
         .sort((a, b) => a.kind.localeCompare(b.kind) || a.position - b.position)

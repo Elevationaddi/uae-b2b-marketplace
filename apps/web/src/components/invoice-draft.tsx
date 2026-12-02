@@ -1,6 +1,6 @@
 'use client';
 import type { InvoiceDraft } from '@app/contracts';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useResource } from '@/lib/use-resource';
 import { useT } from './app-context';
 import { Money } from './catalog-ui';
@@ -33,6 +33,12 @@ export function InvoiceDraftCard({ url }: { url: string }) {
               <p className="h3">{t('invoice.title', { number: d.order_number })}</p>
               <DefinitionList
                 items={[
+                  ...(d.po_reference
+                    ? ([[t('checkout.po_reference'), <bdi key="po">{d.po_reference}</bdi>]] as [
+                        string,
+                        ReactNode,
+                      ][])
+                    : []),
                   [
                     t('invoice.supplier'),
                     <span key="s">

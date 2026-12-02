@@ -1029,6 +1029,15 @@ export const supplierDetail = supplierCard.extend({
   fulfilment_en: z.string().nullable(),
   fulfilment_ar: z.string().nullable(),
   certifications: storefrontResponse.shape.certifications,
+  /** Phase 9D: certificates the platform has checked (unexpired); the others are self-declared. */
+  verified_certificates: z.array(
+    z.object({
+      name: z.string(),
+      issuer: z.string(),
+      number: z.string().nullable(),
+      valid_until: z.string().nullable(),
+    }),
+  ),
   gallery: z.array(storefrontMediaItem),
   viewer: z.object({ tier: z.enum(['guest', 'verified']), saved: z.boolean() }),
 });

@@ -161,6 +161,24 @@ export const cartView = z.object({
   checkout_unavailable_reason: z.string().nullable(),
 });
 
+/** P1-06: result of "Buy again" on an earlier catalogue order. */
+export const reorderResult = z.object({
+  order_number: z.string(),
+  added: z.array(
+    z.object({
+      title: z.string(),
+      quantity: z.number().int(),
+      previous_unit_price_fils: filsString,
+      unit_price_fils: filsString,
+    }),
+  ),
+  unavailable: z.array(
+    z.object({ title: z.string(), quantity: z.number().int(), reason: z.string() }),
+  ),
+  cart: cartView,
+});
+export type ReorderResult = z.infer<typeof reorderResult>;
+
 // ------------------------------------------------------------------ checkout
 
 export const DELIVERY_METHODS = ['DELIVERY', 'COLLECTION', 'QUOTE_TERMS'] as const;

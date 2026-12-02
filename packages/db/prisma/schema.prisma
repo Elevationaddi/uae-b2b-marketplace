@@ -138,6 +138,7 @@ enum FilePurpose {
   MESSAGE_ATTACHMENT
   DELIVERY_PROOF
   DISPUTE_EVIDENCE
+  CERTIFICATE
 }
 
 enum CategoryRestriction {
@@ -284,9 +285,11 @@ model User {
   platformSwitches    PlatformSwitch[]
   operationalSettings OperationalSetting[]
 
-  chargebackEvidence        Chargeback[]       @relation("ChargebackEvidence")
-  recoveriesResolved        SupplierRecovery[] @relation("SupplierRecoveryResolver")
-  settlementReportsImported SettlementReport[] @relation("SettlementReportImporter")
+  chargebackEvidence        Chargeback[]          @relation("ChargebackEvidence")
+  recoveriesResolved        SupplierRecovery[]    @relation("SupplierRecoveryResolver")
+  settlementReportsImported SettlementReport[]    @relation("SettlementReportImporter")
+  certificatesSubmitted     SupplierCertificate[] @relation("CertificateSubmitter")
+  certificatesDecided       SupplierCertificate[] @relation("CertificateDecider")
 
   @@map("users")
 }
@@ -426,6 +429,7 @@ model Company {
   dataExports       CompanyDataExport[]
   verificationCases VerificationCase[]
   files             File[]
+  certificates      SupplierCertificate[]
   products          Product[]
 
   @@unique([licenceIssuer, licenceNumber])
@@ -551,6 +555,7 @@ model File {
   rfqFiles              RfqFile[]              @relation("RfqFileFile")
   quoteFiles            QuoteFile[]            @relation("QuoteFileFile")
   message               Message?               @relation("MessageFile")
+  certificate           SupplierCertificate?
 
   @@index([ownerCompanyId])
   @@map("files")
@@ -2569,4 +2574,39 @@ model SettlementReportLine {
   @@index([reportId])
   @@index([providerRef])
   @@map("settlement_report_lines")
+}
+
+enum CertificateState {
+  PENDING
+  VERIFIED
+  REJECTED
+  WITHDRAWN
+}
+
+/// Phase 9D (P1-14): a supplier's certificate (file scanned like any upload). Only VERIFIED and
+/// unexpired certificates show the platform's badge; product "certifications" stay supplier-declared.
+model SupplierCertificate {
+  id             String           @id @default(uuid()) @db.Uuid
+  companyId      String           @map("company_id") @db.Uuid
+  fileId         String           @unique @map("file_id") @db.Uuid
+  name           String
+  issuer         String
+  number         String?
+  validUntil     DateTime?        @map("valid_until") @db.Date
+  state          CertificateState @default(PENDING)
+  submittedById  String           @map("submitted_by_id") @db.Uuid
+  decidedById    String?          @map("decided_by_id") @db.Uuid
+  decidedAt      DateTime?        @map("decided_at") @db.Timestamptz(3)
+  decisionReason String?          @map("decision_reason")
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  company     Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  file        File    @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  submittedBy User    @relation("CertificateSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  decidedBy   User?   @relation("CertificateDecider", fields: [decidedById], references: [id], onDelete: Restrict)
+
+  @@index([companyId, state])
+  @@index([state, createdAt])
+  @@map("supplier_certificates")
 }

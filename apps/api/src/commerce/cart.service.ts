@@ -1,5 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { COMMERCE_LIMITS, priceForQuantity, type CartView } from '@app/contracts';
+import {
+  COMMERCE_LIMITS,
+  priceForQuantity,
+  type CartView,
+  type ReorderResult,
+} from '@app/contracts';
 import { Prisma, type PrismaClient, type User } from '@app/db';
 import { assertUuid } from '../catalog/access';
 import { ApiError } from '../common/api-error';
@@ -57,7 +62,11 @@ export class CartService {
   }
 
   /** Validate a SKU and quantity against live listing data; returns nothing on success. */
-  private async assertBuyable(ctx: WorkspaceContext, skuId: string, quantity: number) {
+  private async assertBuyable(
+    ctx: WorkspaceContext,
+    skuId: string,
+    quantity: number,
+  ): Promise<bigint> {
     assertUuid(skuId);
     const sku = await this.prisma.sku.findFirst({
       where: { id: skuId, active: true, approvedAt: { not: null } },
@@ -88,6 +97,7 @@ export class CartService {
     const available = inv ? inv.onHand - inv.reserved - inv.unavailable : 0;
     if (available < quantity)
       throw new ApiError('CONFLICT', 'cart.insufficient_stock', { quantity: 'insufficient_stock' });
+    return p.unitPriceFils;
   }
 
   async add(user: User, ws: string, skuId: string, quantity: number) {
@@ -113,6 +123,65 @@ export class CartService {
       throw e;
     }
     return this.render(ctx);
+  }
+
+  /**
+   * P1-06 "Buy again": puts the lines of an earlier catalogue order back in the cart at today's
+   * prices, checked like any other cart addition (listing live, ready stock, MOQ, stock, line
+   * limit). Lines that cannot be added are reported with the reason; quote lines never are.
+   */
+  async reorder(user: User, ws: string, orderId: string): Promise<ReorderResult> {
+    const ctx = await this.ctx(user, ws);
+    assertUuid(orderId);
+    const order = await this.prisma.order.findFirst({
+      where: { id: orderId, buyerWorkspaceId: ctx.workspace.id },
+      include: { lines: { orderBy: { position: 'asc' } } },
+    });
+    if (!order) throw new ApiError('NOT_FOUND', 'common.not_found');
+    const added: ReorderResult['added'] = [];
+    const unavailable: ReorderResult['unavailable'] = [];
+    for (const l of order.lines) {
+      if (!l.skuId || l.quoteVersionId) {
+        unavailable.push({ title: l.title, quantity: l.quantity, reason: 'reorder.quote_line' });
+        continue;
+      }
+      const skuId = l.skuId;
+      try {
+        const existing = await this.prisma.cartItem.findUnique({
+          where: { buyerWorkspaceId_skuId: { buyerWorkspaceId: ctx.workspace.id, skuId } },
+        });
+        const next = (existing?.quantity ?? 0) + l.quantity;
+        const unit = await this.assertBuyable(ctx, skuId, next);
+        if (!existing) {
+          const n = await this.prisma.cartItem.count({
+            where: { buyerWorkspaceId: ctx.workspace.id },
+          });
+          if (n >= COMMERCE_LIMITS.maxCartLines)
+            throw new ApiError('CONFLICT', 'cart.limit_reached');
+        }
+        await this.prisma.cartItem.upsert({
+          where: { buyerWorkspaceId_skuId: { buyerWorkspaceId: ctx.workspace.id, skuId } },
+          create: { buyerWorkspaceId: ctx.workspace.id, skuId, quantity: next, addedById: user.id },
+          update: { quantity: next },
+        });
+        added.push({
+          title: l.title,
+          quantity: l.quantity,
+          previous_unit_price_fils: l.unitPriceFils.toString(),
+          unit_price_fils: unit.toString(),
+        });
+      } catch (e) {
+        if (!(e instanceof ApiError)) throw e;
+        const reason =
+          e.messageKey === 'common.validation_failed'
+            ? 'reorder.quantity_rules'
+            : e.messageKey === 'common.not_found'
+              ? 'reorder.not_available'
+              : e.messageKey;
+        unavailable.push({ title: l.title, quantity: l.quantity, reason });
+      }
+    }
+    return { order_number: order.number, added, unavailable, cart: await this.render(ctx) };
   }
 
   async update(user: User, ws: string, itemId: string, quantity: number) {

@@ -81,6 +81,12 @@ test('buyer pays through the labelled sandbox (decline, retry, success), supplie
   await expect(page.getByTestId('order-timeline')).toBeVisible();
   // The buyer never sees commission figures.
   await expect(page.getByText('Platform commission')).toHaveCount(0);
+  // P1-06: "Buy again" puts the order back in the cart at today's prices (the unpaid checkout
+  // below takes it out again).
+  const again = page.getByTestId('reorder');
+  await press(again.getByRole('button', { name: 'Buy again' }));
+  await expect(again.getByText("added to your cart at today's prices")).toBeVisible();
+  await expect(again.getByRole('link', { name: 'Go to cart' })).toBeVisible();
 
   // Supplier sees the confirmed order.
   const seller = await browser.newContext();

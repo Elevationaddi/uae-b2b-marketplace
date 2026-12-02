@@ -228,6 +228,7 @@ export class ExportService {
       case 'orders': {
         const rows = await this.prisma.order.findMany({
           where: { createdAt },
+          include: { checkout: { select: { poReference: true } } },
           orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
           take,
         });
@@ -238,6 +239,7 @@ export class ExportService {
         return {
           header: [
             'order_number',
+            'po_reference',
             'state',
             'created_at_utc',
             'confirmed_at_utc',
@@ -255,6 +257,7 @@ export class ExportService {
           ],
           rows: rows.map((o) => [
             o.number,
+            o.checkout.poReference,
             o.state,
             o.createdAt,
             o.confirmedAt,
