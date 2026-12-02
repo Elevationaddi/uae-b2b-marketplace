@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { companyStatus } from './auth';
-import { email, emirate, isoDate, isoDateTime, uuid } from './common';
+import { email, emirate, isoDate, isoDateTime, password, uuid } from './common';
 import {
   renewalProposal,
   verificationDocument,
@@ -188,7 +188,53 @@ export const staffItem = z.object({
   roles: z.array(z.enum(ADMIN_ROLES)),
   mfa_enabled: z.boolean(),
   status: z.enum(['ACTIVE', 'DISABLED']),
+  /** Phase 9B: invited, but the invitation has not been accepted yet (no password set). */
+  invitation_pending: z.boolean(),
+  /** Most recent admin sign-in (session start), if any. */
+  last_sign_in_at: isoDateTime.nullable(),
+  /** Id of a pending authenticator reset waiting for a second super-admin, if any. */
+  pending_mfa_reset_id: uuid.nullable(),
 });
+
+const reason = z.string().trim().min(5, 'min').max(2000);
+const totpCode = z.string().regex(/^\d{6}$/, 'code');
+
+/** Phase 9B: a super-admin invites a staff member (fresh TOTP code required). */
+export const staffInviteRequest = z.object({
+  email,
+  full_name: z.string().trim().min(2, 'min').max(200),
+  roles: z
+    .array(z.enum(ADMIN_ROLES))
+    .min(1, 'required')
+    .refine((r) => new Set(r).size === r.length, 'duplicate'),
+  locale: z.enum(['en', 'ar']).default('en'),
+  reason,
+  totp_code: totpCode,
+});
+/** Sensitive staff actions (suspend, reactivate, approve a reset): reason and fresh TOTP. */
+export const staffStepUpRequest = z.object({ reason, totp_code: totpCode });
+export const adminInvitationAcceptRequest = z.object({
+  token: z.string().min(20).max(200),
+  password,
+});
+export const recoveryCodesRequest = z.object({ code: totpCode });
+
+export const MFA_RESET_STATES = ['PENDING', 'APPROVED', 'REJECTED', 'EXPIRED'] as const;
+export const mfaResetItem = z.object({
+  id: uuid,
+  target_user_id: uuid,
+  target_email: z.string(),
+  requested_by: z.string(),
+  requested_by_me: z.boolean(),
+  reason: z.string(),
+  state: z.enum(MFA_RESET_STATES),
+  decided_by: z.string().nullable(),
+  decided_at: isoDateTime.nullable(),
+  decision_reason: z.string().nullable(),
+  expires_at: isoDateTime,
+  created_at: isoDateTime,
+});
+export const mfaResetQuery = z.object({ state: z.enum(MFA_RESET_STATES).optional() });
 export const staffRolesRequest = z.object({
   roles: z.array(z.enum(ADMIN_ROLES)).refine((r) => new Set(r).size === r.length, 'duplicate'),
   reason: z.string().trim().min(5).max(2000),
