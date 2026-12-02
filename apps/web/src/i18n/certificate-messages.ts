@@ -40,6 +40,8 @@ export const certificateEn = {
   'error.certificate.not_active': 'This certificate can no longer be withdrawn.',
   'error.certificate.not_pending': 'This certificate has already been decided.',
   'error.certificate.expired': 'This certificate has expired and cannot be verified.',
+  'notif.type.certificate.verified': 'Certificate verified: {name}',
+  'notif.type.certificate.rejected': 'Certificate not accepted: {name}',
 } as const;
 
 export const certificateAr: Record<keyof typeof certificateEn, string> = {
@@ -83,4 +85,6 @@ export const certificateAr: Record<keyof typeof certificateEn, string> = {
   'error.certificate.not_active': 'لم يعد بالإمكان سحب هذه الشهادة.',
   'error.certificate.not_pending': 'تم البت في هذه الشهادة بالفعل.',
   'error.certificate.expired': 'انتهت صلاحية هذه الشهادة ولا يمكن توثيقها.',
+  'notif.type.certificate.verified': 'تم التحقق من الشهادة: {name}',
+  'notif.type.certificate.rejected': 'لم تُقبل الشهادة: {name}',
 };

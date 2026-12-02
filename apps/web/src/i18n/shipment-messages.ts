@@ -59,6 +59,9 @@ export const shipmentEn = {
   'ret.ship_submit': 'Record shipment',
   'ret.receive': 'Confirm the goods came back',
   'ret.receive_submit': 'Confirm receipt',
+  'notif.type.fallback': 'You have a new update',
+  'notif.type.order.progress': 'Production update on {number}',
+  'notif.type.order.part_dispatched': 'Part of {number} is on its way; more to follow',
 } as const;
 
 export const shipmentAr: Record<keyof typeof shipmentEn, string> = {
@@ -121,4 +124,7 @@ export const shipmentAr: Record<keyof typeof shipmentEn, string> = {
   'ret.ship_submit': 'تسجيل الشحنة',
   'ret.receive': 'تأكيد وصول البضائع المرتجعة',
   'ret.receive_submit': 'تأكيد الاستلام',
+  'notif.type.fallback': 'لديكم تحديث جديد',
+  'notif.type.order.progress': 'تحديث الإنتاج للطلب {number}',
+  'notif.type.order.part_dispatched': 'جزء من الطلب {number} في الطريق، وتتبعه شحنات أخرى',
 };

@@ -1,10 +1,17 @@
+import { NOTIFICATION_TYPES } from '@app/contracts';
 import { describe, expect, it } from 'vitest';
 import { DIRECTION, LOCALES, catalogueKeys, formatDubaiTime, isLocale } from './messages';
+
+const HAS_KEY = (k: string) => (catalogueKeys('en') as readonly string[]).includes(k);
 
 describe('i18n catalogue', () => {
   it('has identical keys for every locale', () => {
     const [first, ...rest] = LOCALES.map((l) => catalogueKeys(l));
     for (const keys of rest) expect(keys).toEqual(first);
+  });
+
+  it('has a screen text for every notification type', () => {
+    expect(NOTIFICATION_TYPES.filter((type) => !HAS_KEY(`notif.type.${type}`))).toEqual([]);
   });
 
   it('uses RTL for Arabic only', () => {

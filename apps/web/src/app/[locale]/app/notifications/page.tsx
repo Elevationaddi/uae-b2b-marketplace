@@ -6,7 +6,7 @@ import { errorText, useApp, useT } from '@/components/app-context';
 import { Resource } from '@/components/resource';
 import { AppShell } from '@/components/session';
 import { Button, Empty, PageHeader, Pager, Skeleton } from '@/components/ui';
-import { formatDubaiTime, type MessageKey } from '@/i18n/messages';
+import { formatDubaiTime, tDynamic, type MessageKey } from '@/i18n/messages';
 import { useCursor, useMutation, useResource } from '@/lib/use-resource';
 
 /** Only internal app paths written by the server are linked (never an absolute URL). */
@@ -70,7 +70,8 @@ function List() {
               <ul className="notif-list" data-testid="notifications">
                 {items.map((n) => {
                   const path = safePath(n.payload.path);
-                  const label = t(`notif.type.${n.type}` as MessageKey, {
+                  // An unknown type falls back to a generic text instead of breaking the page.
+                  const label = tDynamic(locale, `notif.type.${n.type}`, 'notif.type.fallback', {
                     number: String(
                       n.payload.rfq_number ??
                         n.payload.order_number ??
@@ -83,6 +84,7 @@ function List() {
                     company: String(n.payload.company ?? ''),
                     rate: String(n.payload.rate ?? ''),
                     date: String(n.payload.effective_date ?? ''),
+                    name: String(n.payload.name ?? ''),
                   });
                   return (
                     <li key={n.id} className={n.read_at ? undefined : 'unread'}>
