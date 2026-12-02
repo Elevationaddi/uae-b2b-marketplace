@@ -121,7 +121,7 @@ describe('supplier catalogue export and bulk update', () => {
         .upload(
           path,
           { dry_run: 'false' },
-          csv(['sku_code,on_hand', `${sa.code},300`, `${sb.code},50`, `${sf.code},1`]),
+          csv(['sku_code,on_hand', `${sa!.code},300`, `${sb!.code},50`, `${sf!.code},1`]),
         )
         .expect(200)
     ).body.data;
@@ -137,7 +137,7 @@ describe('supplier catalogue export and bulk update', () => {
       (await prisma.inventory.findUniqueOrThrow({ where: { skuId: foreign.skuId } })).onHand,
     ).toBe(100);
     await other.client
-      .upload(path, { dry_run: 'true' }, csv(['sku_code,on_hand', `${sa.code},1`]))
+      .upload(path, { dry_run: 'true' }, csv(['sku_code,on_hand', `${sa!.code},1`]))
       .expect(404);
     await other.client.get(`/seller/workspaces/${s.ws}/catalog-export.csv`).expect(404);
   });

@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  CERTIFICATE_REMINDER_DAYS,
   MAX_CERTIFICATES,
   type AdminCertificateItem,
   type CertificateItem,
@@ -19,7 +20,21 @@ import { StorageService } from '../files/storage.service';
 import { PRISMA } from '../infra/tokens';
 import { assertUuid, decodeOffset, encodeOffset, loadSellerContext, requireSeller } from './access';
 
-type Row = Prisma.SupplierCertificateGetPayload<{ include: { file: true } }>;
+const INCLUDE = {
+  file: true,
+  products: {
+    include: {
+      product: {
+        select: {
+          id: true,
+          workingVersion: { select: { titleEn: true } },
+          publishedVersion: { select: { titleEn: true } },
+        },
+      },
+    },
+  },
+} satisfies Prisma.SupplierCertificateInclude;
+type Row = Prisma.SupplierCertificateGetPayload<{ include: typeof INCLUDE }>;
 type Upload = { buffer: Buffer; originalname: string; size: number };
 
 const PAGE = 50;
@@ -27,6 +42,26 @@ const dubaiToday = () => new Date(Date.now() + 4 * 3_600_000).toISOString().slic
 const day = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
 const expired = (r: { validUntil: Date | null }) =>
   !!r.validUntil && day(r.validUntil)! < dubaiToday();
+const plusDays = (n: number) =>
+  new Date(Date.parse(`${dubaiToday()}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+const expiringSoon = (r: { validUntil: Date | null }) =>
+  !!r.validUntil && !expired(r) && day(r.validUntil)! <= plusDays(CERTIFICATE_REMINDER_DAYS);
+
+function publicCert(r: {
+  name: string;
+  issuer: string;
+  number: string | null;
+  validUntil: Date | null;
+  issuedOn: Date | null;
+}): VerifiedCertificate {
+  return {
+    name: r.name,
+    issuer: r.issuer,
+    number: r.number,
+    valid_until: day(r.validUntil),
+    issued_on: day(r.issuedOn),
+  };
+}
 
 function map(r: Row): CertificateItem {
   return {
@@ -35,7 +70,13 @@ function map(r: Row): CertificateItem {
     issuer: r.issuer,
     number: r.number,
     valid_until: day(r.validUntil),
+    issued_on: day(r.issuedOn),
     expired: expired(r),
+    expiring_soon: r.state === 'VERIFIED' && expiringSoon(r),
+    products: r.products.map((l) => ({
+      id: l.product.id,
+      title: l.product.publishedVersion?.titleEn ?? l.product.workingVersion?.titleEn ?? '',
+    })),
     state: r.state,
     decision_reason: r.decisionReason,
     decided_at: r.decidedAt?.toISOString() ?? null,
@@ -71,7 +112,7 @@ export class CertificateService {
     requireSeller(ctx, 'seller.catalog.read');
     const rows = await this.prisma.supplierCertificate.findMany({
       where: { companyId: ctx.company.id },
-      include: { file: true },
+      include: INCLUDE,
       orderBy: { createdAt: 'desc' },
       take: 100,
     });
@@ -97,6 +138,28 @@ export class CertificateService {
       throw new ApiError('VALIDATION_FAILED', 'common.validation_failed', {
         valid_until: 'past',
       });
+    if (fields.issued_on && fields.issued_on > dubaiToday())
+      throw new ApiError('VALIDATION_FAILED', 'common.validation_failed', {
+        issued_on: 'not_future',
+      });
+    if (fields.issued_on && fields.valid_until && fields.issued_on > fields.valid_until)
+      throw new ApiError('VALIDATION_FAILED', 'common.validation_failed', {
+        issued_on: 'after_expiry',
+      });
+    if (fields.product_ids.length) {
+      // Only the supplier's own products; another company's id is indistinguishable from a typo.
+      const own = await this.prisma.product.count({
+        where: {
+          id: { in: fields.product_ids },
+          companyId: ctx.company.id,
+          status: { notIn: ['REMOVED'] },
+        },
+      });
+      if (own !== fields.product_ids.length)
+        throw new ApiError('VALIDATION_FAILED', 'common.validation_failed', {
+          product_ids: 'invalid',
+        });
+    }
     const live = await this.prisma.supplierCertificate.count({
       where: { companyId: ctx.company.id, state: { in: ['PENDING', 'VERIFIED'] } },
     });
@@ -128,6 +191,8 @@ export class CertificateService {
           issuer: fields.issuer,
           number: fields.number,
           validUntil: fields.valid_until ? new Date(`${fields.valid_until}T00:00:00Z`) : null,
+          issuedOn: fields.issued_on ? new Date(`${fields.issued_on}T00:00:00Z`) : null,
+          products: { create: fields.product_ids.map((productId) => ({ productId })) },
           submittedById: user.id,
           // A quarantined file can never be verified: it is rejected at once.
           ...(scan === 'CLEAN'
@@ -139,7 +204,7 @@ export class CertificateService {
                 decisionReason: 'File failed the malware scan',
               }),
         },
-        include: { file: true },
+        include: INCLUDE,
       });
       await writeAudit(tx, {
         actorId: user.id,
@@ -148,7 +213,13 @@ export class CertificateService {
         resourceType: 'supplier_certificate',
         resourceId: c.id,
         companyId: ctx.company.id,
-        details: { name: fields.name, issuer: fields.issuer, scan },
+        details: {
+          name: fields.name,
+          issuer: fields.issuer,
+          issued_on: fields.issued_on ?? null,
+          products: fields.product_ids,
+          scan,
+        },
         requestId: meta.requestId,
         ip: meta.ip,
       });
@@ -170,7 +241,7 @@ export class CertificateService {
       const u = await tx.supplierCertificate.update({
         where: { id },
         data: { state: 'WITHDRAWN', decidedAt: new Date() },
-        include: { file: true },
+        include: INCLUDE,
       });
       await writeAudit(tx, {
         actorId: user.id,
@@ -193,7 +264,7 @@ export class CertificateService {
     const offset = decodeOffset(cursor);
     const rows = await this.prisma.supplierCertificate.findMany({
       where: { state },
-      include: { file: true, company: { select: { legalName: true } } },
+      include: { ...INCLUDE, company: { select: { legalName: true } } },
       orderBy: [{ createdAt: state === 'PENDING' ? 'asc' : 'desc' }, { id: 'asc' }],
       skip: offset,
       take: PAGE + 1,
@@ -230,7 +301,7 @@ export class CertificateService {
           decidedAt: new Date(),
           decisionReason: body.reason ?? null,
         },
-        include: { file: true },
+        include: INCLUDE,
       });
       await writeAudit(tx, {
         actorId: admin.id,
@@ -267,7 +338,7 @@ export class CertificateService {
     assertUuid(id);
     const c = await this.prisma.supplierCertificate.findUnique({
       where: { id },
-      include: { file: true },
+      include: INCLUDE,
     });
     if (!c) throw new ApiError('NOT_FOUND', 'common.not_found');
     if (c.file.scanState !== 'CLEAN') throw new ApiError('CONFLICT', 'file.not_clean');
@@ -295,13 +366,16 @@ export class CertificateService {
       orderBy: { decidedAt: 'desc' },
       take: MAX_CERTIFICATES,
     });
-    return rows
-      .filter((r) => !expired(r))
-      .map((r) => ({
-        name: r.name,
-        issuer: r.issuer,
-        number: r.number,
-        valid_until: day(r.validUntil),
-      }));
+    return rows.filter((r) => !expired(r)).map(publicCert);
+  }
+
+  /** Public product page: verified, unexpired certificates the supplier linked to the product. */
+  async verifiedForProduct(productId: string): Promise<VerifiedCertificate[]> {
+    const rows = await this.prisma.supplierCertificate.findMany({
+      where: { state: 'VERIFIED', products: { some: { productId } } },
+      orderBy: { decidedAt: 'desc' },
+      take: MAX_CERTIFICATES,
+    });
+    return rows.filter((r) => !expired(r)).map(publicCert);
   }
 }

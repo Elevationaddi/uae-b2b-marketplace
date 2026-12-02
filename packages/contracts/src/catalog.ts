@@ -949,6 +949,16 @@ export const publicProductDetail = z.object({
   samples_available: z.boolean(),
   sample_note: z.string().nullable(),
   certifications: versionDetail.shape.certifications,
+  /** Founder Phase 9 section 7: platform-verified, unexpired certificates linked to this product. */
+  verified_certificates: z.array(
+    z.object({
+      name: z.string(),
+      issuer: z.string(),
+      number: z.string().nullable(),
+      valid_until: z.string().nullable(),
+      issued_on: z.string().nullable(),
+    }),
+  ),
   video_url: z.string().nullable(),
   price_visible: z.boolean(),
   price_type: priceType,
@@ -1036,6 +1046,7 @@ export const supplierDetail = supplierCard.extend({
       issuer: z.string(),
       number: z.string().nullable(),
       valid_until: z.string().nullable(),
+      issued_on: z.string().nullable(),
     }),
   ),
   gallery: z.array(storefrontMediaItem),

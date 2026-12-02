@@ -198,7 +198,7 @@ Columns: **Auth** = session required; **CSRF** = token and origin checked; **Req
 | `DELETE` | `/api/v1/seller/workspaces/{ws}/storefront/media/{mediaId}` | Remove storefront image | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |
 | `GET` | `/api/v1/seller/workspaces/{ws}/products` | Own products by tab (cursor paginated) | company | no | seller.catalog.read | 403, 404, 409, 422 |
 | `GET` | `/api/v1/seller/workspaces/{ws}/certificates` | The supplier's certificates and their checking status | company | no | seller.catalog.read | 403, 404 |
-| `POST` | `/api/v1/seller/workspaces/{ws}/certificates` | Submit a certificate (multipart `file`, `name`, `issuer`, `number`, `valid_until`); scanned like any upload | company | yes | company.manage (OWNER) | 403, 404, 409, 422, 429, 503 |
+| `POST` | `/api/v1/seller/workspaces/{ws}/certificates` | Submit a certificate (multipart `file`, `name`, `issuer`, `number`, `valid_until`, `issued_on`, comma-separated `product_ids` of own products); scanned like any upload | company | yes | company.manage (OWNER) | 403, 404, 409, 422, 429, 503 |
 | `POST` | `/api/v1/seller/workspaces/{ws}/certificates/{id}/withdraw` | Withdraw a pending or verified certificate | company | yes | company.manage (OWNER) | 403, 404, 409 |
 | `GET` | `/api/v1/admin/certificates` | Certificates by state | admin | no | admin.verification.review | 403, 422 |
 | `GET` | `/api/v1/admin/certificates/{id}/file` | Download the certificate file (audited) | admin | no | admin.verification.review | 403, 404, 409 |

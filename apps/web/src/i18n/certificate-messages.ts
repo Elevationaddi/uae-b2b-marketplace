@@ -40,8 +40,23 @@ export const certificateEn = {
   'error.certificate.not_active': 'This certificate can no longer be withdrawn.',
   'error.certificate.not_pending': 'This certificate has already been decided.',
   'error.certificate.expired': 'This certificate has expired and cannot be verified.',
+  'cert.issued_on': 'Issue date',
+  'cert.covers': 'Covers: {products}',
+  'cert.covers_company': 'Covers the company',
+  'cert.expiring_soon': 'Expires within 30 days: upload the renewed certificate',
+  'cert.reminder_hint': 'You are reminded 30 days before this date and when it passes.',
+  'cert.products': 'Products covered (optional)',
+  'cert.products_hint':
+    'Tick the products this certificate applies to. Once verified, it is shown on those product pages. Leave empty for a certificate that covers the company.',
+  'cert.no_products': 'You have no products yet.',
+  'field.not_future': 'The date cannot be in the future.',
+  'field.after_expiry': 'The issue date must be on or before the expiry date.',
   'notif.type.certificate.verified': 'Certificate verified: {name}',
   'notif.type.certificate.rejected': 'Certificate not accepted: {name}',
+  'notif.type.certificate.expiring':
+    'Certificate {name} expires on {valid_until}: upload the renewed certificate',
+  'notif.type.certificate.expired':
+    'Certificate {name} has expired and no longer shows the verified badge',
 } as const;
 
 export const certificateAr: Record<keyof typeof certificateEn, string> = {
@@ -85,6 +100,20 @@ export const certificateAr: Record<keyof typeof certificateEn, string> = {
   'error.certificate.not_active': 'لم يعد بالإمكان سحب هذه الشهادة.',
   'error.certificate.not_pending': 'تم البت في هذه الشهادة بالفعل.',
   'error.certificate.expired': 'انتهت صلاحية هذه الشهادة ولا يمكن توثيقها.',
+  'cert.issued_on': 'تاريخ الإصدار',
+  'cert.covers': 'تشمل: {products}',
+  'cert.covers_company': 'تشمل الشركة',
+  'cert.expiring_soon': 'تنتهي خلال 30 يوماً: ارفعوا الشهادة المجددة',
+  'cert.reminder_hint': 'نذكّركم قبل هذا التاريخ بثلاثين يوماً وعند انقضائه.',
+  'cert.products': 'المنتجات المشمولة (اختياري)',
+  'cert.products_hint':
+    'اختاروا المنتجات التي تنطبق عليها هذه الشهادة. بعد التحقق تظهر في صفحات تلك المنتجات. اتركوها فارغة إذا كانت الشهادة تشمل الشركة.',
+  'cert.no_products': 'لا توجد لديكم منتجات بعد.',
+  'field.not_future': 'لا يمكن أن يكون التاريخ في المستقبل.',
+  'field.after_expiry': 'يجب أن يكون تاريخ الإصدار في تاريخ الانتهاء أو قبله.',
   'notif.type.certificate.verified': 'تم التحقق من الشهادة: {name}',
   'notif.type.certificate.rejected': 'لم تُقبل الشهادة: {name}',
+  'notif.type.certificate.expiring':
+    'تنتهي صلاحية الشهادة {name} في {valid_until}: ارفعوا الشهادة المجددة',
+  'notif.type.certificate.expired': 'انتهت صلاحية الشهادة {name} ولم تعد تظهر بشارة التحقق',
 };

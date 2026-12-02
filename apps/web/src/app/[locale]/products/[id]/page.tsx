@@ -533,8 +533,34 @@ function Product({ id }: { id: string }) {
               ) : null}
             </Section>
 
+            {d.verified_certificates.length ? (
+              <Section id="pd-vcert" title={t('cert.verified_title')}>
+                <ul className="plain-list" data-testid="product-verified-certificates">
+                  {d.verified_certificates.map((c, n) => (
+                    <li key={n}>
+                      <span className="pill pill-ok small">{t('cert.verified_badge')}</span>{' '}
+                      <strong>{c.name}</strong> · {c.issuer}
+                      {c.number ? (
+                        <>
+                          {' '}
+                          · <bdi>{c.number}</bdi>
+                        </>
+                      ) : null}
+                      {c.issued_on
+                        ? ` · ${t('cert.issued_on')}: ${formatDate(c.issued_on, locale)}`
+                        : ''}
+                      {c.valid_until
+                        ? ` · ${t('cert.valid_until')}: ${formatDate(c.valid_until, locale)}`
+                        : ''}
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            ) : null}
+
             {d.certifications.length ? (
               <Section id="pd-cert" title={t('pd.certifications')}>
+                <p className="muted small">{t('cert.self_declared')}</p>
                 <ul className="plain-list">
                   {d.certifications.map((c, n) => (
                     <li key={n}>

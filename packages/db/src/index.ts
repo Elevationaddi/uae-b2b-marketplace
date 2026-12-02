@@ -43,3 +43,4 @@ export * from './chargebacks';
 export * from './settlement-reports';
 export * from './supplier-statements';
 export * from './ops-alerts';
+export * from './certificate-reminders';

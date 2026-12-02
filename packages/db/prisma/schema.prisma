@@ -807,12 +807,13 @@ model Product {
   createdAt              DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt              DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  workspace        Workspace        @relation(fields: [sellerWorkspaceId], references: [id], onDelete: Restrict)
-  company          Company          @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "products_company_fk")
-  publishedVersion ProductVersion?  @relation("PublishedVersion", fields: [publishedVersionId], references: [id], onDelete: Restrict)
-  workingVersion   ProductVersion?  @relation("WorkingVersion", fields: [workingVersionId], references: [id], onDelete: Restrict)
-  versions         ProductVersion[] @relation("ProductVersions")
+  workspace        Workspace                    @relation(fields: [sellerWorkspaceId], references: [id], onDelete: Restrict)
+  company          Company                      @relation(fields: [companyId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "products_company_fk")
+  publishedVersion ProductVersion?              @relation("PublishedVersion", fields: [publishedVersionId], references: [id], onDelete: Restrict)
+  workingVersion   ProductVersion?              @relation("WorkingVersion", fields: [workingVersionId], references: [id], onDelete: Restrict)
+  versions         ProductVersion[]             @relation("ProductVersions")
   skus             Sku[]
+  certificateLinks SupplierCertificateProduct[]
 
   @@index([sellerWorkspaceId, status])
   @@index([status, publishedAt])
@@ -2619,17 +2620,37 @@ model SupplierCertificate {
   decidedById    String?          @map("decided_by_id") @db.Uuid
   decidedAt      DateTime?        @map("decided_at") @db.Timestamptz(3)
   decisionReason String?          @map("decision_reason")
+  /// Founder Phase 9 section 7: issue date (not after valid_until).
+  issuedOn       DateTime?        @map("issued_on") @db.Date
+  /// Expiry reminders sent: 0 none, 1 expiring within 30 days, 2 expired.
+  reminderStage  Int              @default(0) @map("reminder_stage") @db.SmallInt
   createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  company     Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  file        File    @relation(fields: [fileId], references: [id], onDelete: Restrict)
-  submittedBy User    @relation("CertificateSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
-  decidedBy   User?   @relation("CertificateDecider", fields: [decidedById], references: [id], onDelete: Restrict)
+  products    SupplierCertificateProduct[]
+  company     Company                      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  file        File                         @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  submittedBy User                         @relation("CertificateSubmitter", fields: [submittedById], references: [id], onDelete: Restrict)
+  decidedBy   User?                        @relation("CertificateDecider", fields: [decidedById], references: [id], onDelete: Restrict)
 
   @@index([companyId, state])
   @@index([state, createdAt])
+  @@index([state, validUntil])
   @@map("supplier_certificates")
+}
+
+/// Products a certificate covers (set when the certificate is submitted and checked with it).
+model SupplierCertificateProduct {
+  certificateId String   @map("certificate_id") @db.Uuid
+  productId     String   @map("product_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  certificate SupplierCertificate @relation(fields: [certificateId], references: [id], onDelete: Restrict)
+  product     Product             @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@id([certificateId, productId])
+  @@index([productId])
+  @@map("supplier_certificate_products")
 }
 
 enum ProductionStage {

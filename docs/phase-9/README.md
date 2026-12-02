@@ -266,3 +266,14 @@ No migration. Founder message section 6.
 - **Not done:** no scheduled analytics emails (no email connected); no product-level views or conversion figures (page views are not recorded).
 
 **Tests:** `apps/api/src/catalog/bulk-update.test.ts` (4: price parsing to fils, export round trip, column and row errors, empty cells keep values); `apps/api/test/supplier-tools.int.test.ts` (4: export, check then apply, repeat upload changes nothing, all-or-nothing with held stock and another supplier's SKU, warehouse versus viewer, analytics figures, finance-only amounts, isolation, date range limits); `e2e/tests/supplier-tools.spec.ts` (chromium and mobile-360); accessibility audit covers both pages.
+
+## Certificates: issue date, product links and renewal reminders (decision P9-18)
+
+Migration `20261230000000_phase9_certificate_details` (additive): `supplier_certificates.issued_on` and `reminder_stage` with check constraints, and `supplier_certificate_products` linking a certificate to the supplier's own products.
+
+- **Upload.** The owner can enter the issue date and tick the products the certificate covers. Another company's product, a future issue date or an issue date after expiry is refused. Compliance sees the dates and covered products in the review queue.
+- **Product pages.** Verified, unexpired certificates linked to a product appear on its public page with the platform's badge; supplier-declared certifications are labelled as such.
+- **Reminders.** The background task `certificates.expiry_reminders` (every 6 hours where the scheduler allows; once a day on Vercel Hobby) notifies the supplier's owners once 30 days before expiry and once on expiry. The certificates page marks certificates expiring within 30 days.
+- **Not done:** no email reminders (no email connected); links cannot be changed after submission (upload again).
+
+**Tests:** `apps/api/test/certificates.int.test.ts` (2 new: issue date and product links with refusals, product page badge only after verification and only on linked products; one reminder per stage even when run twice, expired certificate leaves the supplier page); existing certificate E2E and accessibility checks pass.

@@ -85,6 +85,7 @@ function List() {
                     rate: String(n.payload.rate ?? ''),
                     date: String(n.payload.effective_date ?? ''),
                     name: String(n.payload.name ?? ''),
+                    valid_until: String(n.payload.valid_until ?? ''),
                   });
                   return (
                     <li key={n.id} className={n.read_at ? undefined : 'unread'}>

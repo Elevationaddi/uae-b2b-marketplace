@@ -26029,6 +26029,45 @@
                             ]
                           }
                         },
+                        "verified_certificates": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "issuer": {
+                                "type": "string"
+                              },
+                              "number": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "valid_until": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "issued_on": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "issuer",
+                              "number",
+                              "valid_until",
+                              "issued_on"
+                            ]
+                          }
+                        },
                         "video_url": {
                           "type": [
                             "string",
@@ -26290,6 +26329,7 @@
                         "samples_available",
                         "sample_note",
                         "certifications",
+                        "verified_certificates",
                         "video_url",
                         "price_visible",
                         "price_type",
@@ -27889,13 +27929,20 @@
                                   "string",
                                   "null"
                                 ]
+                              },
+                              "issued_on": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
                               }
                             },
                             "required": [
                               "name",
                               "issuer",
                               "number",
-                              "valid_until"
+                              "valid_until",
+                              "issued_on"
                             ]
                           }
                         },
@@ -38641,8 +38688,36 @@
                               "null"
                             ]
                           },
+                          "issued_on": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "expired": {
                             "type": "boolean"
+                          },
+                          "expiring_soon": {
+                            "type": "boolean"
+                          },
+                          "products": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title"
+                              ]
+                            }
                           },
                           "state": {
                             "type": "string",
@@ -38683,7 +38758,10 @@
                           "issuer",
                           "number",
                           "valid_until",
+                          "issued_on",
                           "expired",
+                          "expiring_soon",
+                          "products",
                           "state",
                           "decision_reason",
                           "decided_at",
@@ -39036,6 +39114,24 @@
                       }
                     ]
                   },
+                  "issued_on": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          ""
+                        ]
+                      }
+                    ]
+                  },
+                  "product_ids": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
                   "file": {
                     "type": "string",
                     "format": "binary"
@@ -39083,8 +39179,36 @@
                             "null"
                           ]
                         },
+                        "issued_on": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "expired": {
                           "type": "boolean"
+                        },
+                        "expiring_soon": {
+                          "type": "boolean"
+                        },
+                        "products": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title"
+                            ]
+                          }
                         },
                         "state": {
                           "type": "string",
@@ -39125,7 +39249,10 @@
                         "issuer",
                         "number",
                         "valid_until",
+                        "issued_on",
                         "expired",
+                        "expiring_soon",
+                        "products",
                         "state",
                         "decision_reason",
                         "decided_at",
@@ -39590,8 +39717,36 @@
                             "null"
                           ]
                         },
+                        "issued_on": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "expired": {
                           "type": "boolean"
+                        },
+                        "expiring_soon": {
+                          "type": "boolean"
+                        },
+                        "products": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title"
+                            ]
+                          }
                         },
                         "state": {
                           "type": "string",
@@ -39632,7 +39787,10 @@
                         "issuer",
                         "number",
                         "valid_until",
+                        "issued_on",
                         "expired",
+                        "expiring_soon",
+                        "products",
                         "state",
                         "decision_reason",
                         "decided_at",
@@ -40000,8 +40158,36 @@
                               "null"
                             ]
                           },
+                          "issued_on": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "expired": {
                             "type": "boolean"
+                          },
+                          "expiring_soon": {
+                            "type": "boolean"
+                          },
+                          "products": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "title": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "title"
+                              ]
+                            }
                           },
                           "state": {
                             "type": "string",
@@ -40053,7 +40239,10 @@
                           "issuer",
                           "number",
                           "valid_until",
+                          "issued_on",
                           "expired",
+                          "expiring_soon",
+                          "products",
                           "state",
                           "decision_reason",
                           "decided_at",
@@ -40733,8 +40922,36 @@
                             "null"
                           ]
                         },
+                        "issued_on": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "expired": {
                           "type": "boolean"
+                        },
+                        "expiring_soon": {
+                          "type": "boolean"
+                        },
+                        "products": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "title"
+                            ]
+                          }
                         },
                         "state": {
                           "type": "string",
@@ -40775,7 +40992,10 @@
                         "issuer",
                         "number",
                         "valid_until",
+                        "issued_on",
                         "expired",
+                        "expiring_soon",
+                        "products",
                         "state",
                         "decision_reason",
                         "decided_at",

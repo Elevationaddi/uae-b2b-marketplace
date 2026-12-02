@@ -21,7 +21,7 @@ test('supplier updates stock in bulk from the catalogue export and sees analytic
     await page.request.get(`/api/v1/seller/workspaces/${ws}/catalog-export.csv`)
   ).text();
   const line = csv
-    .replace(/^﻿/, '')
+    .replace(/^\uFEFF/, '')
     .split('\r\n')
     .find((l) => l.includes(',PUBLISHED,'));
   expect(line).toBeTruthy();

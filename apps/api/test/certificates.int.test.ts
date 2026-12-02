@@ -6,7 +6,7 @@
  */
 import type { INestApplication } from '@nestjs/common';
 import type { AppEnv } from '@app/config';
-import type { PrismaClient } from '@app/db';
+import { sendCertificateReminders, type PrismaClient } from '@app/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   commerceFixtures,
@@ -24,7 +24,7 @@ let support: Client;
 let guest: Client;
 
 const ctx = {} as CommerceCtx;
-const { seller } = commerceFixtures(ctx);
+const { seller, product } = commerceFixtures(ctx);
 const future = new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10);
 const past = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
 
@@ -99,6 +99,7 @@ describe('Phase 9D supplier certificates', () => {
         issuer: 'Fictional Certification Body',
         number: 'QMS-12345',
         valid_until: future,
+        issued_on: null,
       },
     ]);
     const owner = await prisma.membership.findFirstOrThrow({
@@ -181,5 +182,105 @@ describe('Phase 9D supplier certificates', () => {
       )
       .expect(403);
     await sales.post(`/seller/workspaces/${s.ws}/certificates/${c.id}/withdraw`).expect(403);
+  });
+});
+
+describe('certificate issue date, product links and renewal reminders', () => {
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+
+  it('records the issue date and covered products; the product page shows the verified badge', async () => {
+    const s = await seller();
+    const other = await seller();
+    const p = await product(s, 50);
+    const foreign = await product(other, 50);
+    // Another supplier's product cannot be linked; dates must make sense.
+    await upload(s, {
+      name: 'CE marking',
+      issuer: 'Fictional Body',
+      product_ids: foreign.productId,
+    }).expect(422);
+    await upload(s, { name: 'CE marking', issuer: 'Fictional Body', issued_on: day(5) }).expect(
+      422,
+    );
+    await upload(s, {
+      name: 'CE marking',
+      issuer: 'Fictional Body',
+      issued_on: day(-10),
+      valid_until: day(-20),
+    }).expect(422);
+    const c = (
+      await upload(s, {
+        name: 'CE marking',
+        issuer: 'Fictional Body',
+        issued_on: day(-30),
+        valid_until: day(300),
+        product_ids: p.productId,
+      }).expect(201)
+    ).body.data;
+    expect(c).toMatchObject({ issued_on: day(-30), products: [{ id: p.productId }] });
+    const queue = (await compliance.get('/admin/certificates?state=PENDING').expect(200)).body.data;
+    expect(queue.find((x: { id: string }) => x.id === c.id).products).toHaveLength(1);
+
+    const page = async () =>
+      (await guest.get(`/marketplace/products/${p.productId}`).expect(200)).body.data
+        .verified_certificates as { name: string; issued_on: string | null }[];
+    expect(await page()).toEqual([]);
+    await compliance
+      .post(`/admin/certificates/${c.id}/decide`, { decision: 'VERIFIED' })
+      .expect(200);
+    expect(await page()).toEqual([
+      expect.objectContaining({ name: 'CE marking', issued_on: day(-30) }),
+    ]);
+    // A company-wide certificate is not shown on each product page.
+    const sf = await prisma.storefront.findUniqueOrThrow({ where: { sellerWorkspaceId: s.ws } });
+    expect(
+      (await guest.get(`/marketplace/suppliers/${sf.id}`).expect(200)).body.data
+        .verified_certificates,
+    ).toHaveLength(1);
+    const otherPage = (await guest.get(`/marketplace/products/${foreign.productId}`).expect(200))
+      .body.data;
+    expect(otherPage.verified_certificates).toEqual([]);
+  });
+
+  it('reminds the owner once before expiry and once on expiry', async () => {
+    const s = await seller();
+    const c = (
+      await upload(s, {
+        name: 'Halal certificate',
+        issuer: 'Fictional Body',
+        valid_until: day(10),
+      }).expect(201)
+    ).body.data;
+    await compliance
+      .post(`/admin/certificates/${c.id}/decide`, { decision: 'VERIFIED' })
+      .expect(200);
+    const listed = (await s.client.get(`/seller/workspaces/${s.ws}/certificates`).expect(200)).body
+      .data;
+    expect(listed.find((x: { id: string }) => x.id === c.id)).toMatchObject({
+      expiring_soon: true,
+      expired: false,
+    });
+    const notes = () =>
+      prisma.notification.findMany({
+        where: {
+          type: { in: ['certificate.expiring', 'certificate.expired'] },
+          payload: { path: ['certificate_id'], equals: c.id },
+        },
+      });
+    await sendCertificateReminders(prisma);
+    await sendCertificateReminders(prisma);
+    expect((await notes()).map((n) => n.type)).toEqual(['certificate.expiring']);
+
+    await prisma.supplierCertificate.update({
+      where: { id: c.id },
+      data: { validUntil: new Date(`${day(-1)}T00:00:00Z`) },
+    });
+    await sendCertificateReminders(prisma);
+    await sendCertificateReminders(prisma);
+    expect((await notes()).map((n) => n.type).sort()).toEqual([
+      'certificate.expired',
+      'certificate.expiring',
+    ]);
+    expect(await publicCerts(s)).toEqual([]);
   });
 });

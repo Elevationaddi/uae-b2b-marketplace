@@ -114,6 +114,17 @@ function Certificates() {
                           · {t('cert.valid_until')}: <bdi>{c.valid_until}</bdi>
                         </>
                       ) : null}
+                      {c.issued_on ? (
+                        <>
+                          {' '}
+                          · {t('cert.issued_on')}: <bdi>{c.issued_on}</bdi>
+                        </>
+                      ) : null}
+                    </p>
+                    <p className="muted small">
+                      {c.products.length
+                        ? t('cert.covers', { products: c.products.map((p) => p.title).join(', ') })
+                        : t('cert.covers_company')}
                     </p>
                     <p>
                       <StatusBadge
