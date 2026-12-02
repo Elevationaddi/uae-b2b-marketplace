@@ -573,17 +573,24 @@ async function processPayout(tx: TxClient, ev: PaymentEvent, failureCode: string
       where: { id: { in: orderIds }, settlementState: 'IN_PAYOUT' },
       data: { settlementState: 'NOT_ELIGIBLE' },
     });
-    for (const id of orderIds) await recomputeSettlement(tx, id);
+    // Phase 9C: the case is linked to the supplier; its payouts stay held until finance resolves
+    // it (for example after the supplier's payout details are corrected), so the next weekly run
+    // does not send money to the same failing account again.
     await openCase(
       tx,
       'PAYOUT_FAILED',
-      { paymentEventId: ev.id },
+      {
+        paymentEventId: ev.id,
+        sellerWorkspaceId: payout.sellerWorkspaceId,
+        providerRef: payout.providerRef ?? undefined,
+      },
       {
         payout_number: payout.number,
         amount_fils: payout.amountFils.toString(),
         failure_code: failureCode,
       },
     );
+    for (const id of orderIds) await recomputeSettlement(tx, id);
     await notifyWorkspace(tx, payout.sellerWorkspaceId, SELLER_FINANCE_ROLES, 'payout.failed', {
       payout_id: payout.id,
       payout_number: payout.number,
@@ -642,4 +649,79 @@ async function processPayout(tx: TxClient, ev: PaymentEvent, failureCode: string
     path,
   });
   return done('PROCESSED');
+}
+
+/**
+ * Phase 9C watchdog: refunds and payouts that have been with the provider longer than
+ * `olderThanHours` without an outcome. The provider is asked for its own state; one
+ * OPERATION_STUCK case is opened per operation (with what the provider said), so finance can
+ * chase a lost notice or a slow transfer. Nothing is marked paid or failed here: only the
+ * provider's verified notice changes money state.
+ */
+export async function checkStuckOperations(
+  prisma: PrismaClient,
+  psp: PspAdapter | null,
+  opts: { now?: Date; olderThanHours?: number } = {},
+): Promise<{ checked: number; cases_opened: number }> {
+  if (!psp) return { checked: 0, cases_opened: 0 };
+  const now = opts.now ?? new Date();
+  const cutoff = new Date(now.getTime() - (opts.olderThanHours ?? 24) * 3_600_000);
+  const [refunds, payouts] = await Promise.all([
+    prisma.refund.findMany({
+      where: { state: 'SUBMITTED', submittedAt: { lt: cutoff }, providerRef: { not: null } },
+      take: 200,
+    }),
+    prisma.payout.findMany({
+      where: { state: 'PENDING', submittedAt: { lt: cutoff }, providerRef: { not: null } },
+      take: 200,
+    }),
+  ]);
+  const ops = [
+    ...refunds.map((r) => ({
+      kind: 'refund' as const,
+      ref: r.providerRef!,
+      number: r.number,
+      amount: r.amountFils,
+      submittedAt: r.submittedAt!,
+      paymentId: r.paymentId,
+    })),
+    ...payouts.map((p) => ({
+      kind: 'payout' as const,
+      ref: p.providerRef!,
+      number: p.number,
+      amount: p.amountFils,
+      submittedAt: p.submittedAt!,
+      paymentId: undefined as string | undefined,
+    })),
+  ];
+  let opened = 0;
+  for (const op of ops) {
+    const exists = await prisma.reconciliationCase.count({
+      where: { kind: 'OPERATION_STUCK', providerRef: op.ref, state: 'OPEN' },
+    });
+    if (exists) continue;
+    const providerState = await psp.getOperationState(op.ref);
+    await prisma.$transaction(async (tx) => {
+      // Re-check under an advisory lock so two workers never open the same case twice.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`stuck:${op.ref}`}))`;
+      const again = await tx.reconciliationCase.count({
+        where: { kind: 'OPERATION_STUCK', providerRef: op.ref, state: 'OPEN' },
+      });
+      if (again) return;
+      await openCase(
+        tx,
+        'OPERATION_STUCK',
+        { paymentId: op.paymentId, providerRef: op.ref },
+        {
+          operation: op.kind,
+          number: op.number,
+          amount_fils: op.amount.toString(),
+          submitted_at: op.submittedAt.toISOString(),
+          provider_state: providerState,
+        },
+      );
+      opened++;
+    });
+  }
+  return { checked: ops.length, cases_opened: opened };
 }

@@ -69,6 +69,9 @@ export const settlementReportEn = {
   'finance.case.REPORT_UNKNOWN_REFERENCE': 'Provider report has an unknown reference',
   'finance.case.REPORT_NOT_CONFIRMED': 'Provider reports something the platform has not confirmed',
   'finance.case.REPORT_MISSING': 'Platform record missing from the provider report',
+  'finance.case.EVENT_PROCESSING_FAILED':
+    'Provider notice could not be processed after five attempts',
+  'finance.case.OPERATION_STUCK': 'Refund or payout with the provider for over 24 hours',
   'error.settlement_report.exists': 'A report for this provider and date was already imported.',
   'error.settlement_report.future_date': 'The report date must be a day that has ended.',
   'error.settlement_report.invalid_rows': 'The file has errors. Check it first to see each row.',
@@ -145,6 +148,8 @@ export const settlementReportAr: Record<keyof typeof settlementReportEn, string>
   'finance.case.REPORT_UNKNOWN_REFERENCE': 'يحتوي تقرير مزود الدفع على مرجع غير معروف',
   'finance.case.REPORT_NOT_CONFIRMED': 'يبلّغ مزود الدفع عن أمر لم تؤكده المنصة',
   'finance.case.REPORT_MISSING': 'سجل للمنصة غائب عن تقرير مزود الدفع',
+  'finance.case.EVENT_PROCESSING_FAILED': 'تعذرت معالجة إشعار مزود الدفع بعد خمس محاولات',
+  'finance.case.OPERATION_STUCK': 'استرداد أو تحويل لدى مزود الدفع لأكثر من 24 ساعة',
   'error.settlement_report.exists': 'تم استيراد تقرير لهذا المزود وهذا التاريخ مسبقًا.',
   'error.settlement_report.future_date': 'يجب أن يكون تاريخ التقرير يومًا قد انتهى.',
   'error.settlement_report.invalid_rows': 'يحتوي الملف على أخطاء. افحصوه أولًا لرؤية كل صف.',

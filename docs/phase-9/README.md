@@ -6,7 +6,7 @@
 |---|---|---|
 | 9A | Critical financial defects and security; first P0-01 (suspended supplier payouts) | P0-01 merged (PR #31); security hardening (PR #32) |
 | 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33 merged); emergency controls (P9-4) and operational settings (P9-5), PR #34 merged |
-| 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6, PR #35); settlement reports and daily reconciliation (P9-7); failure handling and statements next |
+| 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6, PR #35); settlement reports and daily reconciliation (P9-7); failure and recovery handling (P9-8); statements next |
 | 9D | Buyer features, supplier bulk import, certification verification | Not started |
 | 9E | Made-to-order stages, partial shipments, structured returns | Not started |
 | 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Not started |
@@ -147,3 +147,14 @@ The provider's daily settlement report is now matched against the platform's own
 Screen: admin **Settlement reports** (`/admin/settlement-reports`, read `admin.finance.read`, import `admin.payouts.request`), EN/AR.
 
 **Tests:** `apps/api/test/settlement-reports.int.test.ts`, 6 tests (CSV parsing and row errors; sandbox report matches; daily task runs once; differences open cases and hold the payout; missing records reported later or opening a case; validation, dates, permissions and immutability); `e2e/tests/settlement-reports.spec.ts` checks a file with errors on the screen.
+
+## 9C: failure and recovery handling (decision P9-8, roadmap P0-05)
+
+Migration `20261223000000_phase9_failure_recovery` adds `attempts` and `last_attempt_at` to `payment_events`, links reconciliation cases to a supplier (`seller_workspace_id`) and a provider reference, and adds two case kinds.
+
+- **Poison events.** A webhook event whose processing throws no longer blocks the queue: the error is recorded, the event is retried on later runs (events with fewer attempts first), and after 5 failed attempts it is quarantined and an `EVENT_PROCESSING_FAILED` case opens for finance. Other events keep being processed.
+- **Failed payouts.** A failed payout opens a `PAYOUT_FAILED` case linked to the supplier, and every order of that supplier is held (`payout_failed_open`) until finance resolves the case, so the next weekly run does not send money to the same failing account. Resolving the case recomputes the supplier's held orders.
+- **Stuck operations.** The hourly worker task `settlement.watchdog` asks the provider for the state of refunds still `SUBMITTED` and payouts still `PENDING` after 24 hours and opens one `OPERATION_STUCK` case per provider reference, with the provider's answer in the case details. It never changes money state by itself; the provider's webhook or finance decides.
+- **Not done (needs a live provider):** the provider status query is implemented for the sandbox provider only.
+
+**Tests:** `apps/api/test/failure-recovery.int.test.ts`, 3 tests (poison event quarantined after 5 attempts while others proceed; failed payout holds the supplier until resolved; stuck payout flagged once). The T31 payout test in `fulfilment.int.test.ts` now expects the hold.

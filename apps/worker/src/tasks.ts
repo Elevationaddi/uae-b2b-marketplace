@@ -13,6 +13,7 @@ import {
   type TaskDef,
   runAuditCheckpoint,
   runDailyReconciliation,
+  checkStuckOperations,
 } from '@app/db';
 import type { Logger } from 'pino';
 import {
@@ -47,6 +48,8 @@ import {
  * - export.cleanup: deletes the bytes of report exports past their 24 h retention, and staging
  *   mail-catcher emails older than 7 days.
  * - support.auto_close: closes resolved tickets after 7 days without a customer response (C-16).
+ * - settlement.watchdog: refunds and payouts with the provider for over 24 hours without an
+ *   outcome open one OPERATION_STUCK case each, with the provider's own state (Phase 9C).
  * - reconciliation.daily: PAYMENT_MODE=mock only; imports the sandbox provider's settlement report
  *   for yesterday (Dubai) once and matches it against the platform's records (Phase 9C).
  * - sandbox.webhooks: PAYMENT_MODE=mock only; posts signed sandbox PSP events to the API.
@@ -67,6 +70,7 @@ export const TASK = {
   auditCheckpoint: 'audit.checkpoint',
   sandboxWebhooks: 'sandbox.webhooks',
   reconciliationDaily: 'reconciliation.daily',
+  settlementWatchdog: 'settlement.watchdog',
 } as const;
 
 export function buildTasks(
@@ -223,6 +227,17 @@ export function buildTasks(
       everySeconds: 2,
       leaseSeconds: 120,
       run: async () => ({ delivered: await deliverSandboxWebhooks(prisma, env, log) }),
+    });
+  if (psp)
+    tasks.push({
+      name: TASK.settlementWatchdog,
+      everySeconds: 3600,
+      leaseSeconds: 300,
+      run: async () => {
+        const res = await checkStuckOperations(prisma, psp);
+        if (res.cases_opened) log.warn(res, 'refunds or payouts stuck with the provider');
+        return res;
+      },
     });
   if (env.PAYMENT_MODE === 'mock')
     tasks.push({

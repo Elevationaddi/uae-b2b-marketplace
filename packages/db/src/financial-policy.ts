@@ -209,6 +209,8 @@ export const HOLDING_BLOCKERS = [
   'supplier_restricted',
   // P0-06: a card chargeback on the order's payment is open with the provider.
   'chargeback_open',
+  // Phase 9C: a payout to this supplier failed and finance has not resolved the case yet.
+  'payout_failed_open',
 ] as const;
 export type SettlementBlocker =
   | (typeof HOLDING_BLOCKERS)[number]
@@ -264,6 +266,9 @@ export async function settlementBlockers(
     supplierRestricted(tx, o.sellerCompanyId, o.sellerWorkspaceId),
     tx.chargebackAllocation.count({ where: { orderId: o.id, chargeback: { state: 'OPEN' } } }),
   ]);
+  const failedPayouts = await tx.reconciliationCase.count({
+    where: { state: 'OPEN', kind: 'PAYOUT_FAILED', sellerWorkspaceId: o.sellerWorkspaceId },
+  });
   const cases = await tx.reconciliationCase.count({
     where: {
       state: 'OPEN',
@@ -276,6 +281,7 @@ export async function settlementBlockers(
   if (refunds) out.push('refund_pending');
   if (supplier) out.push('supplier_restricted');
   if (chargebacks) out.push('chargeback_open');
+  if (failedPayouts) out.push('payout_failed_open');
   if (remaining <= 0n) out.push('nothing_payable');
   return out;
 }

@@ -1461,6 +1461,10 @@ enum ReconciliationKind {
   REPORT_NOT_CONFIRMED
   /// The platform recorded something the provider has not reported within a day.
   REPORT_MISSING
+  /// A payment event failed to process five times and was set aside.
+  EVENT_PROCESSING_FAILED
+  /// A refund or payout has been with the provider too long without an outcome.
+  OPERATION_STUCK
 }
 
 enum ReconciliationState {
@@ -1714,6 +1718,9 @@ model PaymentEvent {
   payload        Json
   status         PaymentEventStatus @default(RECEIVED)
   error          String?
+  /// Processing attempts that failed with an error (set aside after five).
+  attempts       Int                @default(0)
+  lastAttemptAt  DateTime?          @map("last_attempt_at") @db.Timestamptz(3)
   receivedAt     DateTime           @default(now()) @map("received_at") @db.Timestamptz(3)
   processedAt    DateTime?          @map("processed_at") @db.Timestamptz(3)
 
@@ -1755,21 +1762,27 @@ model LedgerEntry {
 }
 
 model ReconciliationCase {
-  id             String              @id @default(uuid()) @db.Uuid
-  kind           ReconciliationKind
-  state          ReconciliationState @default(OPEN)
-  checkoutId     String?             @map("checkout_id") @db.Uuid
-  paymentId      String?             @map("payment_id") @db.Uuid
-  paymentEventId String?             @map("payment_event_id") @db.Uuid
-  details        Json
-  resolution     String?
-  resolvedById   String?             @map("resolved_by_id") @db.Uuid
-  resolvedAt     DateTime?           @map("resolved_at") @db.Timestamptz(3)
-  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  id                String              @id @default(uuid()) @db.Uuid
+  kind              ReconciliationKind
+  state             ReconciliationState @default(OPEN)
+  checkoutId        String?             @map("checkout_id") @db.Uuid
+  paymentId         String?             @map("payment_id") @db.Uuid
+  paymentEventId    String?             @map("payment_event_id") @db.Uuid
+  /// Phase 9C: the supplier a failed payout case belongs to (its payouts are held while open).
+  sellerWorkspaceId String?             @map("seller_workspace_id") @db.Uuid
+  /// Phase 9C: the provider reference of the refund or payout the case is about.
+  providerRef       String?             @map("provider_ref")
+  details           Json
+  resolution        String?
+  resolvedById      String?             @map("resolved_by_id") @db.Uuid
+  resolvedAt        DateTime?           @map("resolved_at") @db.Timestamptz(3)
+  createdAt         DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
 
   reportLines SettlementReportLine[]
 
   @@index([state, createdAt])
+  @@index([sellerWorkspaceId, state])
+  @@index([providerRef])
   @@map("reconciliation_cases")
 }
 
