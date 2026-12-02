@@ -3,6 +3,29 @@ import { enqueueEmail, type Prisma, type Tx } from '@app/db';
 
 type Payload = Record<string, string | number | null>;
 
+const STAGE_EN: Record<string, string> = {
+  PRODUCTION_SCHEDULED: 'production scheduled',
+  PRODUCTION_STARTED: 'production started',
+  PRODUCTION_COMPLETED: 'production completed',
+  MATERIALS: 'materials being prepared',
+  IN_PRODUCTION: 'in production',
+  QUALITY_CHECK: 'quality check',
+  PACKING: 'packing',
+  READY_TO_SHIP: 'ready to ship',
+  DELAYED: 'delayed',
+};
+const STAGE_AR: Record<string, string> = {
+  PRODUCTION_SCHEDULED: 'تمت جدولة الإنتاج',
+  PRODUCTION_STARTED: 'بدأ الإنتاج',
+  PRODUCTION_COMPLETED: 'اكتمل الإنتاج',
+  MATERIALS: 'تجهيز المواد',
+  IN_PRODUCTION: 'قيد الإنتاج',
+  QUALITY_CHECK: 'فحص الجودة',
+  PACKING: 'التغليف',
+  READY_TO_SHIP: 'جاهز للشحن',
+  DELAYED: 'متأخر',
+};
+
 /** Which email opt-in governs a notification type (in-app is always on). */
 function emailCategory(type: NotificationType): 'rfqs' | 'quotes' | 'messages' | 'support' {
   // Support replies answer a request the user made: always emailed, never marketing.
@@ -193,6 +216,14 @@ const SUMMARY: Record<
   'certificate.rejected': {
     en: (p) => `Certificate not accepted: ${p.name}`,
     ar: (p) => `لم تُقبل الشهادة: ${p.name}`,
+  },
+  'order.progress': {
+    en: (p) => `Production update on ${p.order_number}: ${STAGE_EN[String(p.stage)] ?? p.stage}`,
+    ar: (p) => `تحديث الإنتاج للطلب ${p.order_number}: ${STAGE_AR[String(p.stage)] ?? p.stage}`,
+  },
+  'order.part_dispatched': {
+    en: (p) => `Shipment ${p.position} of ${p.order_number} is on its way; more to follow`,
+    ar: (p) => `الشحنة ${p.position} من الطلب ${p.order_number} في الطريق، وتتبعها شحنات أخرى`,
   },
   'support.replied': {
     en: (p) => `Platform support replied to ${p.ticket_number}`,

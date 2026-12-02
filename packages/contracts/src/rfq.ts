@@ -464,6 +464,9 @@ export const NOTIFICATION_TYPES = [
   'order.chargeback_lost',
   'certificate.verified',
   'certificate.rejected',
+  /** Phase 9E: production progress and part shipments. */
+  'order.progress',
+  'order.part_dispatched',
   'support.replied',
   'support.resolved',
 ] as const;

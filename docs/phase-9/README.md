@@ -8,7 +8,7 @@
 | 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33 merged); emergency controls (P9-4) and operational settings (P9-5), PR #34 merged |
 | 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6, PR #35); settlement reports and daily reconciliation (P9-7); failure and recovery handling (P9-8); supplier statements (P9-9) |
 | 9D | Buyer features, supplier bulk import, certification verification | PO references everywhere and Buy again (P9-10); bulk product import (P9-11); platform-verified certificates (P9-12) |
-| 9E | Made-to-order stages, partial shipments, structured returns | Not started |
+| 9E | Made-to-order stages, partial shipments, structured returns | Built (P9-13, P9-14), PR open |
 | 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Not started |
 | 9G | First-party monitoring and in-app alerts | Not started |
 | 9H | Production preparation without provisioning, mailbox adapter (not sending), sourcing-only pilot mode | Not started |
@@ -201,4 +201,27 @@ Migration `20261224000000_phase9_certificates` (additive) adds `supplier_certifi
 - **Not done:** no reminder before a certificate expires (it simply stops showing); products cannot yet be linked to a verified certificate.
 
 **Tests:** `apps/api/test/certificates.int.test.ts`, 3 tests (verify flow with file download audit, notification and public badge, expiry hides the badge; rejection needs a reason, withdrawal removes the badge, past dates refused; SALES can view but not upload or withdraw, other companies 404, support 403); `e2e/tests/certificates.spec.ts` (submit, verify as compliance, badge on the supplier page, withdraw).
+
+## 9E: partial shipments and production progress (decision P9-13, roadmap P1-04 and P1-05)
+
+Migration `20261225000000_phase9_partial_shipments_progress` (additive) replaces the one-shipment-per-order index with a unique (order, position) index, numbers existing shipments 1, lets a dispute name a shipment, and adds `order_progress_updates`, the `ProductionStage` enum and the `PRODUCTION_PHOTO` file purpose.
+
+- **Partial shipments.** The dispatch form lists each line with what is left to ship; lowering a quantity leaves the rest for a later shipment (up to 20 per order). The order stays in PROCESSING while parts remain, becomes DISPATCHED when everything has left and DELIVERED when every shipment has arrived. When several shipments are on the way, the supplier says which one arrived. Each shipment shows its carrier, tracking, contents and its own proofs; the buyer sees the same and what is still to come.
+- **Dispute window.** Starts at the last delivery when every shipment has an accepted proof; otherwise at the buyer's receipt confirmation, which is only possible once everything has left. A dispute can name one shipment; a rejected proof un-verifies delivery for the order.
+- **Cancellation.** Once any part has left, neither side can cancel with a full refund (409 `order.cancel_after_dispatch`); problems with part of the order go through a dispute.
+- **Production progress.** On paid orders that have not fully left, the supplier posts updates: stage (production scheduled, materials being prepared, production started, in production, quality inspection, production completed, packing, ready for dispatch or collection, delayed); "order received", "dispatched" and "delivered" are the order's own states and cannot be posted as stages, so progress never bypasses payment or fulfilment checks, note, expected ready date and an optional photo (JPG/PNG, scanned; refused when scanning is not configured). The buyer sees the timeline on the order page and is notified. Updates are append-only and audited; photo downloads are audited and scoped to the two companies.
+- **Not done:** shipments cannot be edited or cancelled after recording; per-shipment delivery fees are not split (the delivery fee stays on the order).
+
+**Tests:** `apps/api/test/partial-shipments.int.test.ts` (progress with photo, notification, audit and tenant isolation; two-part shipment with per-shipment proof, window from the last delivery, dispute on one part, no cancellation after a part left; part without proof leaves the window to the buyer; several on the way need a choice); `e2e/tests/partial-shipments.spec.ts` (progress update, two-part shipment, buyer view, return in a dispute). Existing fulfilment, delivery-option and buyer-cancellation suites pass unchanged apart from the shipment relation rename in one assertion.
+
+## 9E: return shipments inside disputes (decision P9-14, roadmap P2-10)
+
+Migrations `20261226000000_phase9_dispute_returns` and `20261227000000_phase9_stages_return_items` (additive) add `dispute_returns` (with the lines, quantities and reason of the return), the `ReturnState` enum and the extra production stages.
+
+- **Flow.** The buyer raises the problem as a dispute (type, reason, evidence; the supplier answers in the case). Assigned support reviews it and asks for specific lines and quantities back (never more than was shipped) with instructions, or closes the case → the buyer records carrier and tracking → the supplier confirms arrival and condition. Support can cancel a request not yet shipped. Each step adds a message to the case, is audited and notifies the other party.
+- **Ready stock and made-to-order.** The case shows when the goods were made to order (a quote order), with the provisional note that such returns are normally for defects or non-conformity only unless the supplier agrees.
+- **Money.** A return never refunds anything by itself. Refunds still go through support's proposal and finance approval with dual control, and the case keeps the order's settlement on hold while it is open.
+- **Not decided by the platform:** who pays return carriage, restocking fees, and return windows outside disputes (founder or legal decisions).
+
+**Tests:** return flow in `apps/api/test/partial-shipments.int.test.ts` (only the assignee can ask, once; buyer cannot ship before a request; supplier cannot confirm before shipment; cancel only while requested; three audit events; no refund; other companies 404) and in the browser test above.
 

@@ -5,6 +5,10 @@ import {
   type adminDisputeEvidenceRequest,
   type adminDisputeProposeRequest,
   type adminProofReviewRequest,
+  type adminReturnCancelRequest,
+  type adminReturnRequest,
+  type returnReceiveRequest,
+  type returnShipRequest,
   type DisputeDetail,
   type disputeListQuery,
   type disputeMessageRequest,
@@ -18,8 +22,10 @@ import {
   writeAudit,
   type Dispute,
   type DisputeMessage,
+  type DisputeReturn,
   type File as StoredFile,
   type Order,
+  type OrderLine,
   type PrismaClient,
   type Refund,
   type User,
@@ -48,10 +54,34 @@ const PAGE = 20;
 const BUYER_NOTIFY = ['OWNER', 'PROCUREMENT'] as const;
 const SELLER_NOTIFY = ['OWNER', 'SALES', 'WAREHOUSE'] as const;
 type Full = Dispute & {
-  order: Order;
+  order: Order & {
+    lines: OrderLine[];
+    shipments: { items: { orderLineId: string; quantity: number }[] }[];
+    checkout: { source: string };
+  };
+  shipment: { position: number } | null;
+  returnShipment: DisputeReturn | null;
   messages: (DisputeMessage & { file?: StoredFile | null })[];
   refunds: Refund[];
 };
+
+/** Quantity of each order line that has been shipped (P2-10: what can be sent back). */
+function shippedByLine(shipments: { items: { orderLineId: string; quantity: number }[] }[]) {
+  const out = new Map<string, number>();
+  for (const s of shipments)
+    for (const i of s.items) out.set(i.orderLineId, (out.get(i.orderLineId) ?? 0) + i.quantity);
+  return out;
+}
+
+function returnItems(v: Prisma.JsonValue): { order_line_id: string; quantity: number }[] {
+  return Array.isArray(v)
+    ? v.flatMap((x) =>
+        x && typeof x === 'object' && !Array.isArray(x)
+          ? [{ order_line_id: String(x.order_line_id), quantity: Number(x.quantity) }]
+          : [],
+      )
+    : [];
+}
 
 /**
  * Disputes (docs/04-admin.md, docs/09-workflows.md): a buyer or seller opens a case on a paid
@@ -153,14 +183,17 @@ export class DisputeService {
         if (!disputable(o)) throw new ApiError('CONFLICT', 'dispute.not_allowed');
         if (await tx.dispute.count({ where: { orderId: o.id, state: { not: 'CLOSED' } } }))
           throw new ApiError('CONFLICT', 'dispute.exists');
+        // P1-04: the case may concern one shipment of the order.
+        const ships = await tx.shipment.findMany({ where: { orderId: o.id } });
+        const ship = body.shipment_id ? ships.find((x) => x.id === body.shipment_id) : null;
+        if (body.shipment_id && !ship) throw new ApiError('NOT_FOUND', 'common.not_found');
         // FD-03: only the buyer can contest, and only a proof that verified delivery.
         if (body.contest_proof) {
-          const ship = await tx.shipment.findUnique({ where: { orderId: o.id } });
+          const proofs = (ship ? [ship] : ships).filter((x) => x.proofFileId && !x.proofRejectedAt);
           if (
             side !== 'buyer' ||
             o.deliveryVerification !== 'PROOF_OF_DELIVERY' ||
-            !ship?.proofFileId ||
-            ship.proofRejectedAt
+            proofs.length === 0
           )
             throw new ApiError('CONFLICT', 'dispute.proof_not_contestable');
         }
@@ -173,6 +206,7 @@ export class DisputeService {
             type: body.type,
             reason: body.reason,
             contestsProof: body.contest_proof,
+            shipmentId: ship?.id ?? null,
             messages: {
               create: {
                 authorId: user.id,
@@ -195,7 +229,12 @@ export class DisputeService {
         await recomputeSettlement(tx, o.id);
         await this.audit(tx, user, false, 'dispute.opened', d.id, meta, {
           companyId: ctx.company.id,
-          details: { order_id: o.id, type: body.type, contests_proof: body.contest_proof },
+          details: {
+            order_id: o.id,
+            type: body.type,
+            contests_proof: body.contest_proof,
+            shipment: ship?.position ?? null,
+          },
         });
         await this.tell(tx, o, d, 'dispute.opened', side);
         return { id: d.id };
@@ -221,7 +260,7 @@ export class DisputeService {
     const ctx = await this.ctx(user, side, ws);
     requireRole(ctx, side === 'buyer' ? 'buyer.orders.read' : 'seller.orders.read');
     const d = await this.load({ id, order: this.scope(side, ctx) });
-    return this.view(d, null, this.canAct(ctx, side) && d.state !== 'CLOSED');
+    return this.view(d, null, this.canAct(ctx, side) && d.state !== 'CLOSED', side);
   }
 
   async message(
@@ -245,6 +284,98 @@ export class DisputeService {
       ctx.company.id,
       meta,
     );
+    return this.detail(user, side, ws, id);
+  }
+
+  /**
+   * P2-10: the buyer records how the goods went back (carrier, tracking); the supplier confirms
+   * they arrived and in what condition. Both post to the case and notify the other party. No money
+   * moves: a refund still needs support's proposal and finance approval.
+   */
+  async shipReturn(
+    user: User,
+    ws: string,
+    id: string,
+    body: z.infer<typeof returnShipRequest>,
+    meta: RequestMeta,
+  ) {
+    return this.returnStep(user, 'buyer', ws, id, meta, async (tx, r) => {
+      if (r.state !== 'REQUESTED') throw new ApiError('CONFLICT', 'dispute.return_invalid');
+      await tx.disputeReturn.update({
+        where: { id: r.id },
+        data: {
+          state: 'SHIPPED',
+          carrier: body.carrier,
+          trackingCode: body.tracking_code ?? null,
+          shippedAt: new Date(),
+          shippedById: user.id,
+        },
+      });
+      return {
+        action: 'dispute.return_shipped',
+        message: `Return sent with ${body.carrier}${body.tracking_code ? `, tracking ${body.tracking_code}` : ''}.`,
+      };
+    });
+  }
+
+  async receiveReturn(
+    user: User,
+    ws: string,
+    id: string,
+    body: z.infer<typeof returnReceiveRequest>,
+    meta: RequestMeta,
+  ) {
+    return this.returnStep(user, 'seller', ws, id, meta, async (tx, r) => {
+      if (r.state !== 'SHIPPED') throw new ApiError('CONFLICT', 'dispute.return_invalid');
+      await tx.disputeReturn.update({
+        where: { id: r.id },
+        data: {
+          state: 'RECEIVED',
+          receivedAt: new Date(),
+          receivedById: user.id,
+          conditionNote: body.condition_note,
+        },
+      });
+      return {
+        action: 'dispute.return_received',
+        message: `Return received. Condition: ${body.condition_note}`,
+      };
+    });
+  }
+
+  private async returnStep(
+    user: User,
+    side: Side,
+    ws: string,
+    id: string,
+    meta: RequestMeta,
+    fn: (tx: Tx, r: DisputeReturn) => Promise<{ action: string; message: string }>,
+  ) {
+    const ctx = await this.ctx(user, side, ws);
+    if (!this.canAct(ctx, side)) throw new ApiError('FORBIDDEN', 'common.forbidden');
+    assertUuid(id);
+    await this.prisma.$transaction(async (tx) => {
+      const d = await tx.dispute.findFirst({
+        where: { id, order: this.scope(side, ctx) },
+        include: { order: true, returnShipment: true },
+      });
+      if (!d) throw new ApiError('NOT_FOUND', 'common.not_found');
+      if (d.state === 'CLOSED') throw new ApiError('CONFLICT', 'dispute.closed');
+      if (!d.returnShipment) throw new ApiError('CONFLICT', 'dispute.return_invalid');
+      await tx.$queryRaw`SELECT id FROM dispute_returns WHERE id = ${d.returnShipment.id}::uuid FOR UPDATE`;
+      const r = await tx.disputeReturn.findUniqueOrThrow({ where: { id: d.returnShipment.id } });
+      const out = await fn(tx, r);
+      await tx.disputeMessage.create({
+        data: {
+          disputeId: d.id,
+          authorId: user.id,
+          authorSide: side === 'buyer' ? 'BUYER' : 'SELLER',
+          body: out.message,
+        },
+      });
+      await this.audit(tx, user, false, out.action, d.id, meta, { companyId: ctx.company.id });
+      await this.tell(tx, d.order, d, 'dispute.updated', side);
+    });
     return this.detail(user, side, ws, id);
   }
 
@@ -423,8 +554,15 @@ export class DisputeService {
       });
       if (b.decision === 'REJECTED') {
         const o = d.order;
-        await tx.shipment.update({
-          where: { orderId: o.id },
+        // The contested shipment's proof (or every accepted proof when none was named) no longer
+        // counts; the order is no longer verified as delivered.
+        await tx.shipment.updateMany({
+          where: {
+            orderId: o.id,
+            proofFileId: { not: null },
+            proofRejectedAt: null,
+            ...(d.shipmentId && { id: d.shipmentId }),
+          },
           data: {
             proofRejectedAt: now,
             ...(o.state === 'DELIVERED' && { state: 'DISPATCHED', deliveredAt: null }),
@@ -460,6 +598,65 @@ export class DisputeService {
         },
       });
       return { action: 'dispute.proof_reviewed', reason: b.decision, message: b.reason };
+    });
+  }
+
+  /** P2-10: support asks the buyer to send the goods back (at most once per case). */
+  requestReturn(admin: User, id: string, b: z.infer<typeof adminReturnRequest>, meta: RequestMeta) {
+    return this.adminStep(admin, id, meta, async (tx, d) => {
+      this.assignee(admin, d);
+      if (d.state === 'RESOLVING') throw new ApiError('CONFLICT', 'dispute.invalid_transition');
+      if (await tx.disputeReturn.count({ where: { disputeId: d.id } }))
+        throw new ApiError('CONFLICT', 'dispute.return_exists');
+      // Only goods that were shipped can come back, and never more than was shipped.
+      const shipped = shippedByLine(
+        await tx.shipment.findMany({ where: { orderId: d.orderId }, include: { items: true } }),
+      );
+      const seen = new Set<string>();
+      for (const i of b.items) {
+        const bad = (problem: string) =>
+          new ApiError('VALIDATION_FAILED', 'common.validation', { items: problem });
+        if (seen.has(i.order_line_id)) throw bad('duplicate');
+        seen.add(i.order_line_id);
+        const q = shipped.get(i.order_line_id);
+        if (!q) throw bad('not_shipped');
+        if (i.quantity > q) throw bad('exceeds_shipped');
+      }
+      await tx.disputeReturn.create({
+        data: {
+          disputeId: d.id,
+          instructions: b.instructions,
+          items: b.items,
+          reason: b.reason ?? d.type,
+          requestedById: admin.id,
+        },
+      });
+      return {
+        action: 'dispute.return_requested',
+        message: `Please return the goods. ${b.instructions}`,
+      };
+    });
+  }
+
+  cancelReturn(
+    admin: User,
+    id: string,
+    b: z.infer<typeof adminReturnCancelRequest>,
+    meta: RequestMeta,
+  ) {
+    return this.adminStep(admin, id, meta, async (tx, d) => {
+      this.assignee(admin, d);
+      const r = await tx.disputeReturn.findUnique({ where: { disputeId: d.id } });
+      if (r?.state !== 'REQUESTED') throw new ApiError('CONFLICT', 'dispute.return_invalid');
+      await tx.disputeReturn.update({
+        where: { id: r.id },
+        data: { state: 'CANCELLED', cancelledAt: new Date(), cancelReason: b.reason },
+      });
+      return {
+        action: 'dispute.return_cancelled',
+        reason: b.reason,
+        message: `The return is no longer needed. ${b.reason}`,
+      };
     });
   }
 
@@ -556,7 +753,15 @@ export class DisputeService {
     const d = await this.prisma.dispute.findFirst({
       where,
       include: {
-        order: true,
+        order: {
+          include: {
+            lines: true,
+            shipments: { include: { items: true } },
+            checkout: { select: { source: true } },
+          },
+        },
+        shipment: { select: { position: true } },
+        returnShipment: true,
         messages: { orderBy: { createdAt: 'asc' } },
         refunds: { orderBy: { createdAt: 'asc' } },
       },
@@ -619,7 +824,16 @@ export class DisputeService {
     };
   }
 
-  private async view(d: Full, adminId: string | null, canMessage: boolean): Promise<DisputeDetail> {
+  private async view(
+    d: Full,
+    adminId: string | null,
+    canMessage: boolean,
+    side: Side | null = null,
+  ): Promise<DisputeDetail> {
+    const r = d.returnShipment;
+    const admin = canMessage && adminId !== null;
+    const titleOf = (lineId: string) => d.order.lines.find((l) => l.id === lineId)?.title ?? '';
+    const shipped = shippedByLine(d.order.shipments);
     const names = await companyNames(this.prisma, [
       d.order.buyerCompanyId,
       d.order.sellerCompanyId,
@@ -641,6 +855,7 @@ export class DisputeService {
       resolution: d.resolution,
       closed_at: d.closedAt?.toISOString() ?? null,
       contests_proof: d.contestsProof,
+      shipment_position: d.shipment?.position ?? null,
       proof_review:
         d.proofDecision && d.proofDecidedAt
           ? {
@@ -649,7 +864,31 @@ export class DisputeService {
               decided_at: d.proofDecidedAt.toISOString(),
             }
           : null,
-      can_review_proof: canMessage && adminId !== null && d.contestsProof && !d.proofDecision,
+      can_review_proof: admin && d.contestsProof && !d.proofDecision,
+      return_shipment: r
+        ? {
+            state: r.state,
+            instructions: r.instructions,
+            reason: (r.reason ?? null) as DisputeDetail['type'] | null,
+            items: returnItems(r.items).map((i) => ({ ...i, title: titleOf(i.order_line_id) })),
+            carrier: r.carrier,
+            tracking_code: r.trackingCode,
+            shipped_at: r.shippedAt?.toISOString() ?? null,
+            received_at: r.receivedAt?.toISOString() ?? null,
+            condition_note: r.conditionNote,
+            cancelled_at: r.cancelledAt?.toISOString() ?? null,
+            cancel_reason: r.cancelReason,
+            requested_at: r.createdAt.toISOString(),
+          }
+        : null,
+      custom_goods: d.order.checkout.source === 'QUOTE',
+      returnable: [...shipped]
+        .filter(([, q]) => q > 0)
+        .map(([id, quantity]) => ({ order_line_id: id, quantity, title: titleOf(id) })),
+      can_request_return: admin && !r && d.state !== 'RESOLVING' && shipped.size > 0,
+      can_cancel_return: admin && r?.state === 'REQUESTED',
+      can_ship_return: canMessage && side === 'buyer' && r?.state === 'REQUESTED',
+      can_receive_return: canMessage && side === 'seller' && r?.state === 'SHIPPED',
       // Staff identities are not shown to companies: admin messages read as marketplace support.
       messages: d.messages.map((m) => ({
         id: m.id,

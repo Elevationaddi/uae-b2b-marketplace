@@ -20,6 +20,10 @@ import {
   adminDisputeEvidenceRequest,
   adminDisputeProposeRequest,
   adminProofReviewRequest,
+  adminReturnCancelRequest,
+  adminReturnRequest,
+  returnReceiveRequest,
+  returnShipRequest,
   disputeListQuery,
   disputeMessageRequest,
   disputeOpenRequest,
@@ -28,6 +32,7 @@ import {
   orderHoldCreateRequest,
   orderHoldListQuery,
   orderHoldReleaseRequest,
+  progressCreateRequest,
   payoutCreateRequest,
   payoutHolidayCreateRequest,
   payoutListQuery,
@@ -66,7 +71,7 @@ import { SettlementService } from './settlement.service';
 const ok = <T>(data: T, next: string | null = null) => ({ data, meta: { next_cursor: next } });
 const upload = () =>
   UseInterceptors(
-    FileInterceptor('file', { limits: { fileSize: 10 * 1024 * 1024, files: 1, fields: 2 } }),
+    FileInterceptor('file', { limits: { fileSize: 10 * 1024 * 1024, files: 1, fields: 8 } }),
   );
 
 function sendFile(res: Response, f: { stream: Readable; mime: string; name: string }) {
@@ -146,6 +151,29 @@ export class SellerFulfilmentController {
     return ok(await this.orders.sellerDetail(a.user, ws, id));
   }
 
+  /** P1-05: production progress update (multipart, optional photo `file`). */
+  @Post('orders/:id/progress')
+  @HttpCode(200)
+  @upload()
+  async progress(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Req() req: Request,
+  ) {
+    await this.fulfilment.postProgress(
+      a.user,
+      ws,
+      id,
+      parse(progressCreateRequest, b ?? {}),
+      file,
+      requestMeta(req),
+    );
+    return ok(await this.orders.sellerDetail(a.user, ws, id));
+  }
+
   @Post('orders/:id/deliver')
   @HttpCode(200)
   @upload()
@@ -174,10 +202,38 @@ export class SellerFulfilmentController {
     @Auth() a: AuthContext,
     @Param('ws') ws: string,
     @Param('id') id: string,
+    @Query('shipment_id') shipmentId: string | undefined,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return sendFile(res, await this.fulfilment.proof(a.user, 'seller', ws, id, requestMeta(req)));
+    return sendFile(
+      res,
+      await this.fulfilment.proof(
+        a.user,
+        'seller',
+        ws,
+        id,
+        requestMeta(req),
+        'delivery',
+        shipmentId || undefined,
+      ),
+    );
+  }
+
+  /** P1-05: a production progress photo. */
+  @Get('orders/:id/progress/:progressId/photo')
+  async progressPhoto(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Param('progressId') progressId: string,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return sendFile(
+      res,
+      await this.fulfilment.progressPhoto(a.user, 'seller', ws, id, progressId, requestMeta(req)),
+    );
   }
 
   /** FD-09: accept or decline a buyer's cancellation of custom goods. */
@@ -205,12 +261,21 @@ export class SellerFulfilmentController {
     @Auth() a: AuthContext,
     @Param('ws') ws: string,
     @Param('id') id: string,
+    @Query('shipment_id') shipmentId: string | undefined,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
     return sendFile(
       res,
-      await this.fulfilment.proof(a.user, 'seller', ws, id, requestMeta(req), 'dispatch'),
+      await this.fulfilment.proof(
+        a.user,
+        'seller',
+        ws,
+        id,
+        requestMeta(req),
+        'dispatch',
+        shipmentId || undefined,
+      ),
     );
   }
 
@@ -263,6 +328,27 @@ export class SellerFulfilmentController {
         id,
         parse(disputeMessageRequest, b),
         file,
+        requestMeta(req),
+      ),
+    );
+  }
+
+  /** P2-10: the supplier confirms the returned goods arrived, and their condition. */
+  @Post('disputes/:id/return/receive')
+  @HttpCode(200)
+  async receiveReturn(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.disputes.receiveReturn(
+        a.user,
+        ws,
+        id,
+        parse(returnReceiveRequest, b),
         requestMeta(req),
       ),
     );
@@ -349,10 +435,38 @@ export class BuyerFulfilmentController {
     @Auth() a: AuthContext,
     @Param('ws') ws: string,
     @Param('id') id: string,
+    @Query('shipment_id') shipmentId: string | undefined,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return sendFile(res, await this.fulfilment.proof(a.user, 'buyer', ws, id, requestMeta(req)));
+    return sendFile(
+      res,
+      await this.fulfilment.proof(
+        a.user,
+        'buyer',
+        ws,
+        id,
+        requestMeta(req),
+        'delivery',
+        shipmentId || undefined,
+      ),
+    );
+  }
+
+  /** P1-05: a production progress photo. */
+  @Get('orders/:id/progress/:progressId/photo')
+  async progressPhoto(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Param('progressId') progressId: string,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return sendFile(
+      res,
+      await this.fulfilment.progressPhoto(a.user, 'buyer', ws, id, progressId, requestMeta(req)),
+    );
   }
 
   @Get('orders/:id/dispatch-proof')
@@ -360,12 +474,21 @@ export class BuyerFulfilmentController {
     @Auth() a: AuthContext,
     @Param('ws') ws: string,
     @Param('id') id: string,
+    @Query('shipment_id') shipmentId: string | undefined,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
     return sendFile(
       res,
-      await this.fulfilment.proof(a.user, 'buyer', ws, id, requestMeta(req), 'dispatch'),
+      await this.fulfilment.proof(
+        a.user,
+        'buyer',
+        ws,
+        id,
+        requestMeta(req),
+        'dispatch',
+        shipmentId || undefined,
+      ),
     );
   }
 
@@ -423,6 +546,21 @@ export class BuyerFulfilmentController {
     );
   }
 
+  /** P2-10: the buyer records the return carrier and tracking. */
+  @Post('disputes/:id/return/ship')
+  @HttpCode(200)
+  async shipReturn(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.disputes.shipReturn(a.user, ws, id, parse(returnShipRequest, b), requestMeta(req)),
+    );
+  }
+
   @Get('disputes/:id/files/:fileId')
   async file(
     @Auth() a: AuthContext,
@@ -469,6 +607,40 @@ export class AdminFulfilmentController {
   @RequireAdmin('admin.disputes.manage')
   async assign(@Auth() a: AuthContext, @Param('id') id: string, @Req() req: Request) {
     return ok(await this.disputes.assign(a.user, id, requestMeta(req)));
+  }
+
+  /** P2-10: ask the buyer to send the goods back. */
+  @Post('disputes/:id/return')
+  @HttpCode(200)
+  @RequireAdmin('admin.disputes.manage')
+  async requestReturn(
+    @Auth() a: AuthContext,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.disputes.requestReturn(a.user, id, parse(adminReturnRequest, b), requestMeta(req)),
+    );
+  }
+
+  @Post('disputes/:id/return/cancel')
+  @HttpCode(200)
+  @RequireAdmin('admin.disputes.manage')
+  async cancelReturn(
+    @Auth() a: AuthContext,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.disputes.cancelReturn(
+        a.user,
+        id,
+        parse(adminReturnCancelRequest, b),
+        requestMeta(req),
+      ),
+    );
   }
 
   @Post('disputes/:id/request-evidence')

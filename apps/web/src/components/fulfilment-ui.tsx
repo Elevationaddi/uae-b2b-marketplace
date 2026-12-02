@@ -4,6 +4,7 @@ import {
   type DisputeDetail,
   type DisputeSummary,
   type OrderDetail,
+  type ShipmentView,
 } from '@app/contracts';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -24,6 +25,7 @@ import {
   TextArea,
   useFieldError,
 } from './ui';
+import { ProgressSection, RemainingList, ReturnCard, ShipmentBlock } from './shipment-ui';
 
 /** Status badge for any Phase 5 state namespace (text plus colour, never colour alone). */
 export function StateBadge({
@@ -69,46 +71,7 @@ export function FulfilmentCard({
   const s = f.shipment;
   const a = f.actions;
   const orderApi = apiBase ? `${apiBase}/orders/${o.id}` : null;
-  const rows: Row[] = s
-    ? [
-        [t('common.status'), <StateBadge key="st" ns="shipment" value={s.state} />],
-        [t('ful.carrier'), s.carrier],
-        ...(s.tracking_code
-          ? ([[t('ful.tracking'), <bdi key="tr">{s.tracking_code}</bdi>]] as Row[])
-          : []),
-        ...(s.expected_delivery_date
-          ? ([[t('ful.expected'), s.expected_delivery_date]] as Row[])
-          : []),
-        [t('ful.dispatched_at'), formatDubaiTime(s.dispatched_at, locale)],
-        ...(s.delivered_at
-          ? ([[t('ful.delivered_at'), formatDubaiTime(s.delivered_at, locale)]] as Row[])
-          : []),
-        ...(s.delivery_note ? ([[t('ful.delivery_note'), s.delivery_note]] as Row[]) : []),
-        ...(s.has_proof && orderApi
-          ? ([
-              [
-                t('ful.proof'),
-                <span key="pf">
-                  <a href={`/api/v1${orderApi}/proof`}>{t('ful.download_proof')}</a>
-                  {s.proof_rejected ? (
-                    <span className="badge"> {t('proofrev.rejected_badge')}</span>
-                  ) : null}
-                </span>,
-              ],
-            ] as Row[])
-          : []),
-        ...(s.has_dispatch_proof && orderApi
-          ? ([
-              [
-                t('ful.dispatch_proof'),
-                <a key="dp" href={`/api/v1${orderApi}/dispatch-proof`}>
-                  {t('ful.download_proof')}
-                </a>,
-              ],
-            ] as Row[])
-          : []),
-      ]
-    : [];
+  const rows: Row[] = [];
   if (f.completed_at) rows.push([t('ful.completed_at'), formatDubaiTime(f.completed_at, locale)]);
   if (f.delivery_verified_at && f.delivery_verification)
     rows.push([
@@ -136,127 +99,152 @@ export function FulfilmentCard({
     rows.push([t('ful.refunded'), <Money key="rf" fils={f.refunded_fils} />]);
 
   return (
-    <section className="card" aria-labelledby="ful-title" data-testid="fulfilment">
-      <h2 id="ful-title" className="h3">
-        {t('ful.title')}
-      </h2>
-      <NextStep o={o} side={side} />
-      {o.seller_cancel && o.state !== 'CANCELLED' ? (
-        <Alert kind="warning">
-          {t('order.cancel_pending', {
-            date: formatDubaiTime(o.seller_cancel.requested_at, locale),
-            reason: o.seller_cancel.reason,
-          })}
-        </Alert>
-      ) : null}
-      {f.buyer_cancel ? (
-        <Alert kind={f.buyer_cancel.state === 'DECLINED' ? 'info' : 'warning'}>
-          <span data-testid="buyer-cancel-status">
-            {t(`bcancel.state.${f.buyer_cancel.state}` as MessageKey, {
-              date: formatDubaiTime(f.buyer_cancel.requested_at, locale),
-              reason: f.buyer_cancel.reason,
+    <>
+      <section className="card" aria-labelledby="ful-title" data-testid="fulfilment">
+        <h2 id="ful-title" className="h3">
+          {t('ful.title')}
+        </h2>
+        <NextStep o={o} side={side} />
+        {o.seller_cancel && o.state !== 'CANCELLED' ? (
+          <Alert kind="warning">
+            {t('order.cancel_pending', {
+              date: formatDubaiTime(o.seller_cancel.requested_at, locale),
+              reason: o.seller_cancel.reason,
             })}
-            {f.buyer_cancel.decision_reason ? ` ${f.buyer_cancel.decision_reason}` : ''}
-          </span>
-        </Alert>
-      ) : null}
-      {s ? null : <p className="muted">{t('ful.no_shipment')}</p>}
-      {rows.length ? <DefinitionList items={rows} /> : null}
-      {f.dispute ? (
-        <p>
-          <Link href={`${disputesBase}/${f.dispute.id}`} data-testid="dispute-link">
-            {t('dispute.view', { number: f.dispute.number })}
-          </Link>{' '}
-          <StateBadge ns="dispute" value={f.dispute.state} />
-        </p>
-      ) : null}
-      {orderApi ? (
-        <div className="stack">
-          {a.can_process ? <ProcessButton path={`${orderApi}/process`} onDone={onUpdated} /> : null}
-          {a.can_dispatch ? (
-            <DispatchForm
-              path={`${orderApi}/dispatch`}
-              collection={o.delivery_method === 'COLLECTION'}
-              onDone={onUpdated}
-            />
-          ) : null}
-          {a.can_deliver ? <DeliverForm path={`${orderApi}/deliver`} onDone={onUpdated} /> : null}
-          {a.can_confirm_receipt ? (
-            <ConfirmReceipt path={`${orderApi}/confirm-receipt`} onDone={onUpdated} />
-          ) : null}
-          {a.can_cancel ? (
-            <CancelOrder path={`${orderApi}/cancel`} number={o.number} onDone={onUpdated} />
-          ) : null}
-          {a.can_request_cancel ? (
-            <CancelOrder
-              path={`${orderApi}/cancel-request`}
-              number={o.number}
-              onDone={onUpdated}
-              variant="secondary"
-              labels={{
-                button: 'bcancel.request',
-                title: 'bcancel.request_title',
-                body: 'bcancel.request_body',
-                reason: 'bcancel.reason',
-              }}
-            />
-          ) : null}
-          {a.can_decide_cancel ? (
-            <div className="cluster" data-testid="buyer-cancel-decision">
-              <CancelOrder
-                path={`${orderApi}/buyer-cancel/decision`}
-                number={o.number}
+          </Alert>
+        ) : null}
+        {f.buyer_cancel ? (
+          <Alert kind={f.buyer_cancel.state === 'DECLINED' ? 'info' : 'warning'}>
+            <span data-testid="buyer-cancel-status">
+              {t(`bcancel.state.${f.buyer_cancel.state}` as MessageKey, {
+                date: formatDubaiTime(f.buyer_cancel.requested_at, locale),
+                reason: f.buyer_cancel.reason,
+              })}
+              {f.buyer_cancel.decision_reason ? ` ${f.buyer_cancel.decision_reason}` : ''}
+            </span>
+          </Alert>
+        ) : null}
+        {s ? null : <p className="muted">{t('ful.no_shipment')}</p>}
+        {f.shipments.map((x) => (
+          <ShipmentBlock
+            key={x.id}
+            s={x}
+            o={o}
+            numbered={f.shipments.length > 1 || f.remaining.some((r) => r.quantity > 0)}
+            orderApi={orderApi}
+          />
+        ))}
+        <RemainingList o={o} />
+        {f.shipments.length > 1 && !f.dispute_window_ends_at && o.state !== 'CANCELLED' ? (
+          <p className="muted small">{t('ship.window_last')}</p>
+        ) : null}
+        {rows.length ? <DefinitionList items={rows} /> : null}
+        {f.dispute ? (
+          <p>
+            <Link href={`${disputesBase}/${f.dispute.id}`} data-testid="dispute-link">
+              {t('dispute.view', { number: f.dispute.number })}
+            </Link>{' '}
+            <StateBadge ns="dispute" value={f.dispute.state} />
+          </p>
+        ) : null}
+        {orderApi ? (
+          <div className="stack">
+            {a.can_process ? (
+              <ProcessButton path={`${orderApi}/process`} onDone={onUpdated} />
+            ) : null}
+            {a.can_dispatch ? (
+              <DispatchForm
+                path={`${orderApi}/dispatch`}
+                collection={o.delivery_method === 'COLLECTION'}
+                o={o}
                 onDone={onUpdated}
-                variant="primary"
-                extra={{ accept: true }}
-                reasonOptional
-                labels={{
-                  button: 'bcancel.accept',
-                  title: 'bcancel.accept_title',
-                  body: 'bcancel.accept_body',
-                  reason: 'bcancel.note',
-                }}
               />
+            ) : null}
+            {a.can_deliver ? (
+              <DeliverForm
+                path={`${orderApi}/deliver`}
+                onTheWay={f.shipments.filter((x) => x.state === 'DISPATCHED')}
+                onDone={onUpdated}
+              />
+            ) : null}
+            {a.can_confirm_receipt ? (
+              <ConfirmReceipt path={`${orderApi}/confirm-receipt`} onDone={onUpdated} />
+            ) : null}
+            {a.can_cancel ? (
+              <CancelOrder path={`${orderApi}/cancel`} number={o.number} onDone={onUpdated} />
+            ) : null}
+            {a.can_request_cancel ? (
               <CancelOrder
-                path={`${orderApi}/buyer-cancel/decision`}
+                path={`${orderApi}/cancel-request`}
                 number={o.number}
                 onDone={onUpdated}
                 variant="secondary"
-                extra={{ accept: false }}
                 labels={{
-                  button: 'bcancel.decline',
-                  title: 'bcancel.decline_title',
-                  body: 'bcancel.decline_body',
-                  reason: 'bcancel.decline_reason',
+                  button: 'bcancel.request',
+                  title: 'bcancel.request_title',
+                  body: 'bcancel.request_body',
+                  reason: 'bcancel.reason',
                 }}
               />
-            </div>
-          ) : null}
-          {a.can_review ? <ReviewForm path={`${orderApi}/review`} onDone={onUpdated} /> : null}
-          {a.can_dispute ? (
-            <OpenDisputeForm
-              path={`${orderApi}/disputes`}
-              disputesBase={disputesBase}
-              canContest={
-                side === 'buyer' &&
-                f.delivery_verification === 'PROOF_OF_DELIVERY' &&
-                !!s?.has_proof &&
-                !s.proof_rejected
-              }
-            />
-          ) : null}
-        </div>
-      ) : null}
-      {f.review ? (
-        <div className="review-own" data-testid="own-review">
-          <h3 className="h4">{t('review.yours')}</h3>
-          <p>
-            <Stars rating={f.review.rating} /> <StateBadge ns="review" value={f.review.state} />
-          </p>
-          {f.review.comment ? <p>{f.review.comment}</p> : null}
-        </div>
-      ) : null}
-    </section>
+            ) : null}
+            {a.can_decide_cancel ? (
+              <div className="cluster" data-testid="buyer-cancel-decision">
+                <CancelOrder
+                  path={`${orderApi}/buyer-cancel/decision`}
+                  number={o.number}
+                  onDone={onUpdated}
+                  variant="primary"
+                  extra={{ accept: true }}
+                  reasonOptional
+                  labels={{
+                    button: 'bcancel.accept',
+                    title: 'bcancel.accept_title',
+                    body: 'bcancel.accept_body',
+                    reason: 'bcancel.note',
+                  }}
+                />
+                <CancelOrder
+                  path={`${orderApi}/buyer-cancel/decision`}
+                  number={o.number}
+                  onDone={onUpdated}
+                  variant="secondary"
+                  extra={{ accept: false }}
+                  labels={{
+                    button: 'bcancel.decline',
+                    title: 'bcancel.decline_title',
+                    body: 'bcancel.decline_body',
+                    reason: 'bcancel.decline_reason',
+                  }}
+                />
+              </div>
+            ) : null}
+            {a.can_review ? <ReviewForm path={`${orderApi}/review`} onDone={onUpdated} /> : null}
+            {a.can_dispute ? (
+              <OpenDisputeForm
+                path={`${orderApi}/disputes`}
+                disputesBase={disputesBase}
+                canContest={
+                  side === 'buyer' &&
+                  f.delivery_verification === 'PROOF_OF_DELIVERY' &&
+                  f.shipments.some((x) => x.has_proof && !x.proof_rejected)
+                }
+                shipments={f.shipments}
+              />
+            ) : null}
+          </div>
+        ) : null}
+        {f.review ? (
+          <div className="review-own" data-testid="own-review">
+            <h3 className="h4">{t('review.yours')}</h3>
+            <p>
+              <Stars rating={f.review.rating} /> <StateBadge ns="review" value={f.review.state} />
+            </p>
+            {f.review.comment ? <p>{f.review.comment}</p> : null}
+          </div>
+        ) : null}
+      </section>
+      <ProgressSection o={o} orderApi={orderApi} onUpdated={onUpdated} />
+    </>
   );
 }
 
@@ -374,18 +362,35 @@ function ProcessButton({ path, onDone }: { path: string; onDone: (o: OrderDetail
 function DispatchForm({
   path,
   collection,
+  o,
   onDone,
 }: {
   path: string;
   collection: boolean;
+  o: OrderDetail;
   onDone: (o: OrderDetail) => void;
 }) {
   const t = useT();
   const m = useMutation();
   const fe = useFieldError(m.error);
+  const left = o.fulfilment.remaining.filter((r) => r.quantity > 0);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
+    // P1-04: send the quantities only when the supplier ships less than everything left.
+    const items = left
+      .map((r) => ({
+        order_line_id: r.order_line_id,
+        quantity: Number(fd.get(`qty_${r.order_line_id}`) ?? r.quantity),
+      }))
+      .filter((i) => i.quantity > 0);
+    for (const r of left) fd.delete(`qty_${r.order_line_id}`);
+    const partial =
+      items.length !== left.length ||
+      items.some(
+        (i) => i.quantity !== left.find((r) => r.order_line_id === i.order_line_id)!.quantity,
+      );
+    if (partial) fd.set('items', JSON.stringify(items));
     // Multipart so an optional proof of dispatch (C-10) can travel with the form; empty fields
     // are dropped so optional values stay absent.
     for (const k of ['carrier', 'tracking_code', 'expected_delivery_date']) {
@@ -402,8 +407,26 @@ function DispatchForm({
         {collection ? t('ful.ready_for_collection_title') : t('ful.dispatch_title')}
       </h3>
       <p className="muted small">
-        {collection ? t('ful.collection_handover') : t('ful.full_shipment')}
+        {collection ? t('ful.collection_handover') : t('ship.partial_hint')}
       </p>
+      {collection
+        ? null
+        : left.map((r) => {
+            const line = o.lines.find((l) => l.id === r.order_line_id);
+            return (
+              <Field
+                key={r.order_line_id}
+                label={t('ship.qty_in_shipment', { title: line?.title ?? '' })}
+                name={`qty_${r.order_line_id}`}
+                type="number"
+                min={0}
+                max={r.quantity}
+                defaultValue={r.quantity}
+                inputMode="numeric"
+              />
+            );
+          })}
+      {fe('items') ? <Alert kind="error">{fe('items')}</Alert> : null}
       <Field
         label={t('ful.carrier')}
         name="carrier"
@@ -444,7 +467,15 @@ function DispatchForm({
   );
 }
 
-function DeliverForm({ path, onDone }: { path: string; onDone: (o: OrderDetail) => void }) {
+function DeliverForm({
+  path,
+  onTheWay,
+  onDone,
+}: {
+  path: string;
+  onTheWay: ShipmentView[];
+  onDone: (o: OrderDetail) => void;
+}) {
   const t = useT();
   const m = useMutation();
   const fe = useFieldError(m.error);
@@ -459,6 +490,17 @@ function DeliverForm({ path, onDone }: { path: string; onDone: (o: OrderDetail) 
   return (
     <form className="subcard" onSubmit={submit} data-testid="deliver-form" noValidate>
       <h3 className="h4">{t('ful.deliver_title')}</h3>
+      {onTheWay.length > 1 ? (
+        <SelectField
+          label={t('ship.which')}
+          name="shipment_id"
+          options={onTheWay.map((x) => ({
+            value: x.id,
+            label: `${t('ship.title_n', { n: x.position })} · ${x.carrier}`,
+          }))}
+          error={fe('shipment_id')}
+        />
+      ) : null}
       <TextArea
         label={t('ful.delivery_note')}
         name="note"
@@ -564,11 +606,13 @@ function OpenDisputeForm({
   path,
   disputesBase,
   canContest,
+  shipments,
 }: {
   path: string;
   disputesBase: string;
   /** FD-03: the buyer may contest the proof that verified delivery. */
   canContest: boolean;
+  shipments: ShipmentView[];
 }) {
   const t = useT();
   const router = useRouter();
@@ -583,6 +627,7 @@ function OpenDisputeForm({
         type: String(fd.get('type')),
         reason: String(fd.get('reason') ?? ''),
         contest_proof: canContest && fd.get('contest_proof') === 'on',
+        ...(fd.get('shipment_id') ? { shipment_id: String(fd.get('shipment_id')) } : {}),
       },
     });
     if (r.ok) router.push(`${disputesBase}/${r.data.id}`);
@@ -598,6 +643,20 @@ function OpenDisputeForm({
           options={DISPUTE_TYPES.map((v) => ({ value: v, label: t(`dispute.type.${v}`) }))}
           error={fe('type')}
         />
+        {shipments.length > 1 ? (
+          <SelectField
+            label={t('ship.dispute_which')}
+            name="shipment_id"
+            options={[
+              { value: '', label: t('ship.dispute_all') },
+              ...shipments.map((x) => ({
+                value: x.id,
+                label: `${t('ship.title_n', { n: x.position })} · ${x.carrier}`,
+              })),
+            ]}
+            error={fe('shipment_id')}
+          />
+        ) : null}
         <TextArea
           label={t('dispute.reason')}
           name="reason"
@@ -832,6 +891,7 @@ export function DisputeView({
             )}
           </section>
         ) : null}
+        <ReturnCard d={d} apiBase={postPath.replace(/\/messages$/, '')} onUpdated={onUpdated} />
         {d.resolution ? (
           <section className="card" aria-labelledby="dsp-res">
             <h2 id="dsp-res" className="h3">
