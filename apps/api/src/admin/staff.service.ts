@@ -1,7 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { AppEnv } from '@app/config';
 import { type AdminRole, weakPasswordReason } from '@app/contracts';
-import { enqueueEmail, writeAudit, type AdminMfaReset, type PrismaClient, type Tx, type User } from '@app/db';
+import {
+  enqueueEmail,
+  writeAudit,
+  type AdminMfaReset,
+  type PrismaClient,
+  type Tx,
+  type User,
+} from '@app/db';
 import { PasswordService } from '../auth/password.service';
 import { UserTokenService } from '../auth/tokens.service';
 import { ApiError } from '../common/api-error';
@@ -81,22 +88,23 @@ export class StaffService {
 
   // ---------------------------------------------------------------- list
 
-  async staff() {
+  async staff(onlyId?: string) {
     const admins = await this.prisma.user.findMany({
-      where: { accountType: 'PLATFORM_ADMIN' },
+      where: { accountType: 'PLATFORM_ADMIN', ...(onlyId ? { id: onlyId } : {}) },
       include: {
         adminMemberships: { where: { active: true } },
         mfaResetsTarget: { where: { state: 'PENDING', expiresAt: { gt: new Date() } } },
       },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      // Newest first: recent invitations and changes are what staff managers look for.
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 200,
     });
     const last = await this.prisma.session.groupBy({
       by: ['userId'],
-      where: { userId: { in: admins.map((a) => a.id) }, kind: 'ADMIN' },
+      where: { userId: { in: admins.map((a) => a.id) }, scope: 'ADMIN' },
       _max: { createdAt: true },
     });
-    const lastBy = new Map(last.map((l) => [l.userId, l._max.createdAt]));
+    const lastBy = new Map(last.map((l) => [l.userId, l._max?.createdAt ?? null]));
     return admins.map((u) => ({
       id: u.id,
       email: u.email,
@@ -111,7 +119,7 @@ export class StaffService {
   }
 
   async staffMember(id: string) {
-    const item = (await this.staff()).find((s) => s.id === id);
+    const [item] = await this.staff(id);
     if (!item) throw new ApiError('NOT_FOUND', 'common.not_found');
     return item;
   }
@@ -168,9 +176,17 @@ export class StaffService {
           accept_url: `${this.env.ADMIN_ORIGIN}/${b.locale}/admin/accept-invitation#token=${token}`,
         },
       });
-      await this.audit(tx, admin, existing ? 'staff.reinvited' : 'staff.invited', user.id, meta, b.reason, {
-        roles: [...b.roles].sort(),
-      });
+      await this.audit(
+        tx,
+        admin,
+        existing ? 'staff.reinvited' : 'staff.invited',
+        user.id,
+        meta,
+        b.reason,
+        {
+          roles: [...b.roles].sort(),
+        },
+      );
       return user.id;
     });
     return this.staffMember(id);
@@ -188,7 +204,8 @@ export class StaffService {
       if (user.accountType !== 'PLATFORM_ADMIN' || user.passwordHash !== null)
         throw new ApiError('VALIDATION_FAILED', 'auth.token_invalid', { token: 'invalid' });
       const weak = weakPasswordReason(password, { email: user.email, names: [user.fullName] });
-      if (weak) throw new ApiError('VALIDATION_FAILED', 'common.validation_failed', { password: weak });
+      if (weak)
+        throw new ApiError('VALIDATION_FAILED', 'common.validation_failed', { password: weak });
       await tx.user.update({
         where: { id: userId },
         data: { passwordHash: hash, emailVerifiedAt: new Date(), mfaEnabled: false },
@@ -225,7 +242,12 @@ export class StaffService {
     if (others === 0) throw new ApiError('CONFLICT', 'admin.last_super_admin');
   }
 
-  async suspend(admin: User, id: string, b: { reason: string; totp_code: string }, meta: RequestMeta) {
+  async suspend(
+    admin: User,
+    id: string,
+    b: { reason: string; totp_code: string },
+    meta: RequestMeta,
+  ) {
     assertId(id);
     if (id === admin.id) throw new ApiError('CONFLICT', 'staff.not_self');
     await this.stepUp(admin, b.totp_code, 'staff.suspend', meta);
@@ -287,7 +309,8 @@ export class StaffService {
       select: { id: true, email: true, fullName: true },
     });
     const by = new Map(users.map((u) => [u.id, u]));
-    const name = (id: string | null) => (id ? (by.get(id)?.fullName ?? by.get(id)?.email ?? '') : null);
+    const name = (id: string | null) =>
+      id ? (by.get(id)?.fullName ?? by.get(id)?.email ?? '') : null;
     const now = Date.now();
     return rows.map((r) => ({
       id: r.id,
@@ -296,9 +319,11 @@ export class StaffService {
       requested_by: name(r.requestedById) ?? '',
       requested_by_me: r.requestedById === viewer.id,
       reason: r.reason,
-      state: (r.state === 'PENDING' && r.expiresAt.getTime() <= now
-        ? 'EXPIRED'
-        : r.state) as 'PENDING' | 'APPROVED' | 'REJECTED' | 'EXPIRED',
+      state: (r.state === 'PENDING' && r.expiresAt.getTime() <= now ? 'EXPIRED' : r.state) as
+        | 'PENDING'
+        | 'APPROVED'
+        | 'REJECTED'
+        | 'EXPIRED',
       decided_by: name(r.decidedById),
       decided_at: r.decidedAt?.toISOString() ?? null,
       decision_reason: r.decisionReason,

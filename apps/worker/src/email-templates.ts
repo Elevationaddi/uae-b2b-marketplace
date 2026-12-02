@@ -39,6 +39,26 @@ export const TEMPLATES: Record<EmailTemplate, { en: Render; ar: Render }> = {
       text: `حاول شخص ما التسجيل باستخدام هذا البريد الإلكتروني المرتبط بحساب قائم.\nإذا كنت أنت، سجّل الدخول: ${v.login_url}\nيمكنك إعادة تعيين كلمة المرور من صفحة تسجيل الدخول.`,
     }),
   },
+  admin_invitation: {
+    en: (v, app) => ({
+      subject: `${app}: staff invitation`,
+      text: `Hello ${v.name},\n\n${v.inviter} invited you to the ${app} admin portal with the role(s) ${v.roles}.\n\nSet your password (the link expires in 72 hours and works once):\n${v.accept_url}\n\nYou will then sign in and set up two-factor authentication with an authenticator app.`,
+    }),
+    ar: (v, app) => ({
+      subject: `${app}: دعوة للانضمام إلى فريق العمل`,
+      text: `مرحباً ${v.name}،\n\nدعاك ${v.inviter} إلى بوابة إدارة ${app} بالدور ${v.roles}.\n\nعيّن كلمة المرور (ينتهي الرابط خلال 72 ساعة ويعمل مرة واحدة):\n${v.accept_url}\n\nبعد ذلك ستسجّل الدخول وتفعّل المصادقة الثنائية بتطبيق مصادقة.`,
+    }),
+  },
+  admin_mfa_reset: {
+    en: (v, app) => ({
+      subject: `${app}: your two-factor authentication was reset`,
+      text: `Hello ${v.name},\n\nTwo administrators approved a reset of your two-factor authentication. Your sessions were signed out and your old recovery codes no longer work. Sign in with your password and set up a new authenticator: ${v.login_url}\n\nIf you did not ask for this, tell your security contact immediately.`,
+    }),
+    ar: (v, app) => ({
+      subject: `${app}: تمت إعادة تعيين المصادقة الثنائية`,
+      text: `مرحباً ${v.name}،\n\nوافق مسؤولان على إعادة تعيين المصادقة الثنائية لحسابك. تم تسجيل خروجك من جميع الجلسات ولم تعد رموز الاسترداد القديمة صالحة. سجّل الدخول بكلمة المرور وفعّل تطبيق مصادقة جديداً: ${v.login_url}\n\nإذا لم تطلب ذلك، أبلغ مسؤول الأمن فوراً.`,
+    }),
+  },
   login_failures: {
     en: (v, app) => ({
       subject: `${app}: failed sign-in attempts on your account`,
