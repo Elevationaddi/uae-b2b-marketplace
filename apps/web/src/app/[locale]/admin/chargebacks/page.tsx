@@ -6,7 +6,7 @@ import {
   type SupplierRecoveryItem,
 } from '@app/contracts';
 import { useState, type FormEvent } from 'react';
-import { AdminShell } from '@/components/admin-shell';
+import { AdminShell, useAdmin } from '@/components/admin-shell';
 import { useApp, useT } from '@/components/app-context';
 import { Money } from '@/components/catalog-ui';
 import { SandboxNotice } from '@/components/commerce-ui';
@@ -166,6 +166,7 @@ function SandboxDecide({ cb, onDone }: { cb: ChargebackItem; onDone: () => void 
 
 function Chargebacks({ tools, onChange }: { tools: boolean; onChange: () => void }) {
   const t = useT();
+  const canNote = useAdmin().capabilities.includes('admin.payouts.request');
   const { locale } = useApp();
   const [state, setState] = useState('');
   const pager = useCursor();
@@ -267,7 +268,7 @@ function Chargebacks({ tools, onChange }: { tools: boolean; onChange: () => void
                         <td>
                           {cb.state === 'OPEN' ? (
                             <>
-                              <Evidence cb={cb} onDone={reload} />
+                              {canNote ? <Evidence cb={cb} onDone={reload} /> : null}
                               {tools && cb.sandbox ? (
                                 <SandboxDecide cb={cb} onDone={reload} />
                               ) : null}
@@ -370,6 +371,7 @@ function Resolve({ r, onDone }: { r: SupplierRecoveryItem; onDone: () => void })
 
 function Recoveries({ onChange }: { onChange: () => void }) {
   const t = useT();
+  const canSettle = useAdmin().capabilities.includes('admin.payouts.approve');
   const { locale } = useApp();
   const pager = useCursor();
   const res = useResource<SupplierRecoveryItem[]>('/admin/recoveries', { cursor: pager.cursor });
@@ -436,7 +438,7 @@ function Recoveries({ onChange }: { onChange: () => void }) {
                           <Money fils={r.outstanding_fils} />
                         </td>
                         <td>
-                          {r.state === 'OPEN' && r.pending_fils === '0' ? (
+                          {canSettle && r.state === 'OPEN' && r.pending_fils === '0' ? (
                             <Resolve r={r} onDone={reload} />
                           ) : null}
                         </td>
