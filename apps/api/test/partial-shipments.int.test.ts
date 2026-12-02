@@ -310,21 +310,43 @@ describe('Phase 9E return shipments in disputes', () => {
         .expect(201)
     ).body.data;
     const bDispute = `/buyer/workspaces/${b.ws}/disputes/${id}`;
+    const line = o.lines[0]!.id;
+    const items = [{ order_line_id: line, quantity: 40 }];
     const sDispute = `/seller/workspaces/${s.ws}/disputes/${id}`;
 
     // Only the assigned case handler can ask; the buyer cannot ship before a request.
     await support
-      .post(`/admin/disputes/${id}/return`, { instructions: 'Send to Warehouse 7' })
+      .post(`/admin/disputes/${id}/return`, { instructions: 'Send to Warehouse 7', items })
       .expect(403);
     await b.client.post(`${bDispute}/return/ship`, { carrier: 'Aramex' }).expect(409);
     await support.post(`/admin/disputes/${id}/assign`).expect(200);
+    const over = await support
+      .post(`/admin/disputes/${id}/return`, {
+        instructions: 'Send everything',
+        items: [{ order_line_id: line, quantity: 101 }],
+      })
+      .expect(422);
+    expect(over.body.error.field_errors).toEqual({ items: 'exceeds_shipped' });
     const asked = (
       await support
-        .post(`/admin/disputes/${id}/return`, { instructions: 'Send to Warehouse 7, Al Quoz' })
+        .post(`/admin/disputes/${id}/return`, {
+          instructions: 'Send to Warehouse 7, Al Quoz',
+          items,
+        })
         .expect(200)
     ).body.data;
-    expect(asked.return_shipment).toMatchObject({ state: 'REQUESTED' });
-    await support.post(`/admin/disputes/${id}/return`, { instructions: 'Again' }).expect(409);
+    expect(asked.return_shipment).toMatchObject({
+      state: 'REQUESTED',
+      reason: 'WRONG_ITEMS',
+      items: [{ order_line_id: line, quantity: 40, title: expect.any(String) }],
+    });
+    expect(asked.custom_goods).toBe(false);
+    expect(asked.returnable).toEqual([
+      { order_line_id: line, quantity: 100, title: expect.any(String) },
+    ]);
+    await support
+      .post(`/admin/disputes/${id}/return`, { instructions: 'Again', items })
+      .expect(409);
 
     let view = (await b.client.get(bDispute).expect(200)).body.data;
     expect(view.can_ship_return).toBe(true);

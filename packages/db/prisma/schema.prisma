@@ -2627,9 +2627,12 @@ model SupplierCertificate {
 }
 
 enum ProductionStage {
+  PRODUCTION_SCHEDULED
   MATERIALS
+  PRODUCTION_STARTED
   IN_PRODUCTION
   QUALITY_CHECK
+  PRODUCTION_COMPLETED
   PACKING
   READY_TO_SHIP
   DELAYED
@@ -2667,6 +2670,10 @@ model DisputeReturn {
   disputeId     String      @unique @map("dispute_id") @db.Uuid
   state         ReturnState @default(REQUESTED)
   instructions  String
+  /// Lines and quantities to send back: [{ order_line_id, quantity }].
+  items         Json        @default("[]")
+  /// Why the goods go back (a dispute type, e.g. DAMAGED or WRONG_ITEMS).
+  reason        String?
   requestedById String      @map("requested_by_id") @db.Uuid
   carrier       String?
   trackingCode  String?     @map("tracking_code")

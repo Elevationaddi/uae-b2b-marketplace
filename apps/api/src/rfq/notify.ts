@@ -4,7 +4,10 @@ import { enqueueEmail, type Prisma, type Tx } from '@app/db';
 type Payload = Record<string, string | number | null>;
 
 const STAGE_EN: Record<string, string> = {
-  MATERIALS: 'materials sourced',
+  PRODUCTION_SCHEDULED: 'production scheduled',
+  PRODUCTION_STARTED: 'production started',
+  PRODUCTION_COMPLETED: 'production completed',
+  MATERIALS: 'materials being prepared',
   IN_PRODUCTION: 'in production',
   QUALITY_CHECK: 'quality check',
   PACKING: 'packing',
@@ -12,7 +15,10 @@ const STAGE_EN: Record<string, string> = {
   DELAYED: 'delayed',
 };
 const STAGE_AR: Record<string, string> = {
-  MATERIALS: 'تم تأمين المواد',
+  PRODUCTION_SCHEDULED: 'تمت جدولة الإنتاج',
+  PRODUCTION_STARTED: 'بدأ الإنتاج',
+  PRODUCTION_COMPLETED: 'اكتمل الإنتاج',
+  MATERIALS: 'تجهيز المواد',
   IN_PRODUCTION: 'قيد الإنتاج',
   QUALITY_CHECK: 'فحص الجودة',
   PACKING: 'التغليف',

@@ -18,9 +18,12 @@ export const SETTLEMENT_STATES = [
 export const SHIPMENT_STATES = ['DISPATCHED', 'DELIVERED'] as const;
 /** P1-05: production stages a supplier reports on made-to-order (or any undispatched) orders. */
 export const PRODUCTION_STAGES = [
+  'PRODUCTION_SCHEDULED',
   'MATERIALS',
+  'PRODUCTION_STARTED',
   'IN_PRODUCTION',
   'QUALITY_CHECK',
+  'PRODUCTION_COMPLETED',
   'PACKING',
   'READY_TO_SHIP',
   'DELAYED',
@@ -224,7 +227,17 @@ export const disputeMessage = z.object({
 });
 /** P2-10: return shipments inside a dispute (no money moves; refunds stay with the proposal). */
 export const RETURN_STATES = ['REQUESTED', 'SHIPPED', 'RECEIVED', 'CANCELLED'] as const;
-export const adminReturnRequest = z.object({ instructions: text(2000) });
+const returnItem = z.object({
+  order_line_id: uuid,
+  quantity: z.number().int('invalid').positive('invalid'),
+});
+export const adminReturnRequest = z.object({
+  instructions: text(2000),
+  /** Lines and quantities to send back (at most what was shipped). */
+  items: z.array(returnItem).min(1, 'required').max(200, 'max'),
+  /** Why the goods go back; defaults to the dispute's type. */
+  reason: z.enum(DISPUTE_TYPES).optional(),
+});
 export const adminReturnCancelRequest = z.object({ reason: text(1000) });
 export const returnShipRequest = z.object({
   carrier: text(80),
@@ -234,6 +247,8 @@ export const returnReceiveRequest = z.object({ condition_note: text(1000) });
 export const returnView = z.object({
   state: z.enum(RETURN_STATES),
   instructions: z.string(),
+  reason: z.enum(DISPUTE_TYPES).nullable(),
+  items: z.array(returnItem.extend({ title: z.string() })),
   carrier: z.string().nullable(),
   tracking_code: z.string().nullable(),
   shipped_at: isoDateTime.nullable(),
@@ -280,6 +295,10 @@ export const disputeDetail = disputeSummary.extend({
   can_review_proof: z.boolean(),
   /** P2-10: the return shipment, if support asked for the goods back. */
   return_shipment: returnView.nullable(),
+  /** Made-to-order goods (a quote order): returns are normally for defects only (provisional). */
+  custom_goods: z.boolean(),
+  /** Lines and quantities shipped so far, i.e. what could be sent back. */
+  returnable: z.array(returnItem.extend({ title: z.string() })),
   /** Admin (assigned): ask for the goods back / cancel that request. */
   can_request_return: z.boolean(),
   can_cancel_return: z.boolean(),

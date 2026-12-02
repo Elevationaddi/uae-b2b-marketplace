@@ -25,6 +25,7 @@ import {
   type DisputeReturn,
   type File as StoredFile,
   type Order,
+  type OrderLine,
   type PrismaClient,
   type Refund,
   type User,
@@ -53,12 +54,34 @@ const PAGE = 20;
 const BUYER_NOTIFY = ['OWNER', 'PROCUREMENT'] as const;
 const SELLER_NOTIFY = ['OWNER', 'SALES', 'WAREHOUSE'] as const;
 type Full = Dispute & {
-  order: Order;
+  order: Order & {
+    lines: OrderLine[];
+    shipments: { items: { orderLineId: string; quantity: number }[] }[];
+    checkout: { source: string };
+  };
   shipment: { position: number } | null;
   returnShipment: DisputeReturn | null;
   messages: (DisputeMessage & { file?: StoredFile | null })[];
   refunds: Refund[];
 };
+
+/** Quantity of each order line that has been shipped (P2-10: what can be sent back). */
+function shippedByLine(shipments: { items: { orderLineId: string; quantity: number }[] }[]) {
+  const out = new Map<string, number>();
+  for (const s of shipments)
+    for (const i of s.items) out.set(i.orderLineId, (out.get(i.orderLineId) ?? 0) + i.quantity);
+  return out;
+}
+
+function returnItems(v: Prisma.JsonValue): { order_line_id: string; quantity: number }[] {
+  return Array.isArray(v)
+    ? v.flatMap((x) =>
+        x && typeof x === 'object' && !Array.isArray(x)
+          ? [{ order_line_id: String(x.order_line_id), quantity: Number(x.quantity) }]
+          : [],
+      )
+    : [];
+}
 
 /**
  * Disputes (docs/04-admin.md, docs/09-workflows.md): a buyer or seller opens a case on a paid
@@ -585,8 +608,28 @@ export class DisputeService {
       if (d.state === 'RESOLVING') throw new ApiError('CONFLICT', 'dispute.invalid_transition');
       if (await tx.disputeReturn.count({ where: { disputeId: d.id } }))
         throw new ApiError('CONFLICT', 'dispute.return_exists');
+      // Only goods that were shipped can come back, and never more than was shipped.
+      const shipped = shippedByLine(
+        await tx.shipment.findMany({ where: { orderId: d.orderId }, include: { items: true } }),
+      );
+      const seen = new Set<string>();
+      for (const i of b.items) {
+        const bad = (problem: string) =>
+          new ApiError('VALIDATION_FAILED', 'common.validation', { items: problem });
+        if (seen.has(i.order_line_id)) throw bad('duplicate');
+        seen.add(i.order_line_id);
+        const q = shipped.get(i.order_line_id);
+        if (!q) throw bad('not_shipped');
+        if (i.quantity > q) throw bad('exceeds_shipped');
+      }
       await tx.disputeReturn.create({
-        data: { disputeId: d.id, instructions: b.instructions, requestedById: admin.id },
+        data: {
+          disputeId: d.id,
+          instructions: b.instructions,
+          items: b.items,
+          reason: b.reason ?? d.type,
+          requestedById: admin.id,
+        },
       });
       return {
         action: 'dispute.return_requested',
@@ -710,7 +753,13 @@ export class DisputeService {
     const d = await this.prisma.dispute.findFirst({
       where,
       include: {
-        order: true,
+        order: {
+          include: {
+            lines: true,
+            shipments: { include: { items: true } },
+            checkout: { select: { source: true } },
+          },
+        },
         shipment: { select: { position: true } },
         returnShipment: true,
         messages: { orderBy: { createdAt: 'asc' } },
@@ -783,6 +832,8 @@ export class DisputeService {
   ): Promise<DisputeDetail> {
     const r = d.returnShipment;
     const admin = canMessage && adminId !== null;
+    const titleOf = (lineId: string) => d.order.lines.find((l) => l.id === lineId)?.title ?? '';
+    const shipped = shippedByLine(d.order.shipments);
     const names = await companyNames(this.prisma, [
       d.order.buyerCompanyId,
       d.order.sellerCompanyId,
@@ -818,6 +869,8 @@ export class DisputeService {
         ? {
             state: r.state,
             instructions: r.instructions,
+            reason: (r.reason ?? null) as DisputeDetail['type'] | null,
+            items: returnItems(r.items).map((i) => ({ ...i, title: titleOf(i.order_line_id) })),
             carrier: r.carrier,
             tracking_code: r.trackingCode,
             shipped_at: r.shippedAt?.toISOString() ?? null,
@@ -828,7 +881,11 @@ export class DisputeService {
             requested_at: r.createdAt.toISOString(),
           }
         : null,
-      can_request_return: admin && !r && d.state !== 'RESOLVING',
+      custom_goods: d.order.checkout.source === 'QUOTE',
+      returnable: [...shipped]
+        .filter(([, q]) => q > 0)
+        .map(([id, quantity]) => ({ order_line_id: id, quantity, title: titleOf(id) })),
+      can_request_return: admin && !r && d.state !== 'RESOLVING' && shipped.size > 0,
       can_cancel_return: admin && r?.state === 'REQUESTED',
       can_ship_return: canMessage && side === 'buyer' && r?.state === 'REQUESTED',
       can_receive_return: canMessage && side === 'seller' && r?.state === 'SHIPPED',

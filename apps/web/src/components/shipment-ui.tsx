@@ -258,6 +258,19 @@ export function ReturnCard({
           t('common.status'),
           <StatusBadge key="s" value={r.state} label={t(`ret.state.${r.state}` as MessageKey)} />,
         ],
+        ...(r.reason
+          ? ([[t('ret.reason'), t(`dispute.type.${r.reason}` as MessageKey)]] as Row[])
+          : []),
+        [
+          t('ret.items'),
+          <ul key="it" className="plain">
+            {r.items.map((i) => (
+              <li key={i.order_line_id}>
+                <bdi>{i.title}</bdi> × {i.quantity}
+              </li>
+            ))}
+          </ul>,
+        ],
         [
           t('ret.instructions'),
           <span key="i" className="pre-wrap">
@@ -285,16 +298,9 @@ export function ReturnCard({
       </h2>
       {rows.length ? <DefinitionList items={rows} /> : null}
       <p className="muted small">{t('ret.no_money')}</p>
+      {d.custom_goods ? <p className="muted small">{t('ret.custom_note')}</p> : null}
       {d.can_request_return ? (
-        <ReturnStep
-          path={`${apiBase}/return`}
-          title="ret.request"
-          submit="ret.request_submit"
-          fields={[
-            { name: 'instructions', label: 'ret.request_instructions', area: true, max: 2000 },
-          ]}
-          onDone={onUpdated}
-        />
+        <RequestReturnForm path={`${apiBase}/return`} d={d} onDone={onUpdated} />
       ) : null}
       {d.can_cancel_return ? (
         <ReturnStep
@@ -328,6 +334,68 @@ export function ReturnCard({
         />
       ) : null}
     </section>
+  );
+}
+
+/** Support: which goods to send back (at most what was shipped) and the instructions. */
+function RequestReturnForm({
+  path,
+  d,
+  onDone,
+}: {
+  path: string;
+  d: DisputeDetail;
+  onDone: (d: DisputeDetail) => void;
+}) {
+  const t = useT();
+  const m = useMutation();
+  const fe = useFieldError(m.error);
+  async function send(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const items = d.returnable
+      .map((r) => ({
+        order_line_id: r.order_line_id,
+        quantity: Number(fd.get(`ret_${r.order_line_id}`) ?? 0),
+      }))
+      .filter((i) => i.quantity > 0);
+    const r = await m.run<DisputeDetail>(path, {
+      method: 'POST',
+      body: { instructions: String(fd.get('instructions') ?? '').trim(), items },
+    });
+    if (r.ok) onDone(r.data);
+  }
+  return (
+    <form className="subcard" onSubmit={send} noValidate data-testid="return-ret.request_submit">
+      <h3 className="h4">{t('ret.request')}</h3>
+      {d.returnable.map((r) => (
+        <Field
+          key={r.order_line_id}
+          label={t('ret.qty_for', { title: r.title, max: r.quantity })}
+          name={`ret_${r.order_line_id}`}
+          type="number"
+          min={0}
+          max={r.quantity}
+          defaultValue={r.quantity}
+          inputMode="numeric"
+        />
+      ))}
+      {fe('items') ? <Alert kind="error">{fe('items')}</Alert> : null}
+      <TextArea
+        label={t('ret.request_instructions')}
+        name="instructions"
+        required
+        maxLength={2000}
+        rows={2}
+        error={fe('instructions')}
+      />
+      {m.error && Object.keys(m.error.fieldErrors).length === 0 ? (
+        <ApiErrorAlert error={m.error} />
+      ) : null}
+      <Button type="submit" busy={m.busy}>
+        {t('ret.request_submit')}
+      </Button>
+    </form>
   );
 }
 

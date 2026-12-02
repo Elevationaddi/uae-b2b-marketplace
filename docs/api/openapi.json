@@ -133143,9 +133143,12 @@
                                   "stage": {
                                     "type": "string",
                                     "enum": [
+                                      "PRODUCTION_SCHEDULED",
                                       "MATERIALS",
+                                      "PRODUCTION_STARTED",
                                       "IN_PRODUCTION",
                                       "QUALITY_CHECK",
+                                      "PRODUCTION_COMPLETED",
                                       "PACKING",
                                       "READY_TO_SHIP",
                                       "DELAYED"
@@ -135446,9 +135449,12 @@
                                   "stage": {
                                     "type": "string",
                                     "enum": [
+                                      "PRODUCTION_SCHEDULED",
                                       "MATERIALS",
+                                      "PRODUCTION_STARTED",
                                       "IN_PRODUCTION",
                                       "QUALITY_CHECK",
+                                      "PRODUCTION_COMPLETED",
                                       "PACKING",
                                       "READY_TO_SHIP",
                                       "DELAYED"
@@ -138776,9 +138782,12 @@
                                   "stage": {
                                     "type": "string",
                                     "enum": [
+                                      "PRODUCTION_SCHEDULED",
                                       "MATERIALS",
+                                      "PRODUCTION_STARTED",
                                       "IN_PRODUCTION",
                                       "QUALITY_CHECK",
+                                      "PRODUCTION_COMPLETED",
                                       "PACKING",
                                       "READY_TO_SHIP",
                                       "DELAYED"
@@ -141818,9 +141827,12 @@
                                   "stage": {
                                     "type": "string",
                                     "enum": [
+                                      "PRODUCTION_SCHEDULED",
                                       "MATERIALS",
+                                      "PRODUCTION_STARTED",
                                       "IN_PRODUCTION",
                                       "QUALITY_CHECK",
+                                      "PRODUCTION_COMPLETED",
                                       "PACKING",
                                       "READY_TO_SHIP",
                                       "DELAYED"
@@ -143095,9 +143107,12 @@
                                   "stage": {
                                     "type": "string",
                                     "enum": [
+                                      "PRODUCTION_SCHEDULED",
                                       "MATERIALS",
+                                      "PRODUCTION_STARTED",
                                       "IN_PRODUCTION",
                                       "QUALITY_CHECK",
+                                      "PRODUCTION_COMPLETED",
                                       "PACKING",
                                       "READY_TO_SHIP",
                                       "DELAYED"
@@ -144422,9 +144437,12 @@
                                   "stage": {
                                     "type": "string",
                                     "enum": [
+                                      "PRODUCTION_SCHEDULED",
                                       "MATERIALS",
+                                      "PRODUCTION_STARTED",
                                       "IN_PRODUCTION",
                                       "QUALITY_CHECK",
+                                      "PRODUCTION_COMPLETED",
                                       "PACKING",
                                       "READY_TO_SHIP",
                                       "DELAYED"
@@ -145827,9 +145845,12 @@
                                   "stage": {
                                     "type": "string",
                                     "enum": [
+                                      "PRODUCTION_SCHEDULED",
                                       "MATERIALS",
+                                      "PRODUCTION_STARTED",
                                       "IN_PRODUCTION",
                                       "QUALITY_CHECK",
+                                      "PRODUCTION_COMPLETED",
                                       "PACKING",
                                       "READY_TO_SHIP",
                                       "DELAYED"
@@ -146817,9 +146838,12 @@
                   "stage": {
                     "type": "string",
                     "enum": [
+                      "PRODUCTION_SCHEDULED",
                       "MATERIALS",
+                      "PRODUCTION_STARTED",
                       "IN_PRODUCTION",
                       "QUALITY_CHECK",
+                      "PRODUCTION_COMPLETED",
                       "PACKING",
                       "READY_TO_SHIP",
                       "DELAYED"
@@ -147553,9 +147577,12 @@
                                   "stage": {
                                     "type": "string",
                                     "enum": [
+                                      "PRODUCTION_SCHEDULED",
                                       "MATERIALS",
+                                      "PRODUCTION_STARTED",
                                       "IN_PRODUCTION",
                                       "QUALITY_CHECK",
+                                      "PRODUCTION_COMPLETED",
                                       "PACKING",
                                       "READY_TO_SHIP",
                                       "DELAYED"
@@ -148741,6 +148768,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -148794,6 +148860,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -148803,6 +148871,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -148941,6 +149036,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -150306,9 +150403,12 @@
                                   "stage": {
                                     "type": "string",
                                     "enum": [
+                                      "PRODUCTION_SCHEDULED",
                                       "MATERIALS",
+                                      "PRODUCTION_STARTED",
                                       "IN_PRODUCTION",
                                       "QUALITY_CHECK",
+                                      "PRODUCTION_COMPLETED",
                                       "PACKING",
                                       "READY_TO_SHIP",
                                       "DELAYED"
@@ -151094,6 +151194,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -151147,6 +151286,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -151156,6 +151297,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -151294,6 +151462,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -152240,6 +152410,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -152293,6 +152502,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -152302,6 +152513,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -152440,6 +152678,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -152971,6 +153211,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -153024,6 +153303,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -153033,6 +153314,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -153171,6 +153479,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -156692,9 +157002,12 @@
                                   "stage": {
                                     "type": "string",
                                     "enum": [
+                                      "PRODUCTION_SCHEDULED",
                                       "MATERIALS",
+                                      "PRODUCTION_STARTED",
                                       "IN_PRODUCTION",
                                       "QUALITY_CHECK",
+                                      "PRODUCTION_COMPLETED",
                                       "PACKING",
                                       "READY_TO_SHIP",
                                       "DELAYED"
@@ -157989,9 +158302,12 @@
                                   "stage": {
                                     "type": "string",
                                     "enum": [
+                                      "PRODUCTION_SCHEDULED",
                                       "MATERIALS",
+                                      "PRODUCTION_STARTED",
                                       "IN_PRODUCTION",
                                       "QUALITY_CHECK",
+                                      "PRODUCTION_COMPLETED",
                                       "PACKING",
                                       "READY_TO_SHIP",
                                       "DELAYED"
@@ -159290,9 +159606,12 @@
                                   "stage": {
                                     "type": "string",
                                     "enum": [
+                                      "PRODUCTION_SCHEDULED",
                                       "MATERIALS",
+                                      "PRODUCTION_STARTED",
                                       "IN_PRODUCTION",
                                       "QUALITY_CHECK",
+                                      "PRODUCTION_COMPLETED",
                                       "PACKING",
                                       "READY_TO_SHIP",
                                       "DELAYED"
@@ -160685,6 +161004,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -160738,6 +161096,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -160747,6 +161107,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -160885,6 +161272,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -161739,6 +162128,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -161792,6 +162220,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -161801,6 +162231,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -161939,6 +162396,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -162885,6 +163344,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -162938,6 +163436,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -162947,6 +163447,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -163085,6 +163612,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -163616,6 +164145,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -163669,6 +164237,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -163678,6 +164248,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -163816,6 +164413,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -165377,6 +165976,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -165430,6 +166068,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -165439,6 +166079,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -165577,6 +166244,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -166075,6 +166744,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -166128,6 +166836,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -166137,6 +166847,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -166275,6 +167012,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -166605,10 +167344,44 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 2000
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "order_line_id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "quantity": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        }
+                      },
+                      "required": [
+                        "order_line_id",
+                        "quantity"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 200
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "NOT_RECEIVED",
+                      "DAMAGED",
+                      "WRONG_ITEMS",
+                      "QUANTITY_SHORT",
+                      "QUALITY",
+                      "OTHER"
+                    ]
                   }
                 },
                 "required": [
-                  "instructions"
+                  "instructions",
+                  "items"
                 ]
               }
             }
@@ -166793,6 +167566,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -166846,6 +167658,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -166855,6 +167669,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -166993,6 +167834,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -167511,6 +168354,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -167564,6 +168446,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -167573,6 +168457,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -167711,6 +168622,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -168229,6 +169142,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -168282,6 +169234,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -168291,6 +169245,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -168429,6 +169410,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -168960,6 +169943,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -169013,6 +170035,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -169022,6 +170046,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -169160,6 +170211,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -169678,6 +170731,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -169731,6 +170823,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -169740,6 +170834,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -169878,6 +170999,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -170404,6 +171527,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -170457,6 +171619,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -170466,6 +171630,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -170604,6 +171795,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
@@ -171122,6 +172315,45 @@
                             "instructions": {
                               "type": "string"
                             },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "NOT_RECEIVED",
+                                "DAMAGED",
+                                "WRONG_ITEMS",
+                                "QUANTITY_SHORT",
+                                "QUALITY",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "order_line_id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "quantity": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "order_line_id",
+                                  "quantity",
+                                  "title"
+                                ]
+                              }
+                            },
                             "carrier": {
                               "type": [
                                 "string",
@@ -171175,6 +172407,8 @@
                           "required": [
                             "state",
                             "instructions",
+                            "reason",
+                            "items",
                             "carrier",
                             "tracking_code",
                             "shipped_at",
@@ -171184,6 +172418,33 @@
                             "cancel_reason",
                             "requested_at"
                           ]
+                        },
+                        "custom_goods": {
+                          "type": "boolean"
+                        },
+                        "returnable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "order_line_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "quantity": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "order_line_id",
+                              "quantity",
+                              "title"
+                            ]
+                          }
                         },
                         "can_request_return": {
                           "type": "boolean"
@@ -171322,6 +172583,8 @@
                         "proof_review",
                         "can_review_proof",
                         "return_shipment",
+                        "custom_goods",
+                        "returnable",
                         "can_request_return",
                         "can_cancel_return",
                         "can_ship_return",
