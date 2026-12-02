@@ -1076,7 +1076,7 @@ GitHub Actions run 46055408891 on PR #1 (commit d58ce8f) passed every step: froz
 - `docker compose up` was verified with images fetched through a registry mirror because Docker Hub rate-limited this environment; the compose file uses the canonical Docker Hub names.
 
 ### Security review (Phase 0 scope)
-No secrets in git (`.env` ignored; `.env.example` placeholders are rejected in production). Services bind to localhost. Logs redact authorization, cookies, CSRF/idempotency headers and password/token/secret fields, and omit query strings. Error responses never include stack traces. Transitive vulnerabilities in multer, postcss, effect and deepmerge-ts patched via overrides; zod moved to 4.6.7 for its advisory.
+No secrets in git (`.env` ignored; `.env.example` placeholders are rejected in production). Services bind to localhost. Logs redact authorization, cookies, CSRF/idempotency headers and password/token/secret fields, and omit query strings. Error responses never include stack traces. Transitive vulnerabilities in multer, postcss, effect and deepmerge-ts patched via overrides; zod moved to 4.6.7 for its advisory; cross-spawn overridden to 7.1.2 (GHSA-ghv9-86vm-4v8m, reached through `@vercel/blob`, found by the CI audit on 2026-12-02).
 
 ### Deviations and decisions changed
 - Added `packages/db` (not in the proposed layout) so API and worker share one Prisma schema.

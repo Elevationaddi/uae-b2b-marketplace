@@ -21,3 +21,5 @@ overrides:
   deepmerge-ts: '8.0.2'
   # @vercel/blob > @vercel/oidc > @vercel/cli-config pins zod 4.1.11 (GHSA-mrhx-c7xc-m3w5).
   '@vercel/cli-config>zod': '4.6.7'
+  # @vercel/blob > @vercel/oidc > @vercel/cli-exec > execa pins cross-spawn 7.0.x (GHSA-ghv9-86vm-4v8m).
+  cross-spawn: '7.1.2'
