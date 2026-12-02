@@ -36,6 +36,7 @@ import {
 } from './commerce-common';
 import { buildPreview, loadCart, publicLine, type DeliveryChoice } from './pricing';
 import type { SupplierVat, TaxSettings } from './tax';
+import { OperationalSettingsService } from '../platform/settings.service';
 
 const TX = { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 20_000 };
 
@@ -52,6 +53,7 @@ export class CheckoutService {
     private readonly config: CommerceConfig,
     private readonly carts: CartService,
     private readonly addresses: AddressService,
+    private readonly settings: OperationalSettingsService,
   ) {}
 
   private requireEnabled() {
@@ -107,7 +109,7 @@ export class CheckoutService {
       tax_bps: p.taxBps,
       tax_treatment: this.config.tax.treatment,
       tax_provisional: p.provisional,
-      reservation_minutes: this.config.reservationMinutes,
+      reservation_minutes: await this.settings.get('RESERVATION_MINUTES'),
       preview_hash: p.hash,
       blocked: p.blocked || !this.config.checkoutEnabled,
     };
@@ -123,7 +125,9 @@ export class CheckoutService {
     this.requireEnabled();
     const address = await this.addresses.own(ctx.workspace.id, b.address_id);
     const now = new Date();
-    const expiresAt = new Date(now.getTime() + this.config.reservationMinutes * 60_000);
+    // Phase 9B: operational setting (default RESERVATION_MINUTES); applies to new checkouts only.
+    const minutes = await this.settings.get('RESERVATION_MINUTES');
+    const expiresAt = new Date(now.getTime() + minutes * 60_000);
     const id = await this.prisma.$transaction(async (tx) => {
       // Serialise checkouts of one workspace so the same cart cannot be checked out twice.
       await tx.$queryRaw`SELECT id FROM workspaces WHERE id = ${ctx.workspace.id}::uuid FOR UPDATE`;

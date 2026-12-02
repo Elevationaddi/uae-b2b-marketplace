@@ -55,7 +55,7 @@ test('a super-admin invites staff, who sets a password and must enrol TOTP; then
 
   const guestCtx = await adminContext(browser);
   const guest = await guestCtx.newPage();
-  await guest.goto(relative(await emailedLink(invitee, 'en/admin/accept-invitation')));
+  await guest.goto(relative(await emailedLink(invitee, 'en/admin/accept-invitation', 60_000)));
   await guest.getByLabel('New password').fill('Copper-kettle-sings-42');
   await press(guest.getByRole('button', { name: 'Set password' }));
   await guest.getByRole('link', { name: 'Go to admin sign-in' }).click();

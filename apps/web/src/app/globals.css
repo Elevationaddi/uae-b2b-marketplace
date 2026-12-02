@@ -198,6 +198,16 @@ code,
   font-weight: 600;
   font-size: 0.875rem;
 }
+.platform-notice {
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  text-align: center;
+  font-weight: 600;
+}
+.platform-notice p {
+  margin: 0;
+}
 .card {
   margin-block-start: var(--space-4);
   padding: var(--space-4) var(--space-6);

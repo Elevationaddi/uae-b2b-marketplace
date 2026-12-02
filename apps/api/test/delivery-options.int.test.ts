@@ -5,7 +5,7 @@
  * dispatch with tenant isolation. Payments use the labelled sandbox provider only.
  */
 import type { INestApplication } from '@nestjs/common';
-import { completeSandboxSession, processPendingPaymentEvents, type PrismaClient } from '@app/db';
+import { completeSandboxSession, type PrismaClient } from '@app/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   commerceFixtures,
@@ -15,7 +15,7 @@ import {
   type CommerceCtx,
   type Seller,
 } from './commerce-fixtures';
-import { SAMPLE_PDF } from './helpers';
+import { SAMPLE_PDF, processEvents } from './helpers';
 
 let app: INestApplication;
 let prisma: PrismaClient;
@@ -66,7 +66,7 @@ async function pay(b: Buyer, checkoutId: string) {
   const sessionId = await startPayment(b, checkoutId);
   expect(await completeSandboxSession(prisma, sessionId, 'success')).toBe(true);
   await deliverQueued(sessionId);
-  await processPendingPaymentEvents(prisma);
+  await processEvents(prisma);
 }
 
 describe('C-10 per-emirate delivery fees', () => {

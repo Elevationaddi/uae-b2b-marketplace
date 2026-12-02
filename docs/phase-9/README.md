@@ -5,7 +5,7 @@
 | Workstream | Scope | Status |
 |---|---|---|
 | 9A | Critical financial defects and security; first P0-01 (suspended supplier payouts) | P0-01 merged (PR #31); security hardening (PR #32) |
-| 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3) in progress; kill switches next |
+| 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33); emergency controls (P9-4) and operational settings (P9-5) |
 | 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Not started |
 | 9D | Buyer features, supplier bulk import, certification verification | Not started |
 | 9E | Made-to-order stages, partial shipments, structured returns | Not started |
@@ -80,3 +80,38 @@ Every action writes an audit record (`staff.invited`, `staff.reinvited`, `staff.
 **Limits:** emails go to the outbox like all others and are delivered only once a production email route exists (P0-02). With fewer than two other active super-admins, a lost authenticator can only be recovered with the person's own recovery codes or the operator command; staffing is a founder decision.
 
 **Tests:** `apps/api/test/staff-lifecycle.int.test.ts` (6 tests: invitation with step-up, personal password refused, single-use link, forced enrolment; refusal for non-super-admins and existing emails; suspension with session revocation, self refused, reactivation; dual-control reset including self-approval refused, wrong code, sessions ended, enrolment forced, email sent, no second approval; rejection and expiry; recovery-code regeneration), `e2e/tests/staff.spec.ts` (invite through the UI, accept, forced enrolment, suspend, My security; desktop and 360 px).
+
+## 9B: emergency controls (decision P9-4)
+
+Super-admins (new capability `admin.platform.control`) can pause nine platform functions from **Emergency controls** in the admin portal. Each pause or resume needs a reason and a fresh authenticator code and writes `platform.switch_paused` or `platform.switch_resumed` to the audit log. State lives in the database (`platform_switches`, migration `20261220000000_phase9_platform_switches`), so every API instance and the worker agree; each API instance re-reads it at most every 3 seconds. A paused function answers HTTP 503 with `platform.paused.<KEY>`, shown to users in English or Arabic, and a notice at the top of every company and public page lists what is paused.
+
+| Switch | What is refused | What happens to work in progress |
+|---|---|---|
+| Maintenance mode | Every change by company users | Reading, sign-in and sign-out, password reset and change, and ending sessions still work. Staff tools, payment provider webhooks, the sandbox provider and scheduled tasks are never paused. |
+| Registration | Creating accounts | Existing users sign in; verification links still work. |
+| Company onboarding | Creating companies, submitting verification | Compliance keeps reviewing submitted cases. |
+| Product submissions | Submitting products for review, publishing a storefront | Drafts stay editable; live listings stay live. |
+| Checkout | Starting a checkout, accepting a quote | Started checkouts can still be paid (unless payments are paused); reservations expire as usual and release stock. |
+| Payments | Starting a payment | Payments already started finish; webhooks are always processed; unpaid checkouts expire and release stock. |
+| Payout submission | Sending approved payouts to the provider (worker) | They stay APPROVED and are sent automatically on resume; payouts already with the provider are unaffected; requests and approvals continue. |
+| Refund submission | Sending approved refunds to the provider (worker) | Same as payouts. |
+| File uploads | Every multipart upload on the company side | Uploaded files stay available. |
+
+**Provisional rules (P9-4, for the founder):** only super-admins can pause (not finance or compliance); a quote acceptance counts as checkout because it starts the payment deadline; a long payments pause can let quote payment deadlines (72 hours) and reservations (15 minutes) run out, and there is no automatic extension yet.
+
+**Tests:** `apps/api/test/platform-switches.serial.test.ts` (5 tests: only super-admins, wrong code and missing reason refused, unknown switch; registration paused and resumed, public status, double pause refused, audit; maintenance refuses company changes while reading, sign-in and staff tools work; onboarding and uploads; payout and refund submission leave approved items waiting). Because the switches are platform-wide, these run alone after the parallel suite (`vitest.serial.config.ts`, part of `pnpm test`).
+
+## 9B: operational settings (decision P9-5)
+
+Four limits that previously needed a code or environment change can be adjusted by super-admins on **Operational settings** (`admin.platform.control`), each within fixed bounds checked by both the API and the database (migration `20261220000100_phase9_operational_settings`). Each change needs a reason and a fresh authenticator code and writes `settings.changed` with the previous and new value. New values apply to new work only.
+
+| Setting | Default | Bounds | Applies to |
+|---|---|---|---|
+| Open support tickets per company | 10 (C-17) | 1 to 100 | New tickets of companies without their own exception |
+| Auto-close resolved tickets after | 7 days (C-16) | 1 to 60 days | The next run of the auto-close task |
+| Time to pay after accepting a quote | `QUOTE_PAYMENT_WINDOW_HOURS`, 72 hours (A05) | 12 to 336 hours | Quotes accepted after the change |
+| Stock reservation at checkout | `RESERVATION_MINUTES`, 15 minutes | 5 to 120 minutes | Checkouts started after the change |
+
+Deliberately excluded because they are founder, financial or legal decisions: commission (its own versioned policy, C-05), dispute window, payout schedule, VAT treatment and data retention. The founder-approved defaults stay in force until someone changes them, and every change is visible on the screen and in the audit log.
+
+**Tests:** one more test in `platform-switches.serial.test.ts` (bounds, unknown key, unchanged value refused, change applied to a company's support limit, audit with previous and new value, finance refused); `e2e/tests/platform.spec.ts` views both screens.

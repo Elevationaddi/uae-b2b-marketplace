@@ -18,3 +18,4 @@ export * from './operations';
 export * from './financial-policy';
 export * from './tax';
 export * from './data-rights';
+export * from './platform';

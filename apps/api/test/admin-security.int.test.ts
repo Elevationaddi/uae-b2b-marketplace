@@ -244,16 +244,17 @@ describe('rate limiting', () => {
   it('locks out repeated login attempts for an account with 429', async () => {
     const strict = await makeApp({ RATE_LIMIT_SCALE: '1' });
     // Counters are shared (Redis, or PostgreSQL when REDIS_URL is unset) with the relaxed test
-    // apps; start this policy from zero.
+    // apps; start the shared per-IP login counter from zero. Only that key: per-account counters
+    // belong to other test files running in parallel.
     if (strict.env.REDIS_URL) {
       const Redis = (await import('ioredis')).default;
       const redis = new Redis(strict.env.REDIS_URL);
-      const keys = await redis.keys('rl:login_*');
+      const keys = await redis.keys('rl:login_ip:*');
       if (keys.length) await redis.del(...keys);
       await redis.quit();
     } else {
       await strict.prisma.rateLimitBucket.deleteMany({
-        where: { key: { startsWith: 'rl:login_' } },
+        where: { key: { startsWith: 'rl:login_ip:' } },
       });
     }
     try {

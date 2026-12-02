@@ -11,7 +11,6 @@ import {
   completeSandboxSession,
   createSandboxPsp,
   expireCheckouts,
-  processPendingPaymentEvents,
   signWebhook,
   webhookSecret,
   type PrismaClient,
@@ -26,7 +25,13 @@ import {
   setupCommerce,
   type CommerceCtx,
 } from './commerce-fixtures';
-import { Client, companyReadyToSubmit, loggedInAdmin, signedInUser } from './helpers';
+import {
+  Client,
+  companyReadyToSubmit,
+  loggedInAdmin,
+  signedInUser,
+  processEvents,
+} from './helpers';
 
 let app: INestApplication;
 let env: AppEnv;
@@ -110,12 +115,15 @@ describe('T40 ledger fixture, T14 return without webhook, T15 replay', () => {
         (await postWebhook(body, signWebhook(webhookSecret(env), body)).expect(200)).body.data,
       );
     expect(results.map((r) => r.duplicate)).toEqual([false, true, true]);
-    await processPendingPaymentEvents(prisma);
+    await processEvents(prisma);
     // A different event id for the same capture is ignored, not posted twice.
     const again = captureEvent(sessionId, c.number, '110250');
     await postWebhook(again, signWebhook(webhookSecret(env), again)).expect(200);
-    const second = await processPendingPaymentEvents(prisma);
-    expect(second.IGNORED).toBe(1);
+    await processEvents(prisma);
+    const second = await prisma.paymentEvent.findFirstOrThrow({
+      where: { eventId: (JSON.parse(again) as { id: string }).id },
+    });
+    expect(second.status).toBe('IGNORED');
 
     view = (await b.client.get(`/buyer/workspaces/${b.ws}/checkouts/${c.id}`).expect(200)).body
       .data;
@@ -190,7 +198,7 @@ describe('T16 invalid signature and amount mismatch', () => {
     const sessionId = await startPayment(b, c.id);
     const wrong = captureEvent(sessionId, c.number, '1');
     await postWebhook(wrong, signWebhook(webhookSecret(env), wrong)).expect(200);
-    await processPendingPaymentEvents(prisma);
+    await processEvents(prisma);
     const pay = await prisma.payment.findFirstOrThrow({ where: { checkoutId: c.id } });
     expect(pay.state).toBe('PENDING');
     const kase = await prisma.reconciliationCase.findFirstOrThrow({
@@ -276,7 +284,7 @@ describe('T13 multi-seller checkout and delivery terms', () => {
     const sessionId = await startPayment(b, c.id);
     await completeSandboxSession(prisma, sessionId, 'success');
     await deliverQueued(sessionId);
-    await processPendingPaymentEvents(prisma);
+    await processEvents(prisma);
     const paid = await prisma.order.findMany({ where: { checkoutId: c.id } });
     expect(paid.every((o) => o.state === 'CONFIRMED')).toBe(true);
     const entries = await prisma.ledgerEntry.findMany({
@@ -355,7 +363,7 @@ describe('T17 expiry with unresolved provider session and T18 late capture', () 
     // T18: the provider captures anyway (late): money goes to suspense with a reconciliation case.
     const late = captureEvent(sessionId, c.number, c.total_fils);
     await postWebhook(late, signWebhook(webhookSecret(env), late)).expect(200);
-    await processPendingPaymentEvents(prisma);
+    await processEvents(prisma);
     const rec = await prisma.checkout.findUniqueOrThrow({ where: { id: c.id } });
     expect(rec.state).toBe('RECONCILIATION_REQUIRED');
     const kase = await prisma.reconciliationCase.findFirstOrThrow({
@@ -394,7 +402,7 @@ describe('T17 expiry with unresolved provider session and T18 late capture', () 
     );
     expect((await inventory(p.skuId)).reserved).toBe(10);
     await deliverQueued(sessionId);
-    await processPendingPaymentEvents(prisma);
+    await processEvents(prisma);
     expect((await prisma.checkout.findUniqueOrThrow({ where: { id: c.id } })).state).toBe('PAID');
     const inv = await inventory(p.skuId);
     expect([inv.onHand, inv.reserved, inv.sold]).toEqual([20, 0, 10]);
@@ -409,7 +417,7 @@ describe('T17 expiry with unresolved provider session and T18 late capture', () 
     const first = await startPayment(b, c.id);
     await completeSandboxSession(prisma, first, 'failure');
     await deliverQueued(first);
-    await processPendingPaymentEvents(prisma);
+    await processEvents(prisma);
     const failed = await prisma.payment.findFirstOrThrow({ where: { providerRef: first } });
     expect(failed.state).toBe('FAILED');
     expect(failed.failureCode).toBe('card_declined');
@@ -559,7 +567,7 @@ describe('Award creates the unpaid order (Phase 3 → 4)', () => {
     const sid = await startPayment(b, award.checkout_id, { address_id: b.addressId });
     await completeSandboxSession(prisma, sid, 'success');
     await deliverQueued(sid);
-    await processPendingPaymentEvents(prisma);
+    await processEvents(prisma);
     const so = (
       await s.client.get(`/seller/workspaces/${s.ws}/orders/${award.order_id}`).expect(200)
     ).body.data;

@@ -48,7 +48,7 @@ export class StaffService {
     private readonly limits: RateLimitService,
   ) {}
 
-  private async stepUp(admin: User, code: string, action: string, meta: RequestMeta) {
+  async stepUp(admin: User, code: string, action: string, meta: RequestMeta) {
     await this.limits.consume('mfa_user', admin.id);
     if (!(await this.mfa.verifyTotp(admin.id, admin.mfaSecretEnc, code))) {
       await writeAudit(this.prisma, {

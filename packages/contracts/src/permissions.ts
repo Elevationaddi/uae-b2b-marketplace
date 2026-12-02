@@ -174,6 +174,8 @@ export const ADMIN_CAPABILITIES = [
   'admin.reconciliation.resolve',
   /** Phase 8 C-19: legal holds and company closure decisions. */
   'admin.data_rights.manage',
+  /** Phase 9B: emergency controls (kill switches), reason and fresh TOTP code required. */
+  'admin.platform.control',
 ] as const;
 export type AdminCapability = (typeof ADMIN_CAPABILITIES)[number];
 
@@ -248,6 +250,7 @@ const ADMIN_MATRIX: Record<AdminRole, readonly AdminCapability[]> = {
     'admin.categories.manage',
     'admin.featured.manage',
     'admin.rfqs.read',
+    'admin.platform.control',
   ],
 };
 

@@ -5,12 +5,7 @@
  */
 import type { INestApplication } from '@nestjs/common';
 import type { AppEnv } from '@app/config';
-import {
-  completeSandboxSession,
-  expireExports,
-  processPendingPaymentEvents,
-  type PrismaClient,
-} from '@app/db';
+import { completeSandboxSession, expireExports, type PrismaClient } from '@app/db';
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -22,7 +17,14 @@ import {
   type CommerceCtx,
   type Seller,
 } from './commerce-fixtures';
-import { Client, PASSWORD, emailedToken, loggedInAdmin, uniqueEmail } from './helpers';
+import {
+  Client,
+  PASSWORD,
+  emailedToken,
+  loggedInAdmin,
+  uniqueEmail,
+  processEvents,
+} from './helpers';
 
 let app: INestApplication;
 let env: AppEnv;
@@ -217,7 +219,7 @@ describe('C-19 every closure blocker (founder review 2026-11-29)', () => {
     const sessionId = await startPayment(b, c.id);
     expect(await completeSandboxSession(prisma, sessionId, 'success')).toBe(true);
     await deliverQueued(sessionId);
-    await processPendingPaymentEvents(prisma);
+    await processEvents(prisma);
     return prisma.order.findUniqueOrThrow({ where: { id: c.orders[0].id as string } });
   }
 

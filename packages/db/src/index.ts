@@ -38,3 +38,4 @@ export * from './background-tasks';
 export * from './payout-schedule';
 export * from './supplier-restriction';
 export * from './audit-chain';
+export * from './platform-switches';

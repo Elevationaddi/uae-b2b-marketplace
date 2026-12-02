@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { type Payout, type Prisma, type PrismaClient, type PaymentEvent } from '@prisma/client';
 import { writeAudit } from './audit';
+import { pausedSwitches } from './platform-switches';
 import type { PspAdapter, PspEvent } from './commerce';
 import { BUYER_ROLES, notifyWorkspace, openCase, SELLER_ORDER_ROLES } from './commerce-shared';
 import {
@@ -219,7 +220,15 @@ export async function submitApprovedSettlements(prisma: PrismaClient, psp: PspAd
   if (!psp) return { refunds: 0, payouts: 0 };
   let refunds = 0;
   let payouts = 0;
-  for (const r of await prisma.refund.findMany({ where: { state: 'APPROVED' }, take: 20 })) {
+  // Phase 9B emergency controls: a paused function leaves approved items waiting (APPROVED) and
+  // sends them when resumed. Items already with the provider are not affected.
+  const paused = await pausedSwitches(prisma);
+  const refundsPaused = paused.has('REFUND_SUBMISSION');
+  const payoutsPaused = paused.has('PAYOUT_SUBMISSION');
+  const approvedRefunds = refundsPaused
+    ? []
+    : await prisma.refund.findMany({ where: { state: 'APPROVED' }, take: 20 });
+  for (const r of approvedRefunds) {
     const { providerRef } = await psp.submitOperation({
       kind: 'REFUND',
       amountFils: r.amountFils,
@@ -236,6 +245,7 @@ export async function submitApprovedSettlements(prisma: PrismaClient, psp: PspAd
   // P0-01: each payout is claimed (APPROVED → PENDING) under the supplier and payout locks after
   // its supplier and orders are checked again, and only then sent to the provider. A suspension
   // that wins the lock cancels the payout first; one that loses it sees the payout as submitted.
+  if (payoutsPaused) return { refunds, payouts, paused: true };
   const now = new Date();
   const approved = await prisma.payout.findMany({
     where: { state: 'APPROVED' },

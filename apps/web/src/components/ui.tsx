@@ -269,6 +269,7 @@ const TONE: Record<string, 'ok' | 'warn' | 'bad' | 'neutral' | 'info'> = {
   PENDING: 'info',
   NEEDS_INFO: 'warn',
   RESTRICTED: 'warn',
+  PAUSED: 'bad',
   EXPIRED: 'warn',
   DRAFT: 'neutral',
   CLOSED: 'neutral',

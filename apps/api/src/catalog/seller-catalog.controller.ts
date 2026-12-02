@@ -42,6 +42,7 @@ import { InventoryService } from './inventory.service';
 import { MediaAccessService } from './media-access.service';
 import { SellerProductsService } from './seller-products.service';
 import { StorefrontService } from './storefront.service';
+import { Pausable } from '../platform/pausable';
 
 const ok = <T>(data: T, next: string | null = null) => ({ data, meta: { next_cursor: next } });
 const IMAGE_MAX = 10 * 1024 * 1024;
@@ -92,6 +93,7 @@ export class SellerCatalogController {
   }
 
   @Post('storefront/publish')
+  @Pausable('PRODUCT_SUBMISSIONS')
   @HttpCode(200)
   async publishStorefront(@Auth() a: AuthContext, @Param('ws') ws: string, @Req() req: Request) {
     return ok(await this.storefronts.publish(a.user, ws, requestMeta(req)));
@@ -299,6 +301,7 @@ export class SellerCatalogController {
   }
 
   @Post('products/:id/submit')
+  @Pausable('PRODUCT_SUBMISSIONS')
   @HttpCode(200)
   async submit(
     @Auth() a: AuthContext,

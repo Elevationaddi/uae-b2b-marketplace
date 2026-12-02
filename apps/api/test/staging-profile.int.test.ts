@@ -18,8 +18,9 @@ describe('without Redis (PostgreSQL rate limits)', () => {
 
   beforeAll(async () => {
     ({ app, env, prisma } = await makeApp({ RATE_LIMIT_SCALE: '1', REDIS_URL: '' }));
-    // Counters persist in PostgreSQL between runs; start the login policies from zero.
-    await prisma.rateLimitBucket.deleteMany({ where: { key: { startsWith: 'rl:login_' } } });
+    // Counters persist in PostgreSQL between runs; start the shared per-IP login counter from zero.
+    // Only that key: per-account counters belong to other test files running in parallel.
+    await prisma.rateLimitBucket.deleteMany({ where: { key: { startsWith: 'rl:login_ip:' } } });
   }, 60_000);
   afterAll(async () => {
     await app?.close();

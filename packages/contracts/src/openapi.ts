@@ -20,6 +20,7 @@ import { RFQ_ROUTES } from './openapi-rfq';
 import { COMMERCE_ROUTES } from './openapi-commerce';
 import { FULFILMENT_ROUTES } from './openapi-fulfilment';
 import { OPERATIONS_ROUTES } from './openapi-operations';
+import * as platform from './platform';
 import * as team from './team';
 import * as tax from './tax';
 
@@ -718,6 +719,56 @@ const ROUTES: Route[] = [
     body: admin.reasonRequest,
     response: admin.mfaResetItem,
     errors: [404, 409, 422],
+  },
+  {
+    method: 'get',
+    path: '/platform/status',
+    summary: 'Functions currently paused by an emergency control (public)',
+    tag: 'Platform',
+    security: 'none',
+    response: platform.platformStatusResponse,
+  },
+  {
+    method: 'get',
+    path: '/admin/platform/switches',
+    summary: 'Emergency controls (kill switches) and their last change',
+    tag: 'Admin',
+    security: 'admin',
+    capability: 'admin.platform.control',
+    response: platform.platformSwitchItem,
+    list: true,
+  },
+  {
+    method: 'post',
+    path: '/admin/platform/switches/{key}',
+    summary: 'Pause or resume a platform function (reason and fresh TOTP code)',
+    tag: 'Admin',
+    security: 'admin',
+    capability: 'admin.platform.control',
+    body: platform.platformSwitchChangeRequest,
+    response: platform.platformSwitchItem,
+    errors: [404, 409, 422, 429],
+  },
+  {
+    method: 'get',
+    path: '/admin/platform/settings',
+    summary: 'Operational settings with bounds, defaults and last change',
+    tag: 'Admin',
+    security: 'admin',
+    capability: 'admin.platform.control',
+    response: platform.operationalSettingItem,
+    list: true,
+  },
+  {
+    method: 'post',
+    path: '/admin/platform/settings/{key}',
+    summary: 'Change an operational setting within its bounds (reason and fresh TOTP code)',
+    tag: 'Admin',
+    security: 'admin',
+    capability: 'admin.platform.control',
+    body: platform.operationalSettingChangeRequest,
+    response: platform.operationalSettingItem,
+    errors: [404, 409, 422, 429],
   },
   ...CATALOG_ROUTES,
   ...RFQ_ROUTES,

@@ -48,6 +48,7 @@ import {
   sellerParty,
   type RfqFull,
 } from './rfq-common';
+import { OperationalSettingsService } from '../platform/settings.service';
 
 const PAGE = 20;
 const MINUTE = 60_000;
@@ -66,6 +67,7 @@ export class RfqService {
     @Inject(APP_ENV) private readonly env: AppEnv,
     private readonly attachments: AttachmentService,
     private readonly commerce: CommerceConfig,
+    private readonly settings: OperationalSettingsService,
   ) {}
 
   private ctx(user: User, ws: string) {
@@ -768,6 +770,8 @@ export class RfqService {
     requireCap(ctx, 'buyer.purchase');
     const q = await this.buyerQuote(ctx, quoteId);
     const now = new Date();
+    // Phase 9B: operational setting (default QUOTE_PAYMENT_WINDOW_HOURS), fixed at acceptance.
+    const windowHours = await this.settings.get('QUOTE_PAYMENT_WINDOW_HOURS');
     const result = await this.prisma.$transaction(
       async (tx) => {
         await lockRfq(tx, q.rfqId);
@@ -795,9 +799,7 @@ export class RfqService {
           throw new ApiError('CONFLICT', 'quote.sample_unavailable');
         if (!(await isPublicSeller(tx, cur.sellerWorkspaceId)))
           throw new ApiError('CONFLICT', 'quote.seller_unavailable');
-        const paymentDueAt = new Date(
-          now.getTime() + this.env.QUOTE_PAYMENT_WINDOW_HOURS * 3_600_000,
-        );
+        const paymentDueAt = new Date(now.getTime() + windowHours * 3_600_000);
         await tx.quoteVersion.update({ where: { id: v.id }, data: { state: 'ACCEPTED' } });
         await tx.quote.update({
           where: { id: cur.id },

@@ -4,7 +4,7 @@ import {
   type MiddlewareConsumer,
   type NestModule,
 } from '@nestjs/common';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import type { AppEnv } from '@app/config';
 import { LoggerModule } from 'nestjs-pino';
 import { AdminAuthController } from './admin/admin-auth.controller';
@@ -19,6 +19,11 @@ import { PasswordService } from './auth/password.service';
 import { SessionService } from './auth/session.service';
 import { UserTokenService } from './auth/tokens.service';
 import { CsrfMiddleware } from './common/csrf.middleware';
+import { AdminPlatformController, PlatformStatusController } from './platform/platform.controller';
+import { PlatformMiddleware } from './platform/platform.middleware';
+import { PlatformService } from './platform/platform.service';
+import { PausableGuard } from './platform/pausable';
+import { OperationalSettingsService } from './platform/settings.service';
 import { ErrorEnvelopeFilter } from './common/error.filter';
 import { KvStore } from './common/kv-store';
 import { StagingMailboxController } from './operations/staging-mailbox.controller';
@@ -109,7 +114,7 @@ export const LOG_REDACT_PATHS = [
 @Module({})
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(CsrfMiddleware).forRoutes('*');
+    consumer.apply(CsrfMiddleware, PlatformMiddleware).forRoutes('*');
   }
 
   static forRoot(env: AppEnv): DynamicModule {
@@ -168,11 +173,17 @@ export class AppModule implements NestModule {
         StagingMailboxController,
         CompanyDataRightsController,
         AdminDataRightsController,
+        PlatformStatusController,
+        AdminPlatformController,
       ],
       providers: [
         { provide: APP_FILTER, useClass: ErrorEnvelopeFilter },
+        { provide: APP_GUARD, useClass: PausableGuard },
         DataRightsService,
         CsrfMiddleware,
+        PlatformMiddleware,
+        PlatformService,
+        OperationalSettingsService,
         KvStore,
         RateLimitService,
         PasswordService,

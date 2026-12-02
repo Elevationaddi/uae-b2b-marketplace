@@ -10,7 +10,6 @@ import {
   autoCloseResolvedTickets,
   completeSandboxSession,
   expireExports,
-  processPendingPaymentEvents,
   type PrismaClient,
 } from '@app/db';
 import { authenticator } from 'otplib';
@@ -22,7 +21,7 @@ import {
   type CommerceCtx,
   type Seller,
 } from './commerce-fixtures';
-import { loggedInAdmin, type Client } from './helpers';
+import { loggedInAdmin, type Client, processEvents } from './helpers';
 
 let app: INestApplication;
 let env: AppEnv;
@@ -50,7 +49,7 @@ async function paidOrder(s: Seller, b: Buyer) {
   const sessionId = await startPayment(b, c.id);
   expect(await completeSandboxSession(prisma, sessionId, 'success')).toBe(true);
   await deliverQueued(sessionId);
-  await processPendingPaymentEvents(prisma);
+  await processEvents(prisma);
   return prisma.order.findUniqueOrThrow({ where: { id: c.orders[0].id as string } });
 }
 
