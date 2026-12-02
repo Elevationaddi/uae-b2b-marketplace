@@ -145,6 +145,11 @@ export function AdminFrame({ me, children }: { me?: AdminMe; children: ReactNode
     { href: `${base}/audit`, label: t('admin.nav.audit'), cap: 'admin.audit.read' },
     { href: `${base}/staff`, label: t('admin.nav.staff'), cap: 'admin.staff.manage' },
     {
+      href: `${base}/policies`,
+      label: t('admin.nav.policies'),
+      cap: 'admin.policies.manage',
+    },
+    {
       href: `${base}/platform`,
       label: t('admin.nav.platform'),
       cap: 'admin.platform.control',

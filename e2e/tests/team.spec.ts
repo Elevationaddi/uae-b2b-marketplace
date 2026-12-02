@@ -27,6 +27,7 @@ test('owner invites a teammate who registers, verifies and joins with the assign
   await guest.getByLabel('Full name').fill('Invited Buyer');
   await guest.getByLabel('Email').fill(invitee);
   await guest.getByLabel('Password').fill(PASSWORD);
+  await guest.getByRole('checkbox', { name: /I have read and accept/ }).check();
   await press(guest.getByRole('button', { name: 'Create account' }));
   await guest.goto(relative(await emailedLink(invitee, 'en/verify-email')));
   await expect(guest.getByText('Your email is verified')).toBeVisible();

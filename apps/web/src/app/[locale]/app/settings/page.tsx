@@ -1,5 +1,6 @@
 'use client';
 import type { MeResponse, NotificationPreferences } from '@app/contracts';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useApp, useT } from '@/components/app-context';
@@ -269,6 +270,25 @@ function EmailPreferences() {
   );
 }
 
+/** Phase 9F: the policies accepted so far and the public legal texts. */
+function LegalLinks() {
+  const t = useT();
+  const { locale } = useApp();
+  return (
+    <section className="card" aria-labelledby="legal-heading">
+      <h2 id="legal-heading">{t('policy.settings_title')}</h2>
+      <ul className="list">
+        <li>
+          <Link href={`/${locale}/app/policies`}>{t('policy.my_title')}</Link>
+        </li>
+        <li>
+          <Link href={`/${locale}/legal`}>{t('policy.index_title')}</Link>
+        </li>
+      </ul>
+    </section>
+  );
+}
+
 function Settings() {
   const t = useT();
   const [tick, setTick] = useState(0);
@@ -279,6 +299,7 @@ function Settings() {
       <Password onChanged={() => setTick((n) => n + 1)} />
       <Sessions tick={tick} />
       <EmailPreferences />
+      <LegalLinks />
     </>
   );
 }

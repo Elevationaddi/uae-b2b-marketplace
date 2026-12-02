@@ -16,6 +16,7 @@ import { settlementReportAr, settlementReportEn } from './settlement-report-mess
 import { statementAr, statementEn } from './statement-messages';
 import { productImportAr, productImportEn } from './product-import-messages';
 import { certificateAr, certificateEn } from './certificate-messages';
+import { policyAr, policyEn } from './policy-messages';
 import { shipmentAr, shipmentEn } from './shipment-messages';
 
 export const LOCALES = ['en', 'ar'] as const;
@@ -43,6 +44,7 @@ const en = {
   ...productImportEn,
   ...certificateEn,
   ...shipmentEn,
+  ...policyEn,
   'company.uploaded': 'Document uploaded and scanned clean.',
   'company.upload_blocked':
     'The malware scan blocked this file. Remove it and upload a clean copy.',
@@ -517,6 +519,7 @@ const ar: Messages = {
   ...productImportAr,
   ...certificateAr,
   ...shipmentAr,
+  ...policyAr,
   'company.uploaded': 'تم رفع المستند وفحصه وهو سليم.',
   'company.upload_blocked': 'حظر فحص البرمجيات الخبيثة هذا الملف. احذفه وارفع نسخة سليمة.',
   'admin.record_decision': 'تسجيل القرار',

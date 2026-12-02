@@ -32,7 +32,16 @@ test.beforeEach(({ browserName: _browserName }, info) => {
 
 test('public and buyer pages have no serious accessibility violations', async ({ page }) => {
   test.setTimeout(120_000);
-  for (const p of ['/en', '/ar', '/en/login', '/en/register']) await audit(page, p);
+  for (const p of [
+    '/en',
+    '/ar',
+    '/en/login',
+    '/en/register',
+    '/en/legal',
+    '/en/legal/terms',
+    '/ar/legal/cookies',
+  ])
+    await audit(page, p);
   await signIn(page, 'buyer.procurement@falcon-trading.test');
   const me = await (await page.request.get('/api/v1/me')).json();
   const ws = me.data.workspaces.find((w: { kind: string }) => w.kind === 'BUYER').id;
@@ -41,6 +50,7 @@ test('public and buyer pages have no serious accessibility violations', async ({
       await audit(page, `/${locale}/app/buyer/${ws}/${p}`);
   await audit(page, '/en/app/settings');
   await audit(page, '/en/app/notifications');
+  await audit(page, '/en/app/policies');
 });
 
 test('seller pages have no serious accessibility violations', async ({ page }) => {
@@ -58,7 +68,13 @@ test('admin pages have no serious accessibility violations', async ({ browser })
   const ctx = await adminContext(browser);
   const page = await ctx.newPage();
   await enrolAdmin(page, createAdmin('SUPPORT'));
-  for (const p of ['/en/admin', '/en/admin/support', '/en/admin/reports', '/ar/admin/support'])
+  for (const p of [
+    '/en/admin',
+    '/en/admin/support',
+    '/en/admin/reports',
+    '/ar/admin/support',
+    '/en/admin/policies',
+  ])
     await audit(page, p);
   await ctx.close();
 });

@@ -15,6 +15,7 @@ import {
 import { api } from '@/lib/client';
 import { useMutation, useResource } from '@/lib/use-resource';
 import { useApp, useT } from './app-context';
+import { PendingPolicyBanner } from './policy-ui';
 import { LocaleSwitch } from './locale-switch';
 import { Alert, ApiErrorAlert, Button, Skeleton } from './ui';
 
@@ -269,6 +270,7 @@ function Frame({ session, children }: { session?: SessionValue; children: ReactN
         </div>
       ) : null}
       <main id="main" className="container with-bottom-nav">
+        {session && verified ? <PendingPolicyBanner /> : null}
         {children}
       </main>
       {session ? (
