@@ -203,6 +203,14 @@ Columns: **Auth** = session required; **CSRF** = token and origin checked; **Req
 | `GET` | `/api/v1/admin/certificates` | Certificates by state | admin | no | admin.verification.review | 403, 422 |
 | `GET` | `/api/v1/admin/certificates/{id}/file` | Download the certificate file (audited) | admin | no | admin.verification.review | 403, 404, 409 |
 | `POST` | `/api/v1/admin/certificates/{id}/decide` | Verify, or reject with a reason; notifies the supplier owner | admin | yes | admin.verification.review | 403, 404, 409, 422 |
+| `POST` | `/api/v1/seller/workspaces/{ws}/orders/{id}/progress` | Production progress update (multipart `stage`, `note`, `expected_ready_date`, optional photo `file`); notifies the buyer | company | yes | seller.inventory.ship | 403, 404, 409, 422, 429, 503 |
+| `GET` | `/api/v1/{buyer\|seller}/workspaces/{ws}/orders/{id}/progress/{progressId}/photo` | Progress photo (audited) | company | no | any member of either party | 403, 404, 409 |
+| `POST` | `/api/v1/seller/workspaces/{ws}/orders/{id}/dispatch` | Now also takes `items` (line and quantity, JSON string in multipart) to ship part of the order | company | yes | seller.inventory.ship | 403, 404, 409, 422, 429, 503 |
+| `POST` | `/api/v1/seller/workspaces/{ws}/orders/{id}/deliver` | Now takes `shipment_id` (required when several shipments are on the way) | company | yes | seller.inventory.ship | 403, 404, 409, 422, 429, 503 |
+| `POST` | `/api/v1/buyer/workspaces/{ws}/disputes/{id}/return/ship` | Record the return shipment (`carrier`, `tracking_code`) | company | yes | buyer.orders.act | 403, 404, 409, 422 |
+| `POST` | `/api/v1/seller/workspaces/{ws}/disputes/{id}/return/receive` | Confirm returned goods arrived (`condition_note`) | company | yes | seller.inventory.ship or seller.catalog.edit | 403, 404, 409, 422 |
+| `POST` | `/api/v1/admin/disputes/{id}/return` | Ask the buyer to return the goods (`instructions`; once per case) | admin | yes | admin.disputes.manage (assignee) | 403, 404, 409, 422 |
+| `POST` | `/api/v1/admin/disputes/{id}/return/cancel` | Cancel an unshipped return request (`reason`) | admin | yes | admin.disputes.manage (assignee) | 403, 404, 409, 422 |
 | `GET` | `/api/v1/seller/workspaces/{ws}/product-import/template` | Bulk import template (CSV, fictional examples) | company | no | seller.catalog.edit | 403, 404 |
 | `POST` | `/api/v1/seller/workspaces/{ws}/product-import` | Check (`dry_run=true`) or import up to 500 products from a CSV or XLSX `file` as drafts; all rows or none, row-level errors | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |
 | `POST` | `/api/v1/seller/workspaces/{ws}/products` | Create a draft product with its first SKU | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |

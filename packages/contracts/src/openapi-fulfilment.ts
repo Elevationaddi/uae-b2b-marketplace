@@ -69,7 +69,7 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
   seller(
     'post',
     '/orders/{id}/dispatch',
-    'Record dispatch or collection handover (paid orders only; full shipment; optional proof of dispatch)',
+    'Record dispatch or collection handover (paid orders only; all or part of what is left, P1-04; optional proof of dispatch)',
     {
       multipart: true,
       body: f.shipmentDispatchRequest.extend({ file: file.file.optional() }),
@@ -81,7 +81,7 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
   seller(
     'post',
     '/orders/{id}/deliver',
-    'Report delivery with optional proof (PDF/PNG/JPEG; scanned)',
+    'Report delivery of a shipment with optional proof (PDF/PNG/JPEG; scanned); shipment_id needed when several are on the way',
     {
       multipart: true,
       body: f.shipmentDeliverRequest.extend({ file: file.file.optional() }),
@@ -94,6 +94,28 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
     binary: true,
     capability: memberS,
   }),
+  seller(
+    'post',
+    '/orders/{id}/progress',
+    'Post a production progress update with an optional photo (P1-05; notifies the buyer)',
+    {
+      multipart: true,
+      body: f.progressCreateRequest.extend({ file: file.file.optional() }),
+      response: orderDetail,
+      capability: ship,
+      errors: [403, 404, 409, 422, 429, 503],
+    },
+  ),
+  seller('get', '/orders/{id}/progress/{progressId}/photo', 'Download a progress photo (audited)', {
+    binary: true,
+    capability: memberS,
+  }),
+  seller(
+    'post',
+    '/disputes/{id}/return/receive',
+    'Confirm returned goods arrived and their condition (P2-10; moves no money)',
+    { body: f.returnReceiveRequest, response: f.disputeDetail, capability: sellerDispute },
+  ),
   seller('get', '/orders/{id}/dispatch-proof', 'Download the proof of dispatch (audited)', {
     binary: true,
     capability: memberS,
@@ -172,6 +194,16 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
     binary: true,
     capability: memberB,
   }),
+  buyer('get', '/orders/{id}/progress/{progressId}/photo', 'Download a progress photo (audited)', {
+    binary: true,
+    capability: memberB,
+  }),
+  buyer(
+    'post',
+    '/disputes/{id}/return/ship',
+    'Record the return shipment (carrier, tracking) after support asked for the goods back (P2-10)',
+    { body: f.returnShipRequest, response: f.disputeDetail, capability: buyerAct },
+  ),
   buyer('get', '/orders/{id}/dispatch-proof', 'Download the proof of dispatch (audited)', {
     binary: true,
     capability: memberB,
@@ -233,6 +265,20 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
     {
       response: f.disputeDetail,
     },
+  ),
+  admin(
+    'post',
+    '/disputes/{id}/return',
+    'Ask the buyer to send the goods back (P2-10; once per case; moves no money)',
+    'admin.disputes.manage',
+    { body: f.adminReturnRequest, response: f.disputeDetail },
+  ),
+  admin(
+    'post',
+    '/disputes/{id}/return/cancel',
+    'Cancel a return request that has not been shipped',
+    'admin.disputes.manage',
+    { body: f.adminReturnCancelRequest, response: f.disputeDetail },
   ),
   admin(
     'post',
