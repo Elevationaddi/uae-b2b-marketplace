@@ -14,9 +14,28 @@ let app: INestApplication;
 let env: AppEnv;
 let prisma: PrismaClient;
 
-/** TOTP codes are single-use; the ±1 step window gives two spare codes per admin per step. */
-const code = (secret: string, step: 1 | -1) =>
+/**
+ * TOTP codes are single-use (replay-blocked by value) and valid for the previous, current and next
+ * step. Sign-in used a current-step code, so the first call marks the current and previous steps as
+ * used; when no unused code is left the helper waits for the next step.
+ */
+const usedCodes = new Map<string, Set<string>>();
+const totpAt = (secret: string, step: number) =>
   authenticator.clone({ epoch: Date.now() + step * 30_000 }).generate(secret);
+async function code(secret: string): Promise<string> {
+  let used = usedCodes.get(secret);
+  if (!used) usedCodes.set(secret, (used = new Set([totpAt(secret, 0), totpAt(secret, -1)])));
+  for (;;) {
+    for (const step of [1, 0, -1]) {
+      const c = totpAt(secret, step);
+      if (!used.has(c)) {
+        used.add(c);
+        return c;
+      }
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+}
 
 type Admin = Awaited<ReturnType<typeof loggedInAdmin>>;
 async function superAdmin(): Promise<Admin> {
@@ -56,7 +75,7 @@ describe('Phase 9B staff invitations', () => {
     expect(bad.body.error.field_errors.totp_code).toBe('invalid');
     const item = (
       await sa.client
-        .post('/admin/staff/invitations', { ...body, totp_code: code(sa.secret, 1) })
+        .post('/admin/staff/invitations', { ...body, totp_code: await code(sa.secret) })
         .expect(201)
     ).body.data;
     expect(item).toMatchObject({ email, roles: ['FINANCE'], invitation_pending: true });
@@ -96,7 +115,7 @@ describe('Phase 9B staff invitations', () => {
         },
       }),
     ).toBe(2);
-  });
+  }, 60_000);
 
   it('refuses company emails and non-super-admins', async () => {
     const sa = await superAdmin();
@@ -107,7 +126,7 @@ describe('Phase 9B staff invitations', () => {
         full_name: 'X Person',
         roles: ['SUPPORT'],
         reason: 'Trying it',
-        totp_code: code(finance.secret, 1),
+        totp_code: await code(finance.secret),
       })
       .expect(403);
     const existing = await createAdmin(prisma, env, ['SUPPORT']);
@@ -117,11 +136,11 @@ describe('Phase 9B staff invitations', () => {
         full_name: 'Existing Person',
         roles: ['SUPPORT'],
         reason: 'Duplicate',
-        totp_code: code(sa.secret, -1),
+        totp_code: await code(sa.secret),
       })
       .expect(409);
     expect(dup.body.error.message_key).toBe('staff.email_in_use');
-  });
+  }, 60_000);
 });
 
 describe('Phase 9B suspension', () => {
@@ -138,7 +157,7 @@ describe('Phase 9B suspension', () => {
       await sa.client
         .post(`/admin/staff/${target.id}/suspend`, {
           reason: 'Left the company',
-          totp_code: code(sa.secret, 1),
+          totp_code: await code(sa.secret),
         })
         .expect(200)
     ).body.data;
@@ -153,12 +172,12 @@ describe('Phase 9B suspension', () => {
       await sa.client
         .post(`/admin/staff/${target.id}/reactivate`, {
           reason: 'Rehired',
-          totp_code: code(sa.secret, -1),
+          totp_code: await code(sa.secret),
         })
         .expect(200)
     ).body.data;
     expect(r.status).toBe('ACTIVE');
-  });
+  }, 60_000);
 });
 
 describe('Phase 9B authenticator reset (dual control)', () => {
@@ -190,7 +209,7 @@ describe('Phase 9B authenticator reset (dual control)', () => {
     const own = await a.client
       .post(`/admin/staff/mfa-resets/${r.id}/approve`, {
         reason: 'Approve',
-        totp_code: code(a.secret, 1),
+        totp_code: await code(a.secret),
       })
       .expect(403);
     expect(own.body.error.message_key).toBe('staff.mfa_reset_second_admin');
@@ -201,7 +220,7 @@ describe('Phase 9B authenticator reset (dual control)', () => {
       await b.client
         .post(`/admin/staff/mfa-resets/${r.id}/approve`, {
           reason: 'Verified by video call',
-          totp_code: code(b.secret, 1),
+          totp_code: await code(b.secret),
         })
         .expect(200)
     ).body.data;
@@ -232,10 +251,10 @@ describe('Phase 9B authenticator reset (dual control)', () => {
     await b.client
       .post(`/admin/staff/mfa-resets/${r.id}/approve`, {
         reason: 'Again',
-        totp_code: code(b.secret, -1),
+        totp_code: await code(b.secret),
       })
       .expect(409);
-  });
+  }, 60_000);
 
   it('can be rejected; an expired request cannot be approved', async () => {
     const a = await superAdmin();
@@ -263,14 +282,14 @@ describe('Phase 9B authenticator reset (dual control)', () => {
     const exp = await b.client
       .post(`/admin/staff/mfa-resets/${r2.id}/approve`, {
         reason: 'Too late now',
-        totp_code: code(b.secret, 1),
+        totp_code: await code(b.secret),
       })
       .expect(409);
     expect(exp.body.error.message_key).toBe('staff.mfa_reset_expired');
     const list = (await b.client.get('/admin/staff/mfa-resets?state=EXPIRED').expect(200)).body
       .data as { id: string }[];
     expect(list.some((x) => x.id === r2.id)).toBe(true);
-  });
+  }, 60_000);
 });
 
 describe('Phase 9B recovery codes', () => {
@@ -279,7 +298,7 @@ describe('Phase 9B recovery codes', () => {
     await admin.client.post('/admin/auth/mfa/recovery-codes', { code: '000000' }).expect(422);
     const res = (
       await admin.client
-        .post('/admin/auth/mfa/recovery-codes', { code: code(admin.secret, 1) })
+        .post('/admin/auth/mfa/recovery-codes', { code: await code(admin.secret) })
         .expect(200)
     ).body.data;
     expect(res.recovery_codes).toHaveLength(10);
@@ -291,5 +310,5 @@ describe('Phase 9B recovery codes', () => {
         where: { action: 'admin.mfa_recovery_codes_regenerated', actorId: admin.id },
       }),
     ).toBe(1);
-  });
+  }, 60_000);
 });

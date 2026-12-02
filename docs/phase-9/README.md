@@ -5,7 +5,7 @@
 | Workstream | Scope | Status |
 |---|---|---|
 | 9A | Critical financial defects and security; first P0-01 (suspended supplier payouts) | P0-01 merged (PR #31); security hardening (PR #32) |
-| 9B | Admin staff controls, emergency kill switches, operational settings | Not started |
+| 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3) in progress; kill switches next |
 | 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Not started |
 | 9D | Buyer features, supplier bulk import, certification verification | Not started |
 | 9E | Made-to-order stages, partial shipments, structured returns | Not started |
@@ -56,3 +56,27 @@ Code-only fixes for the market readiness audit's security findings that do not n
 Not code-only, or needing a decision, and therefore not done here: SEC-01 malware scanner (spending decision), SEC-03 database backups (spending decision), SEC-04 chargebacks (9C), SEC-06 two-factor sign-in for company users (mandatory or optional is a founder choice; planned in 9B with staff controls), SEC-09 public database access (accepted risk, documented), SEC-10 alerting (9G), SEC-11 staff lifecycle (9B), SEC-14 deletion (legal), SEC-16/17 (provider confirmation, external test).
 
 **Tests:** `apps/api/test/security-hardening.int.test.ts` (6 tests: lockout from one source while the owner signs in elsewhere and gets one alert; no alert for unknown addresses; weak and personal passwords refused at registration; one webhook case per IP with an attempt count; configured client IP header used in audit records; audit chain verifies, a changed row changes its hash and checkpoints are append-only), `apps/api/src/common/client-ip.test.ts` (3), `packages/contracts/src/password-policy.test.ts` (12).
+
+## 9B: staff lifecycle (decision P9-3)
+
+Closes audit finding SEC-11 (no way to invite, suspend or recover staff without a database operator). Admin public registration stays impossible; `admin:create` remains for the first super-admin.
+
+| Capability | How it works |
+|---|---|
+| Invitation | A super-admin (`admin.staff.manage`) enters email, name, roles, email language, a reason and a **fresh authenticator code**. The invitee gets a 72-hour single-use link (`admin_invitation`, EN/AR) to `/[locale]/admin/accept-invitation#token=...` on the admin origin. Setting a password applies the same weak and personal password rules as everyone else. The first sign-in lands on mandatory TOTP enrolment; nothing else is reachable until it is done. Re-inviting a still-pending invitee issues a new link and cancels the old one. An email that already has an account is refused (`staff.email_in_use`). |
+| Suspension and reactivation | Reason plus fresh authenticator code. Suspension sets the account to DISABLED, ends every session at once, cancels outstanding links and any pending authenticator reset. Nobody can suspend themselves, and the last active super-admin cannot be suspended. Reactivation also needs a reason and a code. |
+| Lost authenticator (no bypass) | Dual control. Super-admin A requests a reset for an active, enrolled staff member after confirming identity outside the platform (reason required). A **different** super-admin B, who is neither the requester nor the account holder, approves with a reason and a fresh authenticator code within 24 hours, or rejects. Approval removes the authenticator secret and every recovery code and ends all sessions; the password is unchanged, so the person still needs it and must enrol a new authenticator before doing anything. One pending request per person; expired requests cannot be approved. The person is emailed (`admin_mfa_reset`). |
+| Recovery codes | Any admin can generate a new set of 10 from **My security** (the email link in the admin header) with a current authenticator code; the old set stops working. |
+| Activity history | Each staff row links to the audit log filtered to that person (`/admin/audit?actor_id=`). The staff list shows last sign-in, invitation pending and reset pending. |
+
+Every action writes an audit record (`staff.invited`, `staff.reinvited`, `staff.invitation_accepted`, `staff.suspended`, `staff.reactivated`, `staff.mfa_reset_requested`, `staff.mfa_reset_approved`, `staff.mfa_reset_rejected`, `admin.mfa_recovery_codes_regenerated`; failed step-ups write `admin.step_up_failed`).
+
+**Migration:** `20261219000000_phase9_staff_lifecycle` (additive): token purpose `ADMIN_INVITE`; table `admin_mfa_resets` with checks that the requester is not the target, that a decided request has a decider different from the requester and the target, and a partial unique index allowing one pending request per person.
+
+**API:** `POST /admin/staff/invitations`, `POST /admin/staff/{id}/suspend`, `POST /admin/staff/{id}/reactivate`, `GET /admin/staff/mfa-resets`, `POST /admin/staff/{id}/mfa-reset`, `POST /admin/staff/mfa-resets/{id}/approve`, `POST /admin/staff/mfa-resets/{id}/reject` (all `admin.staff.manage`), `POST /admin/auth/invitations/accept` (public, rate limited), `POST /admin/auth/mfa/recovery-codes` (signed-in admin). All in `docs/api/openapi.json`.
+
+**Screens:** staff page (invite, suspend, reactivate, request reset, pending resets with approve and reject, activity link), accept invitation, My security; EN and AR.
+
+**Limits:** emails go to the outbox like all others and are delivered only once a production email route exists (P0-02). With fewer than two other active super-admins, a lost authenticator can only be recovered with the person's own recovery codes or the operator command; staffing is a founder decision.
+
+**Tests:** `apps/api/test/staff-lifecycle.int.test.ts` (6 tests: invitation with step-up, personal password refused, single-use link, forced enrolment; refusal for non-super-admins and existing emails; suspension with session revocation, self refused, reactivation; dual-control reset including self-approval refused, wrong code, sessions ended, enrolment forced, email sent, no second approval; rejection and expiry; recovery-code regeneration), `e2e/tests/staff.spec.ts` (invite through the UI, accept, forced enrolment, suspend, My security; desktop and 360 px).

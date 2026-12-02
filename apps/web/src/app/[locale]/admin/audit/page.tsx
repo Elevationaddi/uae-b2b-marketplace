@@ -1,5 +1,5 @@
 'use client';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { AdminShell } from '@/components/admin-shell';
 import { useApp, useT } from '@/components/app-context';
 import { Resource } from '@/components/resource';
@@ -28,11 +28,17 @@ function Audit() {
   const t = useT();
   const [draft, setDraft] = useState({ action: '', resource_type: '', resource_id: '' });
   const [filters, setFilters] = useState(draft);
+  // Phase 9B: the staff page links here with ?actor_id= to show one staff member's activity.
+  const [actorId, setActorId] = useState<string | null>(null);
+  useEffect(() => {
+    setActorId(new URLSearchParams(window.location.search).get('actor_id'));
+  }, []);
   const pager = useCursor();
   const { state, reload } = useResource<AuditRow[]>('/admin/audit', {
     action: filters.action || undefined,
     resource_type: filters.resource_type || undefined,
     resource_id: filters.resource_id || undefined,
+    actor_id: actorId ?? undefined,
     cursor: pager.cursor,
   });
 
@@ -40,6 +46,22 @@ function Audit() {
     <>
       <PageHeader title={t('admin.audit_title')} />
       <p className="muted">{t('admin.audit_intro')}</p>
+      {actorId ? (
+        <p>
+          {t('staff.filter_actor')}{' '}
+          <Button
+            type="button"
+            variant="link"
+            onClick={() => {
+              pager.first();
+              setActorId(null);
+              window.history.replaceState(null, '', window.location.pathname);
+            }}
+          >
+            {t('staff.filter_clear')}
+          </Button>
+        </p>
+      ) : null}
       <form
         className="filters"
         role="search"
