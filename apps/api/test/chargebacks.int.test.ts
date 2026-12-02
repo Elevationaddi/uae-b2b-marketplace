@@ -36,7 +36,6 @@ let env: AppEnv;
 let prisma: PrismaClient;
 let finance: Client;
 let approver: Client;
-let approverSecret: string;
 let support: Client;
 
 const ctx = {} as CommerceCtx;
@@ -149,6 +148,15 @@ async function approveAndPay(payoutId: string) {
   expect((await payoutOf(payoutId)).state).toBe('PAID');
 }
 
+/**
+ * A finance approver of its own for each test that needs a TOTP code: a code can be used once,
+ * so sharing one approver between tests could leave no unused code in the current time window.
+ */
+async function freshApprover() {
+  const a = await loggedInAdmin(app, env, prisma, ['FINANCE_APPROVER']);
+  return { client: a.client, totp: () => code(a.secret) };
+}
+
 /** Test clock: treat a paid payout as last week's, so this week's run can pay the supplier again. */
 const lastWeek = (payoutId: string) =>
   prisma.payout.update({ where: { id: payoutId }, data: { runId: null } });
@@ -172,9 +180,7 @@ beforeAll(async () => {
   Object.assign(ctx, await setupCommerce());
   ({ app, env, prisma } = ctx);
   finance = (await loggedInAdmin(app, env, prisma, ['FINANCE'])).client;
-  const appr = await loggedInAdmin(app, env, prisma, ['FINANCE_APPROVER']);
-  approver = appr.client;
-  approverSecret = appr.secret;
+  approver = (await loggedInAdmin(app, env, prisma, ['FINANCE_APPROVER'])).client;
   support = (await loggedInAdmin(app, env, prisma, ['SUPPORT'])).client;
 }, 180_000);
 
@@ -330,11 +336,12 @@ describe('P0-06 chargebacks', () => {
     expect(p2.recovered_fils).toBe(recovery.amountFils.toString());
     expect(BigInt(p2.amount_fils)).toBe(second.sellerPayableFils - recovery.amountFils);
     // Finance cannot settle it separately while that payout is in progress.
-    const busy = await approver
+    const settler = await freshApprover();
+    const busy = await settler.client
       .post(`/admin/recoveries/${recovery.id}/resolve`, {
         outcome: 'WRITTEN_OFF',
         reason: 'Testing the in-progress guard',
-        totp_code: await code(approverSecret),
+        totp_code: await settler.totp(),
       })
       .expect(409);
     expect(busy.body.error.message_key).toBe('recovery.payout_in_progress');
@@ -360,7 +367,7 @@ describe('P0-06 chargebacks', () => {
     expect(view.chargebacks[0].state).toBe('LOST');
     expect(view.recoveries[0].state).toBe('RECOVERED');
     expect(view.recoveries[0].outstanding_fils).toBe('0');
-  });
+  }, 90_000);
 
   it('refuses a payout fully offset by recoveries; finance writes the recovery off with TOTP', async () => {
     const s = await seller();
@@ -403,7 +410,8 @@ describe('P0-06 chargebacks', () => {
     expect(await settlementOf(small)).toBe('ELIGIBLE');
 
     // Wrong code, then not a finance approver, then a correct write-off.
-    const bad = await approver
+    const settler = await freshApprover();
+    const bad = await settler.client
       .post(`/admin/recoveries/${recovery.id}/resolve`, {
         outcome: 'WRITTEN_OFF',
         reason: 'Supplier closed its business',
@@ -418,11 +426,11 @@ describe('P0-06 chargebacks', () => {
         totp_code: '123456',
       })
       .expect(403);
-    const ok = await approver
+    const ok = await settler.client
       .post(`/admin/recoveries/${recovery.id}/resolve`, {
         outcome: 'WRITTEN_OFF',
         reason: 'Supplier closed its business',
-        totp_code: await code(approverSecret),
+        totp_code: await settler.totp(),
       })
       .expect(200);
     expect(ok.body.data.state).toBe('WRITTEN_OFF');
@@ -439,7 +447,7 @@ describe('P0-06 chargebacks', () => {
     // Now the small order can be paid in full.
     const p2 = await requestPayout(s);
     expect(p2.recovered_fils).toBe('0');
-  });
+  }, 90_000);
 
   it('quarantines a chargeback larger than what is left and records evidence notes', async () => {
     const s = await seller();
