@@ -6,7 +6,7 @@ import { errorText, useApp, useT } from '@/components/app-context';
 import { Resource } from '@/components/resource';
 import { AppShell } from '@/components/session';
 import { Button, Empty, PageHeader, Pager, Skeleton } from '@/components/ui';
-import { formatDubaiTime, tDynamic, type MessageKey } from '@/i18n/messages';
+import { formatDubaiTime, tDynamic } from '@/i18n/messages';
 import { useCursor, useMutation, useResource } from '@/lib/use-resource';
 
 /** Only internal app paths written by the server are linked (never an absolute URL). */
