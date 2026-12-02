@@ -74,6 +74,7 @@ test('admin pages have no serious accessibility violations', async ({ browser })
     '/en/admin/reports',
     '/ar/admin/support',
     '/en/admin/policies',
+    '/en/admin/alerts',
   ])
     await audit(page, p);
   await ctx.close();

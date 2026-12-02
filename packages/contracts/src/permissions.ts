@@ -180,6 +180,9 @@ export const ADMIN_CAPABILITIES = [
   'admin.policies.manage',
   /** Phase 9F: approve or retire a policy version (fresh TOTP and the adviser's reference). */
   'admin.policies.approve',
+  /** Phase 9G: see operational alerts; acknowledge and resolve them (with a note). */
+  'admin.alerts.read',
+  'admin.alerts.manage',
 ] as const;
 export type AdminCapability = (typeof ADMIN_CAPABILITIES)[number];
 
@@ -207,6 +210,7 @@ const ADMIN_MATRIX: Record<AdminRole, readonly AdminCapability[]> = {
     // C-19: legal holds and closure decisions.
     'admin.data_rights.manage',
     'admin.policies.manage',
+    'admin.alerts.read',
   ],
   SUPPORT: [
     'admin.companies.read',
@@ -219,6 +223,9 @@ const ADMIN_MATRIX: Record<AdminRole, readonly AdminCapability[]> = {
     'admin.support.read',
     'admin.support.manage',
     'admin.reports.export',
+    // Phase 9G: first line on operational alerts (emails, files, sign-ins).
+    'admin.alerts.read',
+    'admin.alerts.manage',
   ],
   FINANCE: [
     'admin.companies.read',
@@ -229,6 +236,7 @@ const ADMIN_MATRIX: Record<AdminRole, readonly AdminCapability[]> = {
     'admin.payouts.request',
     'admin.reports.export',
     'admin.holds.manage',
+    'admin.alerts.read',
   ],
   // Independent approver (dual control): never the requester of the same refund or payout.
   FINANCE_APPROVER: [
@@ -243,6 +251,9 @@ const ADMIN_MATRIX: Record<AdminRole, readonly AdminCapability[]> = {
     // Restricted settings (C-05) and closing reconciliation cases, with a stated reason.
     'admin.commission.manage',
     'admin.reconciliation.resolve',
+    // Phase 9G: payment, refund, payout, reconciliation and ledger alerts.
+    'admin.alerts.read',
+    'admin.alerts.manage',
   ],
   // Super-admin manages roles/config/system; no implicit compliance or financial approval.
   SUPER_ADMIN: [
@@ -258,6 +269,8 @@ const ADMIN_MATRIX: Record<AdminRole, readonly AdminCapability[]> = {
     'admin.platform.control',
     'admin.policies.manage',
     'admin.policies.approve',
+    'admin.alerts.read',
+    'admin.alerts.manage',
   ],
 };
 

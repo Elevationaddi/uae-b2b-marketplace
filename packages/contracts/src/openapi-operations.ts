@@ -3,6 +3,7 @@
  * exports) for the generated OpenAPI document.
  */
 import { caughtEmailItem, stagingMailboxQuery } from './auth';
+import * as al from './alerts';
 import * as dr from './data-rights';
 import * as o from './operations';
 import type { CatalogRoute } from './openapi-catalog';
@@ -43,6 +44,39 @@ const admin = (
 });
 
 export const OPERATIONS_ROUTES: CatalogRoute[] = [
+  admin(
+    'get',
+    '/alerts',
+    'Operational alerts (live by default; most severe first)',
+    'admin.alerts.read',
+    {
+      query: al.alertListQuery,
+      response: al.alertItem,
+      list: true,
+      errors: [403, 422],
+    },
+  ),
+  admin(
+    'get',
+    '/alerts/summary',
+    'Live alerts by severity and time of the last check',
+    'admin.alerts.read',
+    {
+      response: al.alertSummary,
+      errors: [403],
+    },
+  ),
+  admin('post', '/alerts/run', 'Run the health checks now (audited)', 'admin.alerts.manage', {
+    response: al.alertRunResult,
+    errors: [403],
+  }),
+  admin('post', '/alerts/{id}/acknowledge', 'Acknowledge an open alert', 'admin.alerts.manage', {
+    response: al.alertItem,
+  }),
+  admin('post', '/alerts/{id}/resolve', 'Resolve an alert with a note', 'admin.alerts.manage', {
+    body: al.alertResolveRequest,
+    response: al.alertItem,
+  }),
   customer('get', '', 'Support tickets of this workspace', {
     query: o.supportListQuery,
     response: o.supportTicketSummary,

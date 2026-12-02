@@ -88,6 +88,8 @@ Nothing is deployed. Staging waits for the founder's written authorisation (see 
 | `TAX_APPROVAL_REFERENCE` | no | unset | unset | required | Reference to the tax adviser's written approval |
 | `DISPUTE_WINDOW_DAYS` | no | 14 | 14 | 14 | Founder decision |
 | `PAYOUT_WEEKDAY` / `PAYOUT_TIME` | no | 1 / `10:00` | same | same | Monday 10:00 Dubai time; holidays move to the next working day |
+| `DATABASE_CAPACITY_MB` | no | 1024 | same | set to the plan's limit | Phase 9G: alert at 80% (high) and 95% (critical) of the database size limit; 0 turns the check off |
+| `AUTH_FAILURE_ALERT_PER_HOUR` | no | 50 | same | same | Phase 9G: failed sign-ins per hour that raise an alert (four times this is high severity) |
 | `RESERVATION_MINUTES` | no | 15 | 15 | 15 | Stock hold at checkout |
 | `QUOTE_PAYMENT_WINDOW_HOURS` | no | 72 | 72 | 72 | Decision 5 |
 | `TRADING_ENABLED` | no | false | false | false | Production requires live payments to enable it |

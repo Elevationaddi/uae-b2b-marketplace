@@ -10,7 +10,7 @@
 | 9D | Buyer features, supplier bulk import, certification verification | PO references everywhere and Buy again (P9-10); bulk product import (P9-11); platform-verified certificates (P9-12) |
 | 9E | Made-to-order stages, partial shipments, structured returns | Built (P9-13, P9-14), PR #40 |
 | 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Built (P9-15; tax preparation in [tax-preparation.md](tax-preparation.md)), PR open |
-| 9G | First-party monitoring and in-app alerts | Not started |
+| 9G | First-party monitoring and in-app alerts | Built (P9-16), PR open |
 | 9H | Production preparation without provisioning, mailbox adapter (not sending), sourcing-only pilot mode | Not started |
 | 9I | Browser and integration tests with honest counts | Not started |
 | 9J | Re-audit, professional briefing packages, founder questionnaire, final deliverables | Not started |
@@ -243,3 +243,15 @@ Migration `20261228000000_phase9_policies` (additive) adds `policy_versions` and
 
 See [tax-preparation.md](tax-preparation.md). Two code changes, both additive: orders now keep the parties' legal names, the buyer's TRN and the supplier's VAT confirmation as they stood at order time, so drafts for old orders do not change when a company record changes; and credit-note drafts show the refund's recorded merchandise, delivery and VAT parts (the ledger figures) instead of re-deriving VAT pro rata of the order total, which could disagree (for example on a delivery-only refund). Invoice and credit-note issuing and e-invoicing are designed in that note but not built: they need the tax adviser's approval.
 
+
+## 9G: operational alerts (decision P9-16, roadmap P0-10 and part of P0-12)
+
+Migration `20261229000000_phase9_ops_alerts` (additive) adds `ops_alerts` with the `AlertSeverity` and `AlertState` enums, a partial unique index (one live alert per key) and check constraints (acknowledgement and resolution are complete; a manual resolution has a resolver and a note).
+
+- **Checks** (`packages/db/src/ops-alerts.ts`, read-only): overdue and repeatedly failing background tasks; undelivered and waiting emails; stuck and quarantined payment events; failed refunds and payouts; open reconciliation cases; unbalanced ledger journals; infected uploads and scan backlog; database size against `DATABASE_CAPACITY_MB`; failed sign-ins against `AUTH_FAILURE_ALERT_PER_HOUR`; audit hash-chain failures.
+- **Lifecycle.** The `ops.health_checks` task (every minute where the scheduler allows; on Vercel Hobby, staff press **Run checks now**) opens or refreshes alerts and closes those whose condition cleared. Staff acknowledge and resolve with a note; each step is audited. Severity only rises on a live alert; a condition that persists after manual resolution opens a new alert.
+- **Screens.** **Alerts** in the admin portal (summary by severity, filter, acknowledge, resolve dialog, procedure link) and a banner on the admin overview.
+- **Procedures.** [docs/operations/incident-response.md](../operations/incident-response.md): severity, response targets (proposed), general procedure and one procedure per check.
+- **Not done:** no email, SMS or chat notification of alerts and no external uptime monitor (no approved provider); no on-call rota (founder to name who watches alerts); response targets are proposals.
+
+**Tests:** `apps/api/test/alerts.serial.test.ts` (open, refresh without duplicates, severity, read versus manage permissions, acknowledge, auto-resolve, manual resolve needs a note, reopen as a new alert; capacity, sign-in and ledger checks); accessibility audit covers the alerts page.

@@ -223,6 +223,11 @@ Columns: **Auth** = session required; **CSRF** = token and origin checked; **Req
 | `POST` | `/api/v1/admin/policies/{id}/retire` | Retire an approved version (`reason`, fresh `totp_code`) | admin | yes | admin.policies.approve (SUPER_ADMIN) | 403, 404, 409, 422 |
 | `GET` | `/api/v1/admin/policies/acceptances` | Acceptance records for a `user_id` or `company_id` | admin | no | admin.policies.manage | 403, 422 |
 | `GET` | `/api/v1/admin/policies/acceptances.csv` | The same as CSV (audited) | admin | no | admin.policies.manage | 403, 422 |
+| `GET` | `/api/v1/admin/alerts` | Operational alerts (`state` LIVE, OPEN, ACKNOWLEDGED or RESOLVED; cursor), most severe first | admin | no | admin.alerts.read | 403, 422 |
+| `GET` | `/api/v1/admin/alerts/summary` | Live alerts by severity and the last scheduled check | admin | no | admin.alerts.read | 403 |
+| `POST` | `/api/v1/admin/alerts/run` | Run the health checks now (audited) | admin | yes | admin.alerts.manage | 403 |
+| `POST` | `/api/v1/admin/alerts/{id}/acknowledge` | Acknowledge an open alert (audited) | admin | yes | admin.alerts.manage | 403, 404, 409 |
+| `POST` | `/api/v1/admin/alerts/{id}/resolve` | Resolve with a `note` (at least 5 characters, audited) | admin | yes | admin.alerts.manage | 403, 404, 409, 422 |
 | `GET` | `/api/v1/seller/workspaces/{ws}/product-import/template` | Bulk import template (CSV, fictional examples) | company | no | seller.catalog.edit | 403, 404 |
 | `POST` | `/api/v1/seller/workspaces/{ws}/product-import` | Check (`dry_run=true`) or import up to 500 products from a CSV or XLSX `file` as drafts; all rows or none, row-level errors | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |
 | `POST` | `/api/v1/seller/workspaces/{ws}/products` | Create a draft product with its first SKU | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |
