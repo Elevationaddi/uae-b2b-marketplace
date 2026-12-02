@@ -367,7 +367,7 @@ describe('T41 scoped exports', () => {
     await admins.finance2!.client.get(`/admin/exports/${e.id}/download`).expect(404);
 
     const csv = (await fin.client.get(`/admin/exports/${e.id}/download`).expect(200)).text;
-    expect(csv.split('\r\n')[0]).toContain('order_number,state,created_at_utc');
+    expect(csv.split('\r\n')[0]).toContain('order_number,po_reference,state,created_at_utc');
     expect(csv).toContain(o.number);
     expect(csv).toContain('1102.50');
 

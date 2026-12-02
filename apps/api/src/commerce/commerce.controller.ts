@@ -112,6 +112,13 @@ export class BuyerCommerceController {
     return ok(await this.cart.add(a.user, ws, body.sku_id, body.quantity));
   }
 
+  /** P1-06: put an earlier catalogue order's lines back in the cart at today's prices. */
+  @Post('orders/:id/reorder')
+  @HttpCode(200)
+  async reorder(@Auth() a: AuthContext, @Param('ws') ws: string, @Param('id') id: string) {
+    return ok(await this.cart.reorder(a.user, ws, id));
+  }
+
   @Patch('cart/items/:id')
   async updateCartItem(
     @Auth() a: AuthContext,

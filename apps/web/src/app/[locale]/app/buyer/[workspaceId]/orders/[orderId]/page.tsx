@@ -6,6 +6,7 @@ import { useT } from '@/components/app-context';
 import { buyerApi, BuyerShell } from '@/components/buyer-shell';
 import { OrderDetailView, OrderState } from '@/components/commerce-ui';
 import { InvoiceDraftCard } from '@/components/invoice-draft';
+import { ReorderButton } from '@/components/reorder-button';
 import { FulfilmentCard } from '@/components/fulfilment-ui';
 import { Resource } from '@/components/resource';
 import type { Workspace } from '@/components/session';
@@ -48,6 +49,9 @@ function Detail({ ws, base }: { ws: Workspace; base: string }) {
               disputesBase={`${base}/disputes`}
               onUpdated={setData}
             />
+          ) : null}
+          {!o.rfq_id && ws.capabilities.includes('buyer.purchase') ? (
+            <ReorderButton apiBase={buyerApi(ws)} orderId={o.id} cartHref={`${base}/cart`} />
           ) : null}
           {ws.role !== 'VIEWER' ? (
             <p>

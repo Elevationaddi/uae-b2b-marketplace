@@ -7,7 +7,7 @@
 | 9A | Critical financial defects and security; first P0-01 (suspended supplier payouts) | P0-01 merged (PR #31); security hardening (PR #32) |
 | 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33 merged); emergency controls (P9-4) and operational settings (P9-5), PR #34 merged |
 | 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6, PR #35); settlement reports and daily reconciliation (P9-7); failure and recovery handling (P9-8); supplier statements (P9-9) |
-| 9D | Buyer features, supplier bulk import, certification verification | Not started |
+| 9D | Buyer features, supplier bulk import, certification verification | PO references everywhere and Buy again (P9-10); bulk import and certifications next |
 | 9E | Made-to-order stages, partial shipments, structured returns | Not started |
 | 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Not started |
 | 9G | First-party monitoring and in-app alerts | Not started |
@@ -170,4 +170,11 @@ A supplier's OWNER and FINANCE members get a monthly statement on the **Finance*
 - **Not done:** VAT on commission is shown as pending professional tax advice (no amount); PDF comes with the other commercial documents (P1-13); the tax adviser should confirm the format.
 
 **Tests:** `apps/api/test/supplier-statements.int.test.ts`, 3 tests (Dubai month boundaries; a sale, partial refund and paid payout tie to the ledger, CSV and audit, admin view, past, future and malformed months; SALES role 403 and other companies 404). The lost-after-payout test in `chargebacks.int.test.ts` also checks the statement's recovery lines.
+
+## 9D: purchase-order references and Buy again (decision P9-10, roadmap P1-03 and P1-06)
+
+- **PO reference (P1-03).** Buyers could already give a PO reference at checkout and on quote acceptance, shown on the checkout and order pages. It now also appears on the buyer and supplier invoice drafts, in the "payment confirmed" (buyer) and "new paid order" (supplier) notifications and emails, and as a column of the orders export. No migration.
+- **Buy again (P1-06).** On a catalogue order the buyer's OWNER and PROCUREMENT members can press **Buy again**: each line goes back in the cart at today's price, with the same checks as adding it by hand (listing live, ready stock, minimum and order step, stock, cart line limit, no self-trade). Lines that cannot be added are listed with the reason, and changed prices are shown. Quote orders have no button (quoted prices are not reused); a new request is needed.
+
+**Tests:** `apps/api/test/buyer-features.int.test.ts`, 3 tests (PO on both invoice drafts and both notifications, absent when not given; Buy again at the new price, sold-out and withdrawn lines reported, quantities add up; other buyers and the supplier get 404). The orders export test checks the new column. The checkout browser journey presses Buy again on the paid order.
 

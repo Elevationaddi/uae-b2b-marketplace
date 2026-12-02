@@ -123406,6 +123406,552 @@
         }
       }
     },
+    "/api/v1/buyer/workspaces/{ws}/orders/{id}/reorder": {
+      "post": {
+        "summary": "Buy again: earlier catalogue order back in the cart at today's prices",
+        "description": "Requires: buyer.purchase (OWNER, PROCUREMENT; approved trading workspace, A12).",
+        "tags": [
+          "Buyer orders and checkout"
+        ],
+        "security": [
+          {
+            "companySession": [],
+            "csrfToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "ws",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "order_number": {
+                          "type": "string"
+                        },
+                        "added": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "quantity": {
+                                "type": "integer"
+                              },
+                              "previous_unit_price_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
+                              "unit_price_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "quantity",
+                              "previous_unit_price_fils",
+                              "unit_price_fils"
+                            ]
+                          }
+                        },
+                        "unavailable": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "quantity": {
+                                "type": "integer"
+                              },
+                              "reason": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "title",
+                              "quantity",
+                              "reason"
+                            ]
+                          }
+                        },
+                        "cart": {
+                          "type": "object",
+                          "properties": {
+                            "groups": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "seller": {
+                                    "type": "object",
+                                    "properties": {
+                                      "workspace_id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                      },
+                                      "company_name": {
+                                        "type": "string"
+                                      },
+                                      "storefront_id": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ],
+                                        "format": "uuid"
+                                      }
+                                    },
+                                    "required": [
+                                      "workspace_id",
+                                      "company_name",
+                                      "storefront_id"
+                                    ]
+                                  },
+                                  "delivery": {
+                                    "type": "object",
+                                    "properties": {
+                                      "rates": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "emirate": {
+                                              "type": "string",
+                                              "enum": [
+                                                "ABU_DHABI",
+                                                "DUBAI",
+                                                "SHARJAH",
+                                                "AJMAN",
+                                                "UMM_AL_QUWAIN",
+                                                "RAS_AL_KHAIMAH",
+                                                "FUJAIRAH"
+                                              ]
+                                            },
+                                            "fee_fils": {
+                                              "type": "string",
+                                              "pattern": "^\\d{1,15}$"
+                                            },
+                                            "days": {
+                                              "type": [
+                                                "integer",
+                                                "null"
+                                              ],
+                                              "minimum": 0,
+                                              "maximum": 90
+                                            }
+                                          },
+                                          "required": [
+                                            "emirate",
+                                            "fee_fils",
+                                            "days"
+                                          ]
+                                        }
+                                      },
+                                      "collection": {
+                                        "type": "object",
+                                        "properties": {
+                                          "available": {
+                                            "type": "boolean"
+                                          },
+                                          "emirate": {
+                                            "type": [
+                                              "string",
+                                              "null"
+                                            ],
+                                            "enum": [
+                                              "ABU_DHABI",
+                                              "DUBAI",
+                                              "SHARJAH",
+                                              "AJMAN",
+                                              "UMM_AL_QUWAIN",
+                                              "RAS_AL_KHAIMAH",
+                                              "FUJAIRAH",
+                                              null
+                                            ]
+                                          },
+                                          "days": {
+                                            "type": [
+                                              "integer",
+                                              "null"
+                                            ]
+                                          }
+                                        },
+                                        "required": [
+                                          "available",
+                                          "emirate",
+                                          "days"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "rates",
+                                      "collection"
+                                    ]
+                                  },
+                                  "lines": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "format": "uuid"
+                                        },
+                                        "sku_id": {
+                                          "type": "string",
+                                          "format": "uuid"
+                                        },
+                                        "product_id": {
+                                          "type": "string",
+                                          "format": "uuid"
+                                        },
+                                        "title_en": {
+                                          "type": "string"
+                                        },
+                                        "title_ar": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ]
+                                        },
+                                        "sku_code": {
+                                          "type": "string"
+                                        },
+                                        "variant_attributes": {
+                                          "type": "object",
+                                          "additionalProperties": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "unit": {
+                                          "type": "string",
+                                          "enum": [
+                                            "PIECE",
+                                            "CARTON",
+                                            "BOX",
+                                            "PACK",
+                                            "SET",
+                                            "PAIR",
+                                            "ROLL",
+                                            "DOZEN"
+                                          ]
+                                        },
+                                        "quantity": {
+                                          "type": "integer"
+                                        },
+                                        "moq": {
+                                          "type": "integer"
+                                        },
+                                        "order_increment": {
+                                          "type": "integer"
+                                        },
+                                        "available": {
+                                          "type": "integer"
+                                        },
+                                        "unit_price_fils": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ],
+                                          "pattern": "^\\d{1,15}$"
+                                        },
+                                        "line_total_fils": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ],
+                                          "pattern": "^\\d{1,15}$"
+                                        },
+                                        "issue": {
+                                          "type": [
+                                            "string",
+                                            "null"
+                                          ],
+                                          "enum": [
+                                            "unavailable",
+                                            "not_cart_eligible",
+                                            "moq",
+                                            "increment",
+                                            "insufficient_stock",
+                                            null
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "sku_id",
+                                        "product_id",
+                                        "title_en",
+                                        "title_ar",
+                                        "sku_code",
+                                        "variant_attributes",
+                                        "unit",
+                                        "quantity",
+                                        "moq",
+                                        "order_increment",
+                                        "available",
+                                        "unit_price_fils",
+                                        "line_total_fils",
+                                        "issue"
+                                      ]
+                                    }
+                                  },
+                                  "merchandise_fils": {
+                                    "type": "string",
+                                    "pattern": "^\\d{1,15}$"
+                                  }
+                                },
+                                "required": [
+                                  "seller",
+                                  "delivery",
+                                  "lines",
+                                  "merchandise_fils"
+                                ]
+                              }
+                            },
+                            "line_count": {
+                              "type": "integer"
+                            },
+                            "merchandise_fils": {
+                              "type": "string",
+                              "pattern": "^\\d{1,15}$"
+                            },
+                            "checkout_available": {
+                              "type": "boolean"
+                            },
+                            "checkout_unavailable_reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "groups",
+                            "line_count",
+                            "merchandise_fils",
+                            "checkout_available",
+                            "checkout_unavailable_reason"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "order_number",
+                        "added",
+                        "unavailable",
+                        "cart"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "next_cursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "next_cursor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in (or admin MFA not completed: message_key admin.mfa_required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: missing capability, or CSRF check failed (common.csrf_origin / common.csrf_token)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not visible to the caller (cross-tenant access is always 404)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "BAD_REQUEST",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "VALIDATION_FAILED",
+                            "RATE_LIMITED",
+                            "PROVIDER_UNAVAILABLE",
+                            "SERVICE_UNAVAILABLE",
+                            "INTERNAL_ERROR"
+                          ]
+                        },
+                        "message_key": {
+                          "type": "string"
+                        },
+                        "field_errors": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "request_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message_key",
+                        "request_id"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/buyer/workspaces/{ws}/cart/items/{id}": {
       "patch": {
         "summary": "Change a cart line quantity",
@@ -129777,6 +130323,12 @@
                         "order_number": {
                           "type": "string"
                         },
+                        "po_reference": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "binding": {
                           "type": "boolean",
                           "enum": [
@@ -129990,6 +130542,7 @@
                       "required": [
                         "order_id",
                         "order_number",
+                        "po_reference",
                         "binding",
                         "status",
                         "tax_treatment",
@@ -131896,6 +132449,12 @@
                         "order_number": {
                           "type": "string"
                         },
+                        "po_reference": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "binding": {
                           "type": "boolean",
                           "enum": [
@@ -132109,6 +132668,7 @@
                       "required": [
                         "order_id",
                         "order_number",
+                        "po_reference",
                         "binding",
                         "status",
                         "tax_treatment",
@@ -135033,6 +135593,12 @@
                         "order_number": {
                           "type": "string"
                         },
+                        "po_reference": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "binding": {
                           "type": "boolean",
                           "enum": [
@@ -135246,6 +135812,7 @@
                       "required": [
                         "order_id",
                         "order_number",
+                        "po_reference",
                         "binding",
                         "status",
                         "tax_treatment",

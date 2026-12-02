@@ -64,6 +64,15 @@ export const COMMERCE_ROUTES: CatalogRoute[] = [
     body: m.cartAddRequest,
     response: m.cartView,
   }),
+  buyer(
+    'post',
+    '/orders/{id}/reorder',
+    "Buy again: earlier catalogue order back in the cart at today's prices",
+    {
+      response: m.reorderResult,
+      errors: [403, 404],
+    },
+  ),
   buyer('patch', '/cart/items/{id}', 'Change a cart line quantity', {
     body: m.cartUpdateRequest,
     response: m.cartView,

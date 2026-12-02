@@ -62,6 +62,8 @@ const party = z.object({
 export const invoiceDraft = z.object({
   order_id: uuid,
   order_number: z.string(),
+  /** P1-03: the buyer's purchase-order reference, when given at checkout or quote acceptance. */
+  po_reference: z.string().nullable(),
   binding: z.literal(false),
   /** Why the draft is not a tax invoice (always present until professional approval). */
   status: z.literal('draft_not_tax_invoice'),

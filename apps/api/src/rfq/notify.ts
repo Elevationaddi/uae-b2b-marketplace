@@ -95,12 +95,16 @@ const SUMMARY: Record<
     ar: (p) => `رسالة جديدة من ${p.company}`,
   },
   'order.paid': {
-    en: (p) => `Payment confirmed for ${p.order_number}`,
-    ar: (p) => `تم تأكيد الدفع للطلب ${p.order_number}`,
+    en: (p) =>
+      `Payment confirmed for ${p.order_number}${p.po_reference ? ` (PO ${p.po_reference})` : ''}`,
+    ar: (p) =>
+      `تم تأكيد الدفع للطلب ${p.order_number}${p.po_reference ? ` (أمر الشراء ${p.po_reference})` : ''}`,
   },
   'order.received': {
-    en: (p) => `New paid order ${p.order_number}`,
-    ar: (p) => `طلب مدفوع جديد ${p.order_number}`,
+    en: (p) =>
+      `New paid order ${p.order_number}${p.po_reference ? ` (buyer PO ${p.po_reference})` : ''}`,
+    ar: (p) =>
+      `طلب مدفوع جديد ${p.order_number}${p.po_reference ? ` (أمر شراء المشتري ${p.po_reference})` : ''}`,
   },
   'order.cancelled': {
     en: (p) => `${p.order_number} was cancelled`,
