@@ -380,6 +380,8 @@ export const conversationStartRequest = z.object({
   storefront_id: uuid.optional(),
   /** Seller asking a question about an RFQ visible to them. */
   rfq_id: uuid.optional(),
+  /** Roadmap P1-16: either party writing about one of its orders (one conversation per order). */
+  order_id: uuid.optional(),
   body: text(4000),
 });
 export const messageCreateRequest = z.object({ body: text(4000) });
@@ -406,6 +408,7 @@ export const conversationItem = z.object({
   my_side: z.enum(['BUYER', 'SELLER']),
   my_workspace_id: uuid,
   rfq: z.object({ id: uuid, number: z.string(), title: z.string() }).nullable(),
+  order: z.object({ id: uuid, number: z.string() }).nullable(),
   last_message: messageItem.pick({ body: true, created_at: true, mine: true }).nullable(),
   unread: z.number().int(),
   last_message_at: isoDateTime,

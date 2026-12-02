@@ -1323,12 +1323,15 @@ model Conversation {
   buyerWorkspaceId  String   @map("buyer_workspace_id") @db.Uuid
   sellerWorkspaceId String   @map("seller_workspace_id") @db.Uuid
   rfqId             String?  @map("rfq_id") @db.Uuid
+  /// Roadmap P1-16: the order this conversation is about (never together with an RFQ).
+  orderId           String?  @map("order_id") @db.Uuid
   lastMessageAt     DateTime @default(now()) @map("last_message_at") @db.Timestamptz(3)
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   buyerWorkspace  Workspace     @relation("ConversationBuyer", fields: [buyerWorkspaceId], references: [id], onDelete: Restrict)
   sellerWorkspace Workspace     @relation("ConversationSeller", fields: [sellerWorkspaceId], references: [id], onDelete: Restrict)
   rfq             Rfq?          @relation(fields: [rfqId], references: [id], onDelete: Restrict)
+  order           Order?        @relation(fields: [orderId], references: [id], onDelete: Restrict)
   messages        Message[]
   receipts        ReadReceipt[]
 
@@ -1638,6 +1641,8 @@ model Order {
 
   chargebackAllocations ChargebackAllocation[]
   supplierRecoveries    SupplierRecovery[]
+
+  conversations Conversation[]
 
   @@index([buyerWorkspaceId, state, createdAt])
   @@index([sellerWorkspaceId, state, createdAt])

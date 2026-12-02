@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { useT } from '@/components/app-context';
 import { OrderDetailView, OrderState } from '@/components/commerce-ui';
 import { InvoiceDraftCard } from '@/components/invoice-draft';
+import { OrderMessageForm } from '@/components/order-message';
 import { FulfilmentCard } from '@/components/fulfilment-ui';
 import { Resource } from '@/components/resource';
 import type { Workspace } from '@/components/session';
@@ -40,6 +41,7 @@ function Detail({ ws, base }: { ws: Workspace; base: string }) {
               onUpdated={setData}
             />
           ) : null}
+          <OrderMessageForm ws={ws} orderId={o.id} />
           {ws.role !== 'VIEWER' ? (
             <p>
               <Link href={`${base}/support/new?order=${o.id}`}>{t('support.contact')}</Link>

@@ -73,6 +73,9 @@ export const supplierToolsEn = {
   'analytics.col.quantity': 'Quantity',
   'analytics.col.orders': 'Orders',
   'analytics.col.date': 'Date',
+  'order_msg.title': 'Message about this order',
+  'order_msg.hint':
+    'Goes to the other company in this order’s conversation. For problems with goods or delivery, open a dispute; for the platform, contact support.',
 } as const;
 
 export const supplierToolsAr: Record<keyof typeof supplierToolsEn, string> = {
@@ -149,4 +152,7 @@ export const supplierToolsAr: Record<keyof typeof supplierToolsEn, string> = {
   'analytics.col.quantity': 'الكمية',
   'analytics.col.orders': 'الطلبات',
   'analytics.col.date': 'التاريخ',
+  'order_msg.title': 'رسالة بخصوص هذا الطلب',
+  'order_msg.hint':
+    'تصل إلى الشركة الأخرى في محادثة هذا الطلب. لمشكلات البضائع أو التوصيل افتحوا نزاعاً، ولمسائل المنصة تواصلوا مع الدعم.',
 };

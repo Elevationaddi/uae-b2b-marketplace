@@ -119588,6 +119588,25 @@
                               "title"
                             ]
                           },
+                          "order": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "number": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "number"
+                            ]
+                          },
                           "last_message": {
                             "type": [
                               "object",
@@ -119628,6 +119647,7 @@
                           "my_side",
                           "my_workspace_id",
                           "rfq",
+                          "order",
                           "last_message",
                           "unread",
                           "last_message_at"
@@ -119957,6 +119977,10 @@
                     "type": "string",
                     "format": "uuid"
                   },
+                  "order_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
                   "body": {
                     "type": "string",
                     "minLength": 1,
@@ -120035,6 +120059,25 @@
                             "title"
                           ]
                         },
+                        "order": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "number": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "number"
+                          ]
+                        },
                         "last_message": {
                           "type": [
                             "object",
@@ -120084,6 +120127,7 @@
                         "my_side",
                         "my_workspace_id",
                         "rfq",
+                        "order",
                         "last_message",
                         "unread",
                         "last_message_at",
@@ -120474,6 +120518,25 @@
                             "title"
                           ]
                         },
+                        "order": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "number": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "number"
+                          ]
+                        },
                         "last_message": {
                           "type": [
                             "object",
@@ -120523,6 +120586,7 @@
                         "my_side",
                         "my_workspace_id",
                         "rfq",
+                        "order",
                         "last_message",
                         "unread",
                         "last_message_at",

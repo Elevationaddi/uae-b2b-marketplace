@@ -336,7 +336,7 @@ Columns: **Auth** = session required; **CSRF** = token and origin checked; **Req
 | Method | Path | Purpose | Auth | CSRF | Requires | Errors |
 |---|---|---|---|---|---|---|
 | `GET` | `/api/v1/workspaces/{ws}/conversations` | Conversations of the workspace with unread counts | company | no | messaging role (OWNER, PROCUREMENT, SALES); sending is trading-gated (A12) | 403, 404, 409, 422 |
-| `POST` | `/api/v1/workspaces/{ws}/conversations` | Start (or continue) a conversation: buyer from a storefront, seller from a visible RFQ | company | yes | messaging role (OWNER, PROCUREMENT, SALES); sending is trading-gated (A12) | 403, 404, 409, 422 |
+| `POST` | `/api/v1/workspaces/{ws}/conversations` | Start (or continue) a conversation: buyer from a storefront, seller from a visible RFQ; or `order_id` for either party of an order (one conversation per order) | company | yes | messaging role (OWNER, PROCUREMENT, SALES); sending is trading-gated (A12) | 403, 404, 409, 422 |
 | `GET` | `/api/v1/workspaces/{ws}/conversations/{id}` | Conversation detail | company | no | messaging role (OWNER, PROCUREMENT, SALES); sending is trading-gated (A12) | 403, 404, 409, 422 |
 | `GET` | `/api/v1/workspaces/{ws}/conversations/{id}/messages` | Messages, newest first | company | no | messaging role (OWNER, PROCUREMENT, SALES); sending is trading-gated (A12) | 403, 404, 409, 422 |
 | `POST` | `/api/v1/workspaces/{ws}/conversations/{id}/messages` | Send a message | company | yes | messaging role (OWNER, PROCUREMENT, SALES); sending is trading-gated (A12) | 403, 404, 409, 422 |

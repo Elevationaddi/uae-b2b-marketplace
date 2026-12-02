@@ -83,6 +83,16 @@ function Thread({ ws }: { ws: Workspace }) {
                 </Link>
               </>
             ) : null}
+            {c.order ? (
+              <>
+                {' · '}
+                <Link
+                  href={`/${locale}/app/${c.my_side === 'BUYER' ? 'buyer' : 'seller'}/${ws.id}/orders/${c.order.id}`}
+                >
+                  {t('order.number_title', { number: c.order.number })}
+                </Link>
+              </>
+            ) : null}
           </p>
           <p className="muted small">{t('messages.privacy_note')}</p>
           <section className="card chat" aria-label={t('messages.thread')}>

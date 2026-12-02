@@ -277,3 +277,13 @@ Migration `20261230000000_phase9_certificate_details` (additive): `supplier_cert
 - **Not done:** no email reminders (no email connected); links cannot be changed after submission (upload again).
 
 **Tests:** `apps/api/test/certificates.int.test.ts` (2 new: issue date and product links with refusals, product page badge only after verification and only on linked products; one reminder per stage even when run twice, expired certificate leaves the supplier page); existing certificate E2E and accessibility checks pass.
+
+## Order-linked messaging (decision P9-19, roadmap P1-16)
+
+Migration `20261231000000_phase9_order_conversations`: `conversations.order_id` (never together with an RFQ) with one conversation per order. The unique index for a company pair's general conversation is replaced by one that also excludes order conversations; the new index is created before the old one is dropped, and no rows change.
+
+- **Order pages.** Buyer and supplier order pages have **Message about this order** for members with messaging rights. The first message opens the order's conversation; later messages continue it. The messages list and the conversation header show the order number with a link back.
+- **Rules.** Same as other conversations: participants only (others get 404), roles without messaging get 403, sending needs a trading workspace, rate limits and audit apply; the notification names the order.
+- **Not done:** no attachments from the order page (attachments work inside the conversation as before); messages do not change the order or its dispute window.
+
+**Tests:** `apps/api/test/order-messaging.int.test.ts` (2: one conversation per order for both parties, separate from the general conversation, notification names the order; outsiders 404, warehouse 403, one subject only); existing RFQ messaging tests pass.
