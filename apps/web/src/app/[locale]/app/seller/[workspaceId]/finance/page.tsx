@@ -1,12 +1,17 @@
 'use client';
-import type { SellerChargebacksResponse, SellerFinanceSummary } from '@app/contracts';
+import type {
+  SellerChargebacksResponse,
+  SellerFinanceSummary,
+  SupplierStatementResponse,
+} from '@app/contracts';
+import { useState, type ReactNode } from 'react';
 import { useApp, useT } from '@/components/app-context';
 import { Money } from '@/components/catalog-ui';
 import { SandboxNotice } from '@/components/commerce-ui';
 import { StateBadge } from '@/components/fulfilment-ui';
 import { Resource } from '@/components/resource';
 import { SellerShell } from '@/components/seller-shell';
-import { DefinitionList, Empty, PageHeader } from '@/components/ui';
+import { Alert, DefinitionList, Empty, PageHeader, SelectField } from '@/components/ui';
 import { formatDubaiTime } from '@/i18n/messages';
 import { useResource } from '@/lib/use-resource';
 
@@ -117,6 +122,168 @@ function Chargebacks({ wsId }: { wsId: string }) {
   );
 }
 
+const monthLabel = (month: string, locale: string) =>
+  new Intl.DateTimeFormat(locale === 'ar' ? 'ar-AE' : 'en-AE', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${month}-15T00:00:00Z`));
+
+/** Phase 9C (P1-07): one month's statement, built from the ledger. */
+function Statement({ wsId, month }: { wsId: string; month: string }) {
+  const t = useT();
+  const { locale } = useApp();
+  const res = useResource<SupplierStatementResponse>(
+    `/seller/workspaces/${wsId}/finance/statements/${month}`,
+  );
+  return (
+    <Resource state={res.state} reload={res.reload} lines={4}>
+      {(st) => (
+        <div data-testid="seller-statement">
+          {st.complete ? null : <p className="muted small">{t('st.in_progress')}</p>}
+          {st.reconciles ? (
+            <p className="small">
+              <span className="pill small">{t('st.reconciles')}</span>
+            </p>
+          ) : (
+            <Alert kind="error">{t('st.not_reconciled')}</Alert>
+          )}
+          <div className="two-col">
+            <DefinitionList
+              items={[
+                [t('st.opening'), <Money key="o" fils={st.opening_payable_fils} />],
+                [t('st.gross'), <Money key="g" fils={st.gross_sales_fils} />],
+                [t('st.commission'), <Money key="c" fils={st.commission_fils} />],
+                [
+                  t('st.commission_reversed'),
+                  <Money key="cr" fils={st.commission_reversed_fils} />,
+                ],
+                [t('st.commission_vat'), t('st.vat_pending')],
+                [t('st.net'), <Money key="n" fils={st.net_sales_fils} />],
+                [t('st.refunds'), <Money key="r" fils={st.refunds_fils} />],
+                [t('st.chargebacks'), <Money key="cb" fils={st.chargebacks_fils} />],
+                [t('st.payouts'), <Money key="p" fils={st.payouts_fils} />],
+                ...(st.other_fils !== '0'
+                  ? ([[t('st.other'), <Money key="x" fils={st.other_fils} />]] as [
+                      string,
+                      ReactNode,
+                    ][])
+                  : []),
+                [t('st.closing'), <Money key="cl" fils={st.closing_payable_fils} />],
+              ]}
+            />
+            <div>
+              <h3 className="h4">{t('st.recovery_title')}</h3>
+              <DefinitionList
+                items={[
+                  [t('st.recovery_opening'), <Money key="a" fils={st.opening_recovery_fils} />],
+                  [t('st.recovery_raised'), <Money key="b" fils={st.recoveries_raised_fils} />],
+                  [t('st.recovery_deducted'), <Money key="c" fils={st.recovery_deducted_fils} />],
+                  [
+                    t('st.recovery_outside'),
+                    <Money key="d" fils={st.recoveries_settled_outside_fils} />,
+                  ],
+                  [
+                    t('st.recovery_written_off'),
+                    <Money key="e" fils={st.recoveries_written_off_fils} />,
+                  ],
+                  [t('st.recovery_closing'), <Money key="f" fils={st.closing_recovery_fils} />],
+                ]}
+              />
+            </div>
+          </div>
+          <p>
+            <a
+              className="btn btn-secondary"
+              href={`/api/v1/seller/workspaces/${wsId}/finance/statements/${month}/csv`}
+              download
+            >
+              {t('st.download_csv')}
+            </a>
+          </p>
+          {st.lines.length ? (
+            <div className="table-wrap">
+              <table className="table" data-testid="statement-lines">
+                <caption className="sr-only">{t('st.lines')}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('st.date')}</th>
+                    <th scope="col">{t('st.type')}</th>
+                    <th scope="col">{t('st.reference')}</th>
+                    <th scope="col">{t('st.gross_col')}</th>
+                    <th scope="col">{t('st.commission_col')}</th>
+                    <th scope="col">{t('st.payable_col')}</th>
+                    <th scope="col">{t('st.recovery_col')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {st.lines.map((l, i) => (
+                    <tr key={`${l.at}:${l.reference}:${l.order_number ?? ''}:${i}`}>
+                      <td>{formatDubaiTime(l.at, locale)}</td>
+                      <td>{t(`st.cat.${l.category}`)}</td>
+                      <td>
+                        <bdi className="small">{l.reference}</bdi>
+                        {l.order_number ? (
+                          <span className="muted small block">
+                            {t('st.order')} <bdi>{l.order_number}</bdi>
+                          </span>
+                        ) : null}
+                      </td>
+                      <td>{l.gross_fils === '0' ? '—' : <Money fils={l.gross_fils} />}</td>
+                      <td>
+                        {l.commission_fils === '0' ? '—' : <Money fils={l.commission_fils} />}
+                      </td>
+                      <td>{l.payable_fils === '0' ? '—' : <Money fils={l.payable_fils} />}</td>
+                      <td>{l.recovery_fils === '0' ? '—' : <Money fils={l.recovery_fils} />}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+        </div>
+      )}
+    </Resource>
+  );
+}
+
+function Statements({ wsId }: { wsId: string }) {
+  const t = useT();
+  const { locale } = useApp();
+  const res = useResource<{ months: string[] }>(`/seller/workspaces/${wsId}/finance/statements`);
+  const [picked, setPicked] = useState<string | null>(null);
+  return (
+    <section className="card" aria-labelledby="sfin-st">
+      <h2 id="sfin-st" className="h3">
+        {t('st.title')}
+      </h2>
+      <p className="muted small">{t('st.intro')}</p>
+      <Resource state={res.state} reload={res.reload} lines={2}>
+        {({ months }) => {
+          if (months.length === 0)
+            return (
+              <Empty>
+                <p>{t('st.none')}</p>
+              </Empty>
+            );
+          const month = picked && months.includes(picked) ? picked : months[0]!;
+          return (
+            <>
+              <SelectField
+                label={t('st.month')}
+                value={month}
+                onChange={(e) => setPicked(e.currentTarget.value)}
+                options={months.map((m) => ({ value: m, label: monthLabel(m, locale) }))}
+              />
+              <Statement key={month} wsId={wsId} month={month} />
+            </>
+          );
+        }}
+      </Resource>
+    </section>
+  );
+}
+
 function Finance({ wsId }: { wsId: string }) {
   const t = useT();
   const { locale } = useApp();
@@ -218,6 +385,7 @@ function Finance({ wsId }: { wsId: string }) {
                 </div>
               )}
             </section>
+            <Statements wsId={wsId} />
             <Chargebacks wsId={wsId} />
           </>
         )}

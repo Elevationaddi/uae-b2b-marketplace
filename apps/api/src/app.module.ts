@@ -90,6 +90,11 @@ import {
 import { FulfilmentService } from './fulfilment/fulfilment.service';
 import { SettlementService } from './fulfilment/settlement.service';
 import { ChargebackService } from './fulfilment/chargeback.service';
+import {
+  AdminStatementController,
+  SellerStatementController,
+} from './fulfilment/statement.controller';
+import { StatementService } from './fulfilment/statement.service';
 import { SettlementReportService } from './fulfilment/settlement-report.service';
 import { AdminSettlementReportController } from './fulfilment/settlement-report.controller';
 import {
@@ -177,6 +182,8 @@ export class AppModule implements NestModule {
         AdminFinancialPolicyController,
         AdminChargebackController,
         SellerChargebackController,
+        SellerStatementController,
+        AdminStatementController,
         AdminSettlementReportController,
         SupportController,
         AdminOperationsController,
@@ -234,6 +241,7 @@ export class AppModule implements NestModule {
         DisputeService,
         SettlementService,
         ChargebackService,
+        StatementService,
         SettlementReportService,
         FinancialPolicyService,
         SupportService,

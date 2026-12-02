@@ -28,6 +28,10 @@ import {
 import { formatDubaiTime } from '@/i18n/messages';
 import { useCursor, useMutation, useResource } from '@/lib/use-resource';
 
+/** Calendar month of a timestamp in Asia/Dubai (UTC+4, no DST), as YYYY-MM. */
+const dubaiMonth = (iso: string) =>
+  new Date(Date.parse(iso) + 4 * 3_600_000).toISOString().slice(0, 7);
+
 function RequestPayout({ s, onDone }: { s: PayoutEligibleSeller; onDone: () => void }) {
   const t = useT();
   const m = useMutation();
@@ -345,7 +349,16 @@ function Payouts() {
                               </span>
                             ) : null}
                           </td>
-                          <td>{p.seller_company_name}</td>
+                          <td>
+                            {p.seller_company_name}
+                            <a
+                              className="small block"
+                              href={`/api/v1/admin/suppliers/${p.seller_workspace_id}/statements/${dubaiMonth(p.created_at)}/csv`}
+                              download
+                            >
+                              {t('st.admin_csv', { month: dubaiMonth(p.created_at) })}
+                            </a>
+                          </td>
                           <td>
                             <StateBadge ns="payout" value={p.state} />
                             {p.failure_code ? (

@@ -13,6 +13,7 @@ import { staffAr, staffEn } from './staff-messages';
 import { platformAr, platformEn } from './platform-messages';
 import { chargebackAr, chargebackEn } from './chargeback-messages';
 import { settlementReportAr, settlementReportEn } from './settlement-report-messages';
+import { statementAr, statementEn } from './statement-messages';
 
 export const LOCALES = ['en', 'ar'] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -35,6 +36,7 @@ const en = {
   ...platformEn,
   ...chargebackEn,
   ...settlementReportEn,
+  ...statementEn,
   'company.uploaded': 'Document uploaded and scanned clean.',
   'company.upload_blocked':
     'The malware scan blocked this file. Remove it and upload a clean copy.',
@@ -505,6 +507,7 @@ const ar: Messages = {
   ...platformAr,
   ...chargebackAr,
   ...settlementReportAr,
+  ...statementAr,
   'company.uploaded': 'تم رفع المستند وفحصه وهو سليم.',
   'company.upload_blocked': 'حظر فحص البرمجيات الخبيثة هذا الملف. احذفه وارفع نسخة سليمة.',
   'admin.record_decision': 'تسجيل القرار',

@@ -21,3 +21,4 @@ export * from './data-rights';
 export * from './platform';
 export * from './chargebacks';
 export * from './settlement-reports';
+export * from './supplier-statements';
