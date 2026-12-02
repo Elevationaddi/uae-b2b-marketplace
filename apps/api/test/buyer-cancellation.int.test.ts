@@ -8,7 +8,6 @@ import type { AppEnv } from '@app/config';
 import {
   completeSandboxSession,
   createSandboxPsp,
-  processPendingPaymentEvents,
   signWebhook,
   submitApprovedSettlements,
   webhookSecret,
@@ -26,7 +25,7 @@ import {
   type CommerceCtx,
   type Seller,
 } from './commerce-fixtures';
-import { Client, loggedInAdmin } from './helpers';
+import { Client, loggedInAdmin, processEvents } from './helpers';
 
 let app: INestApplication;
 let env: AppEnv;
@@ -45,7 +44,7 @@ async function paidOrder(s: Seller, b: Buyer) {
   const sessionId = await startPayment(b, c.id);
   expect(await completeSandboxSession(prisma, sessionId, 'success')).toBe(true);
   await deliverQueued(sessionId);
-  await processPendingPaymentEvents(prisma);
+  await processEvents(prisma);
   const id = c.orders[0].id as string;
   const o = await prisma.order.findUniqueOrThrow({ where: { id } });
   expect(o.state).toBe('CONFIRMED');
@@ -67,7 +66,7 @@ async function settleRefund(id: string, outcome: 'success' | 'failure') {
     await postWebhook(body, signWebhook(webhookSecret(env), body)).expect(200);
   }
   await prisma.mockPspOperation.update({ where: { id: op.id }, data: { outbox: [] } });
-  await processPendingPaymentEvents(prisma);
+  await processEvents(prisma);
 }
 
 beforeAll(async () => {
@@ -234,7 +233,7 @@ describe('FD-09: buyer cancellation of custom goods', () => {
     const sid = await startPayment(b, award.checkout_id, { address_id: b.addressId });
     expect(await completeSandboxSession(prisma, sid, 'success')).toBe(true);
     await deliverQueued(sid);
-    await processPendingPaymentEvents(prisma);
+    await processEvents(prisma);
     const o = await prisma.order.findUniqueOrThrow({ where: { id: award.order_id as string } });
     expect(o.state).toBe('CONFIRMED');
     return o;

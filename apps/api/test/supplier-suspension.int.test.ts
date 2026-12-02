@@ -13,7 +13,6 @@ import {
   completeSandboxSession,
   createSandboxPsp,
   dubaiWeekStart,
-  processPendingPaymentEvents,
   proposeWeeklyPayouts,
   runSettlementSweep,
   signWebhook,
@@ -30,7 +29,7 @@ import {
   type CommerceCtx,
   type Seller,
 } from './commerce-fixtures';
-import { Client, SAMPLE_PDF, loggedInAdmin } from './helpers';
+import { Client, SAMPLE_PDF, loggedInAdmin, processEvents } from './helpers';
 
 let app: INestApplication;
 let env: AppEnv;
@@ -55,7 +54,7 @@ async function paidOrder(s: Seller, b: Buyer): Promise<Order> {
   const sessionId = await startPayment(b, c.id);
   expect(await completeSandboxSession(prisma, sessionId, 'success')).toBe(true);
   await deliverQueued(sessionId);
-  await processPendingPaymentEvents(prisma);
+  await processEvents(prisma);
   return prisma.order.findUniqueOrThrow({ where: { id: c.orders[0].id as string } });
 }
 
@@ -158,7 +157,7 @@ async function providerCompletes(payoutId: string, outcome: 'success' | 'failure
     await postWebhook(body, signWebhook(webhookSecret(env), body)).expect(200);
   }
   await prisma.mockPspOperation.update({ where: { id: op.id }, data: { outbox: [] } });
-  await processPendingPaymentEvents(prisma);
+  await processEvents(prisma);
 }
 
 beforeAll(async () => {

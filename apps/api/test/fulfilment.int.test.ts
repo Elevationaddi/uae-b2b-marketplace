@@ -12,7 +12,6 @@ import {
   activeCommission,
   createSandboxPsp,
   dubaiWeekStart,
-  processPendingPaymentEvents,
   proposeWeeklyPayouts,
   runSettlementSweep,
   signWebhook,
@@ -32,7 +31,15 @@ import {
   type CommerceCtx,
   type Seller,
 } from './commerce-fixtures';
-import { Client, PASSWORD, SAMPLE_PDF, emailedToken, loggedInAdmin, uniqueEmail } from './helpers';
+import {
+  Client,
+  PASSWORD,
+  SAMPLE_PDF,
+  emailedToken,
+  loggedInAdmin,
+  uniqueEmail,
+  processEvents,
+} from './helpers';
 
 let app: INestApplication;
 let env: AppEnv;
@@ -53,7 +60,7 @@ async function paidOrder(s: Seller, b: Buyer) {
   const sessionId = await startPayment(b, c.id);
   expect(await completeSandboxSession(prisma, sessionId, 'success')).toBe(true);
   await deliverQueued(sessionId);
-  await processPendingPaymentEvents(prisma);
+  await processEvents(prisma);
   const id = c.orders[0].id as string;
   const o = await prisma.order.findUniqueOrThrow({ where: { id } });
   expect(o.state).toBe('CONFIRMED');
@@ -107,7 +114,7 @@ async function settle(kind: 'refund' | 'payout', id: string, outcome: 'success' 
     await postWebhook(body, signWebhook(webhookSecret(env), body)).expect(200);
   }
   await prisma.mockPspOperation.update({ where: { id: op.id }, data: { outbox: [] } });
-  await processPendingPaymentEvents(prisma);
+  await processEvents(prisma);
   return events as { id: string; type: string; data: Record<string, string> }[];
 }
 
@@ -428,7 +435,7 @@ describe('T28–T30 refunds through the sandbox provider', () => {
       data: { ...events[0]!.data, failure_code: 'refund_declined' },
     });
     await postWebhook(late, signWebhook(webhookSecret(env), late)).expect(200);
-    await processPendingPaymentEvents(prisma);
+    await processEvents(prisma);
 
     const row = await prisma.refund.findUniqueOrThrow({ where: { id: r.id } });
     expect(row.state).toBe('SUCCEEDED');

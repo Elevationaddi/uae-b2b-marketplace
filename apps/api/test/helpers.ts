@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { parseEnv, type AppEnv } from '@app/config';
-import { createPrismaClient, type PrismaClient } from '@app/db';
+import { createPrismaClient, processPendingPaymentEvents, type PrismaClient } from '@app/db';
 import { authenticator } from 'otplib';
 import { randomBytes } from 'node:crypto';
 import request from 'supertest';
@@ -262,4 +262,22 @@ export async function loggedInAdmin(
 ) {
   const a = await createAdmin(prisma, env, roles);
   return { client: await adminClient(app, env, a.email, a.secret), ...a };
+}
+
+/**
+ * Process queued payment events until every event received before this call is done. Workers
+ * use FOR UPDATE SKIP LOCKED, so a single pass can skip an event that a parallel test file is
+ * processing at that moment; tests wait for it instead of reading state too early.
+ */
+export async function processEvents(prisma: PrismaClient) {
+  const start = new Date();
+  for (let i = 0; i < 200; i++) {
+    await processPendingPaymentEvents(prisma);
+    const left = await prisma.paymentEvent.count({
+      where: { status: 'RECEIVED', receivedAt: { lte: start } },
+    });
+    if (!left) return;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  throw new Error('payment events still pending after waiting');
 }
