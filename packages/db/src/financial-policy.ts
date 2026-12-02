@@ -207,6 +207,8 @@ export const HOLDING_BLOCKERS = [
   'refund_pending',
   // P0-01: the supplier company is suspended or its supplier workspace is restricted.
   'supplier_restricted',
+  // P0-06: a card chargeback on the order's payment is open with the provider.
+  'chargeback_open',
 ] as const;
 export type SettlementBlocker =
   | (typeof HOLDING_BLOCKERS)[number]
@@ -252,7 +254,7 @@ export async function settlementBlockers(
   if (o.state !== 'DELIVERED' && o.state !== 'COMPLETED') out.push('order_state');
   if (!o.deliveryVerifiedAt || !o.disputeWindowEndsAt) out.push('delivery_not_verified');
   else if (now.getTime() < o.disputeWindowEndsAt.getTime()) out.push('dispute_window_open');
-  const [disputes, holds, refunds, payments, supplier] = await Promise.all([
+  const [disputes, holds, refunds, payments, supplier, chargebacks] = await Promise.all([
     tx.dispute.count({ where: { orderId: o.id, state: { not: 'CLOSED' } } }),
     tx.orderHold.count({ where: { orderId: o.id, releasedAt: null } }),
     tx.refund.count({
@@ -260,6 +262,7 @@ export async function settlementBlockers(
     }),
     tx.payment.findMany({ where: { checkoutId: o.checkoutId }, select: { id: true } }),
     supplierRestricted(tx, o.sellerCompanyId, o.sellerWorkspaceId),
+    tx.chargebackAllocation.count({ where: { orderId: o.id, chargeback: { state: 'OPEN' } } }),
   ]);
   const cases = await tx.reconciliationCase.count({
     where: {
@@ -272,6 +275,7 @@ export async function settlementBlockers(
   if (cases) out.push('reconciliation_open');
   if (refunds) out.push('refund_pending');
   if (supplier) out.push('supplier_restricted');
+  if (chargebacks) out.push('chargeback_open');
   if (remaining <= 0n) out.push('nothing_payable');
   return out;
 }

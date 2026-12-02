@@ -170,6 +170,18 @@ const SUMMARY: Record<
     en: (p) => `Payout ${p.payout_number} failed at the provider`,
     ar: (p) => `فشل التحويل ${p.payout_number} لدى مزود الدفع`,
   },
+  'order.chargeback_opened': {
+    en: (p) => `A card chargeback was opened on ${p.order_number}; its payout is on hold`,
+    ar: (p) => `تم فتح اعتراض على عملية البطاقة للطلب ${p.order_number}؛ والتحويل الخاص به معلق`,
+  },
+  'order.chargeback_won': {
+    en: (p) => `The chargeback on ${p.order_number} was decided in your favour`,
+    ar: (p) => `صدر قرار الاعتراض على الطلب ${p.order_number} لصالحكم`,
+  },
+  'order.chargeback_lost': {
+    en: (p) => `The chargeback on ${p.order_number} was lost; see Finance for the amount`,
+    ar: (p) => `خُسر الاعتراض على الطلب ${p.order_number}؛ راجعوا صفحة المالية لمعرفة المبلغ`,
+  },
   'support.replied': {
     en: (p) => `Platform support replied to ${p.ticket_number}`,
     ar: (p) => `رد فريق دعم المنصة على ${p.ticket_number}`,

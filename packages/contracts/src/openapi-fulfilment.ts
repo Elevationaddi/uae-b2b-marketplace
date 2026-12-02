@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { orderDetail } from './commerce';
+import * as cb from './chargebacks';
 import * as fp from './financial-policy';
 import * as f from './fulfilment';
 import type { CatalogRoute } from './openapi-catalog';
@@ -129,6 +130,10 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
   }),
   seller('get', '/finance', 'Seller settlement summary: eligible, held, in payout, paid out', {
     response: f.sellerFinanceSummary,
+    capability: 'seller.finance (OWNER, FINANCE)',
+  }),
+  seller('get', '/finance/chargebacks', 'Chargebacks on your orders and recoveries owed', {
+    response: cb.sellerChargebacksResponse,
     capability: 'seller.finance (OWNER, FINANCE)',
   }),
 
@@ -381,6 +386,57 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
       body: f.sandboxOperationCompleteRequest,
       response: z.object({ provider_ref: z.string(), outcome: z.enum(['success', 'failure']) }),
     },
+  ),
+  // ---------------------------------------------------------------- Phase 9C chargebacks
+  admin('get', '/chargebacks/summary', 'Chargeback and recovery overview', 'admin.finance.read', {
+    response: cb.chargebackSummary,
+  }),
+  admin('get', '/chargebacks', 'Chargebacks reported by the provider', 'admin.finance.read', {
+    query: cb.chargebackListQuery,
+    response: cb.chargebackItem,
+    list: true,
+  }),
+  admin(
+    'get',
+    '/chargebacks/{id}',
+    'One chargeback with its split by order',
+    'admin.finance.read',
+    {
+      response: cb.chargebackItem,
+    },
+  ),
+  admin(
+    'post',
+    '/chargebacks/{id}/evidence',
+    'Record an evidence note on an open chargeback',
+    'admin.payouts.request',
+    { body: cb.chargebackEvidenceRequest, response: cb.chargebackItem },
+  ),
+  admin('get', '/recoveries', 'Supplier recoveries after lost chargebacks', 'admin.finance.read', {
+    query: cb.supplierRecoveryListQuery,
+    response: cb.supplierRecoveryItem,
+    list: true,
+  }),
+  admin(
+    'post',
+    '/recoveries/{id}/resolve',
+    'Settle a recovery outside payouts (repaid externally or written off; reason and TOTP)',
+    'admin.payouts.approve',
+    { body: cb.supplierRecoveryResolveRequest, response: cb.supplierRecoveryItem },
+  ),
+  admin(
+    'post',
+    '/sandbox/chargebacks',
+    'SANDBOX ONLY: queue a simulated chargeback notice for an order payment',
+    'admin.finance.read',
+    { body: cb.sandboxChargebackOpenRequest, response: cb.sandboxChargebackOpenResponse },
+  ),
+  admin(
+    'post',
+    '/sandbox/chargebacks/{id}/decide',
+    'SANDBOX ONLY: queue a simulated decision for an open chargeback',
+    'admin.finance.read',
+    { body: cb.sandboxChargebackDecideRequest, response: cb.sandboxChargebackOpenResponse },
   ),
   admin('get', '/reviews', 'Reviews for moderation', 'admin.reviews.moderate', {
     query: f.reviewListQuery,

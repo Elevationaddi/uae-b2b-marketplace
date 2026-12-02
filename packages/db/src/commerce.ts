@@ -2,6 +2,7 @@ import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { Prisma, type PrismaClient } from '@prisma/client';
 import { BUYER_ROLES, notifyWorkspace, openCase, SELLER_ORDER_ROLES } from './commerce-shared';
 import { processSettlementEvent } from './settlement';
+import { processChargebackEvent } from './chargebacks';
 
 /**
  * Phase 4 payment processing shared by the API (webhook intake, checkout) and the worker
@@ -73,7 +74,10 @@ export interface PspEvent {
     | 'refund.succeeded'
     | 'refund.failed'
     | 'payout.paid'
-    | 'payout.failed';
+    | 'payout.failed'
+    | 'chargeback.opened'
+    | 'chargeback.won'
+    | 'chargeback.lost';
   created: string;
   data: {
     session_id: string;
@@ -81,6 +85,9 @@ export interface PspEvent {
     amount_fils: string;
     currency: string;
     failure_code?: string;
+    /** Chargeback events only (Phase 9C). */
+    chargeback_id?: string;
+    reason_code?: string;
   };
 }
 
@@ -396,6 +403,10 @@ export async function processPaymentEvent(prisma: PrismaClient, eventRowId: stri
       };
       if (ev.type.startsWith('refund.') || ev.type.startsWith('payout.')) {
         const r = await processSettlementEvent(tx, ev);
+        return finish(r.status, r.error);
+      }
+      if (ev.type.startsWith('chargeback.')) {
+        const r = await processChargebackEvent(tx, ev);
         return finish(r.status, r.error);
       }
       if (!ev.providerRef) return finish('QUARANTINED', 'missing_reference');

@@ -123,6 +123,15 @@ Columns: **Auth** = session required; **CSRF** = token and origin checked; **Req
 | `GET` | `/api/v1/platform/status` | Functions currently paused (public) | none | no | public | 200 | |
 | `GET` | `/api/v1/admin/platform/settings` | Operational settings with bounds, defaults and last change | admin session | no | admin.platform.control | 200 | 401, 403 |
 | `POST` | `/api/v1/admin/platform/settings/{key}` | Change an operational setting within its bounds (reason, fresh TOTP code) | admin session | yes | admin.platform.control | 200 | 401, 403, 404, 409, 422, 429 |
+| `GET` | `/api/v1/admin/chargebacks/summary` | Chargeback and recovery overview (`sandbox_tools` only in mock mode) | admin session | no | admin.finance.read | 200 | 401, 403 |
+| `GET` | `/api/v1/admin/chargebacks` | Chargebacks with their split by order | admin session | no | admin.finance.read | 200 | 401, 403, 422 |
+| `GET` | `/api/v1/admin/chargebacks/{id}` | One chargeback | admin session | no | admin.finance.read | 200 | 401, 403, 404 |
+| `POST` | `/api/v1/admin/chargebacks/{id}/evidence` | Record an evidence note on an open chargeback | admin session | yes | admin.payouts.request | 200 | 401, 403, 404, 409, 422 |
+| `GET` | `/api/v1/admin/recoveries` | Supplier recoveries after lost chargebacks | admin session | no | admin.finance.read | 200 | 401, 403, 422 |
+| `POST` | `/api/v1/admin/recoveries/{id}/resolve` | Settle a recovery outside payouts (reason, fresh TOTP code) | admin session | yes | admin.payouts.approve | 200 | 401, 403, 404, 409, 422 |
+| `POST` | `/api/v1/admin/sandbox/chargebacks` | SANDBOX ONLY: queue a simulated chargeback notice | admin session | yes | admin.finance.read | 200 | 401, 403, 404, 409, 422 |
+| `POST` | `/api/v1/admin/sandbox/chargebacks/{id}/decide` | SANDBOX ONLY: queue a simulated decision | admin session | yes | admin.finance.read | 200 | 401, 403, 404, 409 |
+| `GET` | `/api/v1/seller/workspaces/{ws}/finance/chargebacks` | Supplier's chargebacks (its share) and recoveries | company session | no | seller.finance | 200 | 401, 404 |
 
 ## Phase 2 conventions
 - Marketplace routes accept guests. A company session cookie, when present, only changes what is shown: wholesale tiers, price filters/sorts and buyer-list state appear for email-verified users (A12). Responses are `Cache-Control: private, no-store` with `Vary: Cookie`.

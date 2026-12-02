@@ -30,7 +30,15 @@ export function StateBadge({
   ns,
   value,
 }: {
-  ns: 'settlement' | 'shipment' | 'dispute' | 'refund' | 'payout' | 'review';
+  ns:
+    | 'settlement'
+    | 'shipment'
+    | 'dispute'
+    | 'refund'
+    | 'payout'
+    | 'review'
+    | 'chargeback'
+    | 'recovery';
   value: string;
 }) {
   const t = useT();
