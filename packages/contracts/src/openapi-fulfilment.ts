@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { orderDetail } from './commerce';
 import * as cb from './chargebacks';
 import * as fp from './financial-policy';
+import * as sr from './settlement-reports';
 import * as f from './fulfilment';
 import type { CatalogRoute } from './openapi-catalog';
 
@@ -437,6 +438,43 @@ export const FULFILMENT_ROUTES: CatalogRoute[] = [
     'SANDBOX ONLY: queue a simulated decision for an open chargeback',
     'admin.finance.read',
     { body: cb.sandboxChargebackDecideRequest, response: cb.sandboxChargebackOpenResponse },
+  ),
+  // ---------------------------------------------------------------- Phase 9C settlement reports
+  admin(
+    'get',
+    '/settlement-reports',
+    'Imported provider settlement reports',
+    'admin.finance.read',
+    {
+      query: sr.settlementReportListQuery,
+      response: sr.settlementReportItem,
+      list: true,
+    },
+  ),
+  admin(
+    'get',
+    '/settlement-reports/{id}',
+    'One settlement report with every line and its match',
+    'admin.finance.read',
+    { response: sr.settlementReportDetail },
+  ),
+  admin(
+    'post',
+    '/settlement-reports',
+    'Validate (dry_run) or import a provider report (normalised CSV, integer fils, AED)',
+    'admin.payouts.request',
+    {
+      multipart: true,
+      body: sr.settlementReportUploadFields.extend({ file: file.file }),
+      response: z.union([sr.settlementReportDetail, sr.settlementReportValidation]),
+    },
+  ),
+  admin(
+    'post',
+    '/settlement-reports/sandbox',
+    "SANDBOX ONLY: build and import the sandbox provider's report for a past date",
+    'admin.payouts.request',
+    { body: sr.sandboxSettlementRunRequest, response: sr.settlementReportDetail },
   ),
   admin('get', '/reviews', 'Reviews for moderation', 'admin.reviews.moderate', {
     query: f.reviewListQuery,

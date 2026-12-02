@@ -20,3 +20,4 @@ export * from './tax';
 export * from './data-rights';
 export * from './platform';
 export * from './chargebacks';
+export * from './settlement-reports';
