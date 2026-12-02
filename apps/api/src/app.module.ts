@@ -10,6 +10,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { AdminAuthController } from './admin/admin-auth.controller';
 import { AdminController } from './admin/admin.controller';
 import { AdminService } from './admin/admin.service';
+import { StaffService } from './admin/staff.service';
 import { MfaService } from './admin/mfa.service';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
@@ -186,6 +187,7 @@ export class AppModule implements NestModule {
         TeamService,
         MfaService,
         AdminService,
+        StaffService,
         MediaService,
         MediaAccessService,
         SellerProductsService,

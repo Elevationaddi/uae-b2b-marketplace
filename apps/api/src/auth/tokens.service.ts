@@ -6,6 +6,7 @@ import { PRISMA } from '../infra/tokens';
 export const TOKEN_TTL_MS: Record<TokenPurpose, number> = {
   VERIFY_EMAIL: 24 * 3600_000,
   RESET_PASSWORD: 60 * 60_000,
+  ADMIN_INVITE: 72 * 3600_000,
 };
 
 /** Single-use, expiring, hashed one-time tokens for email verification and password reset. */

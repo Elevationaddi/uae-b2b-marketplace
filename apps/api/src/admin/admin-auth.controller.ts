@@ -2,9 +2,11 @@ import { Body, Controller, Get, HttpCode, Inject, Post, Req, Res, UseGuards } fr
 import type { AppEnv } from '@app/config';
 import {
   adminCapabilities,
+  adminInvitationAcceptRequest,
   adminLoginRequest,
   mfaCodeRequest,
   mfaVerifyRequest,
+  recoveryCodesRequest,
 } from '@app/contracts';
 import { writeAudit, type PrismaClient } from '@app/db';
 import type { Request, Response } from 'express';
@@ -19,6 +21,7 @@ import { requestMeta } from '../common/request-context';
 import { parse } from '../common/validation';
 import { APP_ENV, PRISMA } from '../infra/tokens';
 import { MfaService } from './mfa.service';
+import { StaffService } from './staff.service';
 
 const ok = <T>(data: T) => ({ data, meta: { next_cursor: null } });
 
@@ -32,6 +35,7 @@ export class AdminAuthController {
     private readonly sessions: SessionService,
     private readonly limits: RateLimitService,
     private readonly mfa: MfaService,
+    private readonly staff: StaffService,
   ) {}
 
   private setSessionCookie(res: Response, token: string) {
@@ -164,6 +168,27 @@ export class AdminAuthController {
       });
     this.setSessionCookie(res, await this.sessions.rotateAfterMfa(a.session.id));
     return ok({ ok: true as const });
+  }
+
+  /** Phase 9B: a staff invitee sets their password (public; single-use token, 72 hours). */
+  @Post('auth/invitations/accept')
+  @HttpCode(200)
+  async acceptInvitation(@Body() body: unknown, @Req() req: Request) {
+    const input = parse(adminInvitationAcceptRequest, body);
+    return ok(await this.staff.acceptInvitation(input.token, input.password, requestMeta(req)));
+  }
+
+  /** Phase 9B: replace your own recovery codes after confirming a current TOTP code. */
+  @Post('auth/mfa/recovery-codes')
+  @HttpCode(200)
+  @UseGuards(AdminAuthGuard)
+  async regenerateRecoveryCodes(
+    @Auth() a: AuthContext,
+    @Body() body: unknown,
+    @Req() req: Request,
+  ) {
+    const { code } = parse(recoveryCodesRequest, body);
+    return ok(await this.staff.regenerateRecoveryCodes(a.user, code, requestMeta(req)));
   }
 
   @Post('auth/logout')

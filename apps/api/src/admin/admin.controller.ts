@@ -17,7 +17,10 @@ import {
   adminUsersQuery,
   auditQuery,
   decisionRequest,
+  mfaResetQuery,
   reasonRequest,
+  staffInviteRequest,
+  staffStepUpRequest,
   staffRolesRequest,
   startReviewRequest,
   uuid,
@@ -28,13 +31,17 @@ import { AdminAuthGuard, Auth, RequireAdmin, type AuthContext } from '../auth/gu
 import { requestMeta } from '../common/request-context';
 import { parse } from '../common/validation';
 import { AdminService } from './admin.service';
+import { StaffService } from './staff.service';
 
 const ok = <T>(data: T) => ({ data, meta: { next_cursor: null } });
 
 @Controller('admin')
 @UseGuards(AdminAuthGuard)
 export class AdminController {
-  constructor(private readonly admin: AdminService) {}
+  constructor(
+    private readonly admin: AdminService,
+    private readonly staffSvc: StaffService,
+  ) {}
 
   @Get('overview')
   @RequireAdmin('admin.companies.read')
@@ -210,7 +217,109 @@ export class AdminController {
   @Get('staff')
   @RequireAdmin('admin.staff.manage')
   async staff() {
-    return ok(await this.admin.staff());
+    return ok(await this.staffSvc.staff());
+  }
+
+  /** Phase 9B: invite a staff member (fresh TOTP); the invitee sets a password, then enrols TOTP. */
+  @Post('staff/invitations')
+  @RequireAdmin('admin.staff.manage')
+  async invite(@Auth() a: AuthContext, @Body() body: unknown, @Req() req: Request) {
+    return ok(
+      await this.staffSvc.invite(a.user, parse(staffInviteRequest, body), requestMeta(req)),
+    );
+  }
+
+  @Post('staff/:id/suspend')
+  @HttpCode(200)
+  @RequireAdmin('admin.staff.manage')
+  async suspendStaff(
+    @Auth() a: AuthContext,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.staffSvc.suspend(a.user, id, parse(staffStepUpRequest, body), requestMeta(req)),
+    );
+  }
+
+  @Post('staff/:id/reactivate')
+  @HttpCode(200)
+  @RequireAdmin('admin.staff.manage')
+  async reactivateStaff(
+    @Auth() a: AuthContext,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.staffSvc.reactivate(a.user, id, parse(staffStepUpRequest, body), requestMeta(req)),
+    );
+  }
+
+  @Get('staff/mfa-resets')
+  @RequireAdmin('admin.staff.manage')
+  async mfaResets(@Auth() a: AuthContext, @Query() q: unknown) {
+    return ok(await this.staffSvc.listResets(a.user, parse(mfaResetQuery, q).state));
+  }
+
+  /** First super-admin requests a reset of a lost authenticator; a second one must approve. */
+  @Post('staff/:id/mfa-reset')
+  @RequireAdmin('admin.staff.manage')
+  async requestMfaReset(
+    @Auth() a: AuthContext,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.staffSvc.requestReset(
+        a.user,
+        id,
+        parse(reasonRequest, body).reason,
+        requestMeta(req),
+      ),
+    );
+  }
+
+  @Post('staff/mfa-resets/:id/approve')
+  @HttpCode(200)
+  @RequireAdmin('admin.staff.manage')
+  async approveMfaReset(
+    @Auth() a: AuthContext,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.staffSvc.decideReset(
+        a.user,
+        id,
+        true,
+        parse(staffStepUpRequest, body),
+        requestMeta(req),
+      ),
+    );
+  }
+
+  @Post('staff/mfa-resets/:id/reject')
+  @HttpCode(200)
+  @RequireAdmin('admin.staff.manage')
+  async rejectMfaReset(
+    @Auth() a: AuthContext,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() req: Request,
+  ) {
+    return ok(
+      await this.staffSvc.decideReset(
+        a.user,
+        id,
+        false,
+        parse(reasonRequest, body),
+        requestMeta(req),
+      ),
+    );
   }
 
   @Post('staff/:id/roles')

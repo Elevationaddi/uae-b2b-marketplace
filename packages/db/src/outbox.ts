@@ -8,6 +8,9 @@ export const EMAIL_TEMPLATES = [
   'password_changed',
   /** SEC-07: repeated failed sign-ins on the account. */
   'login_failures',
+  /** Phase 9B: staff invitation and approved authenticator reset (admin origin links). */
+  'admin_invitation',
+  'admin_mfa_reset',
   'invitation',
   'verification_submitted',
   'verification_decided',

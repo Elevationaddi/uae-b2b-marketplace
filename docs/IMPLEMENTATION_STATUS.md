@@ -12,7 +12,7 @@ Phases 0–7 are merged and were accepted by the founder on 2026-11-28 as comple
 | 6 | DONE | Merged to `main` as 2154837 (PR #8); CI green | Provisional decisions P6-1…P6-6; role-specific UAT with real staff not done |
 | 7 | DONE (sandbox-safe part; accepted 2026-11-28) | Merged to `main` as 2ccd947 (PR #9); CI green | Live integrations moved to Phase 8 workstreams |
 | 8 | **COMPLETE within the authorised code-development scope** (2026-11-29). Not launch complete: nothing deployed or provisioned; sandbox only | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP (#18), Vercel docs (#19), scheduled payouts (#20), staging profile (#21), delivery options (#22), buyer cancellation (#23), counteroffers (#24), sample requests (#25), proof review, spend, compliance exports and data rights (#26), credit-note drafts and guides (#27), founder review of 2026-11-29: Vercel, GitHub and Render only (#28) | Founder's written staging authorisation; launch blockers in `docs/phase-8/production-readiness-checklist.md` |
-| 9 | **IN PROGRESS** (authorised 2026-11-30 10:23 UTC, code only) | Plan and progress in `docs/phase-9/README.md`. 9A P0-01 (suspended suppliers receive no payout, P9-1) merged as ac632d2 (PR #31); 9A security hardening (P9-2) | Founder, legal, provider and infrastructure decisions listed per workstream |
+| 9 | **IN PROGRESS** (authorised 2026-11-30 10:23 UTC, code only) | Plan and progress in `docs/phase-9/README.md`. 9A P0-01 (suspended suppliers receive no payout, P9-1) merged as ac632d2 (PR #31); 9A security hardening (P9-2) merged as eeff89b (PR #32); 9B staff lifecycle (P9-3) | Founder, legal, provider and infrastructure decisions listed per workstream |
 
 For each completed phase record date, commit, implemented routes, migrations, tests actually executed with pass/fail counts, commands, known bugs, security review, decisions changed, and next gate. Do not mark DONE if an acceptance test is missing or failing. Keep this file current.
 
@@ -1076,7 +1076,7 @@ GitHub Actions run 46055408891 on PR #1 (commit d58ce8f) passed every step: froz
 - `docker compose up` was verified with images fetched through a registry mirror because Docker Hub rate-limited this environment; the compose file uses the canonical Docker Hub names.
 
 ### Security review (Phase 0 scope)
-No secrets in git (`.env` ignored; `.env.example` placeholders are rejected in production). Services bind to localhost. Logs redact authorization, cookies, CSRF/idempotency headers and password/token/secret fields, and omit query strings. Error responses never include stack traces. Transitive vulnerabilities in multer, postcss, effect and deepmerge-ts patched via overrides; zod moved to 4.6.7 for its advisory.
+No secrets in git (`.env` ignored; `.env.example` placeholders are rejected in production). Services bind to localhost. Logs redact authorization, cookies, CSRF/idempotency headers and password/token/secret fields, and omit query strings. Error responses never include stack traces. Transitive vulnerabilities in multer, postcss, effect and deepmerge-ts patched via overrides; zod moved to 4.6.7 for its advisory; cross-spawn overridden to 7.1.2 (GHSA-ghv9-86vm-4v8m, reached through `@vercel/blob`, found by the CI audit on 2026-12-02).
 
 ### Deviations and decisions changed
 - Added `packages/db` (not in the proposed layout) so API and worker share one Prisma schema.

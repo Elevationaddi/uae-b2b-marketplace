@@ -159,7 +159,15 @@ export function AdminFrame({ me, children }: { me?: AdminMe; children: ReactNode
           {appName} · {t('app.admin_portal')}
         </Link>
         <div className="header-links">
-          {me ? <span className="header-user">{me.user.email}</span> : null}
+          {me ? (
+            <Link
+              href={`${base}/security`}
+              className="header-user"
+              title={t('admin.security_link')}
+            >
+              {me.user.email}
+            </Link>
+          ) : null}
           <Suspense>
             <LocaleSwitch />
           </Suspense>
