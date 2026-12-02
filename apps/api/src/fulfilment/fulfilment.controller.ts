@@ -28,6 +28,7 @@ import {
   orderHoldCreateRequest,
   orderHoldListQuery,
   orderHoldReleaseRequest,
+  progressCreateRequest,
   payoutCreateRequest,
   payoutHolidayCreateRequest,
   payoutListQuery,
@@ -66,7 +67,7 @@ import { SettlementService } from './settlement.service';
 const ok = <T>(data: T, next: string | null = null) => ({ data, meta: { next_cursor: next } });
 const upload = () =>
   UseInterceptors(
-    FileInterceptor('file', { limits: { fileSize: 10 * 1024 * 1024, files: 1, fields: 2 } }),
+    FileInterceptor('file', { limits: { fileSize: 10 * 1024 * 1024, files: 1, fields: 8 } }),
   );
 
 function sendFile(res: Response, f: { stream: Readable; mime: string; name: string }) {
@@ -146,6 +147,29 @@ export class SellerFulfilmentController {
     return ok(await this.orders.sellerDetail(a.user, ws, id));
   }
 
+  /** P1-05: production progress update (multipart, optional photo `file`). */
+  @Post('orders/:id/progress')
+  @HttpCode(200)
+  @upload()
+  async progress(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Body() b: unknown,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Req() req: Request,
+  ) {
+    await this.fulfilment.postProgress(
+      a.user,
+      ws,
+      id,
+      parse(progressCreateRequest, b ?? {}),
+      file,
+      requestMeta(req),
+    );
+    return ok(await this.orders.sellerDetail(a.user, ws, id));
+  }
+
   @Post('orders/:id/deliver')
   @HttpCode(200)
   @upload()
@@ -174,10 +198,38 @@ export class SellerFulfilmentController {
     @Auth() a: AuthContext,
     @Param('ws') ws: string,
     @Param('id') id: string,
+    @Query('shipment_id') shipmentId: string | undefined,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return sendFile(res, await this.fulfilment.proof(a.user, 'seller', ws, id, requestMeta(req)));
+    return sendFile(
+      res,
+      await this.fulfilment.proof(
+        a.user,
+        'seller',
+        ws,
+        id,
+        requestMeta(req),
+        'delivery',
+        shipmentId || undefined,
+      ),
+    );
+  }
+
+  /** P1-05: a production progress photo. */
+  @Get('orders/:id/progress/:progressId/photo')
+  async progressPhoto(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Param('progressId') progressId: string,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return sendFile(
+      res,
+      await this.fulfilment.progressPhoto(a.user, 'seller', ws, id, progressId, requestMeta(req)),
+    );
   }
 
   /** FD-09: accept or decline a buyer's cancellation of custom goods. */
@@ -205,12 +257,21 @@ export class SellerFulfilmentController {
     @Auth() a: AuthContext,
     @Param('ws') ws: string,
     @Param('id') id: string,
+    @Query('shipment_id') shipmentId: string | undefined,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
     return sendFile(
       res,
-      await this.fulfilment.proof(a.user, 'seller', ws, id, requestMeta(req), 'dispatch'),
+      await this.fulfilment.proof(
+        a.user,
+        'seller',
+        ws,
+        id,
+        requestMeta(req),
+        'dispatch',
+        shipmentId || undefined,
+      ),
     );
   }
 
@@ -349,10 +410,38 @@ export class BuyerFulfilmentController {
     @Auth() a: AuthContext,
     @Param('ws') ws: string,
     @Param('id') id: string,
+    @Query('shipment_id') shipmentId: string | undefined,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return sendFile(res, await this.fulfilment.proof(a.user, 'buyer', ws, id, requestMeta(req)));
+    return sendFile(
+      res,
+      await this.fulfilment.proof(
+        a.user,
+        'buyer',
+        ws,
+        id,
+        requestMeta(req),
+        'delivery',
+        shipmentId || undefined,
+      ),
+    );
+  }
+
+  /** P1-05: a production progress photo. */
+  @Get('orders/:id/progress/:progressId/photo')
+  async progressPhoto(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Param('id') id: string,
+    @Param('progressId') progressId: string,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return sendFile(
+      res,
+      await this.fulfilment.progressPhoto(a.user, 'buyer', ws, id, progressId, requestMeta(req)),
+    );
   }
 
   @Get('orders/:id/dispatch-proof')
@@ -360,12 +449,21 @@ export class BuyerFulfilmentController {
     @Auth() a: AuthContext,
     @Param('ws') ws: string,
     @Param('id') id: string,
+    @Query('shipment_id') shipmentId: string | undefined,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
     return sendFile(
       res,
-      await this.fulfilment.proof(a.user, 'buyer', ws, id, requestMeta(req), 'dispatch'),
+      await this.fulfilment.proof(
+        a.user,
+        'buyer',
+        ws,
+        id,
+        requestMeta(req),
+        'dispatch',
+        shipmentId || undefined,
+      ),
     );
   }
 

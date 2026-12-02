@@ -139,6 +139,7 @@ enum FilePurpose {
   DELIVERY_PROOF
   DISPUTE_EVIDENCE
   CERTIFICATE
+  PRODUCTION_PHOTO
 }
 
 enum CategoryRestriction {
@@ -290,6 +291,7 @@ model User {
   settlementReportsImported SettlementReport[]    @relation("SettlementReportImporter")
   certificatesSubmitted     SupplierCertificate[] @relation("CertificateSubmitter")
   certificatesDecided       SupplierCertificate[] @relation("CertificateDecider")
+  progressUpdates           OrderProgressUpdate[]
 
   @@map("users")
 }
@@ -556,6 +558,7 @@ model File {
   quoteFiles            QuoteFile[]            @relation("QuoteFileFile")
   message               Message?               @relation("MessageFile")
   certificate           SupplierCertificate?
+  productionPhoto       OrderProgressUpdate?
 
   @@index([ownerCompanyId])
   @@map("files")
@@ -1614,11 +1617,13 @@ model Order {
   buyerCancelDecidedAt      DateTime?       @map("buyer_cancel_decided_at") @db.Timestamptz(3)
   buyerCancelDecisionReason String?         @map("buyer_cancel_decision_reason")
 
-  checkout         Checkout          @relation(fields: [checkoutId], references: [id], onDelete: Restrict)
-  commissionPolicy CommissionPolicy? @relation(fields: [commissionPolicyId], references: [id], onDelete: Restrict)
+  checkout         Checkout              @relation(fields: [checkoutId], references: [id], onDelete: Restrict)
+  commissionPolicy CommissionPolicy?     @relation(fields: [commissionPolicyId], references: [id], onDelete: Restrict)
   lines            OrderLine[]
   events           OrderEvent[]
-  shipment         Shipment?
+  /// P1-04: one or more shipments, numbered from 1 by position.
+  shipments        Shipment[]
+  progressUpdates  OrderProgressUpdate[]
   disputes         Dispute[]
   refunds          Refund[]
   review           Review?
@@ -1884,7 +1889,9 @@ enum MockPspOperationState {
 /// One shipment per seller order (MVP), containing every line.
 model Shipment {
   id                   String        @id @default(uuid()) @db.Uuid
-  orderId              String        @unique @map("order_id") @db.Uuid
+  orderId              String        @map("order_id") @db.Uuid
+  /// P1-04: 1 for the first shipment of the order, 2 for the second, and so on.
+  position             Int           @default(1)
   carrier              String
   trackingCode         String?       @map("tracking_code")
   expectedDeliveryDate DateTime?     @map("expected_delivery_date") @db.Date
@@ -1902,9 +1909,11 @@ model Shipment {
   createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt            DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  order Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  items ShipmentItem[]
+  order    Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  items    ShipmentItem[]
+  disputes Dispute[]
 
+  @@unique([orderId, position])
   @@map("shipments")
 }
 
@@ -1946,7 +1955,11 @@ model Dispute {
   createdAt           DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  /// P1-04: the shipment the dispute is about, when the order was shipped in parts.
+  shipmentId String? @map("shipment_id") @db.Uuid
+
   order    Order            @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  shipment Shipment?        @relation(fields: [shipmentId], references: [id], onDelete: Restrict)
   messages DisputeMessage[]
   refunds  Refund[]
 
@@ -2609,4 +2622,32 @@ model SupplierCertificate {
   @@index([companyId, state])
   @@index([state, createdAt])
   @@map("supplier_certificates")
+}
+
+enum ProductionStage {
+  MATERIALS
+  IN_PRODUCTION
+  QUALITY_CHECK
+  PACKING
+  READY_TO_SHIP
+  DELAYED
+}
+
+/// Phase 9E (P1-05): supplier progress updates on an order in production. Append-only.
+model OrderProgressUpdate {
+  id                String          @id @default(uuid()) @db.Uuid
+  orderId           String          @map("order_id") @db.Uuid
+  stage             ProductionStage
+  note              String?
+  expectedReadyDate DateTime?       @map("expected_ready_date") @db.Date
+  photoFileId       String?         @unique @map("photo_file_id") @db.Uuid
+  createdById       String          @map("created_by_id") @db.Uuid
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  order     Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  photo     File? @relation(fields: [photoFileId], references: [id], onDelete: Restrict)
+  createdBy User  @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([orderId, createdAt])
+  @@map("order_progress_updates")
 }

@@ -49,6 +49,7 @@ const BUYER_NOTIFY = ['OWNER', 'PROCUREMENT'] as const;
 const SELLER_NOTIFY = ['OWNER', 'SALES', 'WAREHOUSE'] as const;
 type Full = Dispute & {
   order: Order;
+  shipment: { position: number } | null;
   messages: (DisputeMessage & { file?: StoredFile | null })[];
   refunds: Refund[];
 };
@@ -153,14 +154,17 @@ export class DisputeService {
         if (!disputable(o)) throw new ApiError('CONFLICT', 'dispute.not_allowed');
         if (await tx.dispute.count({ where: { orderId: o.id, state: { not: 'CLOSED' } } }))
           throw new ApiError('CONFLICT', 'dispute.exists');
+        // P1-04: the case may concern one shipment of the order.
+        const ships = await tx.shipment.findMany({ where: { orderId: o.id } });
+        const ship = body.shipment_id ? ships.find((x) => x.id === body.shipment_id) : null;
+        if (body.shipment_id && !ship) throw new ApiError('NOT_FOUND', 'common.not_found');
         // FD-03: only the buyer can contest, and only a proof that verified delivery.
         if (body.contest_proof) {
-          const ship = await tx.shipment.findUnique({ where: { orderId: o.id } });
+          const proofs = (ship ? [ship] : ships).filter((x) => x.proofFileId && !x.proofRejectedAt);
           if (
             side !== 'buyer' ||
             o.deliveryVerification !== 'PROOF_OF_DELIVERY' ||
-            !ship?.proofFileId ||
-            ship.proofRejectedAt
+            proofs.length === 0
           )
             throw new ApiError('CONFLICT', 'dispute.proof_not_contestable');
         }
@@ -173,6 +177,7 @@ export class DisputeService {
             type: body.type,
             reason: body.reason,
             contestsProof: body.contest_proof,
+            shipmentId: ship?.id ?? null,
             messages: {
               create: {
                 authorId: user.id,
@@ -195,7 +200,12 @@ export class DisputeService {
         await recomputeSettlement(tx, o.id);
         await this.audit(tx, user, false, 'dispute.opened', d.id, meta, {
           companyId: ctx.company.id,
-          details: { order_id: o.id, type: body.type, contests_proof: body.contest_proof },
+          details: {
+            order_id: o.id,
+            type: body.type,
+            contests_proof: body.contest_proof,
+            shipment: ship?.position ?? null,
+          },
         });
         await this.tell(tx, o, d, 'dispute.opened', side);
         return { id: d.id };
@@ -423,8 +433,15 @@ export class DisputeService {
       });
       if (b.decision === 'REJECTED') {
         const o = d.order;
-        await tx.shipment.update({
-          where: { orderId: o.id },
+        // The contested shipment's proof (or every accepted proof when none was named) no longer
+        // counts; the order is no longer verified as delivered.
+        await tx.shipment.updateMany({
+          where: {
+            orderId: o.id,
+            proofFileId: { not: null },
+            proofRejectedAt: null,
+            ...(d.shipmentId && { id: d.shipmentId }),
+          },
           data: {
             proofRejectedAt: now,
             ...(o.state === 'DELIVERED' && { state: 'DISPATCHED', deliveredAt: null }),
@@ -557,6 +574,7 @@ export class DisputeService {
       where,
       include: {
         order: true,
+        shipment: { select: { position: true } },
         messages: { orderBy: { createdAt: 'asc' } },
         refunds: { orderBy: { createdAt: 'asc' } },
       },
@@ -641,6 +659,7 @@ export class DisputeService {
       resolution: d.resolution,
       closed_at: d.closedAt?.toISOString() ?? null,
       contests_proof: d.contestsProof,
+      shipment_position: d.shipment?.position ?? null,
       proof_review:
         d.proofDecision && d.proofDecidedAt
           ? {

@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { MAX_SHIPMENTS_PER_ORDER } from '@app/contracts';
 import type {
+  progressCreateRequest,
   reviewCreateRequest,
   reviewHideRequest,
   reviewListQuery,
@@ -30,7 +32,12 @@ import { AttachmentService, type Upload } from '../rfq/attachments';
 import { loadWorkspaceContext, type WorkspaceContext } from '../rfq/access';
 import { notify } from '../rfq/notify';
 import { companyNames } from '../commerce/commerce-common';
-import { nextCaseNumber, requireRole } from './fulfilment-common';
+import {
+  MAX_PROGRESS_UPDATES,
+  nextCaseNumber,
+  remainingByLine,
+  requireRole,
+} from './fulfilment-common';
 
 type Tx = Prisma.TransactionClient;
 const PAGE = 20;
@@ -83,8 +90,21 @@ export async function lockScopedOrder(tx: Tx, id: string, scope: Prisma.OrderWhe
   return o;
 }
 
+/** P1-04: nothing may be cancelled and refunded in full once part of the order has left. */
+async function assertNothingShipped(tx: Tx, orderId: string) {
+  if (await tx.shipment.count({ where: { orderId } }))
+    throw new ApiError('CONFLICT', 'order.cancel_after_dispatch');
+}
+
+const shipmentsOf = (tx: Tx, orderId: string) =>
+  tx.shipment.findMany({
+    where: { orderId },
+    include: { items: true },
+    orderBy: { position: 'asc' },
+  });
+
 /**
- * Seller fulfilment (one shipment per order), buyer receipt and reviews (docs/02-buyer.md,
+ * Seller fulfilment (one or more shipments per order, P1-04), production progress (P1-05), buyer receipt and reviews (docs/02-buyer.md,
  * docs/03-seller.md, docs/09-workflows.md). Each transition is a server command with a state
  * check under a row lock; unsupported transitions return 409. Seller delivery evidence is not
  * buyer receipt, and nothing completes automatically.
@@ -149,16 +169,19 @@ export class FulfilmentService {
     o: { id: string; number: string; buyerWorkspaceId: string },
     type:
       | 'order.dispatched'
+      | 'order.part_dispatched'
+      | 'order.progress'
       | 'order.delivered'
       | 'order.supplier_cancelled'
       | 'order.cancel_declined'
       | 'order.cancel_refund_review',
+    extra: Record<string, string | number> = {},
   ) {
     await notify(
       tx,
       await workspaceUsers(tx, o.buyerWorkspaceId, BUYER_NOTIFY),
       type,
-      { order_id: o.id, order_number: o.number },
+      { order_id: o.id, order_number: o.number, ...extra },
       {
         path: `/app/buyer/${o.buyerWorkspaceId}/orders/${o.id}`,
         webOrigin: this.env.WEB_ORIGIN,
@@ -220,6 +243,14 @@ export class FulfilmentService {
         body.carrier ?? (o.deliveryMethod === 'COLLECTION' ? 'Buyer collection' : null);
       if (!carrier)
         throw new ApiError('VALIDATION_FAILED', 'common.validation', { carrier: 'required' });
+      const existing = await shipmentsOf(tx, o.id);
+      if (existing.length >= MAX_SHIPMENTS_PER_ORDER)
+        throw new ApiError('CONFLICT', 'order.too_many_shipments');
+      const left = remainingByLine(o.lines, existing);
+      const items = this.shipmentItems(left, body.items);
+      if (!items.length) throw new ApiError('CONFLICT', 'order.nothing_to_ship');
+      for (const i of items) left.set(i.orderLineId, left.get(i.orderLineId)! - i.quantity);
+      const complete = [...left.values()].every((q) => q <= 0);
       const f = fileData ? await tx.file.create({ data: fileData }) : null;
       if (f && f.scanState !== 'CLEAN') {
         await this.audit(tx, ctx, user, 'order.dispatch_proof_quarantined', o.id, meta, {
@@ -228,9 +259,11 @@ export class FulfilmentService {
         return;
       }
       const now = new Date();
+      const position = existing.length + 1;
       await tx.shipment.create({
         data: {
           orderId: o.id,
+          position,
           carrier,
           dispatchProofFileId: f?.id ?? null,
           trackingCode: body.tracking_code ?? null,
@@ -239,28 +272,60 @@ export class FulfilmentService {
             : null,
           dispatchedAt: now,
           dispatchedById: user.id,
-          // MVP: one shipment carrying every line in full (verified quantities).
-          items: { create: o.lines.map((l) => ({ orderLineId: l.id, quantity: l.quantity })) },
+          items: { create: items },
         },
       });
+      // The order is DISPATCHED once everything has left; until then it stays in PROCESSING.
       await tx.order.update({
         where: { id: o.id },
         data: {
-          state: 'DISPATCHED',
-          dispatchedAt: now,
+          state: complete ? 'DISPATCHED' : 'PROCESSING',
+          ...(complete && { dispatchedAt: now }),
           processingAt: o.processingAt ?? now,
           version: { increment: 1 },
         },
       });
-      await this.event(tx, o.id, 'order.dispatched', 'SELLER', user.id);
-      await this.audit(tx, ctx, user, 'order.dispatched', o.id, meta, {
+      const kind = complete ? 'order.dispatched' : 'order.part_dispatched';
+      await this.event(
+        tx,
+        o.id,
+        kind,
+        'SELLER',
+        user.id,
+        position > 1 || !complete ? `Shipment ${position}` : null,
+      );
+      await this.audit(tx, ctx, user, kind, o.id, meta, {
         carrier,
         dispatch_proof: !!f,
+        shipment: position,
+        items: items.map((i) => ({ order_line_id: i.orderLineId, quantity: i.quantity })),
       });
-      await this.tellBuyer(tx, o, 'order.dispatched');
+      await this.tellBuyer(tx, o, kind, { position });
     });
     if (fileData && fileData.scanState !== 'CLEAN')
       throw new ApiError('VALIDATION_FAILED', 'file.infected', { file: 'infected' });
+  }
+
+  /** Lines and quantities for a new shipment: as asked (checked), or everything not yet shipped. */
+  private shipmentItems(
+    left: Map<string, number>,
+    asked: { order_line_id: string; quantity: number }[] | undefined,
+  ): { orderLineId: string; quantity: number }[] {
+    if (!asked)
+      return [...left]
+        .filter(([, q]) => q > 0)
+        .map(([orderLineId, quantity]) => ({ orderLineId, quantity }));
+    const seen = new Set<string>();
+    return asked.map((i) => {
+      const bad = (problem: string) =>
+        new ApiError('VALIDATION_FAILED', 'common.validation', { items: problem });
+      if (seen.has(i.order_line_id)) throw bad('duplicate');
+      seen.add(i.order_line_id);
+      const q = left.get(i.order_line_id);
+      if (q === undefined) throw bad('unknown_line');
+      if (i.quantity > q) throw bad('exceeds_remaining');
+      return { orderLineId: i.order_line_id, quantity: i.quantity };
+    });
   }
 
   /**
@@ -333,6 +398,7 @@ export class FulfilmentService {
       if (o.state !== 'CONFIRMED' && o.state !== 'PROCESSING')
         throw new ApiError('CONFLICT', 'order.invalid_transition');
       if (cancellationPending(o)) throw new ApiError('CONFLICT', 'order.cancellation_pending');
+      await assertNothingShipped(tx, o.id);
       const { refund, amount } = await this.requestFullRefund(
         tx,
         o,
@@ -379,7 +445,19 @@ export class FulfilmentService {
       : null;
     await this.prisma.$transaction(async (tx) => {
       const o = await lockScopedOrder(tx, id, { sellerWorkspaceId: ctx.workspace.id });
-      if (o.state !== 'DISPATCHED') throw new ApiError('CONFLICT', 'order.invalid_transition');
+      if (o.state !== 'DISPATCHED' && o.state !== 'PROCESSING')
+        throw new ApiError('CONFLICT', 'order.invalid_transition');
+      const all = await shipmentsOf(tx, o.id);
+      const onTheWay = all.filter((x) => x.state === 'DISPATCHED');
+      let target = body.shipment_id ? all.find((x) => x.id === body.shipment_id) : undefined;
+      if (body.shipment_id && !target) throw new ApiError('NOT_FOUND', 'common.not_found');
+      if (!body.shipment_id) {
+        if (onTheWay.length > 1)
+          throw new ApiError('VALIDATION_FAILED', 'common.validation', { shipment_id: 'required' });
+        target = onTheWay[0];
+      }
+      if (!target || target.state !== 'DISPATCHED')
+        throw new ApiError('CONFLICT', 'order.invalid_transition');
       const f = fileData ? await tx.file.create({ data: fileData }) : null;
       if (f && f.scanState !== 'CLEAN') {
         await this.audit(tx, ctx, user, 'order.proof_quarantined', o.id, meta, { file_id: f.id });
@@ -387,7 +465,7 @@ export class FulfilmentService {
       }
       const now = new Date();
       await tx.shipment.update({
-        where: { orderId: o.id },
+        where: { id: target.id },
         data: {
           state: 'DELIVERED',
           deliveredAt: now,
@@ -396,19 +474,37 @@ export class FulfilmentService {
           proofFileId: f?.id ?? null,
         },
       });
-      await tx.order.update({
-        where: { id: o.id },
-        data: { state: 'DELIVERED', deliveredAt: now, version: { increment: 1 } },
-      });
-      // Delivery with proof is verified delivery (C-02): the dispute window starts now. Without
-      // proof the window starts when the buyer confirms receipt.
-      if (f) {
-        await verifyDelivery(tx, o, now, 'PROOF_OF_DELIVERY', this.env.DISPUTE_WINDOW_DAYS);
-        await recomputeSettlement(tx, o.id, now);
+      // P1-04: the order is delivered when everything has left and every shipment has arrived.
+      const others = all.filter((x) => x.id !== target.id);
+      const last = o.state === 'DISPATCHED' && others.every((x) => x.state === 'DELIVERED');
+      if (last) {
+        await tx.order.update({
+          where: { id: o.id },
+          data: { state: 'DELIVERED', deliveredAt: now, version: { increment: 1 } },
+        });
+        // Delivery with proof is verified delivery (C-02): the dispute window starts at the last
+        // delivery, and only when every shipment has an accepted proof. Otherwise it starts when
+        // the buyer confirms receipt.
+        const proven = others.every((x) => !!x.proofFileId && !x.proofRejectedAt);
+        if (f && proven) {
+          await verifyDelivery(tx, o, now, 'PROOF_OF_DELIVERY', this.env.DISPUTE_WINDOW_DAYS);
+          await recomputeSettlement(tx, o.id, now);
+        }
       }
-      await this.event(tx, o.id, 'order.delivered', 'SELLER', user.id);
-      await this.audit(tx, ctx, user, 'order.delivered', o.id, meta, { proof: !!f });
-      await this.tellBuyer(tx, o, 'order.delivered');
+      const kind = last ? 'order.delivered' : 'order.part_delivered';
+      await this.event(
+        tx,
+        o.id,
+        kind,
+        'SELLER',
+        user.id,
+        all.length > 1 ? `Shipment ${target.position}` : null,
+      );
+      await this.audit(tx, ctx, user, kind, o.id, meta, {
+        proof: !!f,
+        shipment: target.position,
+      });
+      if (last) await this.tellBuyer(tx, o, 'order.delivered');
     });
     if (fileData && fileData.scanState !== 'CLEAN')
       throw new ApiError('VALIDATION_FAILED', 'file.infected', { file: 'infected' });
@@ -421,6 +517,7 @@ export class FulfilmentService {
     id: string,
     meta: RequestMeta,
     kind: 'delivery' | 'dispatch' = 'delivery',
+    shipmentId?: string,
   ) {
     const ctx = await loadWorkspaceContext(
       this.prisma,
@@ -437,10 +534,14 @@ export class FulfilmentService {
           ? { buyerWorkspaceId: ctx.workspace.id }
           : { sellerWorkspaceId: ctx.workspace.id }),
       },
-      include: { shipment: true },
+      include: { shipments: { orderBy: { position: 'desc' } } },
     });
-    const fileId =
-      kind === 'dispatch' ? o?.shipment?.dispatchProofFileId : o?.shipment?.proofFileId;
+    if (shipmentId) assertUuid(shipmentId);
+    // P1-04: a given shipment, or the latest one that has this kind of proof.
+    const fileOf = (x: { dispatchProofFileId: string | null; proofFileId: string | null }) =>
+      kind === 'dispatch' ? x.dispatchProofFileId : x.proofFileId;
+    const ship = (o?.shipments ?? []).find((x) => (shipmentId ? x.id === shipmentId : !!fileOf(x)));
+    const fileId = ship ? fileOf(ship) : null;
     if (!fileId) throw new ApiError('NOT_FOUND', 'common.not_found');
     const out = await this.attachments.stream(fileId);
     await writeAudit(this.prisma, {
@@ -451,6 +552,128 @@ export class FulfilmentService {
       resourceId: fileId,
       companyId: ctx.company.id,
       details: { kind },
+      requestId: meta.requestId,
+      ip: meta.ip,
+    });
+    return out;
+  }
+
+  /**
+   * P1-05: the supplier reports production progress (stage, note, expected ready date and an
+   * optional photo) on a paid order that has not fully left. The first update moves a confirmed
+   * order to PROCESSING. Updates are append-only, audited and notified to the buyer.
+   */
+  async postProgress(
+    user: User,
+    ws: string,
+    id: string,
+    body: z.infer<typeof progressCreateRequest>,
+    file: Upload | undefined,
+    meta: RequestMeta,
+  ) {
+    const ctx = await this.seller(user, ws);
+    assertUuid(id);
+    if (body.expected_ready_date && Number.isNaN(Date.parse(body.expected_ready_date)))
+      throw new ApiError('VALIDATION_FAILED', 'common.validation', {
+        expected_ready_date: 'invalid',
+      });
+    const fileData = file
+      ? await this.attachments.prepare(
+          user.id,
+          ctx.company.id,
+          file,
+          'PRODUCTION_PHOTO',
+          `orders/${id}/progress`,
+        )
+      : null;
+    if (fileData && !String(fileData.mime).startsWith('image/'))
+      throw new ApiError('VALIDATION_FAILED', 'file.type_not_allowed', { file: 'type' });
+    const created = await this.prisma.$transaction(async (tx) => {
+      const o = await lockScopedOrder(tx, id, { sellerWorkspaceId: ctx.workspace.id });
+      if (o.state === 'AWAITING_PAYMENT') throw new ApiError('CONFLICT', 'order.not_paid');
+      if (o.state !== 'CONFIRMED' && o.state !== 'PROCESSING')
+        throw new ApiError('CONFLICT', 'order.invalid_transition');
+      if (
+        (await tx.orderProgressUpdate.count({ where: { orderId: o.id } })) >= MAX_PROGRESS_UPDATES
+      )
+        throw new ApiError('CONFLICT', 'order.progress_limit');
+      const f = fileData ? await tx.file.create({ data: fileData }) : null;
+      if (f && f.scanState !== 'CLEAN') {
+        await this.audit(tx, ctx, user, 'order.progress_photo_quarantined', o.id, meta, {
+          file_id: f.id,
+        });
+        return null;
+      }
+      const now = new Date();
+      if (o.state === 'CONFIRMED')
+        await tx.order.update({
+          where: { id: o.id },
+          data: { state: 'PROCESSING', processingAt: now, version: { increment: 1 } },
+        });
+      const u = await tx.orderProgressUpdate.create({
+        data: {
+          orderId: o.id,
+          stage: body.stage,
+          note: body.note ?? null,
+          expectedReadyDate: body.expected_ready_date
+            ? new Date(`${body.expected_ready_date}T00:00:00Z`)
+            : null,
+          photoFileId: f?.id ?? null,
+          createdById: user.id,
+          createdAt: now,
+        },
+      });
+      await this.event(tx, o.id, 'order.progress', 'SELLER', user.id, body.stage);
+      await this.audit(tx, ctx, user, 'order.progress_posted', o.id, meta, {
+        progress_id: u.id,
+        stage: body.stage,
+        photo: !!f,
+      });
+      await this.tellBuyer(tx, o, 'order.progress', { stage: body.stage });
+      return u;
+    });
+    if (!created) throw new ApiError('VALIDATION_FAILED', 'file.infected', { file: 'infected' });
+  }
+
+  /** A progress photo, for either party of the order; audited. */
+  async progressPhoto(
+    user: User,
+    side: 'buyer' | 'seller',
+    ws: string,
+    id: string,
+    progressId: string,
+    meta: RequestMeta,
+  ) {
+    const ctx = await loadWorkspaceContext(
+      this.prisma,
+      user.id,
+      ws,
+      side === 'buyer' ? 'BUYER' : 'SELLER',
+    );
+    requireRole(ctx, side === 'buyer' ? 'buyer.orders.read' : 'seller.orders.read');
+    assertUuid(id);
+    assertUuid(progressId);
+    const u = await this.prisma.orderProgressUpdate.findFirst({
+      where: {
+        id: progressId,
+        order: {
+          id,
+          ...(side === 'buyer'
+            ? { buyerWorkspaceId: ctx.workspace.id }
+            : { sellerWorkspaceId: ctx.workspace.id }),
+        },
+      },
+    });
+    if (!u?.photoFileId) throw new ApiError('NOT_FOUND', 'common.not_found');
+    const out = await this.attachments.stream(u.photoFileId);
+    await writeAudit(this.prisma, {
+      actorId: user.id,
+      actorType: 'user',
+      action: 'order.progress_photo_downloaded',
+      resourceType: 'file',
+      resourceId: u.photoFileId,
+      companyId: ctx.company.id,
+      details: { order_id: id, progress_id: progressId },
       requestId: meta.requestId,
       ip: meta.ip,
     });
@@ -477,6 +700,7 @@ export class FulfilmentService {
       if (o.state !== 'CONFIRMED' && o.state !== 'PROCESSING')
         throw new ApiError('CONFLICT', 'order.invalid_transition');
       const now = new Date();
+      if (body.accept) await assertNothingShipped(tx, o.id);
       if (body.accept) {
         const { refund, amount } = await this.requestFullRefund(
           tx,
@@ -541,6 +765,7 @@ export class FulfilmentService {
         throw new ApiError('CONFLICT', 'order.cancel_after_dispatch');
       if (cancellationPending(o)) throw new ApiError('CONFLICT', 'order.cancellation_pending');
       if (o.buyerCancelState) throw new ApiError('CONFLICT', 'order.cancel_already_requested');
+      await assertNothingShipped(tx, o.id);
       const custom = await isCustomOrder(tx, o);
       const now = new Date();
       const base = {

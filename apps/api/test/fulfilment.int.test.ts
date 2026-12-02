@@ -1192,7 +1192,7 @@ describe('FD-03 proof of delivery review (P8-22)', () => {
 
     const order = await prisma.order.findUniqueOrThrow({
       where: { id: o.id },
-      include: { shipment: true },
+      include: { shipments: true },
     });
     expect(order).toMatchObject({
       state: 'DISPATCHED',
@@ -1201,7 +1201,7 @@ describe('FD-03 proof of delivery review (P8-22)', () => {
       disputeWindowEndsAt: null,
       settlementState: 'HELD',
     });
-    expect(order.shipment!.proofRejectedAt).not.toBeNull();
+    expect(order.shipments[0]!.proofRejectedAt).not.toBeNull();
     const view = (await b.client.get(buyerOrder(b, o.id)).expect(200)).body.data;
     expect(view.fulfilment.shipment.proof_rejected).toBe(true);
     expect(

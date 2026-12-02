@@ -16,6 +16,17 @@ export const SETTLEMENT_STATES = [
   'PAID_OUT',
 ] as const;
 export const SHIPMENT_STATES = ['DISPATCHED', 'DELIVERED'] as const;
+/** P1-05: production stages a supplier reports on made-to-order (or any undispatched) orders. */
+export const PRODUCTION_STAGES = [
+  'MATERIALS',
+  'IN_PRODUCTION',
+  'QUALITY_CHECK',
+  'PACKING',
+  'READY_TO_SHIP',
+  'DELAYED',
+] as const;
+/** P1-04: at most this many shipments per order. */
+export const MAX_SHIPMENTS_PER_ORDER = 20;
 export const DISPUTE_STATES = [
   'OPEN',
   'UNDER_REVIEW',
@@ -81,7 +92,30 @@ const positiveFils = z
 // ------------------------------------------------------------------ seller fulfilment
 
 /** Multipart (optional `file`: proof of dispatch) or JSON. Carrier is optional for collection. */
+const shipmentItems = z
+  .array(
+    z.object({
+      order_line_id: uuid,
+      quantity: z.coerce.number().int('invalid').positive('invalid'),
+    }),
+  )
+  .min(1, 'required')
+  .max(200, 'max');
 export const shipmentDispatchRequest = z.object({
+  /**
+   * P1-04: lines and quantities in this shipment (multipart sends it as a JSON string). Omitted:
+   * everything not yet shipped.
+   */
+  items: z
+    .preprocess((v) => {
+      if (typeof v !== 'string') return v;
+      try {
+        return JSON.parse(v) as unknown;
+      } catch {
+        return 'invalid';
+      }
+    }, shipmentItems)
+    .optional(),
   carrier: optionalText(80),
   tracking_code: optionalText(80),
   expected_delivery_date: z
@@ -104,10 +138,33 @@ export const BUYER_CANCEL_STATES = [
   'DECLINED',
   'REFUNDED',
 ] as const;
-export const shipmentDeliverRequest = z.object({ note: optionalText(500) });
+export const shipmentDeliverRequest = z.object({
+  note: optionalText(500),
+  /** P1-04: which shipment arrived; may be omitted when only one is on its way. */
+  shipment_id: uuid.optional(),
+});
+/** P1-05: multipart fields next to the optional `file` (a photo, PNG or JPEG). */
+export const progressCreateRequest = z.object({
+  stage: z.enum(PRODUCTION_STAGES),
+  note: optionalText(1000),
+  expected_ready_date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'invalid')
+    .optional(),
+});
+export const progressView = z.object({
+  id: uuid,
+  stage: z.enum(PRODUCTION_STAGES),
+  note: z.string().nullable(),
+  expected_ready_date: z.string().nullable(),
+  has_photo: z.boolean(),
+  created_at: isoDateTime,
+});
 
 export const shipmentView = z.object({
   id: uuid,
+  /** P1-04: 1 for the first shipment of the order, 2 for the second, and so on. */
+  position: z.number().int(),
   state: z.enum(SHIPMENT_STATES),
   carrier: z.string(),
   tracking_code: z.string().nullable(),
@@ -129,6 +186,8 @@ export const disputeOpenRequest = z.object({
   reason: text(2000),
   /** FD-03: buyer contests the supplier's proof of delivery (only when it verified delivery). */
   contest_proof: z.boolean().default(false),
+  /** P1-04: the shipment concerned, when the order was shipped in parts. */
+  shipment_id: uuid.optional(),
 });
 export const PROOF_DECISIONS = ['UPHELD', 'REJECTED'] as const;
 export const adminProofReviewRequest = z.object({
@@ -188,6 +247,8 @@ export const disputeDetail = disputeSummary.extend({
   resolution: z.string().nullable(),
   closed_at: isoDateTime.nullable(),
   contests_proof: z.boolean(),
+  /** P1-04: position of the shipment concerned, when the order was shipped in parts. */
+  shipment_position: z.number().int().nullable(),
   proof_review: z
     .object({
       decision: z.enum(PROOF_DECISIONS),
@@ -357,6 +418,8 @@ export const orderActions = z.object({
   can_request_cancel: z.boolean(),
   /** Seller: accept or decline a buyer cancellation of custom goods (FD-09). */
   can_decide_cancel: z.boolean(),
+  /** Seller: post a production progress update (P1-05). */
+  can_post_progress: z.boolean(),
 });
 export const buyerCancelView = z.object({
   state: z.enum(BUYER_CANCEL_STATES),
@@ -370,7 +433,14 @@ export const buyerCancelView = z.object({
 export const orderFulfilment = z.object({
   /** FD-09: the buyer's cancellation request, if any. */
   buyer_cancel: buyerCancelView.nullable(),
+  /** The latest shipment (kept for older clients); every shipment is in `shipments`. */
   shipment: shipmentView.nullable(),
+  /** P1-04: all shipments in dispatch order. */
+  shipments: z.array(shipmentView),
+  /** P1-04: quantities per order line not yet dispatched. */
+  remaining: z.array(z.object({ order_line_id: uuid, quantity: z.number().int() })),
+  /** P1-05: production progress updates, oldest first. */
+  progress: z.array(progressView),
   /** Seller and admin only. */
   settlement_state: z.enum(SETTLEMENT_STATES).nullable(),
   refunded_fils: filsString,

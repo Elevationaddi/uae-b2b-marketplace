@@ -10,6 +10,8 @@ import {
   withinDisputeWindow,
   type Dispute,
   type Order,
+  type OrderLine,
+  type OrderProgressUpdate,
   type Prisma,
   type Review,
   type Shipment,
@@ -54,6 +56,9 @@ export async function nextCaseNumber(tx: Tx, kind: 'dispute' | 'refund' | 'payou
   return `${prefix}-${String(r[0]!.n).padStart(6, '0')}`;
 }
 
+/** P1-05: progress updates per order. */
+export const MAX_PROGRESS_UPDATES = 100;
+
 const DISPUTABLE = ['CONFIRMED', 'PROCESSING', 'DISPATCHED', 'DELIVERED', 'COMPLETED'];
 
 /**
@@ -65,17 +70,54 @@ export function disputable(o: Order, now = new Date()): boolean {
   return withinDisputeWindow(o, now);
 }
 
+type ShipmentWithItems = Shipment & { items: ShipmentItem[] };
+
 export type OrderForFulfilment = Order & {
-  shipment: (Shipment & { items: ShipmentItem[] }) | null;
+  lines: OrderLine[];
+  shipments: ShipmentWithItems[];
+  progressUpdates: OrderProgressUpdate[];
   disputes: Dispute[];
   review: Review | null;
 };
 
 export const FULFILMENT_INCLUDE = {
-  shipment: { include: { items: true } },
+  shipments: { include: { items: true }, orderBy: { position: 'asc' as const } },
+  progressUpdates: { orderBy: { createdAt: 'asc' as const } },
   disputes: { orderBy: { createdAt: 'desc' as const } },
   review: true,
 };
+
+/** P1-04: quantity of each order line not yet in any shipment (line id to quantity, in order). */
+export function remainingByLine(
+  lines: Pick<OrderLine, 'id' | 'quantity' | 'position'>[],
+  shipments: { items: Pick<ShipmentItem, 'orderLineId' | 'quantity'>[] }[],
+): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const l of [...lines].sort((a, b) => a.position - b.position)) out.set(l.id, l.quantity);
+  for (const s of shipments)
+    for (const i of s.items) out.set(i.orderLineId, (out.get(i.orderLineId) ?? 0) - i.quantity);
+  return out;
+}
+
+function shipmentView(s: ShipmentWithItems) {
+  return {
+    id: s.id,
+    position: s.position,
+    state: s.state,
+    carrier: s.carrier,
+    tracking_code: s.trackingCode,
+    expected_delivery_date: s.expectedDeliveryDate
+      ? s.expectedDeliveryDate.toISOString().slice(0, 10)
+      : null,
+    dispatched_at: s.dispatchedAt.toISOString(),
+    delivered_at: s.deliveredAt?.toISOString() ?? null,
+    delivery_note: s.deliveryNote,
+    has_proof: !!s.proofFileId,
+    has_dispatch_proof: !!s.dispatchProofFileId,
+    proof_rejected: !!s.proofRejectedAt,
+    items: s.items.map((i) => ({ order_line_id: i.orderLineId, quantity: i.quantity })),
+  };
+}
 
 export function buildFulfilment(
   o: OrderForFulfilment,
@@ -90,8 +132,14 @@ export function buildFulfilment(
     !active &&
     disputable(o) &&
     ((side === 'buyer' && act) || (side === 'seller' && !!ctx && sellerCanDispute(ctx)));
-  const s = o.shipment;
-  const unshipped = o.state === 'CONFIRMED' || o.state === 'PROCESSING';
+  const shipments = o.shipments.map(shipmentView);
+  const remaining = [...remainingByLine(o.lines, o.shipments)].map(([id, q]) => ({
+    order_line_id: id,
+    quantity: Math.max(0, q),
+  }));
+  const open = o.state === 'CONFIRMED' || o.state === 'PROCESSING';
+  // Cancelling and refunding in full is only possible before anything has left (P1-04).
+  const unshipped = open && o.shipments.length === 0;
   const buyerPending =
     o.buyerCancelState === 'SUPPLIER_REVIEW' || o.buyerCancelState === 'REFUND_REVIEW';
   const pending = !!o.sellerCancelRequestedAt || buyerPending;
@@ -108,24 +156,17 @@ export function buildFulfilment(
             decision_reason: o.buyerCancelDecisionReason,
           }
         : null,
-    shipment: s
-      ? {
-          id: s.id,
-          state: s.state,
-          carrier: s.carrier,
-          tracking_code: s.trackingCode,
-          expected_delivery_date: s.expectedDeliveryDate
-            ? s.expectedDeliveryDate.toISOString().slice(0, 10)
-            : null,
-          dispatched_at: s.dispatchedAt.toISOString(),
-          delivered_at: s.deliveredAt?.toISOString() ?? null,
-          delivery_note: s.deliveryNote,
-          has_proof: !!s.proofFileId,
-          has_dispatch_proof: !!s.dispatchProofFileId,
-          proof_rejected: !!s.proofRejectedAt,
-          items: s.items.map((i) => ({ order_line_id: i.orderLineId, quantity: i.quantity })),
-        }
-      : null,
+    shipment: shipments[shipments.length - 1] ?? null,
+    shipments,
+    remaining,
+    progress: o.progressUpdates.map((p) => ({
+      id: p.id,
+      stage: p.stage,
+      note: p.note,
+      expected_ready_date: p.expectedReadyDate?.toISOString().slice(0, 10) ?? null,
+      has_photo: !!p.photoFileId,
+      created_at: p.createdAt.toISOString(),
+    })),
     settlement_state: side === 'buyer' ? null : o.settlementState,
     refunded_fils: o.refundedFils.toString(),
     completed_at: o.completedAt?.toISOString() ?? null,
@@ -141,14 +182,18 @@ export function buildFulfilment(
       : null,
     actions: {
       can_process: ship && o.state === 'CONFIRMED' && !pending,
-      can_dispatch: ship && unshipped && !pending,
-      can_deliver: ship && o.state === 'DISPATCHED',
+      can_dispatch: ship && open && !pending && remaining.some((r) => r.quantity > 0),
+      can_deliver:
+        ship &&
+        (o.state === 'DISPATCHED' || o.state === 'PROCESSING') &&
+        o.shipments.some((x) => x.state === 'DISPATCHED'),
       can_confirm_receipt: act && (o.state === 'DISPATCHED' || o.state === 'DELIVERED'),
       can_dispute: canDispute,
       can_review: act && o.state === 'COMPLETED' && !o.review,
       can_cancel: ship && unshipped && !pending && !settled,
       can_request_cancel: act && unshipped && !pending && !o.buyerCancelState && !settled,
       can_decide_cancel: ship && unshipped && o.buyerCancelState === 'SUPPLIER_REVIEW',
+      can_post_progress: ship && open && o.progressUpdates.length < MAX_PROGRESS_UPDATES,
     },
   };
 }
