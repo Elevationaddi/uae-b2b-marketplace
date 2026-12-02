@@ -20,6 +20,8 @@ test('finance sees the chargebacks screen with the sandbox simulation labelled',
   // Server-side validation answers inline; nothing is queued for an empty form.
   await sim.getByRole('button', { name: 'Simulate a chargeback' }).click();
   await expect(sim.getByText(/required|valid/i).first()).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Supplier recoveries', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Supplier recoveries', exact: true }),
+  ).toBeVisible();
   await ctx.close();
 });
