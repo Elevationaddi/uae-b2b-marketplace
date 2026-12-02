@@ -6,6 +6,7 @@ import {
   type companyUpdateRequest,
   type renewalRequest,
 } from '@app/contracts';
+import { PolicyService } from '../legal/policy.service';
 import {
   Prisma,
   enqueueEmail,
@@ -64,6 +65,7 @@ export class CompaniesService {
     private readonly storage: StorageService,
     private readonly scanner: ScannerService,
     private readonly limits: RateLimitService,
+    private readonly policies: PolicyService,
   ) {}
 
   async listMine(user: User) {
@@ -387,6 +389,15 @@ export class CompaniesService {
       await tx.verificationCaseEvent.create({
         data: { caseId: vc.id, actorId: user.id, fromState: vc.state, toState: 'SUBMITTED' },
       });
+      // Phase 9F: the company agreements and policies shown on the submission form.
+      const accepted = await this.policies.accept(
+        tx,
+        user.id,
+        companyId,
+        'COMPANY_SUBMISSION',
+        await this.policies.companyKinds(tx, companyId),
+        meta,
+      );
       await tx.company.update({
         where: { id: companyId },
         data: {
@@ -409,7 +420,7 @@ export class CompaniesService {
         resourceType: 'verification_case',
         resourceId: vc.id,
         companyId,
-        details: { kind: vc.kind, terms_version: input.terms_version },
+        details: { kind: vc.kind, terms_version: input.terms_version, policies: accepted },
         requestId: meta.requestId,
         ip: meta.ip,
       });

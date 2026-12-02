@@ -136,6 +136,7 @@ export async function signedInUser(
       password: PASSWORD,
       full_name: `${prefix} person`,
       locale: 'en',
+      accept_policies: true,
     })
     .expect(202);
   const token = await emailedToken(prisma, email, 'verify_email');

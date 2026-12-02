@@ -292,6 +292,9 @@ model User {
   certificatesSubmitted     SupplierCertificate[] @relation("CertificateSubmitter")
   certificatesDecided       SupplierCertificate[] @relation("CertificateDecider")
   progressUpdates           OrderProgressUpdate[]
+  policiesApproved          PolicyVersion[]       @relation("PolicyApprover")
+  policiesCreated           PolicyVersion[]       @relation("PolicyCreator")
+  policyAcceptances         PolicyAcceptance[]
 
   @@map("users")
 }
@@ -432,6 +435,7 @@ model Company {
   verificationCases VerificationCase[]
   files             File[]
   certificates      SupplierCertificate[]
+  policyAcceptances PolicyAcceptance[]
   products          Product[]
 
   @@unique([licenceIssuer, licenceNumber])
@@ -2691,4 +2695,80 @@ model DisputeReturn {
 
   @@index([state])
   @@map("dispute_returns")
+}
+
+enum PolicyKind {
+  PLATFORM_TERMS
+  PRIVACY
+  BUYER_AGREEMENT
+  SUPPLIER_AGREEMENT
+  COMMISSION_FEES
+  PAYMENT_SETTLEMENT
+  DELIVERY_FULFILMENT
+  CANCELLATION_RETURNS
+  DISPUTE_RESOLUTION
+  PROHIBITED_PRODUCTS
+  DATA_RETENTION
+  COOKIES
+}
+
+enum PolicyState {
+  DRAFT
+  APPROVED
+  RETIRED
+}
+
+/// Phase 9F (P0-07): one version of a legal policy. Approved versions are frozen by a trigger.
+model PolicyVersion {
+  id                String      @id @default(uuid()) @db.Uuid
+  kind              PolicyKind
+  version           String
+  state             PolicyState @default(DRAFT)
+  titleEn           String      @map("title_en")
+  titleAr           String      @map("title_ar")
+  bodyEn            String      @map("body_en")
+  bodyAr            String      @map("body_ar")
+  changeSummary     String?     @map("change_summary")
+  /// A material change needs every affected user to accept the new version again.
+  material          Boolean     @default(true)
+  effectiveAt       DateTime?   @map("effective_at") @db.Timestamptz(3)
+  /// The legal adviser's sign-off reference recorded at approval.
+  approvalReference String?     @map("approval_reference")
+  approvedById      String?     @map("approved_by_id") @db.Uuid
+  approvedAt        DateTime?   @map("approved_at") @db.Timestamptz(3)
+  retiredAt         DateTime?   @map("retired_at") @db.Timestamptz(3)
+  createdById       String?     @map("created_by_id") @db.Uuid
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  approvedBy  User?              @relation("PolicyApprover", fields: [approvedById], references: [id], onDelete: Restrict)
+  createdBy   User?              @relation("PolicyCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  acceptances PolicyAcceptance[]
+
+  @@unique([kind, version])
+  @@index([kind, state, effectiveAt])
+  @@map("policy_versions")
+}
+
+/// Phase 9F: who accepted which policy version, for which company, where and when. Append-only.
+model PolicyAcceptance {
+  id              String      @id @default(uuid()) @db.Uuid
+  policyVersionId String      @map("policy_version_id") @db.Uuid
+  userId          String      @map("user_id") @db.Uuid
+  companyId       String?     @map("company_id") @db.Uuid
+  /// REGISTRATION, COMPANY_SUBMISSION, CHECKOUT or REACCEPTANCE.
+  context         String
+  /// State of the version when accepted (DRAFT only outside production).
+  versionState    PolicyState @map("version_state")
+  acceptedAt      DateTime    @default(now()) @map("accepted_at") @db.Timestamptz(3)
+  ip              String?
+
+  policyVersion PolicyVersion @relation(fields: [policyVersionId], references: [id], onDelete: Restrict)
+  user          User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  company       Company?      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@index([userId, acceptedAt])
+  @@index([companyId, acceptedAt])
+  @@index([policyVersionId])
+  @@map("policy_acceptances")
 }

@@ -24,3 +24,4 @@ export * from './settlement-reports';
 export * from './supplier-statements';
 export * from './product-import';
 export * from './certificates';
+export * from './policies';

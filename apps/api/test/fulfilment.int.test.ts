@@ -257,7 +257,14 @@ async function inviteBuyerViewer(b: Buyer): Promise<Client> {
   await b.client.post(`/workspaces/${b.ws}/invitations`, { email, role: 'VIEWER' }).expect(201);
   const token = await emailedToken(prisma, email, 'invitation');
   const c = await new Client(app, env.WEB_ORIGIN).init();
-  await c.post('/auth/register', { email, password: PASSWORD, full_name: 'Viewer' }).expect(202);
+  await c
+    .post('/auth/register', {
+      email,
+      password: PASSWORD,
+      full_name: 'Viewer',
+      accept_policies: true,
+    })
+    .expect(202);
   await c
     .post('/auth/verify-email', { token: await emailedToken(prisma, email, 'verify_email') })
     .expect(200);

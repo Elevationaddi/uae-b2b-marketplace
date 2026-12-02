@@ -561,7 +561,14 @@ describe('self-dealing and roles', () => {
     await client.post(`/workspaces/${bws}/invitations`, { email, role: 'VIEWER' }).expect(201);
     const token = await emailedToken(prisma, email, 'invitation');
     const v = await new Client(app, env.WEB_ORIGIN).init();
-    await v.post('/auth/register', { email, password: PASSWORD, full_name: 'Viewer' }).expect(202);
+    await v
+      .post('/auth/register', {
+        email,
+        password: PASSWORD,
+        full_name: 'Viewer',
+        accept_policies: true,
+      })
+      .expect(202);
     await v
       .post('/auth/verify-email', { token: await emailedToken(prisma, email, 'verify_email') })
       .expect(200);

@@ -25,6 +25,7 @@ describe('registration and email verification (A07)', () => {
         email: email.toUpperCase(),
         password: PASSWORD,
         full_name: 'Reg User',
+        accept_policies: true,
       })
       .expect(202);
     expect(res.body.data).toEqual({ accepted: true });
@@ -42,11 +43,17 @@ describe('registration and email verification (A07)', () => {
   it('does not reveal whether an email is already registered', async () => {
     const email = uniqueEmail('dupe');
     const c = await new Client(app, env.WEB_ORIGIN).init();
-    const first = await c.post('/auth/register', { email, password: PASSWORD, full_name: 'A' });
+    const first = await c.post('/auth/register', {
+      email,
+      password: PASSWORD,
+      full_name: 'A',
+      accept_policies: true,
+    });
     const second = await c.post('/auth/register', {
       email,
       password: 'Another-Password-1',
       full_name: 'B',
+      accept_policies: true,
     });
     expect(first.status).toBe(202);
     expect(second.status).toBe(202);
@@ -57,7 +64,12 @@ describe('registration and email verification (A07)', () => {
   it('rejects weak passwords with field errors (422)', async () => {
     const c = await new Client(app, env.WEB_ORIGIN).init();
     const res = await c
-      .post('/auth/register', { email: uniqueEmail(), password: 'short', full_name: 'X' })
+      .post('/auth/register', {
+        email: uniqueEmail(),
+        password: 'short',
+        full_name: 'X',
+        accept_policies: true,
+      })
       .expect(422);
     expect(res.body.error.code).toBe('VALIDATION_FAILED');
     expect(res.body.error.field_errors.password).toBe('min');
@@ -66,7 +78,9 @@ describe('registration and email verification (A07)', () => {
   it('blocks company actions until the email is verified, then allows them', async () => {
     const email = uniqueEmail('unv');
     const c = await new Client(app, env.WEB_ORIGIN).init();
-    await c.post('/auth/register', { email, password: PASSWORD, full_name: 'U' }).expect(202);
+    await c
+      .post('/auth/register', { email, password: PASSWORD, full_name: 'U', accept_policies: true })
+      .expect(202);
     await c.post('/auth/login', { email, password: PASSWORD }).expect(200);
     await c.refreshCsrf();
     const me = await c.get('/me').expect(200);
