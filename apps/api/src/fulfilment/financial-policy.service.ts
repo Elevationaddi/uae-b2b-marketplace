@@ -449,6 +449,14 @@ export class FinancialPolicyService {
         const orders = await tx.order.findMany({ where: { checkoutId }, select: { id: true } });
         for (const o of orders) await recomputeSettlement(tx, o.id);
       }
+      // Phase 9C: a failed payout case holds every order of that supplier until resolved.
+      if (c.sellerWorkspaceId) {
+        const orders = await tx.order.findMany({
+          where: { sellerWorkspaceId: c.sellerWorkspaceId, settlementState: 'HELD' },
+          select: { id: true },
+        });
+        for (const o of orders) await recomputeSettlement(tx, o.id);
+      }
       await this.audit(
         tx,
         admin,

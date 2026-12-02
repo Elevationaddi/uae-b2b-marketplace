@@ -559,16 +559,26 @@ describe('T31 payouts', () => {
     const failed = await prisma.payout.findUniqueOrThrow({ where: { id: p.id } });
     expect(failed.state).toBe('FAILED');
     expect(failed.paidAt).toBeNull();
+    // P9-8: the supplier's orders stay held until finance resolves the failed-payout case.
     expect((await prisma.order.findUniqueOrThrow({ where: { id: o.id } })).settlementState).toBe(
-      'ELIGIBLE',
+      'HELD',
     );
-    expect(
-      await prisma.reconciliationCase.count({ where: { kind: 'PAYOUT_FAILED', state: 'OPEN' } }),
-    ).toBeGreaterThan(0);
+    const failCase = await prisma.reconciliationCase.findFirstOrThrow({
+      where: { kind: 'PAYOUT_FAILED', state: 'OPEN', sellerWorkspaceId: s.ws },
+    });
     expect(await prisma.ledgerJournal.count({ where: { dedupeKey: `payout:${p.id}` } })).toBe(0);
     let fin = (await s.client.get(`/seller/workspaces/${s.ws}/finance`).expect(200)).body.data;
     expect(fin.paid_out_fils).toBe('0');
 
+    await finance.post('/admin/payouts', { seller_workspace_id: s.ws }).expect(409);
+    await approver
+      .post(`/admin/finance/reconciliation/${failCase.id}/resolve`, {
+        resolution: 'Supplier corrected payout details',
+      })
+      .expect(200);
+    expect((await prisma.order.findUniqueOrThrow({ where: { id: o.id } })).settlementState).toBe(
+      'ELIGIBLE',
+    );
     // A new payout request for the released orders succeeds.
     const p2 = (await finance.post('/admin/payouts', { seller_workspace_id: s.ws }).expect(201))
       .body.data;

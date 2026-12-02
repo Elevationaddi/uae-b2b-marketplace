@@ -117,6 +117,8 @@ export interface PspAdapter {
     reference: string;
     idempotencyKey: string;
   }): Promise<{ providerRef: string }>;
+  /** Phase 9C: the provider's own state of a submitted refund or payout (stuck-operation check). */
+  getOperationState(providerRef: string): Promise<'OPEN' | 'SUCCEEDED' | 'FAILED' | 'UNKNOWN'>;
 }
 
 /**
@@ -168,6 +170,10 @@ export function createSandboxPsp(
     async getSessionState(sessionId) {
       const s = await prisma.mockPspSession.findUnique({ where: { id: sessionId } });
       return s ? s.state : 'UNKNOWN';
+    },
+    async getOperationState(providerRef) {
+      const op = await prisma.mockPspOperation.findUnique({ where: { id: providerRef } });
+      return op ? op.state : 'UNKNOWN';
     },
     async submitOperation(input) {
       const existing = await prisma.mockPspOperation.findUnique({
@@ -555,19 +561,63 @@ export async function processPaymentEvent(prisma: PrismaClient, eventRowId: stri
 }
 
 /** Process up to `limit` RECEIVED events, oldest first. */
+/** Attempts after which an event that keeps failing is set aside (Phase 9C). */
+export const MAX_EVENT_ATTEMPTS = 5;
+
+/**
+ * Process stored events oldest first. An event whose processing throws is counted and retried on
+ * later runs, after events that have not failed; after MAX_EVENT_ATTEMPTS it is QUARANTINED with
+ * an EVENT_PROCESSING_FAILED case, so one bad event can never stall all later ones.
+ */
 export async function processPendingPaymentEvents(prisma: PrismaClient, limit = 50) {
   const rows = await prisma.paymentEvent.findMany({
     where: { status: 'RECEIVED' },
-    orderBy: { receivedAt: 'asc' },
+    orderBy: [{ attempts: 'asc' }, { receivedAt: 'asc' }],
     take: limit,
     select: { id: true },
   });
   const out: Record<string, number> = {};
   for (const r of rows) {
-    const o = await processPaymentEvent(prisma, r.id);
+    let o: string;
+    try {
+      o = await processPaymentEvent(prisma, r.id);
+    } catch (err) {
+      o = await recordEventFailure(prisma, r.id, err);
+    }
     out[o] = (out[o] ?? 0) + 1;
   }
   return out;
+}
+
+/** Count a failed processing attempt; after MAX_EVENT_ATTEMPTS set the event aside with a case. */
+export async function recordEventFailure(prisma: PrismaClient, id: string, err: unknown) {
+  const message = (err instanceof Error ? err.message : String(err)).slice(0, 500);
+  return prisma.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<{ attempts: number; status: string }[]>`
+      SELECT attempts, status::text AS status FROM payment_events WHERE id = ${id}::uuid FOR UPDATE`;
+    const row = rows[0];
+    if (!row || row.status !== 'RECEIVED') return 'SKIPPED';
+    const attempts = row.attempts + 1;
+    const giveUp = attempts >= MAX_EVENT_ATTEMPTS;
+    await tx.paymentEvent.update({
+      where: { id },
+      data: {
+        attempts,
+        lastAttemptAt: new Date(),
+        error: `processing_error: ${message}`.slice(0, 500),
+        ...(giveUp ? { status: 'QUARANTINED', processedAt: new Date() } : {}),
+      },
+    });
+    if (!giveUp) return 'FAILED';
+    const ev = await tx.paymentEvent.findUniqueOrThrow({ where: { id } });
+    await openCase(
+      tx,
+      'EVENT_PROCESSING_FAILED',
+      { paymentEventId: id },
+      { event_id: ev.eventId, event_type: ev.type, attempts: String(attempts), error: message },
+    );
+    return 'QUARANTINED';
+  });
 }
 
 /**

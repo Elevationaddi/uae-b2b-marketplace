@@ -38,8 +38,16 @@ export async function openCase(
     | 'INVALID_SIGNATURE'
     | 'REFUND_FAILED'
     | 'PAYOUT_FAILED'
-    | 'PAYOUT_SUPPLIER_RESTRICTED',
-  ids: { checkoutId?: string; paymentId?: string; paymentEventId?: string },
+    | 'PAYOUT_SUPPLIER_RESTRICTED'
+    | 'EVENT_PROCESSING_FAILED'
+    | 'OPERATION_STUCK',
+  ids: {
+    checkoutId?: string;
+    paymentId?: string;
+    paymentEventId?: string;
+    sellerWorkspaceId?: string;
+    providerRef?: string;
+  },
   details: Record<string, string | null>,
 ) {
   await tx.reconciliationCase.create({
@@ -48,6 +56,8 @@ export async function openCase(
       checkoutId: ids.checkoutId ?? null,
       paymentId: ids.paymentId ?? null,
       paymentEventId: ids.paymentEventId ?? null,
+      sellerWorkspaceId: ids.sellerWorkspaceId ?? null,
+      providerRef: ids.providerRef ?? null,
       details: details as Prisma.InputJsonValue,
     },
   });
