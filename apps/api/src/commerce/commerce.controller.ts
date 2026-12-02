@@ -46,6 +46,7 @@ import { CartService } from './cart.service';
 import { CheckoutService } from './checkout.service';
 import { OrderService } from './order.service';
 import { PaymentWebhookService } from './payment-webhook.service';
+import { Pausable } from '../platform/pausable';
 
 const ok = <T>(data: T, next: string | null = null) => ({ data, meta: { next_cursor: next } });
 
@@ -135,6 +136,7 @@ export class BuyerCommerceController {
 
   /** Create checkout and reserve stock: requires Idempotency-Key (docs/07-api.md). */
   @Post('checkouts')
+  @Pausable('CHECKOUT')
   async createCheckout(
     @Auth() a: AuthContext,
     @Param('ws') ws: string,
@@ -158,6 +160,7 @@ export class BuyerCommerceController {
 
   /** Start or resume a payment session: requires Idempotency-Key. */
   @Post('checkouts/:id/pay')
+  @Pausable('PAYMENT_INITIATION')
   @HttpCode(200)
   async pay(
     @Auth() a: AuthContext,

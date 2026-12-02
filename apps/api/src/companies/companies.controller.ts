@@ -28,6 +28,7 @@ import { requestMeta } from '../common/request-context';
 import { parse } from '../common/validation';
 import { Auth, CompanyAuthGuard, type AuthContext } from '../auth/guards';
 import { CompaniesService } from './companies.service';
+import { Pausable } from '../platform/pausable';
 
 const ok = <T>(data: T) => ({ data, meta: { next_cursor: null } });
 /** Hard ceiling for the multipart parser; the configured UPLOAD_MAX_BYTES is enforced by multer below. */
@@ -44,6 +45,7 @@ export class CompaniesController {
   }
 
   @Post('companies')
+  @Pausable('ONBOARDING')
   async create(@Auth() a: AuthContext, @Body() body: unknown, @Req() req: Request) {
     return ok(
       await this.companies.create(a.user, parse(companyCreateRequest, body), requestMeta(req)),
@@ -78,6 +80,7 @@ export class CompaniesController {
   }
 
   @Post('companies/:id/verification')
+  @Pausable('ONBOARDING')
   @HttpCode(200)
   async submit(
     @Auth() a: AuthContext,

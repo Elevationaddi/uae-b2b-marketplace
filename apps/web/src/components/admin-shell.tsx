@@ -129,6 +129,11 @@ export function AdminFrame({ me, children }: { me?: AdminMe; children: ReactNode
     { href: `${base}/reports`, label: t('admin.nav.reports'), cap: 'admin.reports.export' },
     { href: `${base}/audit`, label: t('admin.nav.audit'), cap: 'admin.audit.read' },
     { href: `${base}/staff`, label: t('admin.nav.staff'), cap: 'admin.staff.manage' },
+    {
+      href: `${base}/platform`,
+      label: t('admin.nav.platform'),
+      cap: 'admin.platform.control',
+    },
     ...(staging
       ? [
           {

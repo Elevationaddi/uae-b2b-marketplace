@@ -65,6 +65,7 @@ import { NotificationService } from './notification.service';
 import { QuoteService } from './quote.service';
 import { RfqService } from './rfq.service';
 import { SampleFulfilmentService } from './sample-fulfilment.service';
+import { Pausable } from '../platform/pausable';
 
 const ok = <T>(data: T, next: string | null = null) => ({ data, meta: { next_cursor: next } });
 const ATTACHMENT_MAX = 10 * 1024 * 1024;
@@ -236,6 +237,7 @@ export class BuyerRfqController {
 
   /** Award: requires Idempotency-Key (docs/07-api.md). */
   @Post('quotes/:quoteId/accept')
+  @Pausable('CHECKOUT')
   @HttpCode(200)
   async accept(
     @Auth() a: AuthContext,

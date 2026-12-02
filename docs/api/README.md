@@ -109,6 +109,18 @@ Columns: **Auth** = session required; **CSRF** = token and origin checked; **Req
 | `GET` | `/api/v1/admin/audit` | Append-only audit log (filters, cursor paginated) | admin session | no | admin.audit.read | 200 | 401 |
 | `GET` | `/api/v1/admin/staff` | Platform staff and roles | admin session | no | admin.staff.manage | 200 | 401 |
 | `POST` | `/api/v1/admin/staff/{id}/roles` | Set staff roles (last super-admin protected) | admin session | yes | admin.staff.manage | 200 | 401, 403, 404, 409, 422 |
+| `POST` | `/api/v1/admin/staff/invitations` | Invite a staff member (reason, fresh TOTP code) | admin session | yes | admin.staff.manage | 201 | 401, 403, 409, 422, 429 |
+| `POST` | `/api/v1/admin/staff/{id}/suspend` | Suspend and sign out a staff member (not self, not the last super-admin) | admin session | yes | admin.staff.manage | 200 | 401, 403, 404, 409, 422, 429 |
+| `POST` | `/api/v1/admin/staff/{id}/reactivate` | Reactivate a suspended staff member | admin session | yes | admin.staff.manage | 200 | 401, 403, 404, 409, 422, 429 |
+| `GET` | `/api/v1/admin/staff/mfa-resets` | Authenticator reset requests (filter by state) | admin session | no | admin.staff.manage | 200 | 401, 403 |
+| `POST` | `/api/v1/admin/staff/{id}/mfa-reset` | Request an authenticator reset (needs a second super-admin) | admin session | yes | admin.staff.manage | 201 | 401, 403, 404, 409, 422 |
+| `POST` | `/api/v1/admin/staff/mfa-resets/{id}/approve` | Approve a reset (different super-admin, fresh TOTP code) | admin session | yes | admin.staff.manage | 200 | 401, 403, 404, 409, 422, 429 |
+| `POST` | `/api/v1/admin/staff/mfa-resets/{id}/reject` | Reject a reset | admin session | yes | admin.staff.manage | 200 | 401, 403, 404, 409, 422 |
+| `POST` | `/api/v1/admin/auth/invitations/accept` | Invited staff member sets a password | none | yes | public | 200 | 422, 429 |
+| `POST` | `/api/v1/admin/auth/mfa/recovery-codes` | Regenerate own recovery codes (current TOTP code) | admin session | yes | signed-in admin | 200 | 401, 422, 429 |
+| `GET` | `/api/v1/admin/platform/switches` | Emergency controls and their last change | admin session | no | admin.platform.control | 200 | 401, 403 |
+| `POST` | `/api/v1/admin/platform/switches/{key}` | Pause or resume a platform function (reason, fresh TOTP code) | admin session | yes | admin.platform.control | 200 | 401, 403, 404, 409, 422, 429 |
+| `GET` | `/api/v1/platform/status` | Functions currently paused (public) | none | no | public | 200 | |
 
 ## Phase 2 conventions
 - Marketplace routes accept guests. A company session cookie, when present, only changes what is shown: wholesale tiers, price filters/sorts and buyer-list state appear for email-verified users (A12). Responses are `Cache-Control: private, no-store` with `Vary: Cookie`.

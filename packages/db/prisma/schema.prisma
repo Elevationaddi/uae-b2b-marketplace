@@ -281,6 +281,7 @@ model User {
   mfaResetsTarget    AdminMfaReset[]   @relation("MfaResetTarget")
   mfaResetsRequested AdminMfaReset[]   @relation("MfaResetRequester")
   mfaResetsDecided   AdminMfaReset[]   @relation("MfaResetDecider")
+  platformSwitches   PlatformSwitch[]
 
   @@map("users")
 }
@@ -324,6 +325,20 @@ model AdminMfaReset {
 
   @@index([targetUserId, state])
   @@map("admin_mfa_resets")
+}
+
+/// Phase 9B emergency controls. A missing row means the function is running.
+model PlatformSwitch {
+  /// One of PLATFORM_SWITCHES in @app/contracts (checked by the database).
+  key         String    @id
+  paused      Boolean   @default(false)
+  reason      String?
+  changedById String?   @map("changed_by_id") @db.Uuid
+  changedAt   DateTime? @map("changed_at") @db.Timestamptz(3)
+
+  changedBy User? @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@map("platform_switches")
 }
 
 model UserToken {

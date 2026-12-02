@@ -35,6 +35,7 @@ import { cookieName, cookieOptions } from './cookies';
 import { AllowUnverifiedEmail, Auth, CompanyAuthGuard, type AuthContext } from './guards';
 import { buildMe } from './me.builder';
 import { SessionService } from './session.service';
+import { Pausable } from '../platform/pausable';
 
 const ok = <T>(data: T) => ({ data, meta: { next_cursor: null } });
 const ACCEPTED = ok({ accepted: true as const });
@@ -72,6 +73,7 @@ export class AuthController {
   }
 
   @Post('auth/register')
+  @Pausable('REGISTRATION')
   @HttpCode(202)
   async register(@Body() body: unknown, @Req() req: Request) {
     await this.auth.register(parse(registerRequest, body), requestMeta(req));

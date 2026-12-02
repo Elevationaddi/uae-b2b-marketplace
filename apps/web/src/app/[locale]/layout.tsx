@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import '@app/ui/tokens.css';
 import '../globals.css';
 import { AppProvider } from '@/components/app-context';
+import { PlatformNotice } from '@/components/platform-notice';
 import { DIRECTION, isLocale, t } from '@/i18n/messages';
 import { loadServerConfig } from '@/lib/server-config';
 
@@ -62,6 +63,7 @@ export default async function LocaleLayout({
             stagingEmailDomains: cfg.stagingEmailDomains,
           }}
         >
+          <PlatformNotice />
           {children}
         </AppProvider>
       </body>
