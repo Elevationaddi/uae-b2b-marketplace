@@ -23,6 +23,7 @@ import {
 import type { z } from 'zod';
 import { assertUuid } from '../catalog/access';
 import { ApiError } from '../common/api-error';
+import { taxParties } from './tax-parties';
 import { PolicyService } from '../legal/policy.service';
 import type { RequestMeta } from '../common/request-context';
 import { PRISMA } from '../infra/tokens';
@@ -221,6 +222,7 @@ export class CheckoutService {
         });
       }
       for (const g of p.groups) {
+        const parties = await taxParties(tx, ctx.company.id, g.group.seller_company_id);
         const commissionFils = bpsOf(g.group.merchandise, commission.bps);
         const order = await tx.order.create({
           data: {
@@ -269,6 +271,7 @@ export class CheckoutService {
                 base: 'merchandise+shipping',
                 supplier_vat_status: g.group.vat.status,
                 supplier_trn: g.group.vat.trn,
+                ...parties,
               },
               // C-11: the return policy the buyer saw before paying.
               return_policy: g.group.returnPolicy,
@@ -593,7 +596,10 @@ export async function createQuoteCheckout(
         quote_version_id: v.id,
         commission_bps: policy.bps,
         commission_policy_version: policy.version,
-        tax: quoteOrderTax(input.tax, input.sellerVat, v),
+        tax: {
+          ...quoteOrderTax(input.tax, input.sellerVat, v),
+          ...(await taxParties(tx, input.buyer.companyId, input.seller.companyId)),
+        },
       },
       lines: {
         create: [

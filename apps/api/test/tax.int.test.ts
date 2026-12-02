@@ -104,6 +104,25 @@ describe('supplier VAT status decides checkout VAT (F05)', () => {
     });
     await finance.get(`/admin/orders/${orderId}/invoice-draft`).expect(200);
 
+    // Phase 9F historical tax records: later changes to the companies do not rewrite the draft.
+    const before = { supplier: bd.supplier, buyer: bd.buyer };
+    await prisma.company.update({
+      where: { id: b.companyId },
+      data: { legalName: 'Renamed Buyer LLC', trn: '100999888777666' },
+    });
+    await prisma.company.update({
+      where: { id: s.companyId },
+      data: {
+        legalName: 'Renamed Supplier LLC',
+        vatStatusConfirmedAt: null,
+        vatStatusConfirmedById: null,
+      },
+    });
+    const later = (
+      await b.client.get(`/buyer/workspaces/${b.ws}/orders/${orderId}/invoice-draft`).expect(200)
+    ).body.data;
+    expect({ supplier: later.supplier, buyer: later.buyer }).toEqual(before);
+
     // Another tenant cannot read the draft (404, not 403).
     const other = await buyer();
     await other.client

@@ -133922,6 +133922,14 @@
                                 "type": "string",
                                 "pattern": "^\\d{1,15}$"
                               },
+                              "merchandise_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
+                              "shipping_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
                               "tax_fils": {
                                 "type": "string",
                                 "pattern": "^\\d{1,15}$"
@@ -133945,6 +133953,8 @@
                               "refund_number",
                               "status",
                               "amount_fils",
+                              "merchandise_fils",
+                              "shipping_fils",
                               "tax_fils",
                               "net_fils",
                               "reason",
@@ -136228,6 +136238,14 @@
                                 "type": "string",
                                 "pattern": "^\\d{1,15}$"
                               },
+                              "merchandise_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
+                              "shipping_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
                               "tax_fils": {
                                 "type": "string",
                                 "pattern": "^\\d{1,15}$"
@@ -136251,6 +136269,8 @@
                               "refund_number",
                               "status",
                               "amount_fils",
+                              "merchandise_fils",
+                              "shipping_fils",
                               "tax_fils",
                               "net_fils",
                               "reason",
@@ -139552,6 +139572,14 @@
                                 "type": "string",
                                 "pattern": "^\\d{1,15}$"
                               },
+                              "merchandise_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
+                              "shipping_fils": {
+                                "type": "string",
+                                "pattern": "^\\d{1,15}$"
+                              },
                               "tax_fils": {
                                 "type": "string",
                                 "pattern": "^\\d{1,15}$"
@@ -139575,6 +139603,8 @@
                               "refund_number",
                               "status",
                               "amount_fils",
+                              "merchandise_fils",
+                              "shipping_fils",
                               "tax_fils",
                               "net_fils",
                               "reason",

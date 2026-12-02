@@ -9,7 +9,7 @@
 | 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6, PR #35); settlement reports and daily reconciliation (P9-7); failure and recovery handling (P9-8); supplier statements (P9-9) |
 | 9D | Buyer features, supplier bulk import, certification verification | PO references everywhere and Buy again (P9-10); bulk product import (P9-11); platform-verified certificates (P9-12) |
 | 9E | Made-to-order stages, partial shipments, structured returns | Built (P9-13, P9-14), PR #40 |
-| 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Policy infrastructure and 12 drafts built (P9-15), PR open; tax preparation next |
+| 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Built (P9-15; tax preparation in [tax-preparation.md](tax-preparation.md)), PR open |
 | 9G | First-party monitoring and in-app alerts | Not started |
 | 9H | Production preparation without provisioning, mailbox adapter (not sending), sourcing-only pilot mode | Not started |
 | 9I | Browser and integration tests with honest counts | Not started |
@@ -238,4 +238,8 @@ Migration `20261228000000_phase9_policies` (additive) adds `policy_versions` and
 - **Not done:** no one has approved any policy; the existing `terms_version` field on companies stays as before; there is no email notice of policy changes (no production email is connected).
 
 **Tests:** `apps/api/test/policies.int.test.ts` (registration needs acceptance and records draft acceptances; company submission records the company agreements; public pages label drafts; compliance can draft but not approve; acceptance lookup, CSV and audit; nothing pending from drafts); `apps/api/test/policies.serial.test.ts` (approval with reference and fresh code, frozen text in API and database, checkout blocked until re-acceptance, new accounts accept the approved version, retirement, production refusal); `apps/api/src/legal/policy-drafts.test.ts` (12 drafts, each labelled and with open questions); `e2e/tests/legal-policies.spec.ts` (public drafts, registration box, acceptance history, compliance draft without approve button); accessibility audit now covers the legal, policies and admin policies pages.
+
+## 9F: tax and accounting preparation
+
+See [tax-preparation.md](tax-preparation.md). Two code changes, both additive: orders now keep the parties' legal names, the buyer's TRN and the supplier's VAT confirmation as they stood at order time, so drafts for old orders do not change when a company record changes; and credit-note drafts show the refund's recorded merchandise, delivery and VAT parts (the ledger figures) instead of re-deriving VAT pro rata of the order total, which could disagree (for example on a delivery-only refund). Invoice and credit-note issuing and e-invoicing are designed in that note but not built: they need the tax adviser's approval.
 
