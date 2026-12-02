@@ -7,6 +7,7 @@ import { z, type ZodTypeAny } from 'zod';
 import { reasonRequest } from './admin';
 import * as c from './catalog';
 import * as pi from './product-import';
+import * as cert from './certificates';
 
 type Method = 'get' | 'post' | 'patch' | 'delete';
 export type CatalogRoute = {
@@ -244,6 +245,62 @@ export const CATALOG_ROUTES: CatalogRoute[] = [
     response: c.storefrontResponse,
   }),
   seller(
+    'get',
+    '/certificates',
+    "The supplier's certificates and their checking status",
+    'seller.catalog.read',
+    {
+      response: z.array(cert.certificateItem),
+    },
+  ),
+  seller(
+    'post',
+    '/certificates',
+    'Submit a certificate file for compliance checking (scanned; refused without a scanner)',
+    'company.manage (OWNER)',
+    {
+      multipart: true,
+      body: cert.certificateUploadFields.extend(file),
+      response: cert.certificateItem,
+      errors: [403, 404, 409, 422, 429, 503],
+    },
+  ),
+  seller(
+    'post',
+    '/certificates/{id}/withdraw',
+    'Withdraw a pending or verified certificate',
+    'company.manage (OWNER)',
+    {
+      response: cert.certificateItem,
+    },
+  ),
+  admin(
+    'get',
+    '/certificates',
+    'Certificates by state (PENDING oldest first)',
+    'admin.verification.review',
+    {
+      query: cert.adminCertificateListQuery,
+      response: z.array(cert.adminCertificateItem),
+    },
+  ),
+  admin(
+    'get',
+    '/certificates/{id}/file',
+    'Download the certificate file (audited)',
+    'admin.verification.review',
+    {
+      binary: true,
+    },
+  ),
+  admin(
+    'post',
+    '/certificates/{id}/decide',
+    'Verify or reject (reason required) a pending certificate; notifies the supplier owner',
+    'admin.verification.review',
+    { body: cert.certificateDecisionRequest, response: cert.certificateItem },
+  ),
+  seller(
     'post',
     '/storefront/media',
     'Upload storefront image (logo, cover, factory, warehouse, other; sanitised)',
@@ -276,7 +333,7 @@ export const CATALOG_ROUTES: CatalogRoute[] = [
     'seller.catalog.edit',
     {
       multipart: true,
-      body: pi.productImportFields.extend({ file: z.string().describe('CSV or XLSX file') }),
+      body: pi.productImportFields.extend(file),
       response: pi.productImportResult,
     },
   ),

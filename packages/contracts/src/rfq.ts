@@ -462,6 +462,8 @@ export const NOTIFICATION_TYPES = [
   'order.chargeback_opened',
   'order.chargeback_won',
   'order.chargeback_lost',
+  'certificate.verified',
+  'certificate.rejected',
   'support.replied',
   'support.resolved',
 ] as const;

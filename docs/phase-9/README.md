@@ -7,7 +7,7 @@
 | 9A | Critical financial defects and security; first P0-01 (suspended supplier payouts) | P0-01 merged (PR #31); security hardening (PR #32) |
 | 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33 merged); emergency controls (P9-4) and operational settings (P9-5), PR #34 merged |
 | 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6, PR #35); settlement reports and daily reconciliation (P9-7); failure and recovery handling (P9-8); supplier statements (P9-9) |
-| 9D | Buyer features, supplier bulk import, certification verification | PO references everywhere and Buy again (P9-10); bulk product import (P9-11); certifications next |
+| 9D | Buyer features, supplier bulk import, certification verification | PO references everywhere and Buy again (P9-10); bulk product import (P9-11); platform-verified certificates (P9-12) |
 | 9E | Made-to-order stages, partial shipments, structured returns | Not started |
 | 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Not started |
 | 9G | First-party monitoring and in-app alerts | Not started |
@@ -189,4 +189,16 @@ Suppliers with catalogue editing rights (OWNER, SALES) open **Products > Import 
 - **Not done:** tiered prices, variants, attributes and images are not part of the file; there is no XLSX template download (the CSV template opens in Excel).
 
 **Tests:** `apps/api/src/catalog/bulk-import.test.ts`, 6 unit tests (AED to fils without floats, XLSX reading, unreadable files, template, row errors, header and row limit); `apps/api/test/product-import.int.test.ts`, 4 integration tests (check then import drafts with price, stock and history, not in the marketplace, re-import refused; all or nothing with unknown category; 500-row file; other suppliers and buyers 404); `e2e/tests/product-import.spec.ts` (file with an error, fixed, imported, draft opened).
+
+## 9D: platform-verified certificates (decision P9-12, roadmap P1-14)
+
+Migration `20261224000000_phase9_certificates` (additive) adds `supplier_certificates`, the `CertificateState` enum and the `CERTIFICATE` file purpose.
+
+- **Supplier.** **Certificates** in the seller centre lists every certificate with its state (being checked, verified, not accepted with the reason, withdrawn, expired). The OWNER submits a PDF, JPG or PNG with the certificate name, issuer, optional number and validity date (not in the past), and can withdraw a pending or verified certificate. Other roles can view only.
+- **Compliance.** Admin **Certificates** (COMPLIANCE and SUPER_ADMIN through `admin.verification.review`) shows the queue by state, the file download (audited) and Verify / Reject (reason required). The supplier owner is notified either way.
+- **Public page.** The supplier page shows "Certificates verified by the platform" with the badge for verified certificates until their validity date; the existing certification list is labelled "Declared by the supplier; not checked by the platform".
+- **Uploads follow the same rule as company documents:** they need the malware scanner and storage configured. With no scanner the upload is refused with a clear message (C-22 production blocker unchanged). A file that fails the scan is recorded and rejected, never stored.
+- **Not done:** no reminder before a certificate expires (it simply stops showing); products cannot yet be linked to a verified certificate.
+
+**Tests:** `apps/api/test/certificates.int.test.ts`, 3 tests (verify flow with file download audit, notification and public badge, expiry hides the badge; rejection needs a reason, withdrawal removes the badge, past dates refused; SALES can view but not upload or withdraw, other companies 404, support 403); `e2e/tests/certificates.spec.ts` (submit, verify as compliance, badge on the supplier page, withdraw).
 

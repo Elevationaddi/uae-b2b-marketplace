@@ -186,6 +186,14 @@ const SUMMARY: Record<
     en: (p) => `The chargeback on ${p.order_number} was lost; see Finance for the amount`,
     ar: (p) => `خُسر الاعتراض على الطلب ${p.order_number}؛ راجعوا صفحة المالية لمعرفة المبلغ`,
   },
+  'certificate.verified': {
+    en: (p) => `Certificate verified: ${p.name}`,
+    ar: (p) => `تم التحقق من الشهادة: ${p.name}`,
+  },
+  'certificate.rejected': {
+    en: (p) => `Certificate not accepted: ${p.name}`,
+    ar: (p) => `لم تُقبل الشهادة: ${p.name}`,
+  },
   'support.replied': {
     en: (p) => `Platform support replied to ${p.ticket_number}`,
     ar: (p) => `رد فريق دعم المنصة على ${p.ticket_number}`,

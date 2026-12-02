@@ -200,8 +200,28 @@ function Supplier({ id }: { id: string }) {
                 </Section>
               ) : null}
             </div>
+            {s.verified_certificates.length ? (
+              <Section id="sf-vcert" title={t('cert.verified_title')}>
+                <ul className="plain-list" data-testid="verified-certificates">
+                  {s.verified_certificates.map((c, n) => (
+                    <li key={n}>
+                      <span className="pill pill-ok small">{t('cert.verified_badge')}</span>{' '}
+                      <strong>{c.name}</strong> · {c.issuer}
+                      {c.number ? (
+                        <>
+                          {' '}
+                          · <bdi>{c.number}</bdi>
+                        </>
+                      ) : null}
+                      {c.valid_until ? ` · ${formatDate(c.valid_until, locale)}` : ''}
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            ) : null}
             {s.certifications.length ? (
               <Section id="sf-cert" title={t('pd.certifications')}>
+                <p className="muted small">{t('cert.self_declared')}</p>
                 <ul className="plain-list">
                   {s.certifications.map((c, n) => (
                     <li key={n}>
