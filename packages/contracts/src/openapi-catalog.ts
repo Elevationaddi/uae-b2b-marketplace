@@ -6,6 +6,7 @@
 import { z, type ZodTypeAny } from 'zod';
 import { reasonRequest } from './admin';
 import * as c from './catalog';
+import * as pi from './product-import';
 
 type Method = 'get' | 'post' | 'patch' | 'delete';
 export type CatalogRoute = {
@@ -260,6 +261,24 @@ export const CATALOG_ROUTES: CatalogRoute[] = [
     'Remove storefront image',
     'seller.catalog.edit (trading-gated)',
     { response: c.storefrontResponse },
+  ),
+  seller(
+    'get',
+    '/product-import/template',
+    'Bulk import template (CSV with fictional examples)',
+    'seller.catalog.edit',
+    { binary: true },
+  ),
+  seller(
+    'post',
+    '/product-import',
+    'Check (dry_run) or import up to 500 products from CSV/XLSX as drafts; all rows or none',
+    'seller.catalog.edit',
+    {
+      multipart: true,
+      body: pi.productImportFields.extend({ file: z.string().describe('CSV or XLSX file') }),
+      response: pi.productImportResult,
+    },
   ),
   seller('get', '/products', 'Own products by tab (cursor paginated)', 'seller.catalog.read', {
     query: c.sellerProductsQuery,

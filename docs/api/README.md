@@ -197,6 +197,8 @@ Columns: **Auth** = session required; **CSRF** = token and origin checked; **Req
 | `POST` | `/api/v1/seller/workspaces/{ws}/storefront/media` | Upload storefront image (logo, cover, factory, warehouse, other; sanitised) | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422, 429, 503 |
 | `DELETE` | `/api/v1/seller/workspaces/{ws}/storefront/media/{mediaId}` | Remove storefront image | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |
 | `GET` | `/api/v1/seller/workspaces/{ws}/products` | Own products by tab (cursor paginated) | company | no | seller.catalog.read | 403, 404, 409, 422 |
+| `GET` | `/api/v1/seller/workspaces/{ws}/product-import/template` | Bulk import template (CSV, fictional examples) | company | no | seller.catalog.edit | 403, 404 |
+| `POST` | `/api/v1/seller/workspaces/{ws}/product-import` | Check (`dry_run=true`) or import up to 500 products from a CSV or XLSX `file` as drafts; all rows or none, row-level errors | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |
 | `POST` | `/api/v1/seller/workspaces/{ws}/products` | Create a draft product with its first SKU | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |
 | `GET` | `/api/v1/seller/workspaces/{ws}/products/{id}` | Product detail with working and published versions, SKUs, history and allowed actions | company | no | seller.catalog.read | 403, 404, 409, 422 |
 | `PATCH` | `/api/v1/seller/workspaces/{ws}/products/{id}` | Edit content (creates a new draft version when the live one is approved) | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |

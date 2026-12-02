@@ -32,13 +32,16 @@ import {
   storefrontMediaFields,
   storefrontUpdateRequest,
   uuid,
+  productImportFields,
 } from '@app/contracts';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { Auth, CompanyAuthGuard, type AuthContext } from '../auth/guards';
 import { requestMeta } from '../common/request-context';
 import { parse } from '../common/validation';
+import { importTemplateCsv, IMPORT_MAX_BYTES } from './bulk-import';
 import { InventoryService } from './inventory.service';
+import { ProductImportService } from './product-import.service';
 import { MediaAccessService } from './media-access.service';
 import { SellerProductsService } from './seller-products.service';
 import { StorefrontService } from './storefront.service';
@@ -61,6 +64,7 @@ export class SellerCatalogController {
     private readonly storefronts: StorefrontService,
     private readonly inventory: InventoryService,
     private readonly mediaAccess: MediaAccessService,
+    private readonly imports: ProductImportService,
   ) {}
 
   @Get('overview')
@@ -140,6 +144,37 @@ export class SellerCatalogController {
   @Get('products')
   list(@Auth() a: AuthContext, @Param('ws') ws: string, @Query() q: unknown) {
     return this.products.list(a.user, ws, parse(sellerProductsQuery, q));
+  }
+
+  /** P1-09: the bulk import template (CSV with two fictional example rows). */
+  @Get('product-import/template')
+  async template(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    await this.imports.allowed(a.user, ws);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="product-import-template.csv"');
+    res.setHeader('Cache-Control', 'private, no-store');
+    return new StreamableFile(Buffer.from(importTemplateCsv(), 'utf8'));
+  }
+
+  /** P1-09: check (dry_run=true) or import a CSV/XLSX file of products as drafts. */
+  @Post('product-import')
+  @HttpCode(200)
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: IMPORT_MAX_BYTES + 1, files: 1, fields: 3 } }),
+  )
+  async import(
+    @Auth() a: AuthContext,
+    @Param('ws') ws: string,
+    @Body() body: unknown,
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Req() req: Request,
+  ) {
+    const { dry_run } = parse(productImportFields, body);
+    return ok(await this.imports.run(a.user, ws, dry_run, file, requestMeta(req)));
   }
 
   @Post('products')

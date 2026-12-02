@@ -7,7 +7,7 @@
 | 9A | Critical financial defects and security; first P0-01 (suspended supplier payouts) | P0-01 merged (PR #31); security hardening (PR #32) |
 | 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33 merged); emergency controls (P9-4) and operational settings (P9-5), PR #34 merged |
 | 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6, PR #35); settlement reports and daily reconciliation (P9-7); failure and recovery handling (P9-8); supplier statements (P9-9) |
-| 9D | Buyer features, supplier bulk import, certification verification | PO references everywhere and Buy again (P9-10); bulk import and certifications next |
+| 9D | Buyer features, supplier bulk import, certification verification | PO references everywhere and Buy again (P9-10); bulk product import (P9-11); certifications next |
 | 9E | Made-to-order stages, partial shipments, structured returns | Not started |
 | 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Not started |
 | 9G | First-party monitoring and in-app alerts | Not started |
@@ -177,4 +177,16 @@ A supplier's OWNER and FINANCE members get a monthly statement on the **Finance*
 - **Buy again (P1-06).** On a catalogue order the buyer's OWNER and PROCUREMENT members can press **Buy again**: each line goes back in the cart at today's price, with the same checks as adding it by hand (listing live, ready stock, minimum and order step, stock, cart line limit, no self-trade). Lines that cannot be added are listed with the reason, and changed prices are shown. Quote orders have no button (quoted prices are not reused); a new request is needed.
 
 **Tests:** `apps/api/test/buyer-features.int.test.ts`, 3 tests (PO on both invoice drafts and both notifications, absent when not given; Buy again at the new price, sold-out and withdrawn lines reported, quantities add up; other buyers and the supplier get 404). The orders export test checks the new column. The checkout browser journey presses Buy again on the paid order.
+
+## 9D: bulk product import (decision P9-11, roadmap P1-09)
+
+Suppliers with catalogue editing rights (OWNER, SALES) open **Products > Import products**, download the template, fill it in a spreadsheet and upload it as CSV or Excel (.xlsx).
+
+- **Columns.** `sku_code`, `title_en` and `category` (category code, listed on the screen) are required; optional `title_ar`, `description_en`, `description_ar`, `mode` (READY_STOCK or MADE_TO_ORDER), `unit`, `price_aed` (AED with up to two decimals, converted to fils without floating point; empty means price on request), `moq`, `order_increment`, `stock` (ready stock only), `lead_time_min_days`, `lead_time_max_days`, `country_of_origin`.
+- **Check, then import.** "Check file" validates every row against the same rules as the product form, the category list and the supplier's existing SKU codes, and lists problems by spreadsheet row and column. "Import as drafts" creates nothing unless every row is valid, then creates all rows in one transaction (audited as `product.bulk_imported`; each product gets an `imported` moderation event; opening stock is a `RECEIVE` stock movement).
+- **Nothing is published by an import.** Products are drafts; the supplier adds images and submits each one for review as usual.
+- **Limits.** 500 rows, 2 MB. The .xlsx reader is our own code using Node's zlib with strict size limits (zip-bomb safe); it reads cell text from the first sheet only (no macros, formulas evaluated or external links).
+- **Not done:** tiered prices, variants, attributes and images are not part of the file; there is no XLSX template download (the CSV template opens in Excel).
+
+**Tests:** `apps/api/src/catalog/bulk-import.test.ts`, 6 unit tests (AED to fils without floats, XLSX reading, unreadable files, template, row errors, header and row limit); `apps/api/test/product-import.int.test.ts`, 4 integration tests (check then import drafts with price, stock and history, not in the marketplace, re-import refused; all or nothing with unknown category; 500-row file; other suppliers and buyers 404); `e2e/tests/product-import.spec.ts` (file with an error, fixed, imported, draft opened).
 
