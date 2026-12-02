@@ -1,5 +1,5 @@
 'use client';
-import type { SellerFinanceSummary } from '@app/contracts';
+import type { SellerChargebacksResponse, SellerFinanceSummary } from '@app/contracts';
 import { useApp, useT } from '@/components/app-context';
 import { Money } from '@/components/catalog-ui';
 import { SandboxNotice } from '@/components/commerce-ui';
@@ -9,6 +9,113 @@ import { SellerShell } from '@/components/seller-shell';
 import { DefinitionList, Empty, PageHeader } from '@/components/ui';
 import { formatDubaiTime } from '@/i18n/messages';
 import { useResource } from '@/lib/use-resource';
+
+/** Phase 9C: chargebacks on the supplier's orders (its share) and what it owes back. */
+function Chargebacks({ wsId }: { wsId: string }) {
+  const t = useT();
+  const { locale } = useApp();
+  const res = useResource<SellerChargebacksResponse>(
+    `/seller/workspaces/${wsId}/finance/chargebacks`,
+  );
+  return (
+    <section className="card" aria-labelledby="sfin-cb">
+      <h2 id="sfin-cb" className="h3">
+        {t('sfin.chargebacks')}
+      </h2>
+      <p className="muted small">{t('sfin.chargebacks_intro')}</p>
+      <Resource state={res.state} reload={res.reload} lines={2}>
+        {(d) =>
+          d.chargebacks.length === 0 && d.recoveries.length === 0 ? (
+            <Empty>
+              <p>{t('sfin.no_chargebacks')}</p>
+            </Empty>
+          ) : (
+            <>
+              {d.chargebacks.length ? (
+                <div className="table-wrap">
+                  <table className="table" data-testid="seller-chargebacks">
+                    <thead>
+                      <tr>
+                        <th scope="col">{t('cb.number')}</th>
+                        <th scope="col">{t('hold.order')}</th>
+                        <th scope="col">{t('common.status')}</th>
+                        <th scope="col">{t('cb.supplier_share')}</th>
+                        <th scope="col">{t('order.created')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {d.chargebacks.map((c) => (
+                        <tr key={`${c.number}:${c.order_id}`}>
+                          <td>
+                            <bdi>{c.number}</bdi>
+                            {d.sandbox ? (
+                              <span className="pill pill-warn small">
+                                {t('payment.sandbox_pill')}
+                              </span>
+                            ) : null}
+                          </td>
+                          <td>
+                            <bdi>{c.order_number}</bdi>
+                          </td>
+                          <td>
+                            <StateBadge ns="chargeback" value={c.state} />
+                          </td>
+                          <td>
+                            <Money fils={c.seller_fils} />
+                          </td>
+                          <td>{formatDubaiTime(c.opened_at, locale)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : null}
+              {d.recoveries.length ? (
+                <div className="table-wrap">
+                  <table className="table" data-testid="seller-recoveries">
+                    <thead>
+                      <tr>
+                        <th scope="col">{t('rec.number')}</th>
+                        <th scope="col">{t('common.status')}</th>
+                        <th scope="col">{t('rec.amount')}</th>
+                        <th scope="col">{t('rec.recovered')}</th>
+                        <th scope="col">{t('rec.outstanding')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {d.recoveries.map((r) => (
+                        <tr key={r.id}>
+                          <td>
+                            <bdi>{r.number}</bdi>
+                            <span className="muted small block">
+                              <bdi>{r.order_number}</bdi> · <bdi>{r.chargeback_number}</bdi>
+                            </span>
+                          </td>
+                          <td>
+                            <StateBadge ns="recovery" value={r.state} />
+                          </td>
+                          <td>
+                            <Money fils={r.amount_fils} />
+                          </td>
+                          <td>
+                            <Money fils={r.recovered_fils} />
+                          </td>
+                          <td>
+                            <Money fils={r.outstanding_fils} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : null}
+            </>
+          )
+        }
+      </Resource>
+    </section>
+  );
+}
 
 function Finance({ wsId }: { wsId: string }) {
   const t = useT();
@@ -47,6 +154,12 @@ function Finance({ wsId }: { wsId: string }) {
                     [t('sfin.held'), <Money key="c" fils={s.held_fils} />],
                     [t('sfin.in_payout'), <Money key="d" fils={s.in_payout_fils} />],
                     [t('sfin.paid_out'), <Money key="e" fils={s.paid_out_fils} />],
+                    [t('sfin.cb_held'), <Money key="f" fils={s.chargeback_held_fils} />],
+                    [t('sfin.cb_lost'), <Money key="g" fils={s.chargeback_lost_fils} />],
+                    [
+                      t('sfin.recovery_outstanding'),
+                      <Money key="h" fils={s.recovery_outstanding_fils} />,
+                    ],
                   ]}
                 />
                 <p className="muted small">{t('ful.payout_note')}</p>
@@ -89,6 +202,11 @@ function Finance({ wsId }: { wsId: string }) {
                           </td>
                           <td>
                             <Money fils={p.amount_fils} />
+                            {p.recovered_fils !== '0' ? (
+                              <span className="muted small block">
+                                {t('payout.recovered')} <Money fils={p.recovered_fils} />
+                              </span>
+                            ) : null}
                           </td>
                           <td>{p.order_count}</td>
                           <td>{formatDubaiTime(p.created_at, locale)}</td>
@@ -100,6 +218,7 @@ function Finance({ wsId }: { wsId: string }) {
                 </div>
               )}
             </section>
+            <Chargebacks wsId={wsId} />
           </>
         )}
       </Resource>

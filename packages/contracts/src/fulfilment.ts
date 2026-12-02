@@ -282,6 +282,8 @@ export const payoutItem = z.object({
   seller_workspace_id: uuid,
   seller_company_name: z.string(),
   amount_fils: filsString,
+  /** Phase 9C: supplier recoveries deducted from this payout (amount_fils is after deduction). */
+  recovered_fils: filsString,
   state: z.enum(PAYOUT_STATES),
   order_count: z.number().int(),
   requested_by: z.string().nullable(),
@@ -402,6 +404,11 @@ export const sellerFinanceSummary = z.object({
   held_fils: filsString,
   in_payout_fils: filsString,
   paid_out_fils: filsString,
+  /** Phase 9C: supplier share of chargebacks that are open (held) or lost before payout. */
+  chargeback_held_fils: filsString,
+  chargeback_lost_fils: filsString,
+  /** Phase 9C: still owed back to the platform after lost chargebacks on paid-out orders. */
+  recovery_outstanding_fils: filsString,
   payouts: z.array(
     payoutItem.omit({ requested_by: true, requested_by_me: true, approved_by: true }),
   ),

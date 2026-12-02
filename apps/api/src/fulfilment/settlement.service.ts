@@ -104,7 +104,16 @@ export class SettlementService {
       const prior = await tx.refund.findMany({
         where: { orderId: o.id, state: { in: [...OPEN_REFUND] } },
       });
-      const committed = prior.reduce((s, r) => s + r.amountFils, 0n);
+      // Phase 9C: no refund while a chargeback on the order is open (the provider already took
+      // the money back); a lost chargeback reduces what is left to refund.
+      const cbs = await tx.chargebackAllocation.findMany({
+        where: { orderId: o.id, chargeback: { state: { in: ['OPEN', 'LOST'] } } },
+        select: { amountFils: true, chargeback: { select: { state: true } } },
+      });
+      if (cbs.some((c) => c.chargeback.state === 'OPEN'))
+        throw new ApiError('CONFLICT', 'refund.chargeback_open');
+      const chargedBack = cbs.reduce((s, c) => s + c.amountFils, 0n);
+      const committed = prior.reduce((s, r) => s + r.amountFils, 0n) + chargedBack;
       // T29: cumulative refunds never exceed what was captured for this order.
       if (amount > o.totalFils - committed)
         throw new ApiError('CONFLICT', 'refund.exceeds_remaining');
@@ -515,12 +524,19 @@ export class SettlementService {
       rows.map((r) => r.sellerCompanyId),
     );
     const users = await this.userNames(rows.flatMap((r) => [r.requestedById, r.approvedById]));
+    const deducted = await this.prisma.payoutRecovery.groupBy({
+      by: ['payoutId'],
+      where: { payoutId: { in: rows.map((r) => r.id) } },
+      _sum: { amountFils: true },
+    });
+    const recovered = new Map(deducted.map((d) => [d.payoutId, d._sum.amountFils ?? 0n]));
     return rows.map((p) => ({
       id: p.id,
       number: p.number,
       seller_workspace_id: p.sellerWorkspaceId,
       seller_company_name: names.get(p.sellerCompanyId) ?? '',
       amount_fils: p.amountFils.toString(),
+      recovered_fils: (recovered.get(p.id) ?? 0n).toString(),
       state: p.state,
       order_count: p._count.allocations,
       requested_by: p.requestedById ? (users.get(p.requestedById) ?? '') : null,
@@ -604,6 +620,42 @@ export class SettlementService {
     const sellerShare = new Map(
       refunds.map((r) => [r.orderId, (r._sum.amountFils ?? 0n) - (r._sum.commissionFils ?? 0n)]),
     );
+    // Phase 9C: chargeback shares per order (open: held; lost before payout: not payable).
+    const cbAllocs = await this.prisma.chargebackAllocation.findMany({
+      where: {
+        sellerWorkspaceId: ctx.workspace.id,
+        chargeback: { state: { in: ['OPEN', 'LOST'] } },
+      },
+      select: {
+        orderId: true,
+        chargebackId: true,
+        sellerFils: true,
+        chargeback: { select: { state: true } },
+      },
+    });
+    const recoveries = await this.prisma.supplierRecovery.findMany({
+      where: { sellerWorkspaceId: ctx.workspace.id },
+      select: { id: true, chargebackId: true, orderId: true, amountFils: true, state: true },
+    });
+    const withRecovery = new Set(recoveries.map((r) => `${r.chargebackId}:${r.orderId}`));
+    const lostByOrder = new Map<string, bigint>();
+    let cbHeld = 0n;
+    let cbLost = 0n;
+    for (const a of cbAllocs) {
+      if (a.chargeback.state === 'OPEN') cbHeld += a.sellerFils;
+      else if (!withRecovery.has(`${a.chargebackId}:${a.orderId}`)) {
+        cbLost += a.sellerFils;
+        lostByOrder.set(a.orderId, (lostByOrder.get(a.orderId) ?? 0n) + a.sellerFils);
+      }
+    }
+    let recoveryOutstanding = 0n;
+    for (const r of recoveries.filter((x) => x.state === 'OPEN')) {
+      const paid = await this.prisma.payoutRecovery.aggregate({
+        where: { recoveryId: r.id, payout: { state: 'PAID' } },
+        _sum: { amountFils: true },
+      });
+      recoveryOutstanding += r.amountFils - (paid._sum.amountFils ?? 0n);
+    }
     const t = {
       gross: 0n,
       commission: 0n,
@@ -616,7 +668,8 @@ export class SettlementService {
       PAID_OUT: 0n,
     };
     for (const o of orders) {
-      const net = o.sellerPayableFils - (sellerShare.get(o.id) ?? 0n);
+      const net =
+        o.sellerPayableFils - (sellerShare.get(o.id) ?? 0n) - (lostByOrder.get(o.id) ?? 0n);
       t.gross += o.totalFils;
       t.commission += o.commissionFils;
       t.refunded += o.refundedFils;
@@ -640,6 +693,9 @@ export class SettlementService {
       held_fils: t.HELD.toString(),
       in_payout_fils: t.IN_PAYOUT.toString(),
       paid_out_fils: t.PAID_OUT.toString(),
+      chargeback_held_fils: cbHeld.toString(),
+      chargeback_lost_fils: cbLost.toString(),
+      recovery_outstanding_fils: recoveryOutstanding.toString(),
       payouts: (await this.mapPayouts(payouts, null)).map(
         ({ requested_by: _r, requested_by_me: _m, approved_by: _a, ...rest }) => rest,
       ),

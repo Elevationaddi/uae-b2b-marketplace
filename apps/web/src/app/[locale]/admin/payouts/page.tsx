@@ -359,6 +359,11 @@ function Payouts() {
                           </td>
                           <td>
                             <Money fils={p.amount_fils} />
+                            {p.recovered_fils !== '0' ? (
+                              <span className="muted small block">
+                                {t('payout.recovered')} <Money fils={p.recovered_fils} />
+                              </span>
+                            ) : null}
                           </td>
                           <td>
                             {p.requested_by ?? (

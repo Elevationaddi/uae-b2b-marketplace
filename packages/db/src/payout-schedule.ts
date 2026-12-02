@@ -2,6 +2,7 @@ import type { Payout, Prisma, PrismaClient } from '@prisma/client';
 import { writeAudit } from './audit';
 import { dubaiWeekStart, settlementBlockers, supplierRestricted } from './financial-policy';
 import { recomputeSettlement, remainingPayable } from './settlement';
+import { recoverableForPayout } from './chargebacks';
 
 /**
  * Weekly payout schedule (founder decisions of 28 November 2026, Q9 and FD-04): every Monday at
@@ -78,7 +79,11 @@ export type SellerPayoutResult =
   | { ok: true; payout: Payout; orders: number }
   | {
       ok: false;
-      error: 'payout.already_in_run' | 'payout.nothing_eligible' | 'payout.supplier_restricted';
+      error:
+        | 'payout.already_in_run'
+        | 'payout.nothing_eligible'
+        | 'payout.supplier_restricted'
+        | 'payout.offset_by_recovery';
     };
 
 async function nextPayoutNumber(tx: TxClient): Promise<string> {
@@ -128,7 +133,21 @@ export async function createSellerPayout(
   }
   if (allocations.length === 0 || !companyId)
     return { ok: false, error: 'payout.nothing_eligible' };
-  const amount = allocations.reduce((s, a) => s + a.amountFils, 0n);
+  const gross = allocations.reduce((s, a) => s + a.amountFils, 0n);
+  // Phase 9C: open supplier recoveries (lost chargebacks on orders already paid out) are deducted,
+  // oldest first. A payout is never zero or negative: if recoveries cover it all, no payout is
+  // created and the orders stay eligible until finance resolves the recovery (P9-6).
+  const recoveries = await recoverableForPayout(tx, input.sellerWorkspaceId);
+  const deductions: { recoveryId: string; amountFils: bigint }[] = [];
+  let net = gross;
+  for (const r of recoveries) {
+    if (net === 0n) break;
+    const take = r.left < net ? r.left : net;
+    deductions.push({ recoveryId: r.id, amountFils: take });
+    net -= take;
+  }
+  if (net === 0n) return { ok: false, error: 'payout.offset_by_recovery' };
+  const amount = net;
   const proposed = input.requestedById === null;
   const payout = await tx.payout.create({
     data: {
@@ -141,6 +160,7 @@ export async function createSellerPayout(
       proposedAt: proposed ? input.now : null,
       runId: input.runId,
       allocations: { create: allocations },
+      ...(deductions.length ? { recoveries: { create: deductions } } : {}),
     },
   });
   await tx.order.updateMany({

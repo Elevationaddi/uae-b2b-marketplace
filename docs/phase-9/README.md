@@ -5,8 +5,8 @@
 | Workstream | Scope | Status |
 |---|---|---|
 | 9A | Critical financial defects and security; first P0-01 (suspended supplier payouts) | P0-01 merged (PR #31); security hardening (PR #32) |
-| 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33); emergency controls (P9-4) and operational settings (P9-5) |
-| 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Not started |
+| 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33 merged); emergency controls (P9-4) and operational settings (P9-5), PR #34 |
+| 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6); reconciliation, failure handling and statements next |
 | 9D | Buyer features, supplier bulk import, certification verification | Not started |
 | 9E | Made-to-order stages, partial shipments, structured returns | Not started |
 | 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Not started |
@@ -115,3 +115,21 @@ Four limits that previously needed a code or environment change can be adjusted 
 Deliberately excluded because they are founder, financial or legal decisions: commission (its own versioned policy, C-05), dispute window, payout schedule, VAT treatment and data retention. The founder-approved defaults stay in force until someone changes them, and every change is visible on the screen and in the audit log.
 
 **Tests:** one more test in `platform-switches.serial.test.ts` (bounds, unknown key, unchanged value refused, change applied to a company's support limit, audit with previous and new value, finance refused); `e2e/tests/platform.spec.ts` views both screens.
+
+## 9C: chargebacks and supplier recoveries (decision P9-6, roadmap P0-06)
+
+Card chargebacks now have a complete, sandbox-only flow. A chargeback arrives as a signed provider notice (`chargeback.opened`, `chargeback.won`, `chargeback.lost`) through the same webhook intake and worker as payments, refunds and payouts; nothing is set by hand. Migration `20261221000000_phase9_chargebacks` adds `chargebacks`, `chargeback_allocations`, `supplier_recoveries` and `payout_recoveries`.
+
+| Event | What happens |
+|---|---|
+| Opened | The amount must not exceed what is left of the captured payment after refunds and other chargebacks (otherwise an `AMOUNT_MISMATCH` reconciliation case, nothing else changes). It is split across the checkout's orders in proportion to what is left of each, and within an order between the supplier's share and the commission in the order's own proportion. Every affected order is held (`chargeback_open` blocker); payouts not yet with the provider that contain such an order are cancelled (`chargeback_opened:CBK-…`). Refunds on the order are refused while it is open. Ledger: `chargebacks_pending` debit, `psp_clearing` credit. Suppliers' owners and finance members are notified. |
+| Won | The funds come back (reverse journal); the hold ends and the order returns to the normal eligibility rules. |
+| Lost | The platform bears its commission share (`platform_fee_revenue` debit). For an order not yet paid out, the supplier's share is no longer payable (`seller_payable` debit) and the rest of the order, if any, stays payable. For an order already paid out, or whose payout is already with the provider, the supplier's share becomes a **supplier recovery** (`REC-…`, `supplier_recovery_receivable` debit). |
+
+**Recoveries.** Open recoveries are deducted, oldest first, from the supplier's next payouts; the payout records the deduction (`payout_recoveries`) and its amount is the net. A payout is never zero: if recoveries would cover it all, it is refused (`payout.offset_by_recovery`) and the orders stay eligible until finance settles the recovery. When the payout is paid, the deduction is posted (`supplier_recovery_receivable` credit) and fully covered recoveries become `RECOVERED`. A finance approver can settle what is left outside payouts, as repaid outside the platform or written off, with a reason and a fresh authenticator code (refused while a payout that deducts it is still in progress); both post balanced journals (`external_receipts` or `chargeback_losses`).
+
+**Screens.** Admin **Chargebacks** (`/admin/chargebacks`, `admin.finance.read`): overview, chargebacks with their split by order and evidence notes, recoveries with settle dialog; sandbox-only simulation of a chargeback and its decision when `PAYMENT_MODE=mock`. Supplier **Finance** now shows its share of open and lost chargebacks, what it owes back, recoveries, and the deduction on each payout.
+
+**Provisional decision P9-6 (founder and legal to confirm, audit Q9):** the supplier bears its share of a lost chargeback and the platform its commission share; recoveries are deducted from later payouts. The supplier agreement must say so before go-live. Evidence is submitted to the provider outside the platform until a live provider is connected (C-23/C-24 provider questions).
+
+**Tests:** `apps/api/test/chargebacks.int.test.ts`, 9 tests (split rounding; opened, refund and payout refused, won; lost before payout; partial loss; payout cancelled; lost after payout with recovery deducted and settled; payout fully offset and write-off with TOTP and authorisation; quarantine of an excessive amount, evidence note, summary; tenant isolation); `e2e/tests/chargebacks.spec.ts` checks the finance screen and its sandbox labels. Payment event processing in tests now waits for events a parallel test file was processing (`processEvents` helper), which removes an intermittent failure in `commerce.int.test.ts`.

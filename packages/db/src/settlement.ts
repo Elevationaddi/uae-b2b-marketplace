@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { type Payout, type Prisma, type PrismaClient, type PaymentEvent } from '@prisma/client';
 import { writeAudit } from './audit';
 import { pausedSwitches } from './platform-switches';
+import { settleRecoveriesForPayout } from './chargebacks';
 import type { PspAdapter, PspEvent } from './commerce';
 import { BUYER_ROLES, notifyWorkspace, openCase, SELLER_ORDER_ROLES } from './commerce-shared';
 import {
@@ -31,7 +32,15 @@ export async function remainingPayable(tx: TxClient, orderId: string): Promise<b
     _sum: { amountFils: true, commissionFils: true },
   });
   const sellerShare = (agg._sum.amountFils ?? 0n) - (agg._sum.commissionFils ?? 0n);
-  const left = o.sellerPayableFils - sellerShare;
+  // Phase 9C: the supplier share of a lost chargeback is no longer payable, unless it was already
+  // paid out (then it is a supplier recovery instead, see chargebacks.ts).
+  const lost = await tx.$queryRaw<{ s: bigint | null }[]>`
+    SELECT COALESCE(SUM(a.seller_fils), 0)::bigint AS s
+      FROM chargeback_allocations a JOIN chargebacks c ON c.id = a.chargeback_id
+     WHERE a.order_id = ${orderId}::uuid AND c.state = 'LOST'
+       AND NOT EXISTS (SELECT 1 FROM supplier_recoveries r
+                        WHERE r.chargeback_id = a.chargeback_id AND r.order_id = a.order_id)`;
+  const left = o.sellerPayableFils - sellerShare - (lost[0]?.s ?? 0n);
   return left > 0n ? left : 0n;
 }
 
@@ -589,6 +598,8 @@ async function processPayout(tx: TxClient, ev: PaymentEvent, failureCode: string
     where: { id: { in: orderIds } },
     data: { settlementState: 'PAID_OUT' },
   });
+  // Phase 9C: supplier recoveries netted into this payout are now collected.
+  const recovered = await settleRecoveriesForPayout(tx, payout.id, now);
   await tx.ledgerJournal.create({
     data: {
       kind: 'payout',
@@ -603,6 +614,15 @@ async function processPayout(tx: TxClient, ev: PaymentEvent, failureCode: string
             sellerWorkspaceId: payout.sellerWorkspaceId,
           })),
           { account: 'psp_clearing', creditFils: payout.amountFils },
+          ...(recovered > 0n
+            ? [
+                {
+                  account: 'supplier_recovery_receivable',
+                  creditFils: recovered,
+                  sellerWorkspaceId: payout.sellerWorkspaceId,
+                },
+              ]
+            : []),
         ],
       },
     },

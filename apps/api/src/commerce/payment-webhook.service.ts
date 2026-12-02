@@ -24,6 +24,11 @@ const eventSchema = z.object({
     amount_fils: z.string().regex(/^\d{1,15}$/),
     currency: z.string().length(3),
     failure_code: z.string().max(60).optional(),
+    chargeback_id: z
+      .string()
+      .regex(/^[A-Za-z0-9_.:-]{1,60}$/)
+      .optional(),
+    reason_code: z.string().max(60).optional(),
   }),
 });
 

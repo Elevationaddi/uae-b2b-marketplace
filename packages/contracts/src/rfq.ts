@@ -458,6 +458,10 @@ export const NOTIFICATION_TYPES = [
   'dispute.updated',
   'payout.paid',
   'payout.failed',
+  /** Phase 9C chargebacks (sandbox until a provider is connected). */
+  'order.chargeback_opened',
+  'order.chargeback_won',
+  'order.chargeback_lost',
   'support.replied',
   'support.resolved',
 ] as const;
