@@ -44,6 +44,7 @@ import { APP_ENV, PRISMA } from '../infra/tokens';
 import { AddressService } from './address.service';
 import { CartService } from './cart.service';
 import { CheckoutService } from './checkout.service';
+import { BuyerOverviewService } from './buyer-overview.service';
 import { OrderService } from './order.service';
 import { PaymentWebhookService } from './payment-webhook.service';
 import { Pausable } from '../platform/pausable';
@@ -61,7 +62,13 @@ export class BuyerCommerceController {
     private readonly orders: OrderService,
     private readonly limits: RateLimitService,
     @Inject(PRISMA) private readonly prisma: PrismaClient,
+    private readonly overviewService: BuyerOverviewService,
   ) {}
+
+  @Get('overview')
+  async overview(@Auth() a: AuthContext, @Param('ws') ws: string) {
+    return ok(await this.overviewService.overview(a.user, ws));
+  }
 
   @Get('addresses')
   async listAddresses(@Auth() a: AuthContext, @Param('ws') ws: string) {

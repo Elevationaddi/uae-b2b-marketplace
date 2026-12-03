@@ -373,6 +373,40 @@ export const buyerSpendResponse = z.object({
   total_net_fils: filsString,
 });
 export type BuyerSpend = z.infer<typeof buyerSpendResponse>;
+/** Buyer dashboard (founder Phase 9 section 5): what needs attention across the workspace. */
+export const buyerOverview = z.object({
+  attention: z.object({
+    checkouts_awaiting_payment: z.number().int(),
+    quotes_to_review: z.number().int(),
+    deliveries_to_confirm: z.number().int(),
+    open_disputes: z.number().int(),
+    open_support_tickets: z.number().int(),
+  }),
+  orders: z.object({
+    in_progress: z.number().int(),
+    delivered: z.number().int(),
+    completed: z.number().int(),
+    cancelled: z.number().int(),
+  }),
+  open_rfqs: z.number().int(),
+  spend: z.object({
+    currency: z.literal('AED'),
+    this_month_net_fils: filsString,
+    last_12_months_net_fils: filsString,
+  }),
+  recent_orders: z.array(
+    z.object({
+      id: z.string().uuid(),
+      number: z.string(),
+      state: z.enum(ORDER_STATES),
+      total_fils: filsString,
+      supplier: z.string(),
+      po_reference: z.string().nullable(),
+      created_at: z.string(),
+    }),
+  ),
+});
+export type BuyerOverview = z.infer<typeof buyerOverview>;
 export const orderListQuery = z.object({
   state: z.enum(ORDER_STATES).optional(),
   cursor: z.string().max(200).optional(),

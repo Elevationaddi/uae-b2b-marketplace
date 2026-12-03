@@ -85,6 +85,7 @@ import {
   SandboxPspController,
   SellerOrderController,
 } from './commerce/commerce.controller';
+import { BuyerOverviewService } from './commerce/buyer-overview.service';
 import { OrderService } from './commerce/order.service';
 import { PaymentWebhookService } from './commerce/payment-webhook.service';
 import { DisputeService } from './fulfilment/dispute.service';
@@ -259,6 +260,7 @@ export class AppModule implements NestModule {
         CartService,
         CheckoutService,
         OrderService,
+        BuyerOverviewService,
         PaymentWebhookService,
         FulfilmentService,
         DisputeService,

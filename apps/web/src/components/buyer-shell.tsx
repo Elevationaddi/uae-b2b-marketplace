@@ -19,6 +19,7 @@ function BuyerFrame({ children }: { children: (ws: Workspace, base: string) => R
   const base = `/${locale}/app/buyer/${ws.id}`;
   const purchase = ws.capabilities.includes('buyer.purchase');
   const links: [string, MessageKey][] = [
+    [base, 'buyer.nav.dashboard'],
     ...(purchase ? ([[`${base}/cart`, 'buyer.nav.cart']] as [string, MessageKey][]) : []),
     [`${base}/orders`, 'buyer.nav.orders'],
     [`${base}/spend`, 'buyer.nav.spend'],
