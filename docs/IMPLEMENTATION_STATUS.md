@@ -12,9 +12,18 @@ Phases 0–7 are merged and were accepted by the founder on 2026-11-28 as comple
 | 6 | DONE | Merged to `main` as 2154837 (PR #8); CI green | Provisional decisions P6-1…P6-6; role-specific UAT with real staff not done |
 | 7 | DONE (sandbox-safe part; accepted 2026-11-28) | Merged to `main` as 2ccd947 (PR #9); CI green | Live integrations moved to Phase 8 workstreams |
 | 8 | **COMPLETE within the authorised code-development scope** (2026-11-29). Not launch complete: nothing deployed or provisioned; sandbox only | Azure 8A rejected 2026-11-28 and archived. Merged: financial conflicts C-01 to C-06 (#13), VAT configuration (#14), PostgreSQL scheduler (#15), support/quote/review rules (#16), supplier cancellation and return policy (#17), nonce CSP (#18), Vercel docs (#19), scheduled payouts (#20), staging profile (#21), delivery options (#22), buyer cancellation (#23), counteroffers (#24), sample requests (#25), proof review, spend, compliance exports and data rights (#26), credit-note drafts and guides (#27), founder review of 2026-11-29: Vercel, GitHub and Render only (#28) | Founder's written staging authorisation; launch blockers in `docs/phase-8/production-readiness-checklist.md` |
-| 9 | **COMPLETE within the authorised code-only scope** (2026-12-03). Not launch complete: nothing deployed, provisioned or connected; sandbox only | PRs #31 to #44 merged after green CI (list and commits in `docs/phase-9/final/README.md`); plan and details in `docs/phase-9/README.md`; final deliverables in `docs/phase-9/final/`; test results in `docs/testing/test-results.md` | Live provider adapter, binding tax documents and company two-factor sign-in wait on decisions; infrastructure spend, legal and tax approvals, pen test, staff (questionnaire `docs/phase-9/final/questionnaire.md`) |
+| 9 | **COMPLETE within the authorised code-only scope** (2026-12-03), including 9K (company two-step sign-in, PR #45). Not launch complete: nothing deployed, provisioned or connected; sandbox only | PRs #31 to #44 merged after green CI (list and commits in `docs/phase-9/final/README.md`); plan and details in `docs/phase-9/README.md`; final deliverables in `docs/phase-9/final/`; test results in `docs/testing/test-results.md` | Live provider adapter, binding tax documents and company two-factor sign-in wait on decisions; infrastructure spend, legal and tax approvals, pen test, staff (questionnaire `docs/phase-9/final/questionnaire.md`) |
 
 For each completed phase record date, commit, implemented routes, migrations, tests actually executed with pass/fail counts, commands, known bugs, security review, decisions changed, and next gate. Do not mark DONE if an acceptance test is missing or failing. Keep this file current.
+
+## Phase 9K: company two-step sign-in and focused verification (2026-12-03)
+**Authorised by:** founder message of 2026-12-03 08:28 UTC (Q1 to Q15 answered; Q8 build now; section 12 verification; section 13 twelve deliverables). Nothing deployed, provisioned, bought, connected or sent; nobody contacted.
+
+- **PR #45 merged 6e9e1d2** after CI run 47071421021 passed: company-user two-step sign-in (P9-23; mandatory for owners and finance, optional for others, server-enforced on every request, step-up within 10 minutes for sensitive actions, owner and two-person platform resets, notices, audit), outside GitHub uptime monitor and token-protected monitor endpoint (P9-24, off until `MONITOR_URL` is set). Additive migration `20270101000000_phase9k_company_mfa`. CI: 467 unit and integration passed (2 skipped), 215 browser executions passed, 46 skipped by design, 0 failed.
+- **PR #46** (branch `phase-9k-final-docs`): focused verification of the 14 areas (`docs/phase-9/final/phase-9-verification.md`), one added test (dispute on an earlier shipment before the last leaves), scanner image set to blocking signature reload after measuring memory, and the twelve deliverables (`docs/phase-9/final/README.md`).
+- **Founder testing guide:** scenarios 23 to 25 for two-step sign-in.
+
+**Blockers (external only):** `docs/phase-9/final/external-blockers.md`. No essential code-only work remains (`docs/phase-9/final/remaining-code-work.md`).
 
 ## Phase 9: final status (2026-12-03, 9I and 9J)
 **Branch:** `phase-9i-browser-tests` (PR #44). Code, tests and documents only; nothing deployed, provisioned, subscribed, connected or sent; no professional or provider contacted.
@@ -29,7 +38,7 @@ For each completed phase record date, commit, implemented routes, migrations, te
 
 **CI:** run 47012443735 on 92e5eaf passed: 453 unit and integration tests passed (2 ClamAV tests skipped without a daemon); browser 209 executions passed, 43 skipped by design, 0 failed (63 distinct scenarios). The first run failed on two test interactions, fixed (details in `docs/testing/test-results.md`).
 
-**Blockers (unchanged by code):** payment provider, tax approval, legal approval of the twelve drafts, paid database and restore drill, scanner hosting, production email method, Vercel plan, penetration test, operational staff, founder decision on company two-factor sign-in.
+**Blockers (unchanged by code):** payment provider, tax approval, legal approval of the twelve drafts, paid database and restore drill, scanner hosting, production email method, Vercel plan, penetration test, operational staff (company two-factor sign-in decided and built in 9K).
 
 
 ## Phase 8: founder acceptance and staging-plan corrections (2026-11-29 07:03 UTC)

@@ -1,5 +1,7 @@
 # Final founder questionnaire (Phase 9J)
 
+> **Answered by the founder on 2026-12-03 08:28 UTC.** Q1 to Q15 decisions are recorded in `docs/00-decisions.md` ("Founder decisions of 3 December 2026"). Facts F1 to F5 are still pending and are collected in [founder-setup-form.md](founder-setup-form.md). Do not ask these questions again.
+
 **Date:** 2026-12-03. Only questions that are still genuinely open. Not asked again (already decided by you): the five approved platforms (Claude, ChatGPT, Vercel, GitHub, Render); no additional spending yet; your existing accounts on all five; Vercel and Render staging architecture in principle; Frankfurt for fictional staging data; no real customer data in staging; no live payments; no public deployment without authorisation; the two-stage pilot in principle; legal drafts and briefing packages; all code-only work; and every earlier decision in `docs/00-decisions.md` that you approved (Stripe Connect preferred with Mamo fallback, 10% commission, 14-day window, weekly Monday 10:00 payouts with two approvers, 7-day quote validity, three counteroffer rounds, and so on).
 
 Prices are list prices recorded on 2026-11-30 in USD with AED at 3.6725; confirm on the provider's own pricing page before approving. **Nothing is bought, provisioned or contacted until you say so.**

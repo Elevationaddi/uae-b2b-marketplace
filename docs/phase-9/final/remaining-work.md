@@ -8,7 +8,6 @@
 | --- | --- | --- | --- |
 | Live payment provider adapter (payments, multi-supplier split, refunds, payouts, chargeback events, supplier payout onboarding, report import) | Needs provider eligibility confirmation and test-mode access (Q13) | 15 to 25 | Launch |
 | Binding tax invoices, credit notes and commission invoices (numbering, immutable storage, EN/AR) | Needs tax adviser approval and your VAT status (F2) | 6 to 10 | Launch |
-| Two-factor sign-in for company users | Your choice of optional or mandatory (Q8) | 3 | Launch |
 | PDF versions of commercial documents | After the approved document format | 3 to 5 | 3 months |
 | Corporate bank transfer | Provider support (C-23) | 3 to 5 | 3 months |
 | Buyer approval workflow and spend limits | Your decision (Q9) | 5 to 7 | 3 months |
@@ -63,6 +62,8 @@ Details: [briefings/03-payment-provider.md](briefings/03-payment-provider.md).
 5. E-invoicing obligations and dates.
 
 ## 13. Exact additional costs requiring your approval
+
+> **Superseded on 2026-12-03 (Phase 9K)** by [infrastructure-plan.md](infrastructure-plan.md), which adds database storage, corrects the scanner disk to 1 GB and separates covered from additional costs: about AED 174 per month for the sourcing pilot (about 247 with a Vercel Pro seat). The table below is kept for the record.
 
 All in USD list prices recorded 2026-11-30, AED at 3.6725, excluding VAT. Confirm on each provider's pricing page before approving. **Nothing has been bought.**
 
