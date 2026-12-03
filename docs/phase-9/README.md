@@ -9,11 +9,11 @@
 | 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6, PR #35); settlement reports and daily reconciliation (P9-7); failure and recovery handling (P9-8); supplier statements (P9-9) |
 | 9D | Buyer features, supplier bulk import, certification verification | PO references everywhere and Buy again (P9-10); bulk product import (P9-11); platform-verified certificates (P9-12) |
 | 9E | Made-to-order stages, partial shipments, structured returns | Built (P9-13, P9-14), PR #40 |
-| 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Built (P9-15; tax preparation in [tax-preparation.md](tax-preparation.md)), PR open |
-| 9G | First-party monitoring and in-app alerts | Built (P9-16), PR open |
-| 9H | Production preparation without provisioning, mailbox adapter (not sending), sourcing-only pilot mode | Sourcing-only pilot mode built (P9-20); the rest in progress |
-| 9I | Browser and integration tests with honest counts | Not started |
-| 9J | Re-audit, professional briefing packages, founder questionnaire, final deliverables | Not started |
+| 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Built (P9-15; tax preparation in [tax-preparation.md](tax-preparation.md)), PR #41 merged |
+| 9G | First-party monitoring and in-app alerts | Built (P9-16), PR #42 merged |
+| 9H | Production preparation without provisioning, mailbox adapter (not sending), sourcing-only pilot mode | Built (P9-20, P9-21, P9-22), PR #43 merged |
+| 9I | Browser and integration tests with honest counts | Section 16 browser journeys and a database-outage test, PR #44; results in `docs/testing/test-results.md` |
+| 9J | Re-audit, professional briefing packages, founder questionnaire, final deliverables | Done: [final/](final/README.md) (21 deliverables), PR #44 |
 
 ## 9A / P0-01: suspended suppliers receive no payout
 

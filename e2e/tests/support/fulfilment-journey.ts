@@ -136,10 +136,14 @@ export async function fulfilmentJourney(page: Page, browser: Browser) {
   await rf.getByLabel('Reason').fill('Credit for two missing cartons');
   await press(rf.getByRole('button', { name: 'Request a refund' }));
   await expect(finance.page.getByText('Refund requested.')).toBeVisible();
-  const row = finance.page.getByTestId('refunds').getByRole('row').nth(1);
+  // Other journeys create refunds in parallel: find this order's row, not the newest row.
+  const row = finance.page.getByTestId('refunds').getByRole('row').filter({ hasText: orderNumber });
   await expect(row).toContainText('another finance user must decide');
   await approver.page.goto('/en/admin/refunds');
-  const arow = approver.page.getByTestId('refunds').getByRole('row').nth(1);
+  const arow = approver.page
+    .getByTestId('refunds')
+    .getByRole('row')
+    .filter({ hasText: orderNumber });
   await press(arow.getByRole('button', { name: 'Approve' }));
   await approver.page
     .getByRole('dialog')
