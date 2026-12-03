@@ -33,7 +33,12 @@ export class CommerceConfig {
   ) {
     this.psp = env.PAYMENT_MODE === 'mock' ? createSandboxPsp(prisma, env) : null;
   }
+  /** Founder Phase 9 section 15: sourcing pilot, no orders or payments through the platform. */
+  get sourcingOnly(): boolean {
+    return this.env.TRADING_MODE === 'sourcing_only';
+  }
   get checkoutEnabled(): boolean {
+    if (this.sourcingOnly) return false;
     return this.psp !== null && (this.psp.sandbox || this.env.TRADING_ENABLED);
   }
   get commissionBps(): number {

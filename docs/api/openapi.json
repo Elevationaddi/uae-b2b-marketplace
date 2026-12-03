@@ -21226,10 +21226,18 @@
                               "UPLOADS"
                             ]
                           }
+                        },
+                        "trading_mode": {
+                          "type": "string",
+                          "enum": [
+                            "marketplace",
+                            "sourcing_only"
+                          ]
                         }
                       },
                       "required": [
-                        "paused"
+                        "paused",
+                        "trading_mode"
                       ]
                     },
                     "meta": {
@@ -26277,6 +26285,7 @@
                                     "quote_only",
                                     "made_to_order",
                                     "checkout_disabled",
+                                    "sourcing_only",
                                     null
                                   ]
                                 },
@@ -105305,8 +105314,14 @@
                           "format": "date-time"
                         },
                         "payment_due_at": {
-                          "type": "string",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
                           "format": "date-time"
+                        },
+                        "sourcing_only": {
+                          "type": "boolean"
                         },
                         "order_id": {
                           "type": [
@@ -105331,6 +105346,7 @@
                         "total_fils",
                         "awarded_at",
                         "payment_due_at",
+                        "sourcing_only",
                         "order_id",
                         "checkout_id"
                       ]

@@ -20,6 +20,7 @@ export type AppEnvName = (typeof APP_ENVS)[number];
 export const STORAGE_DRIVERS = ['s3', 'vercel-blob'] as const;
 
 export const PAYMENT_MODES = ['disabled', 'mock', 'live'] as const;
+export const TRADING_MODES = ['marketplace', 'sourcing_only'] as const;
 /** catcher: rendered emails are stored for 7 days and shown to admins, never sent (staging). */
 export const EMAIL_PROVIDERS = ['disabled', 'smtp-dev', 'catcher', 'live'] as const;
 export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
@@ -189,6 +190,12 @@ export const rawEnvSchema = z.object({
   /** Minutes a checkout holds stock while payment is pending (D11: 15). */
   RESERVATION_MINUTES: z.coerce.number().int().min(5).max(120).default(15),
 
+  /**
+   * Founder Phase 9 section 15: `sourcing_only` runs the platform as a sourcing pilot. Buyers and
+   * suppliers find each other, exchange RFQs, quotes and messages, and a buyer can select a quote,
+   * but the platform creates no orders, checkouts or payment obligations and handles no money.
+   */
+  TRADING_MODE: z.enum(TRADING_MODES).default('marketplace'),
   PAYMENT_MODE: z.enum(PAYMENT_MODES).default('disabled'),
   PSP_API_KEY: optionalString,
   PSP_WEBHOOK_SECRET: optionalString,
@@ -324,6 +331,13 @@ export function productionIssues(env: RawEnv): string[] {
   if (env.TRADING_ENABLED && env.PAYMENT_MODE !== 'live') {
     issues.push('TRADING_ENABLED=true in production requires a live payment provider');
   }
+  if (
+    env.TRADING_MODE === 'sourcing_only' &&
+    (env.TRADING_ENABLED || env.PAYMENT_MODE !== 'disabled')
+  )
+    issues.push(
+      'TRADING_MODE=sourcing_only takes no payments: PAYMENT_MODE must be disabled and TRADING_ENABLED false',
+    );
   if (env.EMAIL_PROVIDER === 'smtp-dev' || env.EMAIL_PROVIDER === 'catcher') {
     issues.push(`EMAIL_PROVIDER=${env.EMAIL_PROVIDER} (mail catcher) is not allowed in production`);
   }
@@ -451,6 +465,7 @@ export function describeEnv(env: AppEnv): Record<string, string | number | boole
     EMAIL_PROVIDER: env.EMAIL_PROVIDER,
     FILE_SCANNER: env.FILE_SCANNER,
     APP_NAME: env.APP_NAME,
+    TRADING_MODE: env.TRADING_MODE,
     TRADING_ENABLED: env.TRADING_ENABLED,
     FEATURE_REAL_PAYMENTS: env.FEATURE_REAL_PAYMENTS,
     FEATURE_SUBSCRIPTIONS: env.FEATURE_SUBSCRIPTIONS,

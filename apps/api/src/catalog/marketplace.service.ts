@@ -401,6 +401,8 @@ export class MarketplaceService {
       return { available: false, reason: 'quote_only' as const, rfq: true };
     if (mode !== 'READY_STOCK')
       return { available: false, reason: 'made_to_order' as const, rfq: true };
+    if (this.commerce.sourcingOnly)
+      return { available: false, reason: 'sourcing_only' as const, rfq: true };
     if (!this.commerce.checkoutEnabled)
       return { available: false, reason: 'checkout_disabled' as const, rfq: true };
     return { available: true, reason: null, rfq: true };

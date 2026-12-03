@@ -360,7 +360,10 @@ export const awardResponse = z.object({
   state: z.literal('AWARDED'),
   total_fils: filsString,
   awarded_at: isoDateTime,
-  payment_due_at: isoDateTime,
+  /** Null in the sourcing pilot: selecting a quote creates no payment obligation. */
+  payment_due_at: isoDateTime.nullable(),
+  /** Founder Phase 9 section 15: the order and payment are arranged outside the platform. */
+  sourcing_only: z.boolean(),
   /** The unpaid order and checkout created by the award (Phase 4); pay before payment_due_at. */
   order_id: uuid.nullable(),
   checkout_id: uuid.nullable(),

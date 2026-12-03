@@ -20,6 +20,7 @@ import { policyAr, policyEn } from './policy-messages';
 import { shipmentAr, shipmentEn } from './shipment-messages';
 import { alertAr, alertEn } from './alert-messages';
 import { supplierToolsAr, supplierToolsEn } from './supplier-tools-messages';
+import { sourcingAr, sourcingEn } from './sourcing-messages';
 
 export const LOCALES = ['en', 'ar'] as const;
 export type Locale = (typeof LOCALES)[number];
@@ -48,6 +49,7 @@ const en = {
   ...shipmentEn,
   ...alertEn,
   ...supplierToolsEn,
+  ...sourcingEn,
   ...policyEn,
   'company.uploaded': 'Document uploaded and scanned clean.',
   'company.upload_blocked':
@@ -525,6 +527,7 @@ const ar: Messages = {
   ...shipmentAr,
   ...alertAr,
   ...supplierToolsAr,
+  ...sourcingAr,
   ...policyAr,
   'company.uploaded': 'تم رفع المستند وفحصه وهو سليم.',
   'company.upload_blocked': 'حظر فحص البرمجيات الخبيثة هذا الملف. احذفه وارفع نسخة سليمة.',

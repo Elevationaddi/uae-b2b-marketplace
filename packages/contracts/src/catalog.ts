@@ -894,6 +894,7 @@ export const viewerInfo = z.object({
         'quote_only',
         'made_to_order',
         'checkout_disabled',
+        'sourcing_only',
       ])
       .nullable(),
     /** Phase 3: an approved trading buyer may request a quotation for this product. */

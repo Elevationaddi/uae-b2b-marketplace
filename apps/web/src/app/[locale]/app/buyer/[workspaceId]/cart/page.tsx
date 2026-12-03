@@ -95,7 +95,11 @@ function Cart({ ws, base }: { ws: Workspace; base: string }) {
           ) : (
             <>
               {!c.checkout_available ? (
-                <Alert kind="warning">{t('error.checkout.payments_disabled')}</Alert>
+                <Alert kind="warning">
+                  {c.checkout_unavailable_reason === 'checkout.sourcing_only'
+                    ? t('error.checkout.sourcing_only')
+                    : t('error.checkout.payments_disabled')}
+                </Alert>
               ) : null}
               {c.groups.map((g) => (
                 <section

@@ -57,7 +57,9 @@ export class CartService {
       checkout_available: this.config.checkoutEnabled,
       checkout_unavailable_reason: this.config.checkoutEnabled
         ? null
-        : 'checkout.payments_disabled',
+        : this.config.sourcingOnly
+          ? 'checkout.sourcing_only'
+          : 'checkout.payments_disabled',
     };
   }
 

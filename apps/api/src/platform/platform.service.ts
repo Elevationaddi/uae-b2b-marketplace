@@ -4,7 +4,8 @@ import { pausedSwitches, writeAudit, type PrismaClient, type User } from '@app/d
 import { StaffService } from '../admin/staff.service';
 import { ApiError } from '../common/api-error';
 import type { RequestMeta } from '../common/request-context';
-import { PRISMA } from '../infra/tokens';
+import { APP_ENV, PRISMA } from '../infra/tokens';
+import type { AppEnv } from '@app/config';
 
 /** Each API instance re-reads the switches at most this often; a change on this instance is immediate. */
 export const SWITCH_CACHE_MS = 3_000;
@@ -21,6 +22,7 @@ export class PlatformService {
   constructor(
     @Inject(PRISMA) private readonly prisma: PrismaClient,
     private readonly staff: StaffService,
+    @Inject(APP_ENV) private readonly env: AppEnv,
   ) {}
 
   async paused(): Promise<Set<PlatformSwitch>> {
@@ -42,7 +44,10 @@ export class PlatformService {
 
   async status() {
     const paused = await this.paused();
-    return { paused: PLATFORM_SWITCHES.filter((k) => paused.has(k)) };
+    return {
+      paused: PLATFORM_SWITCHES.filter((k) => paused.has(k)),
+      trading_mode: this.env.TRADING_MODE,
+    };
   }
 
   async list() {

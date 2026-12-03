@@ -11,7 +11,7 @@
 | 9E | Made-to-order stages, partial shipments, structured returns | Built (P9-13, P9-14), PR #40 |
 | 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Built (P9-15; tax preparation in [tax-preparation.md](tax-preparation.md)), PR open |
 | 9G | First-party monitoring and in-app alerts | Built (P9-16), PR open |
-| 9H | Production preparation without provisioning, mailbox adapter (not sending), sourcing-only pilot mode | Not started |
+| 9H | Production preparation without provisioning, mailbox adapter (not sending), sourcing-only pilot mode | Sourcing-only pilot mode built (P9-20); the rest in progress |
 | 9I | Browser and integration tests with honest counts | Not started |
 | 9J | Re-audit, professional briefing packages, founder questionnaire, final deliverables | Not started |
 
@@ -287,3 +287,14 @@ Migration `20261231000000_phase9_order_conversations`: `conversations.order_id` 
 - **Not done:** no attachments from the order page (attachments work inside the conversation as before); messages do not change the order or its dispute window.
 
 **Tests:** `apps/api/test/order-messaging.int.test.ts` (2: one conversation per order for both parties, separate from the general conversation, notification names the order; outsiders 404, warehouse 403, one subject only); existing RFQ messaging tests pass.
+
+## 9H: sourcing-only pilot mode (decision P9-20, founder section 15)
+
+No migration. `TRADING_MODE` (`marketplace` by default, or `sourcing_only`).
+
+- **What works in the pilot:** registration and verification, catalogue and supplier pages with prices for verified users, RFQs, quotes, counteroffers, sample requests, messaging, support, certificates and policies.
+- **What changes:** product pages say orders are not placed on the platform and offer a quotation; the cart cannot be checked out (409 with `checkout.sourcing_only`); selecting a quote records the award with no order, checkout or payment deadline, and the buyer sees that the purchase is agreed directly with the supplier. A pilot notice shows on every company page (from `/platform/status`, which now returns `trading_mode`).
+- **Safeguards:** production refuses the mode unless `PAYMENT_MODE=disabled` and trading is off. The platform never holds or routes money in this mode.
+- **Not decided:** whether the pilot runs, for how long and who may join are founder decisions; how to move from pilot to transactions (orders created later from awards) is not built.
+
+**Tests:** `apps/api/test/sourcing-pilot.int.test.ts` (2: status and product page announce the mode, checkout refused and no checkout rows; quote selection creates no order, checkout or deadline, audited, messaging still works); `packages/config/src/env.test.ts` (production refuses the mode with payments on).

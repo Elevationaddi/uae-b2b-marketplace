@@ -126,6 +126,21 @@ describe('parseEnv (production fails closed)', () => {
     expect(issuesOf({ ...prod, TRADING_ENABLED: 'true' }).join()).toMatch(/TRADING_ENABLED/);
   });
 
+  it('accepts the sourcing pilot only with payments off (founder section 15)', () => {
+    expect(parseEnv({ ...prod, TRADING_MODE: 'sourcing_only' }).TRADING_MODE).toBe('sourcing_only');
+    expect(
+      issuesOf({
+        ...prod,
+        TRADING_MODE: 'sourcing_only',
+        PAYMENT_MODE: 'live',
+        PSP_API_KEY: 'k'.repeat(20),
+        PSP_WEBHOOK_SECRET: 'w'.repeat(20),
+        FEATURE_REAL_PAYMENTS: 'true',
+      }).join(),
+    ).toMatch(/sourcing_only takes no payments/);
+    expect(parseEnv(dev).TRADING_MODE).toBe('marketplace');
+  });
+
   it('requires storage configuration and https origins', () => {
     const { STORAGE_BUCKET: _b, ...noBucket } = prod;
     expect(issuesOf(noBucket).join()).toMatch(/STORAGE_BUCKET/);

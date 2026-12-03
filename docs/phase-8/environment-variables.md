@@ -69,6 +69,7 @@ Nothing is deployed. Staging waits for the founder's written authorisation (see 
 
 | Variable | Secret | Staging | Production | Notes |
 |---|---|---|---|---|
+| `TRADING_MODE` | no | `marketplace` | `marketplace`, or `sourcing_only` for a sourcing pilot (founder decision) | `sourcing_only`: RFQs, quotes and messages only; quote selection creates no order or payment; production requires `PAYMENT_MODE=disabled` |
 | `PAYMENT_MODE` | no | `mock` (labelled sandbox) | `disabled` until live payments are approved | Staging refuses `live`; production refuses `mock` |
 | `PSP_API_KEY` / `PSP_WEBHOOK_SECRET` | **yes** | not set | only after Stripe Connect (or Mamo) and live payments are approved | Required when `PAYMENT_MODE=live` |
 | `EMAIL_PROVIDER` | no | `catcher` (stored 7 days, shown in the admin Staging mailbox, never sent) | `live` | Production requires `live` because email verification is mandatory |

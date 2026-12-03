@@ -37,6 +37,8 @@ export const platformSwitchChangeRequest = z.object({
 /** Public: which functions are paused right now, so screens can explain refusals in advance. */
 export const platformStatusResponse = z.object({
   paused: z.array(z.enum(PLATFORM_SWITCHES)),
+  /** Founder Phase 9 section 15: `sourcing_only` pilot (no orders or payments on the platform). */
+  trading_mode: z.enum(['marketplace', 'sourcing_only']),
 });
 
 /**
