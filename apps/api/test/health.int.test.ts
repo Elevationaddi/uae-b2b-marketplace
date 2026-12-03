@@ -127,3 +127,44 @@ describe('API readiness on a cold start', () => {
     }
   });
 });
+
+describe('database outage (section 16): the API stays up and fails safely', () => {
+  let app: INestApplication;
+
+  beforeAll(async () => {
+    // Same credentials, unreachable port: PostgreSQL is "down" for this app only.
+    const url = new URL(process.env.DATABASE_URL!);
+    url.port = '1';
+    url.searchParams.set('connect_timeout', '1');
+    app = await createApp(testEnv({ DATABASE_URL: url.toString(), REDIS_URL: '' }), {
+      bufferLogs: false,
+    });
+  }, 60_000);
+  afterAll(async () => {
+    await app?.close();
+  });
+
+  it('liveness answers, readiness reports the database down with 503', async () => {
+    await request(app.getHttpServer()).get('/api/v1/health').expect(200);
+    const res = await request(app.getHttpServer()).get('/api/v1/health/ready').expect(503);
+    expect(res.body.data.status).toBe('not_ready');
+    expect(res.body.data.checks.database.status).toBe('down');
+  });
+
+  it('requests that need the database fail with an error envelope and no internals', async () => {
+    // A public catalogue read: no session or CSRF step stands before the database query.
+    const res = await request(app.getHttpServer()).get('/api/v1/marketplace/products');
+    expect(res.status).toBeGreaterThanOrEqual(500);
+    expect(res.body.error?.code).toBeDefined();
+    expect(JSON.stringify(res.body)).not.toMatch(/prisma|ECONNREFUSED|stack|postgres/i);
+  });
+
+  it('a provider webhook is not acknowledged, so the provider retries it later', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/payments/webhooks/sandbox')
+      .set('content-type', 'application/json')
+      .send(JSON.stringify({ id: 'evt_outage', type: 'payment.succeeded' }));
+    // 5xx (not 2xx, and not a 4xx that would tell the provider to stop retrying).
+    expect(res.status).toBeGreaterThanOrEqual(500);
+  });
+});

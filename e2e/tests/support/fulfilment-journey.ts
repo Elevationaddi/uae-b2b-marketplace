@@ -20,6 +20,8 @@ import {
 // The owner holds seller.inventory.ship; the seeded sales user does not (role matrix).
 export const SELLER = 'seller.owner@desert-pack.test';
 export const BUYER = 'buyer.procurement@falcon-trading.test';
+/** Own cart: for new order-placing tests, so they do not race Falcon Trading's cart. */
+export const BUYER2 = 'buyer.owner@sahara-hospitality.test';
 
 async function admin(browser: Browser, role: Parameters<typeof createAdmin>[0]) {
   const ctx = await adminContext(browser);
@@ -134,10 +136,14 @@ export async function fulfilmentJourney(page: Page, browser: Browser) {
   await rf.getByLabel('Reason').fill('Credit for two missing cartons');
   await press(rf.getByRole('button', { name: 'Request a refund' }));
   await expect(finance.page.getByText('Refund requested.')).toBeVisible();
-  const row = finance.page.getByTestId('refunds').getByRole('row').nth(1);
+  // Other journeys create refunds in parallel: find this order's row, not the newest row.
+  const row = finance.page.getByTestId('refunds').getByRole('row').filter({ hasText: orderNumber });
   await expect(row).toContainText('another finance user must decide');
   await approver.page.goto('/en/admin/refunds');
-  const arow = approver.page.getByTestId('refunds').getByRole('row').nth(1);
+  const arow = approver.page
+    .getByTestId('refunds')
+    .getByRole('row')
+    .filter({ hasText: orderNumber });
   await press(arow.getByRole('button', { name: 'Approve' }));
   await approver.page
     .getByRole('dialog')

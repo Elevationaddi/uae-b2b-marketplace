@@ -52,3 +52,28 @@ export async function placeOrder(page: Page, base: string) {
   await page.waitForURL(/\/sandbox-pay\//);
   await expect(page.getByTestId('sandbox-notice')).toBeVisible();
 }
+
+/** Buyer adds the seeded carton, pays through the labelled sandbox and lands on the order page. */
+export async function placePaidOrder(page: Page): Promise<string> {
+  const base = await buyerBase(page);
+  await ensureAddress(page, base);
+  await addToCart(page);
+  await placeOrder(page, base);
+  await press(page.getByRole('button', { name: 'Simulate successful payment' }));
+  await page.waitForURL(/\/checkouts\//);
+  await expect(page.getByText('Payment confirmed')).toBeVisible({ timeout: 60_000 });
+  const link = page.getByTestId('checkout-orders').getByRole('link').first();
+  const orderNumber = (await link.textContent())!.trim();
+  await press(link);
+  await page.waitForURL(/\/orders\//);
+  await expect(page.locator('[data-status="CONFIRMED"]').first()).toBeVisible();
+  return orderNumber;
+}
+
+/** Supplier opens an order by number from the seller centre. */
+export async function openSellerOrder(sp: Page, orderNumber: string) {
+  await sp.getByRole('link', { name: 'Seller centre' }).first().click();
+  await sp.getByRole('link', { name: 'Orders' }).first().click();
+  await press(sp.getByTestId('orders').getByRole('link', { name: orderNumber }));
+  await expect(sp.getByRole('heading', { level: 1 })).toContainText(orderNumber);
+}

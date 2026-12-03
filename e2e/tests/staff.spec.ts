@@ -79,3 +79,54 @@ test('a super-admin invites staff, who sets a password and must enrol TOTP; then
   await expect(page.getByText(/Recovery codes remaining: 10/)).toBeVisible();
   await ctx.close();
 });
+
+test('lost authenticator: one super-admin requests a reset, a second approves it', async ({
+  browser,
+}) => {
+  test.slow();
+  const target = createAdmin('FINANCE');
+  const targetCtx = await adminContext(browser);
+  await enrolAdmin(await targetCtx.newPage(), target);
+  await targetCtx.close();
+
+  // First super-admin: request the reset (identity confirmed outside the platform).
+  const aCtx = await adminContext(browser);
+  const a = await aCtx.newPage();
+  await enrolAdmin(a, createAdmin('SUPER_ADMIN'));
+  await a.goto('/en/admin/staff');
+  const row = a.getByTestId('staff-table').getByRole('row').filter({ hasText: target });
+  await row.getByRole('button', { name: 'Reset authenticator' }).click();
+  const dialog = a.getByRole('dialog');
+  await dialog.getByLabel('Reason').fill('Phone lost; identity confirmed by video call');
+  await press(dialog.getByRole('button', { name: 'Reset authenticator' }));
+  await expect(a.getByText('Reset requested. Another super-admin must approve it.')).toBeVisible();
+  await expect(row.getByText('Reset pending')).toBeVisible();
+  // The requester cannot approve their own request.
+  const pending = a.getByTestId('mfa-resets').getByRole('row').filter({ hasText: target });
+  await expect(pending.getByText('Your request: another super-admin must decide.')).toBeVisible();
+  await aCtx.close();
+
+  // Second super-admin approves with a fresh authenticator code.
+  const bCtx = await adminContext(browser);
+  const b = await bCtx.newPage();
+  const { secret } = await enrolAdmin(b, createAdmin('SUPER_ADMIN'));
+  const used = new Set(
+    [0, -1].map((s) => authenticator.clone({ epoch: Date.now() + s * 30_000 }).generate(secret)),
+  );
+  await b.goto('/en/admin/staff');
+  const toApprove = b.getByTestId('mfa-resets').getByRole('row').filter({ hasText: target });
+  await toApprove.getByRole('button', { name: 'Approve' }).click();
+  const approve = b.getByRole('dialog');
+  await approve.getByLabel('Reason').fill('Second check of the identity confirmation');
+  await approve.getByLabel('Your authenticator code').fill(await freshCode(secret, used));
+  await press(approve.getByRole('button', { name: 'Approve' }));
+  await expect(
+    b.getByText('Reset approved. The staff member must set up a new authenticator.'),
+  ).toBeVisible();
+  await bCtx.close();
+
+  // The staff member keeps their password but must enrol a new authenticator.
+  const again = await adminContext(browser);
+  await enrolAdmin(await again.newPage(), target);
+  await again.close();
+});
