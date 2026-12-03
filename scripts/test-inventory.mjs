@@ -106,7 +106,9 @@ const all = playwrightList();
 // Screenshot captures (the `screenshots` project) record review images; they are not functional
 // scenarios, so they are listed separately and never added to the browser test count.
 const shots = all.filter((t) => /screenshots\.spec\.ts$/.test(t.file));
-const e2e = all.filter((t) => !/screenshots\.spec\.ts$/.test(t.file));
+// Phase 9K: auth.setup.ts signs the seeded two-step accounts in once per run; it is set-up, not a scenario.
+const setupSteps = all.filter((t) => /\.setup\.ts$/.test(t.file));
+const e2e = all.filter((t) => !/screenshots\.spec\.ts$/.test(t.file) && !setupSteps.includes(t));
 const projectRuns = e2e.reduce((n, t) => n + t.projects.length, 0);
 summary.push(
   `| Browser end to end (Playwright) | \`e2e\` | ${byFile(e2e).length} | ${e2e.length} distinct scenarios, ${projectRuns} browser-project runs |`,

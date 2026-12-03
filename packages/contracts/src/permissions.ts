@@ -183,6 +183,9 @@ export const ADMIN_CAPABILITIES = [
   /** Phase 9G: see operational alerts; acknowledge and resolve them (with a note). */
   'admin.alerts.read',
   'admin.alerts.manage',
+  /** Phase 9K: company-user authenticator reset with dual control (request, then approve). */
+  'admin.users.mfa_reset_request',
+  'admin.users.mfa_reset_approve',
 ] as const;
 export type AdminCapability = (typeof ADMIN_CAPABILITIES)[number];
 
@@ -211,6 +214,8 @@ const ADMIN_MATRIX: Record<AdminRole, readonly AdminCapability[]> = {
     'admin.data_rights.manage',
     'admin.policies.manage',
     'admin.alerts.read',
+    'admin.users.mfa_reset_request',
+    'admin.users.mfa_reset_approve',
   ],
   SUPPORT: [
     'admin.companies.read',
@@ -226,6 +231,8 @@ const ADMIN_MATRIX: Record<AdminRole, readonly AdminCapability[]> = {
     // Phase 9G: first line on operational alerts (emails, files, sign-ins).
     'admin.alerts.read',
     'admin.alerts.manage',
+    // Phase 9K: first person on a company user's lost-authenticator request.
+    'admin.users.mfa_reset_request',
   ],
   FINANCE: [
     'admin.companies.read',
@@ -271,6 +278,7 @@ const ADMIN_MATRIX: Record<AdminRole, readonly AdminCapability[]> = {
     'admin.policies.approve',
     'admin.alerts.read',
     'admin.alerts.manage',
+    'admin.users.mfa_reset_approve',
   ],
 };
 

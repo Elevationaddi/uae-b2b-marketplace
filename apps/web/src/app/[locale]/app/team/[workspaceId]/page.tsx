@@ -27,6 +27,7 @@ type Member = {
   role: MembershipRole;
   status: 'ACTIVE' | 'REVOKED';
   is_self: boolean;
+  mfa_enabled: boolean;
   created_at: string;
 };
 type Invitation = {
@@ -41,7 +42,8 @@ type Invitation = {
 type PendingAction =
   | { kind: 'role'; member: Member; role: MembershipRole }
   | { kind: 'status'; member: Member; status: 'ACTIVE' | 'REVOKED' }
-  | { kind: 'invite'; invitation: Invitation };
+  | { kind: 'invite'; invitation: Invitation }
+  | { kind: 'mfa'; member: Member };
 
 function Team({ ws }: { ws: Workspace }) {
   const { locale } = useApp();
@@ -52,23 +54,33 @@ function Team({ ws }: { ws: Workspace }) {
     isOwner ? `/workspaces/${ws.id}/invitations` : null,
   );
   const [pending, setPending] = useState<PendingAction | null>(null);
+  const [mfaReason, setMfaReason] = useState('');
+  const [notice, setNotice] = useState<string | null>(null);
   const action = useMutation();
   const roleLabel = (r: string) => t(`role.${r}` as MessageKey);
   const roles = rolesForKind(ws.kind);
 
   async function confirm() {
     if (!pending) return;
+    setNotice(null);
     const r =
-      pending.kind === 'invite'
-        ? await action.run(`/workspaces/${ws.id}/invitations/${pending.invitation.id}`, {
-            method: 'DELETE',
+      pending.kind === 'mfa'
+        ? await action.run(`/memberships/${pending.member.membership_id}/mfa-reset`, {
+            method: 'POST',
+            body: { reason: mfaReason },
           })
-        : await action.run(`/memberships/${pending.member.membership_id}`, {
-            method: 'PATCH',
-            body: pending.kind === 'role' ? { role: pending.role } : { status: pending.status },
-          });
+        : pending.kind === 'invite'
+          ? await action.run(`/workspaces/${ws.id}/invitations/${pending.invitation.id}`, {
+              method: 'DELETE',
+            })
+          : await action.run(`/memberships/${pending.member.membership_id}`, {
+              method: 'PATCH',
+              body: pending.kind === 'role' ? { role: pending.role } : { status: pending.status },
+            });
     if (r.ok) {
+      if (pending.kind === 'mfa') setNotice(t('team.mfa_reset_ok'));
       setPending(null);
+      setMfaReason('');
       members.reload();
       invitations.reload();
     }
@@ -76,6 +88,13 @@ function Team({ ws }: { ws: Workspace }) {
 
   const dialog = (() => {
     if (!pending) return { title: '', body: '', label: '', danger: false };
+    if (pending.kind === 'mfa')
+      return {
+        title: t('team.mfa_reset'),
+        body: pending.member.user.email,
+        label: t('team.mfa_reset'),
+        danger: true,
+      };
     if (pending.kind === 'role')
       return {
         title: t('team.change_role'),
@@ -116,6 +135,7 @@ function Team({ ws }: { ws: Workspace }) {
       </p>
       <section className="card" aria-labelledby="members-heading">
         <h2 id="members-heading">{t('team.members')}</h2>
+        {notice ? <Alert kind="success">{notice}</Alert> : null}
         <Resource state={members.state} reload={members.reload}>
           {(list) =>
             list.length === 0 ? (
@@ -128,6 +148,7 @@ function Team({ ws }: { ws: Workspace }) {
                       <th scope="col">{t('common.name')}</th>
                       <th scope="col">{t('common.role')}</th>
                       <th scope="col">{t('common.status')}</th>
+                      <th scope="col">{t('team.mfa')}</th>
                       {isOwner ? <th scope="col">{t('common.actions')}</th> : null}
                     </tr>
                   </thead>
@@ -174,8 +195,21 @@ function Team({ ws }: { ws: Workspace }) {
                             label={t(`team.member_state.${m.status}`)}
                           />
                         </td>
+                        <td>{m.mfa_enabled ? t('team.mfa_on') : t('team.mfa_off')}</td>
                         {isOwner ? (
                           <td>
+                            {m.status === 'ACTIVE' &&
+                            m.mfa_enabled &&
+                            !m.is_self &&
+                            m.role !== 'OWNER' ? (
+                              <Button
+                                type="button"
+                                variant="link"
+                                onClick={() => setPending({ kind: 'mfa', member: m })}
+                              >
+                                {t('team.mfa_reset')}
+                              </Button>
+                            ) : null}
                             {m.status === 'ACTIVE' ? (
                               <Button
                                 type="button"
@@ -265,7 +299,16 @@ function Team({ ws }: { ws: Workspace }) {
           setPending(null);
           action.setError(null);
         }}
-      />
+      >
+        {pending?.kind === 'mfa' ? (
+          <Field
+            label={t('team.mfa_reset_reason')}
+            value={mfaReason}
+            onChange={(e) => setMfaReason(e.target.value)}
+            required
+          />
+        ) : null}
+      </ConfirmDialog>
     </>
   );
 }

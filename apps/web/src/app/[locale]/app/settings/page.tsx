@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useApp, useT } from '@/components/app-context';
 import { Resource } from '@/components/resource';
+import { MfaEnroll, RecoveryCodes } from '@/components/mfa-ui';
 import { AppShell, useSession } from '@/components/session';
 import {
   Alert,
@@ -289,6 +290,153 @@ function LegalLinks() {
   );
 }
 
+type MfaStatus = {
+  enabled: boolean;
+  required: boolean;
+  verified: boolean;
+  reauth_until: string | null;
+  recovery_codes_remaining: number;
+};
+
+/** Phase 9K: two-step sign-in status, turn on (optional roles), new recovery codes, turn off. */
+function TwoStep({ onChanged }: { onChanged: () => void }) {
+  const t = useT();
+  const { reload: reloadMe } = useSession();
+  const { state, reload } = useResource<MfaStatus>('/me/mfa');
+  const [mode, setMode] = useState<'idle' | 'enrol' | 'regenerate' | 'disable'>('idle');
+  const [code, setCode] = useState('');
+  const [codes, setCodes] = useState<string[] | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const m = useMutation();
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setDone(null);
+    if (mode === 'regenerate') {
+      const r = await m.run<{ recovery_codes: string[] }>('/me/mfa/recovery-codes', {
+        method: 'POST',
+        body: { code },
+      });
+      if (r.ok) {
+        setCodes(r.data.recovery_codes);
+        setMode('idle');
+        setCode('');
+      }
+    } else if (mode === 'disable') {
+      const r = await m.run('/me/mfa/disable', { method: 'POST', body: { code } });
+      if (r.ok) {
+        setDone(t('mfa.disabled_ok'));
+        setMode('idle');
+        setCode('');
+        reload();
+        reloadMe();
+        onChanged();
+      }
+    }
+  }
+
+  return (
+    <section className="card" aria-labelledby="mfa-heading">
+      <h2 id="mfa-heading">{t('mfa.settings_title')}</h2>
+      <Resource state={state} reload={reload}>
+        {(s) => (
+          <>
+            <p>
+              <strong data-testid="mfa-status">
+                {s.enabled ? t('mfa.status_on') : t('mfa.status_off')}
+              </strong>{' '}
+              · {s.required ? t('mfa.status_required') : t('mfa.status_optional')}
+            </p>
+            {s.enabled ? (
+              <p className="muted">{t('mfa.remaining', { count: s.recovery_codes_remaining })}</p>
+            ) : null}
+            {done ? <Alert kind="success">{done}</Alert> : null}
+            {codes ? (
+              <RecoveryCodes
+                codes={codes}
+                onDone={() => {
+                  setCodes(null);
+                  reload();
+                }}
+              />
+            ) : null}
+            {mode === 'enrol' ? (
+              <MfaEnroll
+                title={t('mfa.enable')}
+                onDone={() => {
+                  setMode('idle');
+                  reload();
+                  reloadMe();
+                  onChanged();
+                }}
+              />
+            ) : null}
+            {mode === 'regenerate' || mode === 'disable' ? (
+              <form onSubmit={submit} className="form" noValidate>
+                <p>{mode === 'regenerate' ? t('mfa.regenerate_intro') : t('mfa.disable_intro')}</p>
+                {m.error && m.error.code !== 'VALIDATION_FAILED' ? (
+                  <ApiErrorAlert error={m.error} />
+                ) : null}
+                <Field
+                  label={t('mfa.code')}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  dir="ltr"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                  error={
+                    m.error?.code === 'VALIDATION_FAILED'
+                      ? t('error.auth.mfa_code_invalid')
+                      : undefined
+                  }
+                  required
+                />
+                <div className="actions">
+                  <Button type="submit" busy={m.busy}>
+                    {mode === 'regenerate' ? t('mfa.regenerate') : t('mfa.disable')}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      setMode('idle');
+                      m.setError(null);
+                    }}
+                  >
+                    {t('common.cancel')}
+                  </Button>
+                </div>
+              </form>
+            ) : null}
+            {mode === 'idle' && !codes ? (
+              <div className="actions">
+                {!s.enabled ? (
+                  <Button type="button" onClick={() => setMode('enrol')}>
+                    {t('mfa.enable')}
+                  </Button>
+                ) : (
+                  <>
+                    <Button type="button" variant="secondary" onClick={() => setMode('regenerate')}>
+                      {t('mfa.regenerate')}
+                    </Button>
+                    {!s.required ? (
+                      <Button type="button" variant="secondary" onClick={() => setMode('disable')}>
+                        {t('mfa.disable')}
+                      </Button>
+                    ) : null}
+                  </>
+                )}
+              </div>
+            ) : null}
+            <p className="muted">{t('mfa.lost_help')}</p>
+          </>
+        )}
+      </Resource>
+    </section>
+  );
+}
+
 function Settings() {
   const t = useT();
   const [tick, setTick] = useState(0);
@@ -297,6 +445,7 @@ function Settings() {
       <PageHeader title={t('settings.title')} />
       <Profile />
       <Password onChanged={() => setTick((n) => n + 1)} />
+      <TwoStep onChanged={() => setTick((n) => n + 1)} />
       <Sessions tick={tick} />
       <EmailPreferences />
       <LegalLinks />

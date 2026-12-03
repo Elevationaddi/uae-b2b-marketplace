@@ -42,10 +42,15 @@ export function futureDate(days = 365): string {
   return new Date(Date.now() + days * 86400_000).toISOString().slice(0, 10);
 }
 
+/** TOTP codes already sent per secret in this test file (the API blocks reuse of a code). */
+const USED_CODES = new Map<string, Set<string>>();
+
 /** Browser-like client: cookie jar, Origin header and double-submit CSRF token. */
 export class Client {
   readonly agent: TestAgent;
   private csrf = '';
+  /** Phase 9K: TOTP secret once two-step sign-in is enabled through this client. */
+  mfaSecret: string | null = null;
 
   constructor(
     private readonly app: INestApplication,
@@ -58,6 +63,45 @@ export class Client {
     const res = await this.agent.get('/api/v1/auth/csrf').expect(200);
     this.csrf = res.body.data.csrf_token;
     return this;
+  }
+
+  /**
+   * A TOTP code this client has not used yet. The API refuses a code twice (replay block), so
+   * when the current one is used the next time step's code is taken (accepted with +-1 step).
+   */
+  totp(secret = this.mfaSecret): string {
+    if (!secret) throw new Error('two-step sign-in not enabled on this client');
+    for (const k of [0, 1, -1]) {
+      const code = authenticator.clone({ epoch: Date.now() + k * 30_000 }).generate(secret);
+      const used = USED_CODES.get(secret) ?? new Set<string>();
+      USED_CODES.set(secret, used);
+      if (!used.has(code)) {
+        used.add(code);
+        return code;
+      }
+    }
+    throw new Error('no unused TOTP code in the accepted window');
+  }
+
+  /** Phase 9K: turn on two-step sign-in for the signed-in company user (marks this session verified). */
+  async enableMfa(): Promise<string[]> {
+    const start = await this.post('/me/mfa/enrolment').expect(200);
+    this.mfaSecret = start.body.data.secret as string;
+    const res = await this.post('/me/mfa/enrolment/confirm', { code: this.totp() }).expect(200);
+    await this.refreshCsrf();
+    return res.body.data.recovery_codes as string[];
+  }
+
+  /** Phase 9K: second sign-in step after a password login. */
+  async verifyMfa(secret = this.mfaSecret): Promise<void> {
+    this.mfaSecret = secret;
+    await this.post('/auth/mfa/verify', { code: this.totp() }).expect(200);
+    await this.refreshCsrf();
+  }
+
+  /** Phase 9K: step-up confirmation before a sensitive action. */
+  async reauth(): Promise<void> {
+    await this.post('/me/mfa/reauth', { code: this.totp() }).expect(200);
   }
 
   /** Re-read the CSRF cookie after login rotates it. */
@@ -121,12 +165,17 @@ export async function emailedToken(
   throw new Error(`no ${template} email for ${to}`);
 }
 
-/** Registers, verifies and signs in a fresh company user. */
+/**
+ * Registers, verifies and signs in a fresh company user. Phase 9K: two-step sign-in is turned on
+ * by default, because creating a company makes the user an owner, for whom it is mandatory.
+ * Pass `{ mfa: false }` for a member who has not turned it on.
+ */
 export async function signedInUser(
   app: INestApplication,
   env: AppEnv,
   prisma: PrismaClient,
   prefix = 'user',
+  opts: { mfa?: boolean } = {},
 ) {
   const email = uniqueEmail(prefix);
   const c = await new Client(app, env.WEB_ORIGIN).init();
@@ -143,7 +192,23 @@ export async function signedInUser(
   await c.post('/auth/verify-email', { token }).expect(200);
   await c.post('/auth/login', { email, password: PASSWORD }).expect(200);
   await c.refreshCsrf();
+  if (opts.mfa !== false) await c.enableMfa();
   return { client: c, email };
+}
+
+/** Phase 9K: a second, independent sign-in of an existing company user (new cookie jar). */
+export async function signInAgain(
+  app: INestApplication,
+  env: AppEnv,
+  email: string,
+  mfaSecret: string | null,
+  password = PASSWORD,
+): Promise<Client> {
+  const c = await new Client(app, env.WEB_ORIGIN).init();
+  await c.post('/auth/login', { email, password }).expect(200);
+  await c.refreshCsrf();
+  if (mfaSecret) await c.verifyMfa(mfaSecret);
+  return c;
 }
 
 export function companyInput(kinds: ('BUYER' | 'SELLER')[] = ['BUYER']) {
@@ -196,12 +261,10 @@ export async function adminClient(
   await c.post('/admin/auth/login', { email, password: DEV_PASSWORD }).expect(200);
   await c.refreshCsrf();
   // A code can be used once; wait for a fresh time step if this one was already used in this run.
-  let code = authenticator.generate(secret);
-  let res = await c.post('/admin/auth/mfa/verify', { code });
+  let res = await c.post('/admin/auth/mfa/verify', { code: c.totp(secret) });
   if (res.status !== 200) {
     await new Promise((r) => setTimeout(r, 30_000 - (Date.now() % 30_000) + 200));
-    code = authenticator.generate(secret);
-    res = await c.post('/admin/auth/mfa/verify', { code });
+    res = await c.post('/admin/auth/mfa/verify', { code: c.totp(secret) });
   }
   if (res.status !== 200) throw new Error(`admin MFA failed: ${JSON.stringify(res.body)}`);
   await c.refreshCsrf();

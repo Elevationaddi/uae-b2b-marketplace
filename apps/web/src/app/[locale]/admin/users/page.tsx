@@ -5,6 +5,7 @@ import { useApp, useT } from '@/components/app-context';
 import { Resource } from '@/components/resource';
 import {
   Alert,
+  ApiErrorAlert,
   Button,
   ConfirmDialog,
   Empty,
@@ -110,6 +111,9 @@ function Users() {
                         <td>
                           <bdi>{u.email}</bdi>
                           <div className="muted">{u.full_name ?? '—'}</div>
+                          <div className="muted" dir="ltr">
+                            <code>{u.id}</code>
+                          </div>
                         </td>
                         <td>{t(`admin.account_type.${u.account_type}`)}</td>
                         <td>{u.email_verified ? t('common.yes') : t('common.no')}</td>
@@ -179,10 +183,195 @@ function Users() {
   );
 }
 
+type MfaReset = {
+  id: string;
+  target_email: string;
+  requested_by: string;
+  requested_by_me: boolean;
+  reason: string;
+  verification_note: string;
+  state: 'PENDING' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
+  decided_by: string | null;
+  decision_reason: string | null;
+  expires_at: string;
+  created_at: string;
+};
+
+/**
+ * Phase 9K: a company user lost their authenticator and recovery codes. One staff member records
+ * the identity check and requests; a different one approves with their own code.
+ */
+function CompanyMfaResets() {
+  const { locale } = useApp();
+  const t = useT();
+  const me = useAdmin();
+  const canRequest = me.capabilities.includes('admin.users.mfa_reset_request');
+  const canApprove = me.capabilities.includes('admin.users.mfa_reset_approve');
+  const { state, reload } = useResource<MfaReset[]>('/admin/user-mfa-resets');
+  const req = useMutation();
+  const dec = useMutation();
+  const [form, setForm] = useState({ user_id: '', reason: '', verification_note: '' });
+  const [requested, setRequested] = useState(false);
+  const [decision, setDecision] = useState<{ row: MfaReset; approve: boolean } | null>(null);
+  const [decisionReason, setDecisionReason] = useState('');
+  const [code, setCode] = useState('');
+
+  return (
+    <section className="card" aria-labelledby="user-mfa-heading">
+      <h2 id="user-mfa-heading">{t('admin.user_mfa.title')}</h2>
+      <p className="muted">{t('admin.user_mfa.intro')}</p>
+      {canRequest ? (
+        <form
+          className="form"
+          noValidate
+          onSubmit={async (e: FormEvent) => {
+            e.preventDefault();
+            setRequested(false);
+            const r = await req.run(`/admin/users/${form.user_id.trim()}/mfa-reset`, {
+              method: 'POST',
+              body: { reason: form.reason, verification_note: form.verification_note },
+            });
+            if (r.ok) {
+              setRequested(true);
+              setForm({ user_id: '', reason: '', verification_note: '' });
+              reload();
+            }
+          }}
+        >
+          {requested ? <Alert kind="success">{t('admin.user_mfa.requested')}</Alert> : null}
+          {req.error ? <ApiErrorAlert error={req.error} /> : null}
+          <Field
+            label={t('admin.user_mfa.user_id')}
+            dir="ltr"
+            value={form.user_id}
+            onChange={(e) => setForm({ ...form, user_id: e.target.value })}
+            required
+          />
+          <Field
+            label={t('admin.user_mfa.reason')}
+            value={form.reason}
+            onChange={(e) => setForm({ ...form, reason: e.target.value })}
+            required
+          />
+          <TextArea
+            label={t('admin.user_mfa.verification_note')}
+            value={form.verification_note}
+            onChange={(e) => setForm({ ...form, verification_note: e.target.value })}
+            required
+            minLength={10}
+          />
+          <Button type="submit" busy={req.busy}>
+            {t('admin.user_mfa.request')}
+          </Button>
+        </form>
+      ) : null}
+      <Resource state={state} reload={reload}>
+        {(rows) =>
+          rows.length === 0 ? (
+            <Empty>{t('admin.user_mfa.none')}</Empty>
+          ) : (
+            <ul className="doc-list" data-testid="user-mfa-resets">
+              {rows.map((r) => (
+                <li key={r.id} className="doc">
+                  <div>
+                    <bdi>{r.target_email}</bdi> · {t(`admin.user_mfa.state.${r.state}`)}
+                    <div className="muted">
+                      {r.requested_by} · {formatDubaiTime(r.created_at, locale)} · {r.reason}
+                    </div>
+                    <div className="muted">{r.verification_note}</div>
+                    {r.decided_by ? (
+                      <div className="muted">
+                        {r.decided_by}: {r.decision_reason}
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="doc-actions">
+                    {r.state === 'PENDING' && r.requested_by_me ? (
+                      <span className="muted">{t('admin.user_mfa.your_request')}</span>
+                    ) : null}
+                    {r.state === 'PENDING' && canApprove && !r.requested_by_me ? (
+                      <Button
+                        type="button"
+                        variant="link"
+                        onClick={() => setDecision({ row: r, approve: true })}
+                      >
+                        {t('admin.user_mfa.approve')}
+                      </Button>
+                    ) : null}
+                    {r.state === 'PENDING' && canApprove ? (
+                      <Button
+                        type="button"
+                        variant="link"
+                        onClick={() => setDecision({ row: r, approve: false })}
+                      >
+                        {t('admin.user_mfa.reject')}
+                      </Button>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </Resource>
+      <ConfirmDialog
+        open={decision !== null}
+        title={decision?.approve ? t('admin.user_mfa.approve') : t('admin.user_mfa.reject')}
+        body={decision?.row.target_email}
+        confirmLabel={decision?.approve ? t('admin.user_mfa.approve') : t('admin.user_mfa.reject')}
+        danger={decision?.approve}
+        busy={dec.busy}
+        error={dec.error}
+        onClose={() => {
+          setDecision(null);
+          dec.setError(null);
+        }}
+        onConfirm={async () => {
+          if (!decision) return;
+          const r = await dec.run(`/admin/user-mfa-resets/${decision.row.id}/decide`, {
+            method: 'POST',
+            body: {
+              approve: decision.approve,
+              reason: decisionReason,
+              ...(decision.approve ? { totp_code: code } : {}),
+            },
+          });
+          if (r.ok) {
+            setDecision(null);
+            setDecisionReason('');
+            setCode('');
+            reload();
+          }
+        }}
+      >
+        <Field
+          label={t('admin.user_mfa.decision_reason')}
+          value={decisionReason}
+          onChange={(e) => setDecisionReason(e.target.value)}
+          required
+        />
+        {decision?.approve ? (
+          <Field
+            label={t('admin.user_mfa.code')}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            dir="ltr"
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+            required
+          />
+        ) : null}
+      </ConfirmDialog>
+    </section>
+  );
+}
+
 export default function AdminUsersPage() {
   return (
     <AdminShell require="admin.users.read">
       <Users />
+      <CompanyMfaResets />
     </AdminShell>
   );
 }

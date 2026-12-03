@@ -12,8 +12,18 @@ const WEB = process.env.WEB_ORIGIN ?? 'http://localhost:3000';
 const withWebkit = !!process.env.CI || process.env.PW_WEBKIT === '1';
 const serverEnv = { RATE_LIMIT_SCALE: process.env.RATE_LIMIT_SCALE ?? '50' };
 
+// Phase 9K: signs the seeded owners and finance users in once (two-step sign-in) for reuse.
+const setup = { name: 'setup', testMatch: /auth\.setup\.ts/ };
+const needsSetup = { dependencies: ['setup'] };
+
 const projects: PlaywrightTestConfig['projects'] = [
-  { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /screenshots/ },
+  setup,
+  {
+    name: 'chromium',
+    use: { ...devices['Desktop Chrome'] },
+    testIgnore: /screenshots/,
+    ...needsSetup,
+  },
   {
     name: 'mobile-360',
     use: {
@@ -23,12 +33,23 @@ const projects: PlaywrightTestConfig['projects'] = [
       hasTouch: true,
     },
     testIgnore: /screenshots/,
+    ...needsSetup,
   },
 ];
 if (withWebkit) {
   projects.push(
-    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /screenshots/ },
-    { name: 'mobile-safari', use: { ...devices['iPhone 13'] }, testIgnore: /screenshots/ },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+      testIgnore: /screenshots/,
+      ...needsSetup,
+    },
+    {
+      name: 'mobile-safari',
+      use: { ...devices['iPhone 13'] },
+      testIgnore: /screenshots/,
+      ...needsSetup,
+    },
   );
 }
 // Screenshot capture for review packs: `pnpm test:e2e --project=screenshots`.
@@ -36,6 +57,7 @@ projects.push({
   name: 'screenshots',
   testMatch: /screenshots\.spec\.ts/,
   use: { ...devices['Desktop Chrome'], deviceScaleFactor: 2 },
+  ...needsSetup,
 });
 
 export default defineConfig({

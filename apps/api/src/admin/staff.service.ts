@@ -335,14 +335,16 @@ export class StaffService {
   async listResets(viewer: User, state?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'EXPIRED') {
     const now = new Date();
     const rows = await this.prisma.adminMfaReset.findMany({
-      where:
-        state === 'PENDING'
+      where: {
+        kind: 'STAFF',
+        ...(state === 'PENDING'
           ? { state: 'PENDING', expiresAt: { gt: now } }
           : state === 'EXPIRED'
             ? { state: 'PENDING', expiresAt: { lte: now } }
             : state
               ? { state }
-              : {},
+              : {}),
+      },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 100,
     });
@@ -350,7 +352,7 @@ export class StaffService {
   }
 
   private async reset(viewer: User, id: string) {
-    const row = await this.prisma.adminMfaReset.findUnique({ where: { id } });
+    const row = await this.prisma.adminMfaReset.findFirst({ where: { id, kind: 'STAFF' } });
     if (!row) throw new ApiError('NOT_FOUND', 'common.not_found');
     return (await this.mapResets([row], viewer))[0]!;
   }
@@ -398,7 +400,7 @@ export class StaffService {
     meta: RequestMeta,
   ) {
     assertId(id);
-    const head = await this.prisma.adminMfaReset.findUnique({ where: { id } });
+    const head = await this.prisma.adminMfaReset.findFirst({ where: { id, kind: 'STAFF' } });
     if (!head) throw new ApiError('NOT_FOUND', 'common.not_found');
     if (approve && (head.requestedById === admin.id || head.targetUserId === admin.id))
       throw new ApiError('FORBIDDEN', 'staff.mfa_reset_second_admin');

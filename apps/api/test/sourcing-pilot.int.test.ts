@@ -56,6 +56,13 @@ describe('sourcing-only pilot mode', () => {
       .set('Idempotency-Key', key())
       .expect((r) => expect([409, 422]).toContain(r.status));
     expect(await prisma.checkout.count({ where: { buyerWorkspaceId: b.ws } })).toBe(0);
+    // Phase 9K verification: starting a payment is refused before anything else is looked at,
+    // so a checkout left over from before the switch to sourcing mode can never be paid.
+    const pay = await b.client
+      .post(`/buyer/workspaces/${b.ws}/checkouts/00000000-0000-4000-8000-000000000001/pay`, {})
+      .set('Idempotency-Key', key())
+      .expect(409);
+    expect(pay.body.error.message_key).toBe('checkout.payments_disabled');
   });
 
   it('selecting a quote records the award with no order, checkout or payment deadline', async () => {

@@ -20,6 +20,7 @@ import { RFQ_ROUTES } from './openapi-rfq';
 import { COMMERCE_ROUTES } from './openapi-commerce';
 import { FULFILMENT_ROUTES } from './openapi-fulfilment';
 import { OPERATIONS_ROUTES } from './openapi-operations';
+import { MFA_ROUTES } from './openapi-mfa';
 import { POLICY_ROUTES } from './openapi-policies';
 import * as platform from './platform';
 import * as team from './team';
@@ -79,6 +80,20 @@ const ROUTES: Route[] = [
     tag: 'Health',
     security: 'none',
     response: readinessSchema,
+  },
+  {
+    method: 'get',
+    path: '/health/monitor',
+    summary:
+      'Outside monitor (X-Monitor-Token header): 200 ok, or 503 naming failing areas (database, CRITICAL health checks). 404 when MONITOR_TOKEN is not configured',
+    tag: 'Health',
+    security: 'none',
+    response: z.object({
+      status: z.enum(['ok', 'alert']),
+      failing: z.array(z.string()),
+      time: z.string(),
+    }),
+    errors: [404, 503],
   },
   {
     method: 'get',
@@ -777,6 +792,7 @@ const ROUTES: Route[] = [
   ...FULFILMENT_ROUTES,
   ...OPERATIONS_ROUTES,
   ...POLICY_ROUTES,
+  ...MFA_ROUTES,
 ];
 
 export const API_ROUTES = ROUTES.map((r) => ({ method: r.method, path: r.path }));

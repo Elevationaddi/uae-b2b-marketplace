@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { buyerBase, ensureAddress, openSellerOrder, placePaidOrder } from './support/commerce';
 import { BUYER2 as BUYER, SELLER } from './support/fulfilment-journey';
-import { adminContext, createAdmin, enrolAdmin, press, signIn } from './support/helpers';
+import { adminContext, createAdmin, enrolAdmin, press, signIn, stepUp } from './support/helpers';
 
 /**
  * Order cancellations before dispatch, against the real stack and dev seed (fictional companies,
@@ -58,6 +58,7 @@ test('supplier cancels a paid order; the buyer sees the pending full refund', as
   const ctx = await browser.newContext();
   const sp = await ctx.newPage();
   await signIn(sp, SELLER);
+  await stepUp(sp, SELLER); // Phase 9K: a supplier cancellation refunds money (sensitive).
   await openSellerOrder(sp, orderNumber);
   await press(sp.getByRole('button', { name: 'Cancel order' }));
   const dialog = sp.getByRole('dialog');

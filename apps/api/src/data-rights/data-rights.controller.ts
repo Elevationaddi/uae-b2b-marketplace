@@ -23,6 +23,7 @@ import {
   CompanyAuthGuard,
   RequireAdmin,
   type AuthContext,
+  SensitiveAction,
 } from '../auth/guards';
 import { RateLimitService } from '../common/rate-limit.service';
 import { requestMeta } from '../common/request-context';
@@ -46,6 +47,7 @@ export class CompanyDataRightsController {
   }
 
   @Post('exports')
+  @SensitiveAction()
   async createExport(@Auth() a: AuthContext, @Param('id') id: string, @Req() req: Request) {
     await this.limits.consume('export_user', a.user.id);
     return ok(await this.rights.createExport(a.user, id, requestMeta(req)));
@@ -70,6 +72,7 @@ export class CompanyDataRightsController {
   }
 
   @Post('closure')
+  @SensitiveAction()
   async requestClosure(
     @Auth() a: AuthContext,
     @Param('id') id: string,
@@ -81,6 +84,7 @@ export class CompanyDataRightsController {
   }
 
   @Post('closure/withdraw')
+  @SensitiveAction()
   @HttpCode(200)
   async withdraw(@Auth() a: AuthContext, @Param('id') id: string, @Req() req: Request) {
     return ok(await this.rights.withdrawClosure(a.user, id, requestMeta(req)));

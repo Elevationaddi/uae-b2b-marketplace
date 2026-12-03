@@ -19,6 +19,7 @@ import { certificateAr, certificateEn } from './certificate-messages';
 import { policyAr, policyEn } from './policy-messages';
 import { shipmentAr, shipmentEn } from './shipment-messages';
 import { alertAr, alertEn } from './alert-messages';
+import { mfaAr, mfaEn } from './mfa-messages';
 import { supplierToolsAr, supplierToolsEn } from './supplier-tools-messages';
 import { bdashAr, bdashEn } from './buyer-dashboard-messages';
 import { sourcingAr, sourcingEn } from './sourcing-messages';
@@ -49,6 +50,7 @@ const en = {
   ...certificateEn,
   ...shipmentEn,
   ...alertEn,
+  ...mfaEn,
   ...supplierToolsEn,
   ...sourcingEn,
   ...bdashEn,
@@ -528,6 +530,7 @@ const ar: Messages = {
   ...certificateAr,
   ...shipmentAr,
   ...alertAr,
+  ...mfaAr,
   ...supplierToolsAr,
   ...sourcingAr,
   ...bdashAr,

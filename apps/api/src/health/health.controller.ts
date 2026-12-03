@@ -1,8 +1,10 @@
-import { Controller, Get, HttpStatus, Inject, Res } from '@nestjs/common';
+import { Controller, Get, Headers, HttpStatus, Inject, Res } from '@nestjs/common';
 import type { AppEnv } from '@app/config';
 import type { Liveness, Readiness } from '@app/contracts';
-import { pingDatabase, type PrismaClient } from '@app/db';
+import { evaluateHealth, pingDatabase, type PrismaClient } from '@app/db';
 import type { Response } from 'express';
+import { ApiError } from '../common/api-error';
+import { safeEqual } from '../common/crypto';
 import { KvStore } from '../common/kv-store';
 import { APP_ENV, PRISMA } from '../infra/tokens';
 import { API_VERSION } from '../version';
@@ -68,6 +70,37 @@ export class HealthController {
         time: new Date().toISOString(),
       },
       meta: { next_cursor: null },
+    };
+  }
+
+  /**
+   * Phase 9K: for a monitor outside the application (GitHub Actions, docs/operations/monitoring.md).
+   * 200 when the database answers and no CRITICAL health finding is live (for example the
+   * scheduler heartbeat being overdue); 503 otherwise, naming only the failing areas. Needs the
+   * `X-Monitor-Token` header; without MONITOR_TOKEN configured it does not exist (404).
+   */
+  @Get('monitor')
+  async monitor(
+    @Headers('x-monitor-token') token: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<{ data: { status: 'ok' | 'alert'; failing: string[]; time: string } }> {
+    if (!this.env.MONITOR_TOKEN || !token || !safeEqual(token, this.env.MONITOR_TOKEN))
+      throw new ApiError('NOT_FOUND', 'common.not_found');
+    const failing: string[] = [];
+    const database = await timed(() => pingDatabase(this.prisma));
+    if (database.status !== 'up') failing.push('database');
+    else {
+      try {
+        const findings = await evaluateHealth(this.prisma);
+        for (const f of findings)
+          if (f.severity === 'CRITICAL' && !failing.includes(f.check)) failing.push(f.check);
+      } catch {
+        failing.push('health_checks');
+      }
+    }
+    res.status(failing.length ? HttpStatus.SERVICE_UNAVAILABLE : HttpStatus.OK);
+    return {
+      data: { status: failing.length ? 'alert' : 'ok', failing, time: new Date().toISOString() },
     };
   }
 }

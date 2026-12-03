@@ -15,6 +15,7 @@ import {
 import { api } from '@/lib/client';
 import { useMutation, useResource } from '@/lib/use-resource';
 import { useApp, useT } from './app-context';
+import { MfaGate } from './mfa-ui';
 import { PendingPolicyBanner } from './policy-ui';
 import { LocaleSwitch } from './locale-switch';
 import { Alert, ApiErrorAlert, Button, Skeleton } from './ui';
@@ -103,7 +104,10 @@ export function AppShell({
   return (
     <SessionCtx.Provider value={value}>
       <Frame session={value!}>
-        {value!.me.user.email_verified || allowUnverified ? (
+        {value!.me.mfa.required && !value!.me.mfa.verified ? (
+          // Phase 9K: the server refuses company screens until this step is done; this is the UI for it.
+          <MfaGate enabled={value!.me.mfa.enabled} onDone={reload} />
+        ) : value!.me.user.email_verified || allowUnverified ? (
           children
         ) : (
           <UnverifiedNotice email={value!.me.user.email} />
@@ -146,7 +150,9 @@ function Frame({ session, children }: { session?: SessionValue; children: ReactN
   const [signOutError, setSignOutError] = useState<Awaited<ReturnType<typeof api>> | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const ws = session?.workspace ?? null;
-  const verified = session?.me.user.email_verified ?? false;
+  // Phase 9K: before the second sign-in step, only sign-out and the language switch are offered.
+  const gated = !!session && session.me.mfa.required && !session.me.mfa.verified;
+  const verified = (session?.me.user.email_verified ?? false) && !gated;
 
   const unread = useUnread(!!session && verified);
   const nav: {
@@ -233,7 +239,7 @@ function Frame({ session, children }: { session?: SessionValue; children: ReactN
         <Link href={`/${locale}/app`} className="brand">
           {appName}
         </Link>
-        {session ? (
+        {session && !gated ? (
           <nav className="desktop-nav" aria-label={t('nav.main')}>
             {nav.map((n) => (
               <Link key={n.href} href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}>
@@ -286,7 +292,7 @@ function Frame({ session, children }: { session?: SessionValue; children: ReactN
         {session && verified ? <PendingPolicyBanner /> : null}
         {children}
       </main>
-      {session ? (
+      {session && !gated ? (
         <nav className="bottom-nav" aria-label={t('nav.main')}>
           {nav
             .filter((n) => !n.desktopOnly)

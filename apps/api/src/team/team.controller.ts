@@ -19,7 +19,7 @@ import {
 import type { Request } from 'express';
 import { requestMeta } from '../common/request-context';
 import { parse } from '../common/validation';
-import { Auth, CompanyAuthGuard, type AuthContext } from '../auth/guards';
+import { Auth, CompanyAuthGuard, type AuthContext, SensitiveAction } from '../auth/guards';
 import { TeamService } from './team.service';
 
 const ok = <T>(data: T) => ({ data, meta: { next_cursor: null } });
@@ -41,6 +41,7 @@ export class TeamController {
   }
 
   @Post('workspaces/:id/invitations')
+  @SensitiveAction()
   @UseGuards(CompanyAuthGuard)
   async invite(
     @Auth() a: AuthContext,
@@ -59,6 +60,7 @@ export class TeamController {
   }
 
   @Delete('workspaces/:id/invitations/:invitationId')
+  @SensitiveAction()
   @UseGuards(CompanyAuthGuard)
   async revoke(
     @Auth() a: AuthContext,
@@ -90,6 +92,7 @@ export class TeamController {
   }
 
   @Patch('memberships/:id')
+  @SensitiveAction()
   @UseGuards(CompanyAuthGuard)
   async update(
     @Auth() a: AuthContext,

@@ -11,6 +11,8 @@ export const EMAIL_TEMPLATES = [
   /** Phase 9B: staff invitation and approved authenticator reset (admin origin links). */
   'admin_invitation',
   'admin_mfa_reset',
+  /** Phase 9K: a company user's two-step sign-in settings changed (no codes or secrets). */
+  'mfa_changed',
   'invitation',
   'verification_submitted',
   'verification_decided',

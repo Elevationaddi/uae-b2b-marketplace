@@ -2,7 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { authenticator } from 'otplib';
+import { authFile, DEV_COMPANY_TOTP, reserveCode } from './mfa';
 
 /** Fictional dev-only credentials from the seed (docs/TEST_ACCOUNTS.md). */
 export const PASSWORD = 'DevOnly-Passw0rd!';
@@ -50,7 +52,20 @@ export async function emailedLink(to: string, path: string, timeoutMs = 30_000):
   throw new Error(`no ${path} email for ${to}`);
 }
 
+/**
+ * Signs a company user in. Phase 9K: seeded owners and finance users (two-step sign-in
+ * mandatory) reuse the session that auth.setup.ts opened with password and TOTP code.
+ */
 export async function signIn(page: Page, email: string, password = PASSWORD) {
+  if (DEV_COMPANY_TOTP[email] && password === PASSWORD) {
+    const state = JSON.parse(readFileSync(authFile(email), 'utf8')) as {
+      cookies: Parameters<BrowserContext['addCookies']>[0];
+    };
+    await page.context().addCookies(state.cookies);
+    await page.goto('/en/app');
+    await expect(page).toHaveURL(/\/en\/app/);
+    return;
+  }
   await page.goto('/en/login');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
@@ -117,6 +132,37 @@ export async function enrolAdmin(
 
 export function totp(secret: string): string {
   return authenticator.generate(secret);
+}
+
+/**
+ * Phase 9K: fresh TOTP confirmation (step-up) for a seeded owner or finance user before a
+ * sensitive action (team changes, data rights, supplier cancellation). Uses the page's session.
+ */
+export async function stepUp(page: Page, email: string) {
+  const code = await reserveCode(DEV_COMPANY_TOTP[email]!);
+  const cookies = await page.context().cookies(WEB);
+  const csrf = cookies.find((c) => /csrf$/.test(c.name))?.value ?? '';
+  const res = await page.request.post(`${WEB}/api/v1/me/mfa/reauth`, {
+    data: { code },
+    headers: { origin: new URL(WEB).origin, 'x-csrf-token': csrf },
+  });
+  if (!res.ok()) throw new Error(`step-up ${email}: ${res.status()} ${await res.text()}`);
+}
+
+/**
+ * Phase 9K: completes the two-step sign-in enrolment screen shown to a new owner. Returns the
+ * secret and the recovery codes.
+ */
+export async function enrolCompanyMfa(page: Page): Promise<{ secret: string; recovery: string[] }> {
+  await expect(page.getByRole('heading', { name: 'Set up two-step sign-in' })).toBeVisible();
+  const secret = (await page.getByTestId('mfa-secret').textContent())!.trim();
+  await page.getByLabel('6-digit code').fill(await reserveCode(secret));
+  await page.getByRole('button', { name: 'Turn on two-step sign-in' }).click();
+  const codes = page.getByTestId('recovery-codes');
+  await expect(codes.locator('li')).toHaveCount(10);
+  const recovery = (await codes.locator('code').allTextContents()).map((c) => c.trim());
+  await page.getByRole('button', { name: 'I have saved these codes' }).click();
+  return { secret, recovery };
 }
 
 /** Registers through the UI and verifies via the emailed link. Leaves the page signed out. */
