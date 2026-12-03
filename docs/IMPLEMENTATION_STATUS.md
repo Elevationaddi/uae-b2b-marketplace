@@ -22,12 +22,12 @@ For each completed phase record date, commit, implemented routes, migrations, te
 **Delivered in PR #44**
 - Browser tests for every section 16 journey not yet covered: counteroffers, free and paid samples with fulfilment, buyer and supplier cancellation, per-emirate delivery and collection, checkout policy acceptance, supplier monthly statement and CSV, sandbox chargeback worked by finance, company data download, closure request, legal hold and decline, lost-authenticator reset by two super-admins, operational alerts. New fictional buyer Sahara Hospitality (DEV-700007) for order-placing journeys.
 - Integration test: database outage (liveness up, readiness 503, error envelope without internals, webhooks not acknowledged).
-- Test inventory separates screenshot captures from behaviour tests: 450 unit and integration tests, 63 distinct browser scenarios (252 browser-project runs, including by-design skips), 19 screenshot captures.
+- Test inventory separates screenshot captures from behaviour tests: 453 unit and integration tests, 63 distinct browser scenarios (252 browser-project runs, including by-design skips), 19 screenshot captures.
 - 9J documents in `docs/phase-9/final/`: completion report, feature matrix with launch classification, scorecard, remaining work and exact costs, founder and launch checklists, shortest paths, final questionnaire, four briefing packages (lawyer, tax adviser, payment provider, penetration tester). Risk register R-42 to R-45. Founder testing guide updated with scenarios 16 to 22.
 
 **Commands actually run:** see `docs/testing/test-results.md` (local runs and the CI run of PR #44).
 
-CI_SUMMARY
+**CI:** run 47012443735 on 92e5eaf passed: 453 unit and integration tests passed (2 ClamAV tests skipped without a daemon); browser 209 executions passed, 43 skipped by design, 0 failed (63 distinct scenarios). The first run failed on two test interactions, fixed (details in `docs/testing/test-results.md`).
 
 **Blockers (unchanged by code):** payment provider, tax approval, legal approval of the twelve drafts, paid database and restore drill, scanner hosting, production email method, Vercel plan, penetration test, operational staff, founder decision on company two-factor sign-in.
 

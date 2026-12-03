@@ -4,7 +4,23 @@
 
 ## 1. CI run for PR #44 (single check "verify")
 
-CI_RESULTS_PLACEHOLDER
+Run 47012443735 on commit 92e5eaf (2026-12-03, about 01:38 to 01:48 UTC): **passed**.
+
+| Suite | Passed | Failed | Skipped |
+| --- | --- | --- | --- |
+| Configuration rules (unit) | 31 | 0 | 0 |
+| Shared contracts (unit) | 75 | 0 | 0 |
+| Malware scanning gateway (unit) | 8 | 0 | 2 (need a real ClamAV) |
+| API unit and PostgreSQL integration | 294 | 0 | 0 |
+| API platform-wide integration (serial) | 11 | 0 | 0 |
+| Web unit | 16 | 0 | 0 |
+| Scheduler and email worker | 18 | 0 | 0 |
+| **Unit and integration total** | **453** | **0** | **2** |
+| Browser end to end: 63 distinct scenarios, 252 browser-project executions on chromium, mobile-360, webkit and mobile-safari | 209 executions | 0 | 43 executions (by design, for example desktop-only or run-once journeys) |
+
+Screenshot captures are a separate project and were not run in CI.
+
+**The first CI run of this PR (run 47010096848, commit 6f34e36) failed** with 2 browser failures, 205 passed, 43 skipped and 2 not run: (1) the existing Phase 5 journey looked for its refund in the first row of the refunds list, and the new cancellation journeys create refunds in parallel; it now finds its own order's row; (2) the new alerts journey acknowledged a live scheduler alert that the scheduler closed at the same moment; it no longer acknowledges live alerts. Both were defects in the tests, not in the application.
 
 ## 2. Local runs during Phase 9I (2026-12-03)
 
