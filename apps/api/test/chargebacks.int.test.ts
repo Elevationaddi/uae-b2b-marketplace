@@ -132,8 +132,14 @@ async function requestPayout(s: Seller) {
 
 async function approveAndPay(payoutId: string) {
   await approver.post(`/admin/payouts/${payoutId}/approve`, { reason: 'Checked' }).expect(200);
-  await submitApprovedSettlements(prisma, createSandboxPsp(prisma, env));
-  const row = await payoutOf(payoutId);
+  // Another test file running in parallel may claim this payout first; wait until its provider
+  // reference is recorded instead of reading the row mid-submission.
+  let row = await payoutOf(payoutId);
+  for (let i = 0; i < 100 && !row.providerRef; i++) {
+    await submitApprovedSettlements(prisma, createSandboxPsp(prisma, env));
+    row = await payoutOf(payoutId);
+    if (!row.providerRef) await new Promise((r) => setTimeout(r, 50));
+  }
   expect(row.providerRef).toMatch(/^po_/);
   await finance
     .post(`/admin/sandbox/operations/${row.providerRef}/complete`, { outcome: 'success' })

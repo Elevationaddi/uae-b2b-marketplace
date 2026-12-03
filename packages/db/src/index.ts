@@ -42,3 +42,4 @@ export * from './platform-switches';
 export * from './chargebacks';
 export * from './settlement-reports';
 export * from './supplier-statements';
+export * from './ops-alerts';

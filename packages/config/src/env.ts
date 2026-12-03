@@ -178,6 +178,12 @@ export const rawEnvSchema = z.object({
     .string()
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'PAYOUT_TIME must be HH:MM (24 h, Asia/Dubai)')
     .default('10:00'),
+  /**
+   * Phase 9G health checks: the database size limit in MB (Render's free PostgreSQL is 1 GB;
+   * 0 turns the capacity check off) and failed sign-ins per hour that raise an alert.
+   */
+  DATABASE_CAPACITY_MB: z.coerce.number().int().min(0).max(10_000_000).default(1024),
+  AUTH_FAILURE_ALERT_PER_HOUR: z.coerce.number().int().min(0).max(1_000_000).default(50),
   /** Days of supplier notice before a commission change takes effect (founder FD-05: 30). */
   COMMISSION_NOTICE_DAYS: z.coerce.number().int().min(1).max(365).default(30),
   /** Minutes a checkout holds stock while payment is pending (D11: 15). */

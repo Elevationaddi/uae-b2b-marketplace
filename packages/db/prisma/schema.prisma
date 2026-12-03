@@ -294,6 +294,8 @@ model User {
   progressUpdates           OrderProgressUpdate[]
   policiesApproved          PolicyVersion[]       @relation("PolicyApprover")
   policiesCreated           PolicyVersion[]       @relation("PolicyCreator")
+  alertsAcknowledged        OpsAlert[]            @relation("AlertAcknowledger")
+  alertsResolved            OpsAlert[]            @relation("AlertResolver")
   policyAcceptances         PolicyAcceptance[]
 
   @@map("users")
@@ -2771,4 +2773,47 @@ model PolicyAcceptance {
   @@index([companyId, acceptedAt])
   @@index([policyVersionId])
   @@map("policy_acceptances")
+}
+
+// ------------------------------------------------------------------ Phase 9G operational alerts
+
+enum AlertSeverity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum AlertState {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+/// Raised and auto-resolved by the health checks; acknowledged and resolved by staff (P9-16).
+model OpsAlert {
+  id               String        @id @default(uuid()) @db.Uuid
+  /// Identifies the condition (e.g. task.overdue:outbox.dispatch); one live alert per key.
+  key              String
+  check            String
+  severity         AlertSeverity
+  state            AlertState    @default(OPEN)
+  title            String
+  details          Json          @default("{}")
+  occurrences      Int           @default(1)
+  firstSeenAt      DateTime      @default(now()) @map("first_seen_at") @db.Timestamptz(3)
+  lastSeenAt       DateTime      @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  acknowledgedById String?       @map("acknowledged_by_id") @db.Uuid
+  acknowledgedAt   DateTime?     @map("acknowledged_at") @db.Timestamptz(3)
+  resolvedById     String?       @map("resolved_by_id") @db.Uuid
+  resolvedAt       DateTime?     @map("resolved_at") @db.Timestamptz(3)
+  resolutionNote   String?       @map("resolution_note")
+  autoResolved     Boolean       @default(false) @map("auto_resolved")
+
+  acknowledgedBy User? @relation("AlertAcknowledger", fields: [acknowledgedById], references: [id], onDelete: Restrict)
+  resolvedBy     User? @relation("AlertResolver", fields: [resolvedById], references: [id], onDelete: Restrict)
+
+  @@index([state, severity])
+  @@index([lastSeenAt])
+  @@map("ops_alerts")
 }

@@ -27,6 +27,8 @@ import {
   MyPolicyController,
   PublicPolicyController,
 } from './legal/policy.controller';
+import { AlertsController } from './alerts/alerts.controller';
+import { AlertsService } from './alerts/alerts.service';
 import { PolicyService } from './legal/policy.service';
 import { PausableGuard } from './platform/pausable';
 import { OperationalSettingsService } from './platform/settings.service';
@@ -209,6 +211,7 @@ export class AppModule implements NestModule {
         PublicPolicyController,
         MyPolicyController,
         AdminPolicyController,
+        AlertsController,
       ],
       providers: [
         { provide: APP_FILTER, useClass: ErrorEnvelopeFilter },
@@ -218,6 +221,7 @@ export class AppModule implements NestModule {
         PlatformMiddleware,
         PlatformService,
         PolicyService,
+        AlertsService,
         OperationalSettingsService,
         KvStore,
         RateLimitService,

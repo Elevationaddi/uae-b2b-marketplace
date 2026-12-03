@@ -14,6 +14,7 @@ import {
   runAuditCheckpoint,
   runDailyReconciliation,
   checkStuckOperations,
+  runHealthChecks,
 } from '@app/db';
 import type { Logger } from 'pino';
 import {
@@ -53,6 +54,8 @@ import {
  * - reconciliation.daily: PAYMENT_MODE=mock only; imports the sandbox provider's settlement report
  *   for yesterday (Dubai) once and matches it against the platform's records (Phase 9C).
  * - sandbox.webhooks: PAYMENT_MODE=mock only; posts signed sandbox PSP events to the API.
+ * - ops.health_checks: evaluates the operational health checks and opens or auto-resolves alerts
+ *   for the admin portal (Phase 9G). Reads only.
  */
 export const TASK = {
   heartbeat: 'system.heartbeat',
@@ -71,6 +74,7 @@ export const TASK = {
   sandboxWebhooks: 'sandbox.webhooks',
   reconciliationDaily: 'reconciliation.daily',
   settlementWatchdog: 'settlement.watchdog',
+  healthChecks: 'ops.health_checks',
 } as const;
 
 export function buildTasks(
@@ -182,6 +186,19 @@ export function buildTasks(
         if (caught.count) log.info({ deleted: caught.count }, 'caught staging emails deleted');
         if (expired) log.info({ expired }, 'report exports expired');
         return { expired };
+      },
+    },
+    {
+      name: TASK.healthChecks,
+      everySeconds: 60,
+      leaseSeconds: 120,
+      run: async () => {
+        const res = await runHealthChecks(prisma, {
+          databaseCapacityBytes: env.DATABASE_CAPACITY_MB * 1_048_576,
+          authFailuresPerHour: env.AUTH_FAILURE_ALERT_PER_HOUR,
+        });
+        if (res.opened || res.resolved) log.warn(res, 'operational alerts changed');
+        return res;
       },
     },
     {

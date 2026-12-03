@@ -1,5 +1,5 @@
 'use client';
-import type { OperationsOverview } from '@app/contracts';
+import type { AlertSummary, OperationsOverview } from '@app/contracts';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { Money } from '@/components/catalog-ui';
@@ -206,6 +206,24 @@ function BackgroundTasks({ tasks }: { tasks: OperationsOverview['background_task
   );
 }
 
+/** Phase 9G: live operational alerts, most severe first. */
+function AlertBanner({ base }: { base: string }) {
+  const t = useT();
+  const { state } = useResource<AlertSummary>('/admin/alerts/summary');
+  if (state.status !== 'ready') return null;
+  const s = state.data;
+  const total = s.critical + s.high + s.medium + s.low;
+  if (total === 0) return null;
+  return (
+    <Alert kind={s.critical || s.high ? 'error' : 'warning'}>
+      <span data-testid="alert-banner">
+        {t('alerts.banner', { critical: s.critical, high: s.high, other: s.medium + s.low })}{' '}
+        <Link href={`${base}/alerts`}>{t('alerts.open_page')}</Link>
+      </span>
+    </Alert>
+  );
+}
+
 function OverviewBody() {
   const { locale } = useApp();
   const t = useT();
@@ -221,6 +239,7 @@ function OverviewBody() {
           {t('admin.recovery_remaining', { count: me.recovery_codes_remaining })}
         </Alert>
       ) : null}
+      {me.capabilities.includes('admin.alerts.read') ? <AlertBanner base={base} /> : null}
       <Resource state={state} reload={reload} lines={6}>
         {(o) => (
           <>
