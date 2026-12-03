@@ -4,10 +4,13 @@ import {
   ALLOWED_UPLOAD_MIME,
   CURRENT_TERMS_VERSION,
   DOCUMENT_TYPES,
+  REQUIRED_POLICIES,
   type CompanyResponse,
+  type PolicyKind,
   type VerificationCaseResponse,
 } from '@app/contracts';
 import { useParams } from 'next/navigation';
+import { PolicyLinks } from '@/components/policy-ui';
 import { useRef, useState, type FormEvent } from 'react';
 import { errorText, useApp, useT, type Translate } from '@/components/app-context';
 import { Timeline } from '@/components/timeline';
@@ -40,6 +43,17 @@ function formatBytes(n: number, locale: Locale) {
   return n >= 1024 * 1024
     ? `${nf.format(n / 1024 / 1024)} MB`
     : `${nf.format(Math.max(1, Math.round(n / 1024)))} KB`;
+}
+
+/** Phase 9F: the agreements accepted for the company on submission (by workspace kind). */
+function companyPolicyKinds(c: CompanyResponse): PolicyKind[] {
+  const out = new Set<PolicyKind>();
+  for (const w of c.workspaces)
+    for (const k of w.kind === 'SELLER'
+      ? REQUIRED_POLICIES.COMPANY_SELLER
+      : REQUIRED_POLICIES.COMPANY_BUYER)
+      out.add(k);
+  return [...out];
 }
 
 function CompanyPage({ companyId }: { companyId: string }) {
@@ -334,6 +348,9 @@ function CurrentCase({
             <span>{t('company.terms_accept', { version: CURRENT_TERMS_VERSION })}</span>
           </label>
           <p className="muted">{t('company.terms_pending_note')}</p>
+          <p className="muted" data-testid="company-policies">
+            {t('policy.company_links')} <PolicyLinks kinds={companyPolicyKinds(company)} />
+          </p>
           <Button type="submit" busy={submit.busy} disabled={!accepted}>
             {isResubmit ? t('company.resubmit') : t('company.submit')}
           </Button>

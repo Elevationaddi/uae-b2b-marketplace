@@ -174,27 +174,34 @@ export class DataRightsService {
     const company = await p.company.findUniqueOrThrow({ where: { id: companyId } });
     const workspaces = await p.workspace.findMany({ where: { companyId } });
     const wsIds = workspaces.map((w) => w.id);
-    const [members, addresses, orders, rfqs, quotes, tickets, disputes] = await Promise.all([
-      p.membership.findMany({ where: { workspaceId: { in: wsIds } }, include: { user: true } }),
-      p.address.findMany({ where: { buyerWorkspaceId: { in: wsIds } } }),
-      p.order.findMany({
-        where: { OR: [{ buyerCompanyId: companyId }, { sellerCompanyId: companyId }] },
-        orderBy: { createdAt: 'asc' },
-      }),
-      p.rfq.findMany({ where: { buyerCompanyId: companyId }, orderBy: { createdAt: 'asc' } }),
-      p.quote.findMany({
-        where: { sellerCompanyId: companyId },
-        include: { rfq: { select: { number: true } } },
-        orderBy: { createdAt: 'asc' },
-      }),
-      p.supportTicket.findMany({ where: { companyId }, orderBy: { createdAt: 'asc' } }),
-      p.dispute.findMany({
-        where: {
-          order: { OR: [{ buyerCompanyId: companyId }, { sellerCompanyId: companyId }] },
-        },
-        include: { order: { select: { number: true } } },
-      }),
-    ]);
+    const [members, addresses, orders, rfqs, quotes, tickets, disputes, policies] =
+      await Promise.all([
+        p.membership.findMany({ where: { workspaceId: { in: wsIds } }, include: { user: true } }),
+        p.address.findMany({ where: { buyerWorkspaceId: { in: wsIds } } }),
+        p.order.findMany({
+          where: { OR: [{ buyerCompanyId: companyId }, { sellerCompanyId: companyId }] },
+          orderBy: { createdAt: 'asc' },
+        }),
+        p.rfq.findMany({ where: { buyerCompanyId: companyId }, orderBy: { createdAt: 'asc' } }),
+        p.quote.findMany({
+          where: { sellerCompanyId: companyId },
+          include: { rfq: { select: { number: true } } },
+          orderBy: { createdAt: 'asc' },
+        }),
+        p.supportTicket.findMany({ where: { companyId }, orderBy: { createdAt: 'asc' } }),
+        p.dispute.findMany({
+          where: {
+            order: { OR: [{ buyerCompanyId: companyId }, { sellerCompanyId: companyId }] },
+          },
+          include: { order: { select: { number: true } } },
+        }),
+        // Phase 9F: the company's policy acceptance history (which version, when, in what context).
+        p.policyAcceptance.findMany({
+          where: { companyId },
+          include: { policyVersion: { select: { kind: true, version: true } } },
+          orderBy: { acceptedAt: 'asc' },
+        }),
+      ]);
     const names = new Map(
       (
         await p.company.findMany({
@@ -282,6 +289,13 @@ export class DataRightsService {
         type: d.type,
         state: d.state,
         created_at: d.createdAt.toISOString(),
+      })),
+      policy_acceptances: policies.map((a) => ({
+        policy: a.policyVersion.kind,
+        version: a.policyVersion.version,
+        version_state: a.versionState,
+        context: a.context,
+        accepted_at: a.acceptedAt.toISOString(),
       })),
     };
   }

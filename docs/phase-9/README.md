@@ -8,8 +8,8 @@
 | 9B | Admin staff controls, emergency kill switches, operational settings | Staff lifecycle (P9-3, PR #33 merged); emergency controls (P9-4) and operational settings (P9-5), PR #34 merged |
 | 9C | Chargebacks (sandbox), reconciliation, failure and recovery handling, statements | Chargebacks and supplier recoveries (P9-6, PR #35); settlement reports and daily reconciliation (P9-7); failure and recovery handling (P9-8); supplier statements (P9-9) |
 | 9D | Buyer features, supplier bulk import, certification verification | PO references everywhere and Buy again (P9-10); bulk product import (P9-11); platform-verified certificates (P9-12) |
-| 9E | Made-to-order stages, partial shipments, structured returns | Built (P9-13, P9-14), PR open |
-| 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Not started |
+| 9E | Made-to-order stages, partial shipments, structured returns | Built (P9-13, P9-14), PR #40 |
+| 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Built (P9-15; tax preparation in [tax-preparation.md](tax-preparation.md)), PR open |
 | 9G | First-party monitoring and in-app alerts | Not started |
 | 9H | Production preparation without provisioning, mailbox adapter (not sending), sourcing-only pilot mode | Not started |
 | 9I | Browser and integration tests with honest counts | Not started |
@@ -224,4 +224,22 @@ Migrations `20261226000000_phase9_dispute_returns` and `20261227000000_phase9_st
 - **Not decided by the platform:** who pays return carriage, restocking fees, and return windows outside disputes (founder or legal decisions).
 
 **Tests:** return flow in `apps/api/test/partial-shipments.int.test.ts` (only the assignee can ask, once; buyer cannot ship before a request; supplier cannot confirm before shipment; cancel only while requested; three audit events; no refund; other companies 404) and in the browser test above.
+
+## 9F: versioned legal policies and acceptance (decision P9-15, roadmap P0-07)
+
+Migration `20261228000000_phase9_policies` (additive) adds `policy_versions` and `policy_acceptances` with the `PolicyKind` and `PolicyState` enums. A trigger freezes approved text (only APPROVED → RETIRED is allowed and non-drafts cannot be deleted); acceptances are append-only.
+
+- **Drafts and approval.** Compliance and super-admins (`admin.policies.manage`) create and edit drafts on **Legal policies** in the admin portal. Only a super-admin (`admin.policies.approve`) approves, entering the legal adviser's sign-off reference, the effective date and a fresh authenticator code, or retires an approved version with a reason. Each step is audited.
+- **What people accept.** Registration needs a ticked box covering the platform terms, privacy and cookie policies. Submitting a company records the buyer or supplier agreements for that company. Checkout and accepting a quote record the payment, delivery, cancellation and dispute policies. Links to each policy open next to each box.
+- **Drafts are never binding.** Outside production the latest draft is shown with a warning label and acceptances record that the version was a draft. In production, drafts are not published and registration, company submission and checkout are refused (503 `policy.not_approved`) until the required policies are approved.
+- **Material changes.** When an approved version marked material comes into force, the user (or the company owner, for company policies) sees a banner and must accept it on **Policies and acceptance history** before placing new orders (409 `policy.reacceptance_required`).
+- **History.** Users see what they accepted and when. Compliance can look up acceptances for a user or company and download them as CSV (audited). Company data exports include the company's acceptances.
+- **The twelve drafts** are in `docs/legal/drafts` (see `docs/legal/README.md`) and are loaded as DRAFT versions by the development seed or `pnpm --filter api legal:import-drafts`. They describe the platform as built; every legal point is left as an OPEN LEGAL QUESTION for the adviser. The Arabic text is a placeholder until a qualified legal translation of the approved English text.
+- **Not done:** no one has approved any policy; the existing `terms_version` field on companies stays as before; there is no email notice of policy changes (no production email is connected).
+
+**Tests:** `apps/api/test/policies.int.test.ts` (registration needs acceptance and records draft acceptances; company submission records the company agreements; public pages label drafts; compliance can draft but not approve; acceptance lookup, CSV and audit; nothing pending from drafts); `apps/api/test/policies.serial.test.ts` (approval with reference and fresh code, frozen text in API and database, checkout blocked until re-acceptance, new accounts accept the approved version, retirement, production refusal); `apps/api/src/legal/policy-drafts.test.ts` (12 drafts, each labelled and with open questions); `e2e/tests/legal-policies.spec.ts` (public drafts, registration box, acceptance history, compliance draft without approve button); accessibility audit now covers the legal, policies and admin policies pages.
+
+## 9F: tax and accounting preparation
+
+See [tax-preparation.md](tax-preparation.md). Two code changes, both additive: orders now keep the parties' legal names, the buyer's TRN and the supplier's VAT confirmation as they stood at order time, so drafts for old orders do not change when a company record changes; and credit-note drafts show the refund's recorded merchandise, delivery and VAT parts (the ledger figures) instead of re-deriving VAT pro rata of the order total, which could disagree (for example on a delivery-only refund). Invoice and credit-note issuing and e-invoicing are designed in that note but not built: they need the tax adviser's approval.
 

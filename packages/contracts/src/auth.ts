@@ -7,6 +7,8 @@ export const registerRequest = z.object({
   password,
   full_name: z.string().trim().min(1, 'required').max(120, 'max'),
   locale: locale.default('en'),
+  /** Phase 9F: the platform terms, privacy policy and cookie policy shown on the form. */
+  accept_policies: z.literal(true, { error: 'required' }),
 });
 export const loginRequest = z.object({ email, password: z.string().min(1, 'required').max(128) });
 export const tokenRequest = z.object({ token: z.string().min(20).max(200) });

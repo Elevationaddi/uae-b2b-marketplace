@@ -85,7 +85,13 @@ describe('SEC-13 weak passwords', () => {
       ['KhalidTrader-1', 'personal'],
     ] as const) {
       const r = await c
-        .post('/auth/register', { email, password: pw, full_name: 'Khalid Trader', locale: 'en' })
+        .post('/auth/register', {
+          email,
+          password: pw,
+          full_name: 'Khalid Trader',
+          locale: 'en',
+          accept_policies: true,
+        })
         .set('X-Forwarded-For', '203.0.113.90')
         .expect(422);
       expect(r.body.error.field_errors.password).toBe(code);

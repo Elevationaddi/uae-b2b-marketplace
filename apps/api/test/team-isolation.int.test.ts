@@ -31,7 +31,9 @@ async function inviteAndAccept(owner: Client, workspaceId: string, role: string)
   await owner.post(`/workspaces/${workspaceId}/invitations`, { email, role }).expect(201);
   const token = await emailedToken(prisma, email, 'invitation');
   const invitee = await new Client(app, env.WEB_ORIGIN).init();
-  await invitee.post('/auth/register', { email, password: PASSWORD, full_name: role }).expect(202);
+  await invitee
+    .post('/auth/register', { email, password: PASSWORD, full_name: role, accept_policies: true })
+    .expect(202);
   await invitee
     .post('/auth/verify-email', { token: await emailedToken(prisma, email, 'verify_email') })
     .expect(200);

@@ -9,11 +9,12 @@ import type {
   orderListQuery,
   reconciliationQuery,
 } from '@app/contracts';
-import { LEDGER_ACCOUNTS, refundTaxFils } from '@app/contracts';
-import type { Prisma, PrismaClient, User } from '@app/db';
+import { LEDGER_ACCOUNTS } from '@app/contracts';
+import { refundParts, type Prisma, type PrismaClient, type User } from '@app/db';
 import type { z } from 'zod';
 import { assertUuid, decodeOffset, encodeOffset } from '../catalog/access';
 import { ApiError } from '../common/api-error';
+import type { TaxParties } from './tax-parties';
 import { PRISMA } from '../infra/tokens';
 import { buildFulfilment, FULFILMENT_INCLUDE } from '../fulfilment/fulfilment-common';
 import { loadWorkspaceContext, requireCap, type WorkspaceContext } from '../rfq/access';
@@ -104,7 +105,7 @@ export class OrderService {
           supplier_vat_status?: VatStatus;
           supplier_trn?: string | null;
           treatment?: TaxTreatment;
-        };
+        } & Partial<TaxParties>;
       } | null
     )?.tax;
     return {
@@ -117,13 +118,18 @@ export class OrderService {
       tax_code: tax.code,
       tax_bps: tax.bps,
       provisional: tax.provisional,
+      // Details as they stood when the order was created (Phase 9F); orders created earlier fall
+      // back to the current company record.
       supplier: {
-        legal_name: seller.legalName,
+        legal_name: snap?.supplier_legal_name ?? seller.legalName,
         trn: snap?.supplier_trn !== undefined ? snap.supplier_trn : seller.trn,
         vat_status: snap?.supplier_vat_status ?? seller.vatStatus,
-        vat_confirmed: seller.vatStatusConfirmedAt !== null,
+        vat_confirmed: snap?.supplier_vat_confirmed ?? seller.vatStatusConfirmedAt !== null,
       },
-      buyer: { legal_name: buyer.legalName, trn: buyer.trn },
+      buyer: {
+        legal_name: snap?.buyer_legal_name ?? buyer.legalName,
+        trn: snap?.buyer_trn !== undefined ? snap.buyer_trn : buyer.trn,
+      },
       lines: o.lines
         .sort((a, b) => a.position - b.position)
         .map((l) => ({
@@ -145,13 +151,16 @@ export class OrderService {
               vat: 'pending_professional_advice',
             },
       credit_notes: o.refunds.map((r) => {
-        const tax = refundTaxFils(r.amountFils, o.taxFils, o.totalFils);
+        // The refund's recorded split, as approved and posted to the ledger (Phase 9F review).
+        const parts = refundParts(o, r);
         return {
           refund_number: r.number,
           status: 'draft_not_tax_credit_note' as const,
           amount_fils: r.amountFils.toString(),
-          tax_fils: tax.toString(),
-          net_fils: (r.amountFils - tax).toString(),
+          merchandise_fils: parts.merchandise.toString(),
+          shipping_fils: parts.shipping.toString(),
+          tax_fils: parts.tax.toString(),
+          net_fils: (r.amountFils - parts.tax).toString(),
           reason: r.reason,
           completed_at: r.completedAt?.toISOString() ?? null,
         };

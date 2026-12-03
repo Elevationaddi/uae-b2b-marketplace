@@ -22,6 +22,12 @@ import { CsrfMiddleware } from './common/csrf.middleware';
 import { AdminPlatformController, PlatformStatusController } from './platform/platform.controller';
 import { PlatformMiddleware } from './platform/platform.middleware';
 import { PlatformService } from './platform/platform.service';
+import {
+  AdminPolicyController,
+  MyPolicyController,
+  PublicPolicyController,
+} from './legal/policy.controller';
+import { PolicyService } from './legal/policy.service';
 import { PausableGuard } from './platform/pausable';
 import { OperationalSettingsService } from './platform/settings.service';
 import { ErrorEnvelopeFilter } from './common/error.filter';
@@ -200,6 +206,9 @@ export class AppModule implements NestModule {
         AdminDataRightsController,
         PlatformStatusController,
         AdminPlatformController,
+        PublicPolicyController,
+        MyPolicyController,
+        AdminPolicyController,
       ],
       providers: [
         { provide: APP_FILTER, useClass: ErrorEnvelopeFilter },
@@ -208,6 +217,7 @@ export class AppModule implements NestModule {
         CsrfMiddleware,
         PlatformMiddleware,
         PlatformService,
+        PolicyService,
         OperationalSettingsService,
         KvStore,
         RateLimitService,

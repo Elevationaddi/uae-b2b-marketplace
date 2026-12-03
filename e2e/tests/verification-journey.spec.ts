@@ -28,6 +28,7 @@ test('company verification journey end to end', async ({ page, browser }, testIn
     await page.getByLabel('Full name').fill('Journey Owner');
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill(PASSWORD);
+    await page.getByRole('checkbox', { name: /I have read and accept/ }).check();
     await press(page.getByRole('button', { name: 'Create account' }));
     await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   });

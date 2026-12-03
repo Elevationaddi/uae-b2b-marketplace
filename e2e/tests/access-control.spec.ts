@@ -14,7 +14,11 @@ test.describe('role-based access and tenant isolation in the UI', () => {
     await expect(page.getByRole('button', { name: 'Edit details' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Upload document' })).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Download' })).toHaveCount(0);
-    await page.getByRole('link', { name: 'Team' }).filter({ visible: true }).click();
+    // Follow the link's address: a click can land before the page has hydrated (seen in CI).
+    const team = page.getByRole('link', { name: 'Team' }).filter({ visible: true }).first();
+    const href = await team.getAttribute('href');
+    expect(href).toMatch(/\/app\/team\//);
+    await page.goto(href!);
     await expect(page.getByText('Only owners can manage the team.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Send invitation' })).toHaveCount(0);
   });

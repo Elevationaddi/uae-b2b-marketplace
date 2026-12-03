@@ -211,6 +211,18 @@ Columns: **Auth** = session required; **CSRF** = token and origin checked; **Req
 | `POST` | `/api/v1/seller/workspaces/{ws}/disputes/{id}/return/receive` | Confirm returned goods arrived (`condition_note`) | company | yes | seller.inventory.ship or seller.catalog.edit | 403, 404, 409, 422 |
 | `POST` | `/api/v1/admin/disputes/{id}/return` | Ask the buyer to return the goods (`instructions`; once per case) | admin | yes | admin.disputes.manage (assignee) | 403, 404, 409, 422 |
 | `POST` | `/api/v1/admin/disputes/{id}/return/cancel` | Cancel an unshipped return request (`reason`) | admin | yes | admin.disputes.manage (assignee) | 403, 404, 409, 422 |
+| `GET` | `/api/v1/legal/policies` | Published policies: the version in force, or a draft labelled not binding (drafts hidden in production) | none | no | — | — |
+| `GET` | `/api/v1/legal/policies/{kind}` | A policy's text; `?version=` for an earlier version | none | no | — | 404, 422 |
+| `POST` | `/api/v1/auth/register` | Now requires `accept_policies: true`; records acceptance of the platform terms, privacy and cookie policies | none | yes | — | 422, 503 `policy.not_approved` (production) |
+| `GET` | `/api/v1/me/policies` | Policies waiting for (re)acceptance and the user's acceptance history | company | no | signed-in user | 401 |
+| `POST` | `/api/v1/me/policies/accept` | Accept pending versions (`items`: version id, optional company id) | company | yes | user; company policies: company owner | 409, 422 |
+| `GET` | `/api/v1/admin/policies` | All versions with approval details and acceptance counts | admin | no | admin.policies.manage | 403 |
+| `POST` | `/api/v1/admin/policies` | Create a draft (`kind`, `version`, titles, bodies, `material`) | admin | yes | admin.policies.manage | 403, 409, 422 |
+| `PATCH` | `/api/v1/admin/policies/{id}` | Edit a draft (approved text is frozen) | admin | yes | admin.policies.manage | 403, 404, 409, 422 |
+| `POST` | `/api/v1/admin/policies/{id}/approve` | Approve with `approval_reference`, `effective_at` and a fresh `totp_code` | admin | yes | admin.policies.approve (SUPER_ADMIN) | 403, 404, 409, 422 |
+| `POST` | `/api/v1/admin/policies/{id}/retire` | Retire an approved version (`reason`, fresh `totp_code`) | admin | yes | admin.policies.approve (SUPER_ADMIN) | 403, 404, 409, 422 |
+| `GET` | `/api/v1/admin/policies/acceptances` | Acceptance records for a `user_id` or `company_id` | admin | no | admin.policies.manage | 403, 422 |
+| `GET` | `/api/v1/admin/policies/acceptances.csv` | The same as CSV (audited) | admin | no | admin.policies.manage | 403, 422 |
 | `GET` | `/api/v1/seller/workspaces/{ws}/product-import/template` | Bulk import template (CSV, fictional examples) | company | no | seller.catalog.edit | 403, 404 |
 | `POST` | `/api/v1/seller/workspaces/{ws}/product-import` | Check (`dry_run=true`) or import up to 500 products from a CSV or XLSX `file` as drafts; all rows or none, row-level errors | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |
 | `POST` | `/api/v1/seller/workspaces/{ws}/products` | Create a draft product with its first SKU | company | yes | seller.catalog.edit (trading-gated) | 403, 404, 409, 422 |

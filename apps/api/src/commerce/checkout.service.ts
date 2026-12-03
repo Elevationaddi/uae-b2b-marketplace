@@ -6,6 +6,7 @@ import {
   type CheckoutResponse,
   type checkoutCreateRequest,
   type paymentStartRequest,
+  REQUIRED_POLICIES,
 } from '@app/contracts';
 import {
   activeCommission,
@@ -22,6 +23,8 @@ import {
 import type { z } from 'zod';
 import { assertUuid } from '../catalog/access';
 import { ApiError } from '../common/api-error';
+import { taxParties } from './tax-parties';
+import { PolicyService } from '../legal/policy.service';
 import type { RequestMeta } from '../common/request-context';
 import { PRISMA } from '../infra/tokens';
 import { loadWorkspaceContext, requireCap, type WorkspaceContext } from '../rfq/access';
@@ -54,6 +57,7 @@ export class CheckoutService {
     private readonly carts: CartService,
     private readonly addresses: AddressService,
     private readonly settings: OperationalSettingsService,
+    private readonly policies: PolicyService,
   ) {}
 
   private requireEnabled() {
@@ -124,6 +128,8 @@ export class CheckoutService {
     const ctx = await this.carts.ctx(user, ws);
     this.requireEnabled();
     const address = await this.addresses.own(ctx.workspace.id, b.address_id);
+    // Phase 9F: no new payment obligation while an approved, material policy change is unaccepted.
+    await this.policies.assertNoPending(user.id);
     const now = new Date();
     // Phase 9B: operational setting (default RESERVATION_MINUTES); applies to new checkouts only.
     const minutes = await this.settings.get('RESERVATION_MINUTES');
@@ -161,6 +167,15 @@ export class CheckoutService {
         reserved.push({ skuId, qty, after: r[0] });
       }
 
+      // Phase 9F: the checkout policies shown next to the terms box are accepted with the order.
+      await this.policies.accept(
+        tx,
+        user.id,
+        ctx.company.id,
+        'CHECKOUT',
+        REQUIRED_POLICIES.CHECKOUT,
+        meta,
+      );
       const checkout = await tx.checkout.create({
         data: {
           number: await nextNumber(tx, 'checkout'),
@@ -207,6 +222,7 @@ export class CheckoutService {
         });
       }
       for (const g of p.groups) {
+        const parties = await taxParties(tx, ctx.company.id, g.group.seller_company_id);
         const commissionFils = bpsOf(g.group.merchandise, commission.bps);
         const order = await tx.order.create({
           data: {
@@ -255,6 +271,7 @@ export class CheckoutService {
                 base: 'merchandise+shipping',
                 supplier_vat_status: g.group.vat.status,
                 supplier_trn: g.group.vat.trn,
+                ...parties,
               },
               // C-11: the return policy the buyer saw before paying.
               return_policy: g.group.returnPolicy,
@@ -579,7 +596,10 @@ export async function createQuoteCheckout(
         quote_version_id: v.id,
         commission_bps: policy.bps,
         commission_policy_version: policy.version,
-        tax: quoteOrderTax(input.tax, input.sellerVat, v),
+        tax: {
+          ...quoteOrderTax(input.tax, input.sellerVat, v),
+          ...(await taxParties(tx, input.buyer.companyId, input.seller.companyId)),
+        },
       },
       lines: {
         create: [

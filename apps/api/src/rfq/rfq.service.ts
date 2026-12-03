@@ -10,12 +10,14 @@ import {
   type rfqCreateRequest,
   type rfqListQuery,
   type rfqUpdateRequest,
+  REQUIRED_POLICIES,
 } from '@app/contracts';
 import type { AppEnv } from '@app/config';
 import { Prisma, todayUtc, writeAudit, type PrismaClient, type User } from '@app/db';
 import type { z } from 'zod';
 import { decodeOffset, encodeOffset, likeEscape } from '../catalog/access';
 import { ApiError } from '../common/api-error';
+import { PolicyService } from '../legal/policy.service';
 import type { RequestMeta } from '../common/request-context';
 import { APP_ENV, PRISMA } from '../infra/tokens';
 import {
@@ -68,6 +70,7 @@ export class RfqService {
     private readonly attachments: AttachmentService,
     private readonly commerce: CommerceConfig,
     private readonly settings: OperationalSettingsService,
+    private readonly policies: PolicyService,
   ) {}
 
   private ctx(user: User, ws: string) {
@@ -821,6 +824,16 @@ export class RfqService {
         // A free sample with no delivery charge (total 0) has nothing to pay: the award is
         // recorded and no zero-value order or checkout is created (P8-21).
         if (this.commerce.checkoutEnabled && v.totalFils > 0n) {
+          // Phase 9F: accepting a quote creates a payment obligation, so the checkout policies
+          // are accepted here as at cart checkout.
+          await this.policies.accept(
+            tx,
+            user.id,
+            ctx.company.id,
+            'CHECKOUT',
+            REQUIRED_POLICIES.CHECKOUT,
+            meta,
+          );
           const seller = await tx.company.findUniqueOrThrow({ where: { id: cur.sellerCompanyId } });
           await createQuoteCheckout(tx, {
             rfq: updated,

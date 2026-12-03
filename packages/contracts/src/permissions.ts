@@ -176,6 +176,10 @@ export const ADMIN_CAPABILITIES = [
   'admin.data_rights.manage',
   /** Phase 9B: emergency controls (kill switches), reason and fresh TOTP code required. */
   'admin.platform.control',
+  /** Phase 9F: draft legal policies and read acceptance records. */
+  'admin.policies.manage',
+  /** Phase 9F: approve or retire a policy version (fresh TOTP and the adviser's reference). */
+  'admin.policies.approve',
 ] as const;
 export type AdminCapability = (typeof ADMIN_CAPABILITIES)[number];
 
@@ -202,6 +206,7 @@ const ADMIN_MATRIX: Record<AdminRole, readonly AdminCapability[]> = {
     'admin.reports.export',
     // C-19: legal holds and closure decisions.
     'admin.data_rights.manage',
+    'admin.policies.manage',
   ],
   SUPPORT: [
     'admin.companies.read',
@@ -251,6 +256,8 @@ const ADMIN_MATRIX: Record<AdminRole, readonly AdminCapability[]> = {
     'admin.featured.manage',
     'admin.rfqs.read',
     'admin.platform.control',
+    'admin.policies.manage',
+    'admin.policies.approve',
   ],
 };
 

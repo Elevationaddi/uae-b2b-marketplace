@@ -63,6 +63,7 @@ test('public and authentication screens', async ({ page }) => {
   await page.getByLabel('Full name').fill('Screenshot User');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('checkbox', { name: /I have read and accept/ }).check();
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   await snap(page, '03-check-email-en');

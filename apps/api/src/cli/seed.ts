@@ -25,6 +25,7 @@ import { resolve } from 'node:path';
 import { encryptSecret } from '../common/crypto';
 import { StorageService } from '../files/storage.service';
 
+import { importPolicyDrafts } from '../legal/policy-drafts';
 import { seedCatalog, type PutObject } from './seed-catalog';
 import { DEV_ADMIN_TOTP, DEV_PASSWORD } from './seed-secrets';
 
@@ -335,6 +336,9 @@ async function main() {
     ? await prisma.user.findFirstOrThrow({ where: { accountType: 'PLATFORM_ADMIN' } })
     : await prisma.user.findUniqueOrThrow({ where: { email: 'superadmin@admin.test' } });
   await seedCatalog(prisma, put, env, (licence) => owners[licence]!, catalogAdmin.id);
+  // Phase 9F: the legal policy drafts (DRAFT only, labelled as pending UAE legal review).
+  const drafts = await importPolicyDrafts(prisma);
+  console.log(`[seed] Policy drafts: ${drafts.created} created, ${drafts.updated} refreshed.`);
 
   console.log(
     staging

@@ -1,7 +1,9 @@
 'use client';
+import { USER_POLICY_KINDS } from '@app/contracts';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { useApp, useT } from '@/components/app-context';
+import { PolicyLinks } from '@/components/policy-ui';
 import { PublicShell } from '@/components/public-shell';
 import {
   Alert,
@@ -25,6 +27,7 @@ export default function RegisterPage() {
     email: '',
     password: '',
     locale: locale as string,
+    accept_policies: false,
   });
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [resent, setResent] = useState(false);
@@ -122,6 +125,27 @@ export default function RegisterPage() {
             { value: 'ar', label: 'العربية' },
           ]}
         />
+        <div className="field">
+          <label className="check">
+            <input
+              type="checkbox"
+              name="accept_policies"
+              checked={form.accept_policies}
+              aria-invalid={fe('accept_policies') ? true : undefined}
+              aria-describedby={fe('accept_policies') ? 'accept-policies-error' : undefined}
+              onChange={(e) => setForm({ ...form, accept_policies: e.target.checked })}
+            />
+            <span>
+              {t('policy.register_accept')} <PolicyLinks kinds={USER_POLICY_KINDS} />
+            </span>
+          </label>
+          {fe('accept_policies') ? (
+            <p className="field-error" id="accept-policies-error">
+              {t('policy.register_required')}
+            </p>
+          ) : null}
+          <p className="muted">{t('policy.register_draft_hint')}</p>
+        </div>
         <Button type="submit" busy={m.busy}>
           {t('auth.register_submit')}
         </Button>

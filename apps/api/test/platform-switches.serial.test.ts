@@ -139,7 +139,12 @@ describe('Phase 9B emergency controls', () => {
       .expect(409);
     expect(again.body.error.message_key).toBe('platform.already_in_state');
 
-    const reg = { password: PASSWORD, full_name: 'Paused Person', locale: 'en' };
+    const reg = {
+      password: PASSWORD,
+      full_name: 'Paused Person',
+      locale: 'en',
+      accept_policies: true,
+    };
     const refused = await status
       .post('/auth/register', { ...reg, email: uniqueEmail('paused') })
       .expect(503);

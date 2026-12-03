@@ -20,6 +20,7 @@ import { RFQ_ROUTES } from './openapi-rfq';
 import { COMMERCE_ROUTES } from './openapi-commerce';
 import { FULFILMENT_ROUTES } from './openapi-fulfilment';
 import { OPERATIONS_ROUTES } from './openapi-operations';
+import { POLICY_ROUTES } from './openapi-policies';
 import * as platform from './platform';
 import * as team from './team';
 import * as tax from './tax';
@@ -775,6 +776,7 @@ const ROUTES: Route[] = [
   ...COMMERCE_ROUTES,
   ...FULFILMENT_ROUTES,
   ...OPERATIONS_ROUTES,
+  ...POLICY_ROUTES,
 ];
 
 export const API_ROUTES = ROUTES.map((r) => ({ method: r.method, path: r.path }));

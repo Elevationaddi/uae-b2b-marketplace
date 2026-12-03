@@ -95,14 +95,18 @@ export const invoiceDraft = z.object({
     .nullable(),
   /**
    * Credit-note drafts (founder: credit note preparation, no binding documents): one per refund
-   * the provider confirmed. VAT is allocated pro rata to the order's VAT share; not a tax credit
-   * note until professional approval.
+   * the provider confirmed. The parts are the refund's own recorded split (merchandise, delivery,
+   * VAT) as finance approved it, so a delivery-only refund shows exactly the VAT it returned
+   * (Phase 9F review; before, VAT was re-derived pro rata of the order total, which could disagree
+   * with the ledger). Not a tax credit note until professional approval.
    */
   credit_notes: z.array(
     z.object({
       refund_number: z.string(),
       status: z.literal('draft_not_tax_credit_note'),
       amount_fils: filsString,
+      merchandise_fils: filsString,
+      shipping_fils: filsString,
       tax_fils: filsString,
       net_fils: filsString,
       reason: z.string(),
@@ -114,7 +118,7 @@ export const invoiceDraft = z.object({
 export type InvoiceDraft = z.infer<typeof invoiceDraft>;
 
 /**
- * VAT inside a refunded amount, allocated by the order's VAT share (order tax / order total),
+ * Estimate only: VAT inside a refunded amount, allocated by the order's VAT share (order tax / order total),
  * rounded half up to the nearest fils. Integer arithmetic only. A full refund always returns
  * exactly the order's VAT.
  */

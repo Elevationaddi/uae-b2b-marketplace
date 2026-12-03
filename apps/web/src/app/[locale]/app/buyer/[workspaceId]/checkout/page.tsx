@@ -5,6 +5,7 @@ import type {
   CheckoutResponse,
   PaymentStartResponse,
 } from '@app/contracts';
+import { REQUIRED_POLICIES } from '@app/contracts';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -12,6 +13,7 @@ import { errorText, useApp, useT } from '@/components/app-context';
 import { buyerApi, BuyerShell } from '@/components/buyer-shell';
 import { Money, useLocalized } from '@/components/catalog-ui';
 import { AddressBlock, SandboxNotice, Totals } from '@/components/commerce-ui';
+import { PolicyLinks } from '@/components/policy-ui';
 import { Resource } from '@/components/resource';
 import type { Workspace } from '@/components/session';
 import {
@@ -305,13 +307,19 @@ function Checkout({ ws, base }: { ws: Workspace; base: string }) {
                       />
                       <span>{t('checkout.accept_terms')}</span>
                     </label>
+                    <p className="muted">
+                      {t('policy.checkout_links')}{' '}
+                      <PolicyLinks kinds={REQUIRED_POLICIES.CHECKOUT} />
+                    </p>
                     {termsError ? (
                       <p className="field-error">{t('checkout.terms_required')}</p>
                     ) : null}
                     {m.error ? (
                       <Alert kind="error">
                         {errorText(locale, m.error)}{' '}
-                        {m.error.status === 409 ? (
+                        {m.error.messageKey === 'policy.reacceptance_required' ? (
+                          <Link href={`/${locale}/app/policies`}>{t('policy.review_now')}</Link>
+                        ) : m.error.status === 409 ? (
                           <Link href={`${base}/cart`}>{t('checkout.review_cart')}</Link>
                         ) : null}
                       </Alert>

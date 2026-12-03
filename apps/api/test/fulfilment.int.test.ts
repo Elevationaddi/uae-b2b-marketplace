@@ -19,7 +19,6 @@ import {
   webhookSecret,
   type PrismaClient,
 } from '@app/db';
-import { refundTaxFils } from '@app/contracts';
 import { randomBytes } from 'node:crypto';
 import { authenticator } from 'otplib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -257,7 +256,14 @@ async function inviteBuyerViewer(b: Buyer): Promise<Client> {
   await b.client.post(`/workspaces/${b.ws}/invitations`, { email, role: 'VIEWER' }).expect(201);
   const token = await emailedToken(prisma, email, 'invitation');
   const c = await new Client(app, env.WEB_ORIGIN).init();
-  await c.post('/auth/register', { email, password: PASSWORD, full_name: 'Viewer' }).expect(202);
+  await c
+    .post('/auth/register', {
+      email,
+      password: PASSWORD,
+      full_name: 'Viewer',
+      accept_policies: true,
+    })
+    .expect(202);
   await c
     .post('/auth/verify-email', { token: await emailedToken(prisma, email, 'verify_email') })
     .expect(200);
@@ -458,7 +464,7 @@ describe('T28–T30 refunds through the sandbox provider', () => {
         where: { kind: 'REFUND_FAILED', details: { path: ['refund_number'], equals: r.number } },
       }),
     ).toBe(0);
-    // Credit-note draft (FD-15, P8-25): only the succeeded refund, VAT share pro rata, never binding.
+    // Credit-note draft (FD-15, P8-25): only the succeeded refund, never binding.
     const inv = (await b.client.get(`${buyerOrder(b, o.id)}/invoice-draft`).expect(200)).body.data;
     expect(inv.credit_notes).toHaveLength(1);
     const cn = inv.credit_notes[0];
@@ -469,7 +475,11 @@ describe('T28–T30 refunds through the sandbox provider', () => {
       reason: 'Short shipment credit',
     });
     expect(BigInt(cn.tax_fils) + BigInt(cn.net_fils)).toBe(amount);
-    expect(cn.tax_fils).toBe(refundTaxFils(amount, o.taxFils, o.totalFils).toString());
+    // Phase 9F: the parts are the refund's recorded split, the same as posted to the ledger.
+    const stored = await prisma.refund.findUniqueOrThrow({ where: { number: r.number } });
+    expect(cn.tax_fils).toBe(stored.taxFils!.toString());
+    expect(cn.merchandise_fils).toBe(stored.merchandiseFils!.toString());
+    expect(cn.shipping_fils).toBe(stored.shippingFils!.toString());
   });
 });
 

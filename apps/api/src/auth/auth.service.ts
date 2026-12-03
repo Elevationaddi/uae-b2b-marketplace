@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { AppEnv } from '@app/config';
-import { weakPasswordReason } from '@app/contracts';
+import { USER_POLICY_KINDS, weakPasswordReason } from '@app/contracts';
+import { PolicyService } from '../legal/policy.service';
 import { enqueueEmail, writeAudit, type PrismaClient, type User } from '@app/db';
 import { ApiError } from '../common/api-error';
 import { RateLimitService } from '../common/rate-limit.service';
@@ -19,6 +20,7 @@ export class AuthService {
     private readonly sessions: SessionService,
     private readonly tokens: UserTokenService,
     private readonly limits: RateLimitService,
+    private readonly policies: PolicyService,
   ) {}
 
   link(locale: string, path: string, token: string): string {
@@ -69,6 +71,8 @@ export class AuthService {
           accountType: 'COMPANY',
         },
       });
+      // Phase 9F: platform terms, privacy and cookie policy shown on the registration form.
+      await this.policies.accept(tx, user.id, null, 'REGISTRATION', USER_POLICY_KINDS, meta);
       const token = await this.tokens.issue(tx, user.id, 'VERIFY_EMAIL');
       await enqueueEmail(tx, {
         template: 'verify_email',
