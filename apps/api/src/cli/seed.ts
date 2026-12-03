@@ -236,6 +236,20 @@ async function main() {
       },
     ],
   });
+  // A second approved buyer with its own cart, used by browser tests that place orders so they
+  // do not share Falcon Trading's cart with other tests running in parallel.
+  await company({
+    legal: 'Sahara Hospitality Supplies LLC (Fictional)',
+    display: 'Sahara Hospitality',
+    licence: 'DEV-700007',
+    emirate: 'DUBAI',
+    activity: 'Hospitality supplies trading',
+    status: 'APPROVED',
+    kinds: ['BUYER'],
+    owner: 'buyer.owner@sahara-hospitality.test',
+    ownerName: 'Noura Buyer-Owner',
+    members: [],
+  });
   await company({
     legal: 'Desert Packaging Industries LLC (Fictional)',
     display: 'Desert Packaging',

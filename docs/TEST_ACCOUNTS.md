@@ -12,6 +12,7 @@ fictional. Never reuse these credentials anywhere else.
 | `buyer.owner@falcon-trading.test` | Falcon Trading (APPROVED) | Buyer · Owner |
 | `buyer.procurement@falcon-trading.test` | Falcon Trading | Buyer · Procurement |
 | `buyer.viewer@falcon-trading.test` | Falcon Trading | Buyer · Viewer |
+| `buyer.owner@sahara-hospitality.test` | Sahara Hospitality (APPROVED) | Buyer · Owner (own cart, used by browser tests that place orders) |
 | `seller.owner@desert-pack.test` | Desert Packaging (APPROVED) | Seller · Owner |
 | `seller.sales@desert-pack.test` | Desert Packaging | Seller · Sales |
 | `seller.warehouse@desert-pack.test` | Desert Packaging | Seller · Warehouse |

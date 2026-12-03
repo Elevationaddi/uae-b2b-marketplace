@@ -20,6 +20,8 @@ import {
 // The owner holds seller.inventory.ship; the seeded sales user does not (role matrix).
 export const SELLER = 'seller.owner@desert-pack.test';
 export const BUYER = 'buyer.procurement@falcon-trading.test';
+/** Own cart: for new order-placing tests, so they do not race Falcon Trading's cart. */
+export const BUYER2 = 'buyer.owner@sahara-hospitality.test';
 
 async function admin(browser: Browser, role: Parameters<typeof createAdmin>[0]) {
   const ctx = await adminContext(browser);
