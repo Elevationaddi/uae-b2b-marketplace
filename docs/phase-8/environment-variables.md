@@ -78,7 +78,10 @@ Nothing is deployed. Staging waits for the founder's written authorisation (see 
 | `MAILBOX_SMTP_URL` | **yes** | not set | `smtps://user:app-password@host:465` or `smtp://…:587` | Only with `mailbox`. Credentials must be in the URL; plain `smtp://` always upgrades with STARTTLS. See [email-mailbox.md](../phase-9/email-mailbox.md) |
 | `FEATURE_REAL_EMAIL` | no | `false` (refused if true) | `true` only after the founder approves the mailbox | Required with `mailbox`; refused with any other provider |
 | `SMTP_URL` | no | not used | not used | Local Mailpit only (`smtp-dev`) |
-| `FILE_SCANNER` | no | `sandbox-eicar` (labelled; no real confidential uploads) | `live` | No live scanner exists yet (C-22, production blocker) |
+| `FILE_SCANNER` | no | `sandbox-eicar` (labelled; no real confidential uploads) | `live` | The ClamAV adapter and scanning gateway exist (P9-22) but nothing is hosted; hosting the scanner is paid and needs founder approval (C-22 stays a production blocker until then) |
+| `CLAMAV_URL` | no | not set | `https://<scanner gateway>` | Required with `live`. `tls://` or private `tcp://` clamd also accepted |
+| `CLAMAV_TOKEN` | **yes** | not set | 32+ random characters, same value as the gateway's `SCANNER_TOKEN` | Required with an `https://` gateway |
+| `CLAMAV_PRIVATE_NETWORK` | no | `false` | `false` | Set `true` only when clamd is reachable on a private network and `CLAMAV_URL` is `tcp://` |
 
 ## Commercial and policy settings
 

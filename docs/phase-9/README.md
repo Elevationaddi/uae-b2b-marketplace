@@ -304,3 +304,12 @@ No migration. `TRADING_MODE` (`marketplace` by default, or `sourcing_only`).
 No migration. `EMAIL_PROVIDER=mailbox`, `MAILBOX_SMTP_URL`, `FEATURE_REAL_EMAIL`. Prepared, not sending: the configuration refuses the mailbox without the founder approval switch, staging refuses it, and no credentials exist anywhere. Checks the founder must make first (provider, authentication method, sending limits, SPF/DKIM/DMARC, sender address, privacy) and the setup steps are in [email-mailbox.md](email-mailbox.md).
 
 **Tests:** `apps/worker/test/mailbox.test.ts` (3, fake transport, no network); `packages/config/src/env.test.ts` (3 mailbox rules).
+
+## 9H: production preparation and malware scanning (decision P9-22, founder section 14)
+
+No migration. [docs/operations/production-preparation.md](../operations/production-preparation.md) covers the production database (paid Render PostgreSQL, two roles, migrations), backups and the RPO 15 min / RTO 4 h drill, files, rollback, malware scanning and the startup safeguards. Nothing is provisioned.
+
+- **Scanner:** new package `packages/scanner` (ClamAV INSTREAM client, HTTPS scanning gateway with bearer token, Docker image on `clamav/clamav:1.4`). `FILE_SCANNER=live` now works with `CLAMAV_URL` (+ `CLAMAV_TOKEN` for the gateway) and fails closed. Verified locally against a real ClamAV 1.4 daemon (EICAR detected as `Eicar-Test-Signature`, clean files pass, wrong token 401, 1.04 GiB memory at idle).
+- **Tests:** `packages/scanner` (8 + 2 that run only with `CLAMAV_TEST_URL`), `apps/api/src/files/scanner.service.test.ts` (3), `packages/config/src/env.test.ts` (scanner endpoint rules).
+- **Needs the founder:** paid database, scanner hosting, export store, Vercel plan check, first recovery drill (section 8 of the document).
+

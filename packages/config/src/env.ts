@@ -134,6 +134,18 @@ export const rawEnvSchema = z.object({
   FEATURE_REAL_EMAIL: booleanFlag,
 
   FILE_SCANNER: z.enum(FILE_SCANNERS).default('disabled'),
+  /**
+   * FILE_SCANNER=live: where files are scanned (decision P9-22). `https://…` is the scanning
+   * gateway (`packages/scanner`, needs CLAMAV_TOKEN); `tls://host:port` is clamd behind a TLS
+   * terminator; `tcp://host:port` only on a private network (CLAMAV_PRIVATE_NETWORK=true): clamd
+   * has no authentication of its own.
+   */
+  CLAMAV_URL: optionalString,
+  /** Bearer token shared with the scanning gateway (at least 32 characters). */
+  CLAMAV_TOKEN: optionalString,
+  CLAMAV_PRIVATE_NETWORK: booleanFlag,
+  /** PEM CA certificate for a tls:// clamd endpoint with a private CA (optional). */
+  CLAMAV_CA_PEM: optionalString,
   UPLOAD_MAX_BYTES: z.coerce
     .number()
     .int()
@@ -399,8 +411,37 @@ export function mailboxUrlIssue(url: string | undefined): string | null {
   return null;
 }
 
+/** FILE_SCANNER=live needs a reachable, protected clamd endpoint. */
+export function clamavUrlIssue(
+  url: string | undefined,
+  privateNetwork: boolean,
+  token?: string,
+): string | null {
+  if (!url) return 'CLAMAV_URL is required for FILE_SCANNER=live';
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return 'CLAMAV_URL is not a valid URL';
+  }
+  if (u.protocol === 'https:')
+    return !token || token.length < 32 || PLACEHOLDER_PATTERN.test(token)
+      ? 'CLAMAV_TOKEN (at least 32 random characters) is required for the https scanning gateway'
+      : null;
+  if (u.protocol !== 'tls:' && u.protocol !== 'tcp:')
+    return 'CLAMAV_URL must start with https://, tls:// or tcp://';
+  if (!u.hostname || !u.port) return 'CLAMAV_URL needs a host and port';
+  if (u.protocol === 'tcp:' && !privateNetwork)
+    return 'CLAMAV_URL=tcp:// is unencrypted and unauthenticated: use tls://, or set CLAMAV_PRIVATE_NETWORK=true when clamd is reachable only on a private network';
+  return null;
+}
+
 function commonIssues(env: RawEnv): string[] {
   const issues: string[] = [];
+  if (env.FILE_SCANNER === 'live') {
+    const clam = clamavUrlIssue(env.CLAMAV_URL, env.CLAMAV_PRIVATE_NETWORK, env.CLAMAV_TOKEN);
+    if (clam) issues.push(clam);
+  }
   if (env.EMAIL_PROVIDER === 'mailbox') {
     const urlIssue = mailboxUrlIssue(env.MAILBOX_SMTP_URL);
     if (urlIssue) issues.push(urlIssue);

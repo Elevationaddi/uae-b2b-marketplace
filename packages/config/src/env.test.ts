@@ -34,6 +34,7 @@ const prod = {
   EMAIL_API_KEY: 'live-email-api-key-123',
   EMAIL_FROM: 'no-reply@app.invalid',
   FILE_SCANNER: 'live',
+  CLAMAV_URL: 'tls://clamav.app.invalid:3310',
   TAX_STANDARD_BPS: '500',
   TAX_TREATMENT: 'supplier_status',
   TAX_APPROVAL_REFERENCE: 'Tax adviser letter 2027-01',
@@ -340,5 +341,22 @@ describe('business mailbox email (prepared, founder approval required)', () => {
         }),
       ).join(),
     ).toMatch(/never sends email/);
+  });
+});
+
+describe('ClamAV scanning (FILE_SCANNER=live)', () => {
+  it('needs a tls:// endpoint, or tcp:// only when declared private', () => {
+    const issues = (o: Record<string, string | undefined>) =>
+      issuesOf(clean({ ...prod, ...o })).join('\n');
+    expect(issues({})).toBe('');
+    expect(issues({ CLAMAV_URL: undefined })).toMatch(/CLAMAV_URL is required/);
+    expect(issues({ CLAMAV_URL: 'http://clamav.app.invalid:3310' })).toMatch(/https:\/\//);
+    expect(issues({ CLAMAV_URL: 'https://scanner.app.invalid' })).toMatch(/CLAMAV_TOKEN/);
+    expect(
+      issues({ CLAMAV_URL: 'https://scanner.app.invalid', CLAMAV_TOKEN: 'Zq8'.repeat(11) }),
+    ).toBe('');
+    expect(issues({ CLAMAV_URL: 'tls://clamav.app.invalid' })).toMatch(/host and port/);
+    expect(issues({ CLAMAV_URL: 'tcp://clamav:3310' })).toMatch(/CLAMAV_PRIVATE_NETWORK/);
+    expect(issues({ CLAMAV_URL: 'tcp://clamav:3310', CLAMAV_PRIVATE_NETWORK: 'true' })).toBe('');
   });
 });
