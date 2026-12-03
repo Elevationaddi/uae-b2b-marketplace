@@ -115,6 +115,10 @@ export const COMMERCE_ROUTES: CatalogRoute[] = [
     list: true,
     capability: read,
   }),
+  buyer('get', '/overview', 'Buyer dashboard: items needing attention, order counts, spend', {
+    response: m.buyerOverview,
+    capability: read,
+  }),
   buyer('get', '/spend', 'Monthly spend in AED, last 12 months in Dubai time (FD-21)', {
     response: m.buyerSpendResponse,
     capability: read,

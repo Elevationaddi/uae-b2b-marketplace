@@ -85,6 +85,7 @@ import {
   SandboxPspController,
   SellerOrderController,
 } from './commerce/commerce.controller';
+import { BuyerOverviewService } from './commerce/buyer-overview.service';
 import { OrderService } from './commerce/order.service';
 import { PaymentWebhookService } from './commerce/payment-webhook.service';
 import { DisputeService } from './fulfilment/dispute.service';
@@ -104,6 +105,7 @@ import {
 } from './fulfilment/statement.controller';
 import { StatementService } from './fulfilment/statement.service';
 import { ProductImportService } from './catalog/product-import.service';
+import { SupplierToolsService } from './catalog/supplier-tools.service';
 import {
   AdminCertificateController,
   SellerCertificateController,
@@ -258,6 +260,7 @@ export class AppModule implements NestModule {
         CartService,
         CheckoutService,
         OrderService,
+        BuyerOverviewService,
         PaymentWebhookService,
         FulfilmentService,
         DisputeService,
@@ -265,6 +268,7 @@ export class AppModule implements NestModule {
         ChargebackService,
         StatementService,
         ProductImportService,
+        SupplierToolsService,
         CertificateService,
         SettlementReportService,
         FinancialPolicyService,

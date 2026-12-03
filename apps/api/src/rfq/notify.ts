@@ -217,6 +217,14 @@ const SUMMARY: Record<
     en: (p) => `Certificate not accepted: ${p.name}`,
     ar: (p) => `لم تُقبل الشهادة: ${p.name}`,
   },
+  'certificate.expiring': {
+    en: (p) => `Certificate ${p.name} expires on ${p.valid_until}: upload the renewed certificate`,
+    ar: (p) => `تنتهي صلاحية الشهادة ${p.name} في ${p.valid_until}: ارفعوا الشهادة المجددة`,
+  },
+  'certificate.expired': {
+    en: (p) => `Certificate ${p.name} has expired and no longer shows the verified badge`,
+    ar: (p) => `انتهت صلاحية الشهادة ${p.name} ولم تعد تظهر بشارة التحقق`,
+  },
   'order.progress': {
     en: (p) => `Production update on ${p.order_number}: ${STAGE_EN[String(p.stage)] ?? p.stage}`,
     ar: (p) => `تحديث الإنتاج للطلب ${p.order_number}: ${STAGE_AR[String(p.stage)] ?? p.stage}`,

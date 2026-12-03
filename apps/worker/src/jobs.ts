@@ -19,6 +19,7 @@ import nodemailer, { type Transporter } from 'nodemailer';
 import type { Logger } from 'pino';
 import { TEMPLATES } from './email-templates';
 import { createResendMailer } from './resend';
+import { createMailboxMailer } from './mailbox';
 
 const MAX_ATTEMPTS = 8;
 
@@ -33,7 +34,8 @@ export interface Mailer {
 
 /**
  * Email adapter. smtp-dev sends to the local Mailpit catcher (nothing leaves the machine);
- * catcher stores staging emails for admins; live uses the prepared Resend adapter, which needs
+ * catcher stores staging emails for admins; mailbox submits through the Operator's existing
+ * business mailbox (only with FEATURE_REAL_EMAIL); live uses the prepared Resend adapter, which needs
  * an API key and sender and is refused in staging; disabled marks messages undeliverable.
  */
 export function createMailer(env: AppEnv, prisma?: PrismaClient): Mailer | null {
@@ -41,6 +43,14 @@ export function createMailer(env: AppEnv, prisma?: PrismaClient): Mailer | null 
     if (!env.EMAIL_API_KEY || !env.EMAIL_FROM)
       throw new Error('EMAIL_PROVIDER=live needs EMAIL_API_KEY and EMAIL_FROM. Refusing to start.');
     return createResendMailer({ apiKey: env.EMAIL_API_KEY, from: env.EMAIL_FROM });
+  }
+  if (env.EMAIL_PROVIDER === 'mailbox') {
+    // Configuration already refuses this without the founder's FEATURE_REAL_EMAIL approval.
+    if (!env.FEATURE_REAL_EMAIL || !env.MAILBOX_SMTP_URL || !env.EMAIL_FROM)
+      throw new Error(
+        'EMAIL_PROVIDER=mailbox is not approved or not configured. Refusing to start.',
+      );
+    return createMailboxMailer({ url: env.MAILBOX_SMTP_URL, from: env.EMAIL_FROM });
   }
   if (env.EMAIL_PROVIDER === 'catcher') {
     if (!prisma) throw new Error('EMAIL_PROVIDER=catcher needs the database client');

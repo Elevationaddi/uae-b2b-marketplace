@@ -4,6 +4,9 @@ import { isoDateTime, uuid } from './common';
 /** Phase 9D (P1-14): supplier certificates verified by the platform. */
 export const CERTIFICATE_STATES = ['PENDING', 'VERIFIED', 'REJECTED', 'WITHDRAWN'] as const;
 export const MAX_CERTIFICATES = 20;
+export const MAX_CERTIFICATE_PRODUCTS = 50;
+/** Renewal reminder lead time (days before valid_until). */
+export const CERTIFICATE_REMINDER_DAYS = 30;
 
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'format');
 
@@ -17,6 +20,22 @@ export const certificateUploadFields = z.object({
     .optional()
     .transform((v) => v || null),
   valid_until: isoDay.optional().or(z.literal('').transform(() => undefined)),
+  /** Founder Phase 9 section 7: issue date and the products the certificate covers. */
+  issued_on: isoDay.optional().or(z.literal('').transform(() => undefined)),
+  /** Comma-separated product ids (multipart field); empty: the certificate covers the company. */
+  product_ids: z
+    .string()
+    .max(2000, 'max')
+    .optional()
+    .transform((v) => [
+      ...new Set(
+        (v ?? '')
+          .split(',')
+          .map((x) => x.trim())
+          .filter(Boolean),
+      ),
+    ])
+    .pipe(z.array(uuid).max(MAX_CERTIFICATE_PRODUCTS, 'max')),
 });
 
 export const certificateItem = z.object({
@@ -25,8 +44,12 @@ export const certificateItem = z.object({
   issuer: z.string(),
   number: z.string().nullable(),
   valid_until: z.string().nullable(),
+  issued_on: z.string().nullable(),
   /** VERIFIED but past valid_until: the badge is no longer shown. */
   expired: z.boolean(),
+  /** valid_until within CERTIFICATE_REMINDER_DAYS (not yet passed). */
+  expiring_soon: z.boolean(),
+  products: z.array(z.object({ id: uuid, title: z.string() })),
   state: z.enum(CERTIFICATE_STATES),
   decision_reason: z.string().nullable(),
   decided_at: isoDateTime.nullable(),
@@ -62,6 +85,7 @@ export const verifiedCertificate = z.object({
   issuer: z.string(),
   number: z.string().nullable(),
   valid_until: z.string().nullable(),
+  issued_on: z.string().nullable(),
 });
 
 export type CertificateItem = z.infer<typeof certificateItem>;

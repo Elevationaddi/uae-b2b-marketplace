@@ -34,6 +34,7 @@ const prod = {
   EMAIL_API_KEY: 'live-email-api-key-123',
   EMAIL_FROM: 'no-reply@app.invalid',
   FILE_SCANNER: 'live',
+  CLAMAV_URL: 'tls://clamav.app.invalid:3310',
   TAX_STANDARD_BPS: '500',
   TAX_TREATMENT: 'supplier_status',
   TAX_APPROVAL_REFERENCE: 'Tax adviser letter 2027-01',
@@ -124,6 +125,21 @@ describe('parseEnv (production fails closed)', () => {
 
   it('refuses enabling trading without a live payment provider', () => {
     expect(issuesOf({ ...prod, TRADING_ENABLED: 'true' }).join()).toMatch(/TRADING_ENABLED/);
+  });
+
+  it('accepts the sourcing pilot only with payments off (founder section 15)', () => {
+    expect(parseEnv({ ...prod, TRADING_MODE: 'sourcing_only' }).TRADING_MODE).toBe('sourcing_only');
+    expect(
+      issuesOf({
+        ...prod,
+        TRADING_MODE: 'sourcing_only',
+        PAYMENT_MODE: 'live',
+        PSP_API_KEY: 'k'.repeat(20),
+        PSP_WEBHOOK_SECRET: 'w'.repeat(20),
+        FEATURE_REAL_PAYMENTS: 'true',
+      }).join(),
+    ).toMatch(/sourcing_only takes no payments/);
+    expect(parseEnv(dev).TRADING_MODE).toBe('marketplace');
   });
 
   it('requires storage configuration and https origins', () => {
@@ -283,5 +299,64 @@ describe('parseEnv (staging profile, C-20)', () => {
 
   it('never allows the mail catcher in production', () => {
     expect(issuesOf({ ...prod, EMAIL_PROVIDER: 'catcher' }).join()).toMatch(/mail catcher/);
+  });
+});
+
+describe('business mailbox email (prepared, founder approval required)', () => {
+  const mailbox = {
+    ...prod,
+    EMAIL_PROVIDER: 'mailbox',
+    EMAIL_API_KEY: undefined as unknown as string,
+    EMAIL_FROM: 'noreply@company.example',
+    MAILBOX_SMTP_URL: 'smtp://noreply%40company.example:app-password-123@smtp.company.example:587',
+    FEATURE_REAL_EMAIL: 'true',
+  };
+
+  it('accepts a configured, approved mailbox in production', () => {
+    expect(issuesOf(clean(mailbox))).toEqual([]);
+  });
+
+  it('needs the approval flag, a valid URL and a sender address', () => {
+    const issues = (o: Record<string, string | undefined>) =>
+      issuesOf(clean({ ...mailbox, ...o })).join('\n');
+    expect(issues({ FEATURE_REAL_EMAIL: undefined })).toMatch(/FEATURE_REAL_EMAIL/);
+    expect(issues({ MAILBOX_SMTP_URL: undefined })).toMatch(/MAILBOX_SMTP_URL/);
+    expect(issues({ MAILBOX_SMTP_URL: 'http://smtp.company.example' })).toMatch(/MAILBOX_SMTP_URL/);
+    expect(issues({ MAILBOX_SMTP_URL: 'smtps://smtp.company.example:465' })).toMatch(
+      /MAILBOX_SMTP_URL/,
+    );
+    expect(issues({ EMAIL_FROM: undefined })).toMatch(/EMAIL_FROM/);
+  });
+
+  it('refuses the approval flag with another provider and refuses the mailbox in staging', () => {
+    expect(issuesOf({ ...dev, FEATURE_REAL_EMAIL: 'true' }).join()).toMatch(/FEATURE_REAL_EMAIL/);
+    expect(
+      issuesOf(
+        clean({
+          ...staging,
+          EMAIL_PROVIDER: 'mailbox',
+          EMAIL_FROM: 'noreply@company.example',
+          MAILBOX_SMTP_URL: mailbox.MAILBOX_SMTP_URL,
+          FEATURE_REAL_EMAIL: 'true',
+        }),
+      ).join(),
+    ).toMatch(/never sends email/);
+  });
+});
+
+describe('ClamAV scanning (FILE_SCANNER=live)', () => {
+  it('needs a tls:// endpoint, or tcp:// only when declared private', () => {
+    const issues = (o: Record<string, string | undefined>) =>
+      issuesOf(clean({ ...prod, ...o })).join('\n');
+    expect(issues({})).toBe('');
+    expect(issues({ CLAMAV_URL: undefined })).toMatch(/CLAMAV_URL is required/);
+    expect(issues({ CLAMAV_URL: 'http://clamav.app.invalid:3310' })).toMatch(/https:\/\//);
+    expect(issues({ CLAMAV_URL: 'https://scanner.app.invalid' })).toMatch(/CLAMAV_TOKEN/);
+    expect(
+      issues({ CLAMAV_URL: 'https://scanner.app.invalid', CLAMAV_TOKEN: 'Zq8'.repeat(11) }),
+    ).toBe('');
+    expect(issues({ CLAMAV_URL: 'tls://clamav.app.invalid' })).toMatch(/host and port/);
+    expect(issues({ CLAMAV_URL: 'tcp://clamav:3310' })).toMatch(/CLAMAV_PRIVATE_NETWORK/);
+    expect(issues({ CLAMAV_URL: 'tcp://clamav:3310', CLAMAV_PRIVATE_NETWORK: 'true' })).toBe('');
   });
 });

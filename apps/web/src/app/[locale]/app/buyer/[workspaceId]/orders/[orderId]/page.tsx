@@ -6,6 +6,7 @@ import { useT } from '@/components/app-context';
 import { buyerApi, BuyerShell } from '@/components/buyer-shell';
 import { OrderDetailView, OrderState } from '@/components/commerce-ui';
 import { InvoiceDraftCard } from '@/components/invoice-draft';
+import { OrderMessageForm } from '@/components/order-message';
 import { ReorderButton } from '@/components/reorder-button';
 import { FulfilmentCard } from '@/components/fulfilment-ui';
 import { Resource } from '@/components/resource';
@@ -53,6 +54,7 @@ function Detail({ ws, base }: { ws: Workspace; base: string }) {
           {!o.rfq_id && ws.capabilities.includes('buyer.purchase') ? (
             <ReorderButton apiBase={buyerApi(ws)} orderId={o.id} cartHref={`${base}/cart`} />
           ) : null}
+          <OrderMessageForm ws={ws} orderId={o.id} />
           {ws.role !== 'VIEWER' ? (
             <p>
               <Link href={`${base}/support/new?order=${o.id}`}>{t('support.contact')}</Link>

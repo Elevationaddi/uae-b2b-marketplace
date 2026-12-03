@@ -34,7 +34,7 @@ const cases = [
   {
     name: 'no live email provider (verification is mandatory)',
     env: { PAYMENT_MODE: 'disabled', EMAIL_PROVIDER: 'disabled' },
-    expect: ['EMAIL_PROVIDER=live is required in production'],
+    expect: ['EMAIL_PROVIDER=live or mailbox is required in production'],
   },
 ];
 

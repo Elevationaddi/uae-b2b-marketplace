@@ -401,6 +401,8 @@ export class MarketplaceService {
       return { available: false, reason: 'quote_only' as const, rfq: true };
     if (mode !== 'READY_STOCK')
       return { available: false, reason: 'made_to_order' as const, rfq: true };
+    if (this.commerce.sourcingOnly)
+      return { available: false, reason: 'sourcing_only' as const, rfq: true };
     if (!this.commerce.checkoutEnabled)
       return { available: false, reason: 'checkout_disabled' as const, rfq: true };
     return { available: true, reason: null, rfq: true };
@@ -509,6 +511,7 @@ export class MarketplaceService {
       samples_available: v.samplesAvailable,
       sample_note: v.sampleNote,
       certifications: mapCertifications(v.certifications),
+      verified_certificates: await this.certificates.verifiedForProduct(r.id),
       video_url: v.videoUrl,
       price_visible: viewer.verified,
       price_type: r.price_type,

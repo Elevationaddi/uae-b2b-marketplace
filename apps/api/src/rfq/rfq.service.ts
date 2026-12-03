@@ -802,7 +802,10 @@ export class RfqService {
           throw new ApiError('CONFLICT', 'quote.sample_unavailable');
         if (!(await isPublicSeller(tx, cur.sellerWorkspaceId)))
           throw new ApiError('CONFLICT', 'quote.seller_unavailable');
-        const paymentDueAt = new Date(now.getTime() + windowHours * 3_600_000);
+        // Sourcing pilot: selecting a quote creates no payment obligation, so no deadline.
+        const paymentDueAt = this.commerce.sourcingOnly
+          ? null
+          : new Date(now.getTime() + windowHours * 3_600_000);
         await tx.quoteVersion.update({ where: { id: v.id }, data: { state: 'ACCEPTED' } });
         await tx.quote.update({
           where: { id: cur.id },
@@ -849,7 +852,7 @@ export class RfqService {
               companyName: seller.displayName,
             },
             userId: user.id,
-            payBy: paymentDueAt,
+            payBy: paymentDueAt!,
             poReference: b.po_reference ?? null,
             commissionFallbackBps: this.commerce.commissionBps,
             tax: this.commerce.tax,
@@ -913,6 +916,7 @@ export class RfqService {
             quote_version_id: v.id,
             total_fils: v.totalFils.toString(),
             po_reference: b.po_reference ?? null,
+            sourcing_only: this.commerce.sourcingOnly,
           },
           requestId: meta.requestId,
           ip: meta.ip,
@@ -954,7 +958,8 @@ export class RfqService {
       state: 'AWARDED' as const,
       total_fils: v.totalFils.toString(),
       awarded_at: result.rfq.awardedAt!.toISOString(),
-      payment_due_at: result.rfq.paymentDueAt!.toISOString(),
+      payment_due_at: result.rfq.paymentDueAt?.toISOString() ?? null,
+      sourcing_only: this.commerce.sourcingOnly,
       order_id: checkout?.orders[0]?.id ?? null,
       checkout_id: checkout?.id ?? null,
     };

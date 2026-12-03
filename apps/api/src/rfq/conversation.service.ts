@@ -24,12 +24,13 @@ const CONV_INCLUDE = {
   buyerWorkspace: { include: { company: true } },
   sellerWorkspace: { include: { company: true } },
   rfq: { select: { id: true, number: true, title: true } },
+  order: { select: { id: true, number: true } },
 } satisfies Prisma.ConversationInclude;
 type Conv = Prisma.ConversationGetPayload<{ include: typeof CONV_INCLUDE }>;
 
 /**
  * Scoped messaging (docs/02-buyer.md, docs/03-seller.md): a conversation joins one buyer and one
- * seller workspace, optionally about one RFQ. Only participants with the messaging capability
+ * seller workspace, optionally about one RFQ or one order (P1-16). Only participants with the messaging capability
  * can read; sending also needs an approved, trading workspace (A12). There is no company search:
  * a buyer starts from a public storefront, a seller only from an RFQ visible to it.
  */
@@ -89,6 +90,7 @@ export class ConversationService {
       my_side: mine,
       my_workspace_id: ctx.workspace.id,
       rfq: c.rfq ? { id: c.rfq.id, number: c.rfq.number, title: c.rfq.title } : null,
+      order: c.order ? { id: c.order.id, number: c.order.number } : null,
       last_message: last
         ? {
             body: last.body,
@@ -245,6 +247,7 @@ export class ConversationService {
           conversation_id: c.id,
           company: ctx.company.displayName,
           rfq_number: c.rfq?.number ?? null,
+          order_number: c.order?.number ?? null,
           workspace_id: other,
         },
         { path: `/app/messages/${other}/${c.id}`, webOrigin: this.env.WEB_ORIGIN },
@@ -266,7 +269,24 @@ export class ConversationService {
     let buyerWs: string;
     let sellerWs: string;
     let rfqId: string | null = null;
-    if (ctx.workspace.kind === 'BUYER') {
+    let orderId: string | null = null;
+    if (b.order_id) {
+      // P1-16: either party of the order; anyone else gets 404 like a missing order.
+      if (b.rfq_id || b.storefront_id)
+        throw new ApiError('VALIDATION_FAILED', 'common.validation_failed', {
+          order_id: 'one_subject',
+        });
+      const o = await this.prisma.order.findFirst({
+        where:
+          ctx.workspace.kind === 'BUYER'
+            ? { id: b.order_id, buyerWorkspaceId: ctx.workspace.id }
+            : { id: b.order_id, sellerWorkspaceId: ctx.workspace.id },
+      });
+      if (!o) throw new ApiError('NOT_FOUND', 'common.not_found');
+      buyerWs = o.buyerWorkspaceId;
+      sellerWs = o.sellerWorkspaceId;
+      orderId = o.id;
+    } else if (ctx.workspace.kind === 'BUYER') {
       if (!b.storefront_id)
         throw new ApiError('VALIDATION_FAILED', 'common.validation_failed', {
           storefront_id: 'required',
@@ -300,14 +320,14 @@ export class ConversationService {
       rfqId = r.id;
     }
     const existing = await this.prisma.conversation.findFirst({
-      where: { buyerWorkspaceId: buyerWs, sellerWorkspaceId: sellerWs, rfqId },
+      where: { buyerWorkspaceId: buyerWs, sellerWorkspaceId: sellerWs, rfqId, orderId },
     });
     let id = existing?.id;
     if (!id) {
       try {
         id = (
           await this.prisma.conversation.create({
-            data: { buyerWorkspaceId: buyerWs, sellerWorkspaceId: sellerWs, rfqId },
+            data: { buyerWorkspaceId: buyerWs, sellerWorkspaceId: sellerWs, rfqId, orderId },
           })
         ).id;
       } catch (err) {
@@ -315,7 +335,7 @@ export class ConversationService {
           throw err;
         id = (
           await this.prisma.conversation.findFirstOrThrow({
-            where: { buyerWorkspaceId: buyerWs, sellerWorkspaceId: sellerWs, rfqId },
+            where: { buyerWorkspaceId: buyerWs, sellerWorkspaceId: sellerWs, rfqId, orderId },
           })
         ).id;
       }

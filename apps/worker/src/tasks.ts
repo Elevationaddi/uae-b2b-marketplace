@@ -15,6 +15,7 @@ import {
   runDailyReconciliation,
   checkStuckOperations,
   runHealthChecks,
+  sendCertificateReminders,
 } from '@app/db';
 import type { Logger } from 'pino';
 import {
@@ -75,6 +76,7 @@ export const TASK = {
   reconciliationDaily: 'reconciliation.daily',
   settlementWatchdog: 'settlement.watchdog',
   healthChecks: 'ops.health_checks',
+  certificateReminders: 'certificates.expiry_reminders',
 } as const;
 
 export function buildTasks(
@@ -186,6 +188,17 @@ export function buildTasks(
         if (caught.count) log.info({ deleted: caught.count }, 'caught staging emails deleted');
         if (expired) log.info({ expired }, 'report exports expired');
         return { expired };
+      },
+    },
+    {
+      // Founder Phase 9 section 7: certificate renewal reminders (in-app; once per stage).
+      name: TASK.certificateReminders,
+      everySeconds: 6 * 3600,
+      leaseSeconds: 300,
+      run: async () => {
+        const res = await sendCertificateReminders(prisma);
+        if (res.expiring || res.expired) log.info(res, 'certificate reminders sent');
+        return res;
       },
     },
     {

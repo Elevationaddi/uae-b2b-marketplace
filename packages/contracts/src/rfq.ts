@@ -360,7 +360,10 @@ export const awardResponse = z.object({
   state: z.literal('AWARDED'),
   total_fils: filsString,
   awarded_at: isoDateTime,
-  payment_due_at: isoDateTime,
+  /** Null in the sourcing pilot: selecting a quote creates no payment obligation. */
+  payment_due_at: isoDateTime.nullable(),
+  /** Founder Phase 9 section 15: the order and payment are arranged outside the platform. */
+  sourcing_only: z.boolean(),
   /** The unpaid order and checkout created by the award (Phase 4); pay before payment_due_at. */
   order_id: uuid.nullable(),
   checkout_id: uuid.nullable(),
@@ -380,6 +383,8 @@ export const conversationStartRequest = z.object({
   storefront_id: uuid.optional(),
   /** Seller asking a question about an RFQ visible to them. */
   rfq_id: uuid.optional(),
+  /** Roadmap P1-16: either party writing about one of its orders (one conversation per order). */
+  order_id: uuid.optional(),
   body: text(4000),
 });
 export const messageCreateRequest = z.object({ body: text(4000) });
@@ -406,6 +411,7 @@ export const conversationItem = z.object({
   my_side: z.enum(['BUYER', 'SELLER']),
   my_workspace_id: uuid,
   rfq: z.object({ id: uuid, number: z.string(), title: z.string() }).nullable(),
+  order: z.object({ id: uuid, number: z.string() }).nullable(),
   last_message: messageItem.pick({ body: true, created_at: true, mine: true }).nullable(),
   unread: z.number().int(),
   last_message_at: isoDateTime,
@@ -464,6 +470,8 @@ export const NOTIFICATION_TYPES = [
   'order.chargeback_lost',
   'certificate.verified',
   'certificate.rejected',
+  'certificate.expiring',
+  'certificate.expired',
   /** Phase 9E: production progress and part shipments. */
   'order.progress',
   'order.part_dispatched',

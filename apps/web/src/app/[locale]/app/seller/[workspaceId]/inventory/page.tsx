@@ -127,7 +127,7 @@ function Movements({ ws, item }: { ws: Workspace; item: Item }) {
   );
 }
 
-function Inventory({ ws }: { ws: Workspace; base: string }) {
+function Inventory({ ws, base }: { ws: Workspace; base: string }) {
   const { locale } = useApp();
   const t = useT();
   const L = useLocalized();
@@ -188,7 +188,11 @@ function Inventory({ ws }: { ws: Workspace; base: string }) {
   };
   return (
     <>
-      <PageHeader title={t('seller.inventory_title')} />
+      <PageHeader title={t('seller.inventory_title')}>
+        <Link className="btn btn-secondary" href={`${base}/inventory/bulk`}>
+          {t('seller.nav.bulk_update')}
+        </Link>
+      </PageHeader>
       <div className="tabs" role="tablist">
         {(['all', 'low', 'out'] as const).map((f) => (
           <button

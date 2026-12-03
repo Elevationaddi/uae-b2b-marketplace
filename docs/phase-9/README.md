@@ -11,7 +11,7 @@
 | 9E | Made-to-order stages, partial shipments, structured returns | Built (P9-13, P9-14), PR #40 |
 | 9F | Policy versions, legal drafts for UAE lawyer review, tax preparation | Built (P9-15; tax preparation in [tax-preparation.md](tax-preparation.md)), PR open |
 | 9G | First-party monitoring and in-app alerts | Built (P9-16), PR open |
-| 9H | Production preparation without provisioning, mailbox adapter (not sending), sourcing-only pilot mode | Not started |
+| 9H | Production preparation without provisioning, mailbox adapter (not sending), sourcing-only pilot mode | Sourcing-only pilot mode built (P9-20); the rest in progress |
 | 9I | Browser and integration tests with honest counts | Not started |
 | 9J | Re-audit, professional briefing packages, founder questionnaire, final deliverables | Not started |
 
@@ -255,3 +255,67 @@ Migration `20261229000000_phase9_ops_alerts` (additive) adds `ops_alerts` with t
 - **Not done:** no email, SMS or chat notification of alerts and no external uptime monitor (no approved provider); no on-call rota (founder to name who watches alerts); response targets are proposals.
 
 **Tests:** `apps/api/test/alerts.serial.test.ts` (open, refresh without duplicates, severity, read versus manage permissions, acknowledge, auto-resolve, manual resolve needs a note, reopen as a new alert; capacity, sign-in and ledger checks); accessibility audit covers the alerts page.
+
+## Supplier tools: bulk stock and prices, catalogue export, sales analytics (decision P9-17, roadmap P1-08)
+
+No migration. Founder message section 6.
+
+- **Catalogue export.** **Bulk stock and prices** (seller centre, also linked from Inventory) downloads a CSV with one row per variant: stock, MOQ, order increment, prices, and reference columns (product, status, price model, unit, variant, reserved, set aside, available, low-stock threshold). Audited (`catalog.exported`). Every seller role can download it.
+- **Bulk update.** Upload the edited CSV or XLSX. **Check file** lists every change (old and new stock, old and new prices) without changing anything; **Apply changes** applies all rows or none, re-checking inside one transaction with the products locked. Row errors name the row, column and reason. Stock changes leave a stock movement per variant; price changes refresh the listing's lowest price and are audited per product (`product.pricing_updated`, source `bulk_update`) plus one `catalog.bulk_updated` entry. Warehouse staff can change stock but not prices; viewers and finance can only download.
+- **Sales analytics** (P1-08). **Sales analytics** in the seller centre: paid orders, merchandise sales, average order, returning and new buying companies, quote win rate, amounts (delivery, VAT as recorded, totals, refunds; commission and payable only for owner and finance), order status now, top products and sales by day, with a CSV by day. Only the supplier's own orders; another workspace answers 404.
+- **Not done:** no scheduled analytics emails (no email connected); no product-level views or conversion figures (page views are not recorded).
+
+**Tests:** `apps/api/src/catalog/bulk-update.test.ts` (4: price parsing to fils, export round trip, column and row errors, empty cells keep values); `apps/api/test/supplier-tools.int.test.ts` (4: export, check then apply, repeat upload changes nothing, all-or-nothing with held stock and another supplier's SKU, warehouse versus viewer, analytics figures, finance-only amounts, isolation, date range limits); `e2e/tests/supplier-tools.spec.ts` (chromium and mobile-360); accessibility audit covers both pages.
+
+## Certificates: issue date, product links and renewal reminders (decision P9-18)
+
+Migration `20261230000000_phase9_certificate_details` (additive): `supplier_certificates.issued_on` and `reminder_stage` with check constraints, and `supplier_certificate_products` linking a certificate to the supplier's own products.
+
+- **Upload.** The owner can enter the issue date and tick the products the certificate covers. Another company's product, a future issue date or an issue date after expiry is refused. Compliance sees the dates and covered products in the review queue.
+- **Product pages.** Verified, unexpired certificates linked to a product appear on its public page with the platform's badge; supplier-declared certifications are labelled as such.
+- **Reminders.** The background task `certificates.expiry_reminders` (every 6 hours where the scheduler allows; once a day on Vercel Hobby) notifies the supplier's owners once 30 days before expiry and once on expiry. The certificates page marks certificates expiring within 30 days.
+- **Not done:** no email reminders (no email connected); links cannot be changed after submission (upload again).
+
+**Tests:** `apps/api/test/certificates.int.test.ts` (2 new: issue date and product links with refusals, product page badge only after verification and only on linked products; one reminder per stage even when run twice, expired certificate leaves the supplier page); existing certificate E2E and accessibility checks pass.
+
+## Order-linked messaging (decision P9-19, roadmap P1-16)
+
+Migration `20261231000000_phase9_order_conversations`: `conversations.order_id` (never together with an RFQ) with one conversation per order. The unique index for a company pair's general conversation is replaced by one that also excludes order conversations; the new index is created before the old one is dropped, and no rows change.
+
+- **Order pages.** Buyer and supplier order pages have **Message about this order** for members with messaging rights. The first message opens the order's conversation; later messages continue it. The messages list and the conversation header show the order number with a link back.
+- **Rules.** Same as other conversations: participants only (others get 404), roles without messaging get 403, sending needs a trading workspace, rate limits and audit apply; the notification names the order.
+- **Not done:** no attachments from the order page (attachments work inside the conversation as before); messages do not change the order or its dispute window.
+
+**Tests:** `apps/api/test/order-messaging.int.test.ts` (2: one conversation per order for both parties, separate from the general conversation, notification names the order; outsiders 404, warehouse 403, one subject only); existing RFQ messaging tests pass.
+
+## 9H: sourcing-only pilot mode (decision P9-20, founder section 15)
+
+No migration. `TRADING_MODE` (`marketplace` by default, or `sourcing_only`).
+
+- **What works in the pilot:** registration and verification, catalogue and supplier pages with prices for verified users, RFQs, quotes, counteroffers, sample requests, messaging, support, certificates and policies.
+- **What changes:** product pages say orders are not placed on the platform and offer a quotation; the cart cannot be checked out (409 with `checkout.sourcing_only`); selecting a quote records the award with no order, checkout or payment deadline, and the buyer sees that the purchase is agreed directly with the supplier. A pilot notice shows on every company page (from `/platform/status`, which now returns `trading_mode`).
+- **Safeguards:** production refuses the mode unless `PAYMENT_MODE=disabled` and trading is off. The platform never holds or routes money in this mode.
+- **Not decided:** whether the pilot runs, for how long and who may join are founder decisions; how to move from pilot to transactions (orders created later from awards) is not built.
+
+**Tests:** `apps/api/test/sourcing-pilot.int.test.ts` (2: status and product page announce the mode, checkout refused and no checkout rows; quote selection creates no order, checkout or deadline, audited, messaging still works); `packages/config/src/env.test.ts` (production refuses the mode with payments on).
+
+## 9H: business mailbox email adapter (decision P9-21, founder section 13)
+
+No migration. `EMAIL_PROVIDER=mailbox`, `MAILBOX_SMTP_URL`, `FEATURE_REAL_EMAIL`. Prepared, not sending: the configuration refuses the mailbox without the founder approval switch, staging refuses it, and no credentials exist anywhere. Checks the founder must make first (provider, authentication method, sending limits, SPF/DKIM/DMARC, sender address, privacy) and the setup steps are in [email-mailbox.md](email-mailbox.md).
+
+**Tests:** `apps/worker/test/mailbox.test.ts` (3, fake transport, no network); `packages/config/src/env.test.ts` (3 mailbox rules).
+
+## 9H: production preparation and malware scanning (decision P9-22, founder section 14)
+
+No migration. [docs/operations/production-preparation.md](../operations/production-preparation.md) covers the production database (paid Render PostgreSQL, two roles, migrations), backups and the RPO 15 min / RTO 4 h drill, files, rollback, malware scanning and the startup safeguards. Nothing is provisioned.
+
+- **Scanner:** new package `packages/scanner` (ClamAV INSTREAM client, HTTPS scanning gateway with bearer token, Docker image on `clamav/clamav:1.4`). `FILE_SCANNER=live` now works with `CLAMAV_URL` (+ `CLAMAV_TOKEN` for the gateway) and fails closed. Verified locally against a real ClamAV 1.4 daemon (EICAR detected as `Eicar-Test-Signature`, clean files pass, wrong token 401, 1.04 GiB memory at idle).
+- **Tests:** `packages/scanner` (8 + 2 that run only with `CLAMAV_TEST_URL`), `apps/api/src/files/scanner.service.test.ts` (3), `packages/config/src/env.test.ts` (scanner endpoint rules).
+- **Needs the founder:** paid database, scanner hosting, export store, Vercel plan check, first recovery drill (section 8 of the document).
+
+## Buyer dashboard (founder section 5)
+
+No migration. The buyer workspace had no overview page. `GET /buyer/workspaces/:ws/overview` (capability `buyer.orders.read`) returns what needs attention (checkouts awaiting payment, quotations to review, deliveries to confirm, open disputes, open support tickets), order counts by stage, open requests for quotation, spend this month and over 12 months (same figures as `/spend`) and the five latest orders with supplier and PO reference. New page `/app/buyer/:ws` with a Dashboard entry in the buyer and main navigation. The rest of section 5 already existed and was checked: purchase-order references and Buy again (P9-10), saved products and suppliers, comparison, RFQs, quotes, counteroffers (P8-20), sample requests (P8-21/P8-26), cancellation requests (P8-19), partial shipment tracking (P9-13), returns inside disputes (P9-14), monthly spend (FD-21), invoice drafts per order, notifications, settings and team management. Procurement approval workflows and spending limits were evaluated and **not built**: no approved requirement asks for them and the role model already separates who may purchase (`buyer.purchase`) from who may only view; they are listed for the founder as a first-three-months option.
+
+**Tests:** `apps/api/test/buyer-dashboard.int.test.ts` (2: empty state, then a paid order, a pending checkout and matching spend; outsiders, seller workspaces and strangers get 404); `e2e/tests/buyer-dashboard.spec.ts` (figures match the API, English and Arabic); accessibility audit covers the dashboard and spend pages.
+

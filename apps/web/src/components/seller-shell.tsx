@@ -23,18 +23,20 @@ function SellerFrame({ children }: { children: (ws: Workspace, base: string) => 
     [`${base}/products`, 'seller.nav.products'],
     [`${base}/products/new`, 'seller.nav.add_product'],
     [`${base}/inventory`, 'seller.nav.inventory'],
+    [`${base}/inventory/bulk`, 'seller.nav.bulk_update'],
     [`${base}/pricing`, 'seller.nav.pricing'],
     [`${base}/rfqs`, 'seller.nav.rfqs'],
     [`${base}/quotes`, 'seller.nav.quotes'],
     [`${base}/orders`, 'seller.nav.orders'],
     [`${base}/disputes`, 'seller.nav.disputes'],
+    [`${base}/analytics`, 'seller.nav.analytics'],
     [`${base}/finance`, 'seller.nav.finance'],
     [`${base}/certificates`, 'seller.nav.certificates'],
     [`${base}/support`, 'seller.nav.support'],
     [`/${locale}/app/messages/${ws.id}`, 'seller.nav.messages'],
   ];
   const active = (href: string) =>
-    href === base || href === `${base}/products`
+    href === base || href === `${base}/products` || href === `${base}/inventory`
       ? pathname === href
       : pathname === href || pathname.startsWith(`${href}/`);
   return (

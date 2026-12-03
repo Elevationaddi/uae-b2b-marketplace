@@ -46,8 +46,8 @@ test('public and buyer pages have no serious accessibility violations', async ({
   const me = await (await page.request.get('/api/v1/me')).json();
   const ws = me.data.workspaces.find((w: { kind: string }) => w.kind === 'BUYER').id;
   for (const locale of ['en', 'ar'])
-    for (const p of ['orders', 'cart', 'disputes', 'support', 'support/new', 'rfqs'])
-      await audit(page, `/${locale}/app/buyer/${ws}/${p}`);
+    for (const p of ['', 'orders', 'cart', 'disputes', 'support', 'support/new', 'rfqs', 'spend'])
+      await audit(page, `/${locale}/app/buyer/${ws}${p ? `/${p}` : ''}`);
   await audit(page, '/en/app/settings');
   await audit(page, '/en/app/notifications');
   await audit(page, '/en/app/policies');
@@ -58,7 +58,15 @@ test('seller pages have no serious accessibility violations', async ({ page }) =
   await signIn(page, 'seller.owner@desert-pack.test');
   const me = await (await page.request.get('/api/v1/me')).json();
   const ws = me.data.workspaces.find((w: { kind: string }) => w.kind === 'SELLER').id;
-  for (const p of ['', '/products', '/orders', '/finance', '/support'])
+  for (const p of [
+    '',
+    '/products',
+    '/orders',
+    '/finance',
+    '/support',
+    '/analytics',
+    '/inventory/bulk',
+  ])
     await audit(page, `/en/app/seller/${ws}${p}`);
   await audit(page, `/ar/app/seller/${ws}/orders`);
 });

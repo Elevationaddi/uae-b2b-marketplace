@@ -172,6 +172,13 @@ function Frame({ session, children }: { session?: SessionValue; children: ReactN
       show: !!ws && verified,
     },
     {
+      href: ws ? `/${locale}/app/buyer/${ws.id}` : '',
+      label: t('buyer.nav.dashboard'),
+      icon: '▤',
+      show: !!ws && verified && ws.kind === 'BUYER',
+      desktopOnly: true,
+    },
+    {
       href: ws ? `/${locale}/app/buyer/${ws.id}/rfqs` : '',
       label: t('buyer.nav.rfqs'),
       icon: '✎',
@@ -201,10 +208,16 @@ function Frame({ session, children }: { session?: SessionValue; children: ReactN
     { href: `/${locale}/app/settings`, label: t('nav.settings'), icon: '⚙', show: !!session },
   ].filter((n) => n.show);
 
-  const isActive = (href: string) =>
+  const matches = (href: string) =>
     href === `/${locale}/app` || href === `/${locale}`
       ? pathname === href
       : pathname === href || pathname.startsWith(`${href}/`);
+  // The most specific matching entry wins (the buyer dashboard contains the RFQ pages).
+  const activeHref = nav
+    .map((n) => n.href)
+    .filter(matches)
+    .sort((a, b) => b.length - a.length)[0];
+  const isActive = (href: string) => href === activeHref;
 
   async function signOut() {
     setSigningOut(true);

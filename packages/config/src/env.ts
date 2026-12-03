@@ -20,8 +20,14 @@ export type AppEnvName = (typeof APP_ENVS)[number];
 export const STORAGE_DRIVERS = ['s3', 'vercel-blob'] as const;
 
 export const PAYMENT_MODES = ['disabled', 'mock', 'live'] as const;
+export const TRADING_MODES = ['marketplace', 'sourcing_only'] as const;
 /** catcher: rendered emails are stored for 7 days and shown to admins, never sent (staging). */
-export const EMAIL_PROVIDERS = ['disabled', 'smtp-dev', 'catcher', 'live'] as const;
+/**
+ * `mailbox` (founder Phase 9 section 13): SMTP submission through the Operator's existing business
+ * mailbox. Prepared, not sending: it needs MAILBOX_SMTP_URL, EMAIL_FROM and the explicit approval
+ * flag FEATURE_REAL_EMAIL=true, and staging refuses it.
+ */
+export const EMAIL_PROVIDERS = ['disabled', 'smtp-dev', 'catcher', 'live', 'mailbox'] as const;
 export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
 export const LOCALES = ['en', 'ar'] as const;
 export const FILE_SCANNERS = ['disabled', 'sandbox-eicar', 'live'] as const;
@@ -122,8 +128,24 @@ export const rawEnvSchema = z.object({
   EMAIL_API_KEY: optionalString,
   EMAIL_FROM: optionalString,
   SMTP_URL: optionalString,
+  /** smtps://user:password@host:465 or smtp://user:password@host:587 (STARTTLS is required). */
+  MAILBOX_SMTP_URL: optionalString,
+  /** Founder approval to send real email (founder: no real email until the method is approved). */
+  FEATURE_REAL_EMAIL: booleanFlag,
 
   FILE_SCANNER: z.enum(FILE_SCANNERS).default('disabled'),
+  /**
+   * FILE_SCANNER=live: where files are scanned (decision P9-22). `https://…` is the scanning
+   * gateway (`packages/scanner`, needs CLAMAV_TOKEN); `tls://host:port` is clamd behind a TLS
+   * terminator; `tcp://host:port` only on a private network (CLAMAV_PRIVATE_NETWORK=true): clamd
+   * has no authentication of its own.
+   */
+  CLAMAV_URL: optionalString,
+  /** Bearer token shared with the scanning gateway (at least 32 characters). */
+  CLAMAV_TOKEN: optionalString,
+  CLAMAV_PRIVATE_NETWORK: booleanFlag,
+  /** PEM CA certificate for a tls:// clamd endpoint with a private CA (optional). */
+  CLAMAV_CA_PEM: optionalString,
   UPLOAD_MAX_BYTES: z.coerce
     .number()
     .int()
@@ -189,6 +211,12 @@ export const rawEnvSchema = z.object({
   /** Minutes a checkout holds stock while payment is pending (D11: 15). */
   RESERVATION_MINUTES: z.coerce.number().int().min(5).max(120).default(15),
 
+  /**
+   * Founder Phase 9 section 15: `sourcing_only` runs the platform as a sourcing pilot. Buyers and
+   * suppliers find each other, exchange RFQs, quotes and messages, and a buyer can select a quote,
+   * but the platform creates no orders, checkouts or payment obligations and handles no money.
+   */
+  TRADING_MODE: z.enum(TRADING_MODES).default('marketplace'),
   PAYMENT_MODE: z.enum(PAYMENT_MODES).default('disabled'),
   PSP_API_KEY: optionalString,
   PSP_WEBHOOK_SECRET: optionalString,
@@ -290,7 +318,7 @@ export function stagingIssues(env: RawEnv): string[] {
   if (env.NODE_ENV !== 'production') issues.push('APP_ENV=staging requires NODE_ENV=production');
   if (env.PAYMENT_MODE === 'live' || env.FEATURE_REAL_PAYMENTS)
     issues.push('staging never uses live payments (PAYMENT_MODE must be mock or disabled)');
-  if (env.EMAIL_PROVIDER === 'live')
+  if (env.EMAIL_PROVIDER === 'live' || env.EMAIL_PROVIDER === 'mailbox')
     issues.push('staging never sends email: use EMAIL_PROVIDER=catcher or disabled');
   if (env.EMAIL_PROVIDER === 'smtp-dev')
     issues.push('EMAIL_PROVIDER=smtp-dev needs a local mail catcher; use catcher in staging');
@@ -324,6 +352,13 @@ export function productionIssues(env: RawEnv): string[] {
   if (env.TRADING_ENABLED && env.PAYMENT_MODE !== 'live') {
     issues.push('TRADING_ENABLED=true in production requires a live payment provider');
   }
+  if (
+    env.TRADING_MODE === 'sourcing_only' &&
+    (env.TRADING_ENABLED || env.PAYMENT_MODE !== 'disabled')
+  )
+    issues.push(
+      'TRADING_MODE=sourcing_only takes no payments: PAYMENT_MODE must be disabled and TRADING_ENABLED false',
+    );
   if (env.EMAIL_PROVIDER === 'smtp-dev' || env.EMAIL_PROVIDER === 'catcher') {
     issues.push(`EMAIL_PROVIDER=${env.EMAIL_PROVIDER} (mail catcher) is not allowed in production`);
   }
@@ -332,9 +367,9 @@ export function productionIssues(env: RawEnv): string[] {
       issues.push('EMAIL_API_KEY is required for EMAIL_PROVIDER=live');
     if (!env.EMAIL_FROM) issues.push('EMAIL_FROM is required for EMAIL_PROVIDER=live');
   }
-  if (env.EMAIL_PROVIDER !== 'live') {
+  if (env.EMAIL_PROVIDER !== 'live' && env.EMAIL_PROVIDER !== 'mailbox') {
     issues.push(
-      'EMAIL_PROVIDER=live is required in production (email verification is mandatory, A07)',
+      'EMAIL_PROVIDER=live or mailbox is required in production (email verification is mandatory, A07)',
     );
   }
   if (env.TAX_STANDARD_BPS === undefined) {
@@ -360,8 +395,64 @@ export function productionIssues(env: RawEnv): string[] {
 }
 
 /** Rules for every environment. */
+/** The mailbox adapter's URL must use TLS: implicit (smtps) or STARTTLS on submission (smtp). */
+export function mailboxUrlIssue(url: string | undefined): string | null {
+  if (!url) return 'MAILBOX_SMTP_URL is required for EMAIL_PROVIDER=mailbox';
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return 'MAILBOX_SMTP_URL is not a valid URL';
+  }
+  if (u.protocol !== 'smtps:' && u.protocol !== 'smtp:')
+    return 'MAILBOX_SMTP_URL must start with smtps:// or smtp://';
+  if (!u.hostname) return 'MAILBOX_SMTP_URL needs a host';
+  if (!u.username || !u.password) return 'MAILBOX_SMTP_URL needs the mailbox user and password';
+  return null;
+}
+
+/** FILE_SCANNER=live needs a reachable, protected clamd endpoint. */
+export function clamavUrlIssue(
+  url: string | undefined,
+  privateNetwork: boolean,
+  token?: string,
+): string | null {
+  if (!url) return 'CLAMAV_URL is required for FILE_SCANNER=live';
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return 'CLAMAV_URL is not a valid URL';
+  }
+  if (u.protocol === 'https:')
+    return !token || token.length < 32 || PLACEHOLDER_PATTERN.test(token)
+      ? 'CLAMAV_TOKEN (at least 32 random characters) is required for the https scanning gateway'
+      : null;
+  if (u.protocol !== 'tls:' && u.protocol !== 'tcp:')
+    return 'CLAMAV_URL must start with https://, tls:// or tcp://';
+  if (!u.hostname || !u.port) return 'CLAMAV_URL needs a host and port';
+  if (u.protocol === 'tcp:' && !privateNetwork)
+    return 'CLAMAV_URL=tcp:// is unencrypted and unauthenticated: use tls://, or set CLAMAV_PRIVATE_NETWORK=true when clamd is reachable only on a private network';
+  return null;
+}
+
 function commonIssues(env: RawEnv): string[] {
   const issues: string[] = [];
+  if (env.FILE_SCANNER === 'live') {
+    const clam = clamavUrlIssue(env.CLAMAV_URL, env.CLAMAV_PRIVATE_NETWORK, env.CLAMAV_TOKEN);
+    if (clam) issues.push(clam);
+  }
+  if (env.EMAIL_PROVIDER === 'mailbox') {
+    const urlIssue = mailboxUrlIssue(env.MAILBOX_SMTP_URL);
+    if (urlIssue) issues.push(urlIssue);
+    if (!env.EMAIL_FROM) issues.push('EMAIL_FROM is required for EMAIL_PROVIDER=mailbox');
+    if (!env.FEATURE_REAL_EMAIL)
+      issues.push(
+        'EMAIL_PROVIDER=mailbox sends real email: it requires FEATURE_REAL_EMAIL=true (founder approval)',
+      );
+  }
+  if (env.FEATURE_REAL_EMAIL && env.EMAIL_PROVIDER !== 'mailbox' && env.EMAIL_PROVIDER !== 'live')
+    issues.push('FEATURE_REAL_EMAIL=true is only meaningful with EMAIL_PROVIDER=mailbox or live');
   if (env.PAYMENT_MODE === 'live' && env.NODE_ENV !== 'production') {
     issues.push(
       'PAYMENT_MODE=live is only permitted with NODE_ENV=production and approved launch gates',
@@ -451,8 +542,10 @@ export function describeEnv(env: AppEnv): Record<string, string | number | boole
     EMAIL_PROVIDER: env.EMAIL_PROVIDER,
     FILE_SCANNER: env.FILE_SCANNER,
     APP_NAME: env.APP_NAME,
+    TRADING_MODE: env.TRADING_MODE,
     TRADING_ENABLED: env.TRADING_ENABLED,
     FEATURE_REAL_PAYMENTS: env.FEATURE_REAL_PAYMENTS,
+    FEATURE_REAL_EMAIL: env.FEATURE_REAL_EMAIL,
     FEATURE_SUBSCRIPTIONS: env.FEATURE_SUBSCRIPTIONS,
     FEATURE_MILESTONE_PAYMENTS: env.FEATURE_MILESTONE_PAYMENTS,
     sandbox: env.sandbox,

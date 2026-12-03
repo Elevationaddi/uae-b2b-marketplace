@@ -52,6 +52,11 @@ function List({ ws }: { ws: Workspace }) {
                           <bdi>{cv.rfq.number}</bdi> · {cv.rfq.title}
                         </span>
                       ) : null}
+                      {cv.order ? (
+                        <span className="muted small">
+                          {t('order.number_title', { number: cv.order.number })}
+                        </span>
+                      ) : null}
                       {cv.last_message ? (
                         <span className="conv-preview muted small">
                           {cv.last_message.mine ? `${t('messages.you')}: ` : ''}

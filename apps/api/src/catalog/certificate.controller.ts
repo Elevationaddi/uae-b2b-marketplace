@@ -46,7 +46,7 @@ export class SellerCertificateController {
   }
 
   @Post()
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: FILE_MAX, files: 1, fields: 6 } }))
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: FILE_MAX, files: 1, fields: 8 } }))
   async upload(
     @Auth() a: AuthContext,
     @Param('ws') ws: string,

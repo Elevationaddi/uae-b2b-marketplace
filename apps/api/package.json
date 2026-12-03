@@ -20,6 +20,7 @@
     "@app/config": "workspace:*",
     "@app/contracts": "workspace:*",
     "@app/db": "workspace:*",
+    "@app/scanner": "workspace:*",
     "@aws-sdk/client-s3": "3.1099.0",
     "@nestjs/common": "11.1.29",
     "@nestjs/core": "11.1.29",

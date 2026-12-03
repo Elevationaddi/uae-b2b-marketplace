@@ -7,6 +7,7 @@ import { Suspense, useState } from 'react';
 import { errorText, useApp, useT } from '@/components/app-context';
 import { buyerApi, BuyerShell } from '@/components/buyer-shell';
 import { Money } from '@/components/catalog-ui';
+import { useSourcingOnly } from '@/components/platform-notice';
 import { Resource } from '@/components/resource';
 import { RfqForm } from '@/components/rfq-form';
 import { SampleFulfilmentCard } from '@/components/sample-fulfilment-ui';
@@ -52,6 +53,7 @@ function newKey() {
 
 function Detail({ ws, base }: { ws: Workspace; base: string }) {
   const t = useT();
+  const sourcing = useSourcingOnly();
   const { locale } = useApp();
   const router = useRouter();
   const params = useSearchParams();
@@ -120,6 +122,8 @@ function Detail({ ws, base }: { ws: Workspace; base: string }) {
             <Alert kind="success" title={t('rfq.awarded_title')}>
               {freeAward(d) ? (
                 <p>{t('sample.free_award')}</p>
+              ) : !d.payment_due_at ? (
+                <p data-testid="sourcing-award">{t('sourcing.awarded')}</p>
               ) : (
                 <p>
                   {t('rfq.awarded_body', {
@@ -127,7 +131,7 @@ function Detail({ ws, base }: { ws: Workspace; base: string }) {
                   })}
                 </p>
               )}
-              {freeAward(d) ? null : d.award_order ? (
+              {freeAward(d) || !d.payment_due_at ? null : d.award_order ? (
                 <p>
                   <Link
                     className={
@@ -446,6 +450,7 @@ function Detail({ ws, base }: { ws: Workspace; base: string }) {
                 }
               }}
             >
+              {sourcing ? <p className="muted">{t('sourcing.accept_note')}</p> : null}
               <QuoteFigures v={dialog.q.current!} />
               <Field
                 label={t('quote.po_reference')}

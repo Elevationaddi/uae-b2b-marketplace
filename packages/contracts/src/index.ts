@@ -26,3 +26,4 @@ export * from './product-import';
 export * from './certificates';
 export * from './policies';
 export * from './alerts';
+export * from './supplier-tools';
