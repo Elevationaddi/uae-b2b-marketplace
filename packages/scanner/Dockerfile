@@ -16,8 +16,12 @@ FROM clamav/clamav:1.4
 COPY --from=build /usr/local/bin/node /usr/local/bin/node
 COPY --from=build /src/packages/scanner/dist /app
 COPY packages/scanner/start.sh /start.sh
+# ConcurrentDatabaseReload=no: measured 2026-12-03, a default (concurrent) signature reload briefly
+# holds two copies of the database (peak 2.06 GiB, above a 2 GB instance); a blocking reload stays at
+# about 1.03 GiB and pauses scans for about 12 seconds, well inside the 30-second scan timeout.
 ENV CLAMD_URL=tcp://127.0.0.1:3310 \
     CLAMD_CONF_TCPAddr=127.0.0.1 \
+    CLAMD_CONF_ConcurrentDatabaseReload=no \
     CLAMD_CONF_StreamMaxLength=25M \
     PORT=10000
 EXPOSE 10000

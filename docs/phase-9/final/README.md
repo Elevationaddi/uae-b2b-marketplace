@@ -1,4 +1,24 @@
-# Phase 9 completion report (Phase 9J)
+# Phase 9 completion report (Phase 9J, updated by Phase 9K)
+
+## Phase 9K (founder message of 2026-12-03 08:28 UTC): the 12 deliverables
+
+| # | Deliverable | Where |
+| --- | --- | --- |
+| 1 | Company-user two-step sign-in report | [mfa-report.md](mfa-report.md) and `docs/security/company-mfa.md` |
+| 2 | Pull requests and CI evidence | [mfa-report.md](mfa-report.md) section 4 and `docs/testing/test-results.md` |
+| 3 | Security and permission documentation | `docs/security/company-mfa.md`, `docs/10-security.md` (role matrix and two-step rules; the code matrix is `packages/contracts/src/permissions.ts`), [section 6 below](#6-remaining-security-findings) |
+| 4 | Test coverage and results | `docs/testing/test-results.md`, `docs/testing/test-inventory.md`, [phase-9-verification.md](phase-9-verification.md) |
+| 5 | Feature completeness matrix | [feature-matrix.md](feature-matrix.md) |
+| 6 | Decision register | `docs/00-decisions.md` (P9-23, P9-24, founder decisions of 3 December) |
+| 7 | Founder testing guide | Claude Doc (scenarios 23 to 25 added for two-step sign-in) |
+| 8 | Production readiness checklist | [checklists-and-paths.md](checklists-and-paths.md) section 15 |
+| 9 | Founder setup form | [founder-setup-form.md](founder-setup-form.md) |
+| 10 | Genuine external launch blockers | [external-blockers.md](external-blockers.md) |
+| 11 | Infrastructure configuration and costs | [infrastructure-plan.md](infrastructure-plan.md); provider fees in [payment-provider-questions.md](payment-provider-questions.md); professional scopes in [briefings/05-scopes-and-quotation-requests.md](briefings/05-scopes-and-quotation-requests.md) |
+| 12 | Code work still possible without approvals | [remaining-code-work.md](remaining-code-work.md) |
+
+---
+
 
 **Date:** 2026-12-03. **Authorised by:** founder message of 2026-11-30 10:23 UTC (all essential code-only work). Nothing was deployed, provisioned, bought, subscribed, connected or sent. No external professional or provider was contacted. Live payments, production email, public registration and real customer data remain disabled.
 
@@ -83,9 +103,8 @@ See `docs/testing/test-results.md` for the real run of PR #44 (passed, failed, s
 | --- | --- | --- | --- |
 | SEC-01 | High | No production malware scanner | Code built (P9-22); hosting needs approval Q5 |
 | SEC-03 | High | No backups or PITR on the planned free database | Procedure ready; paid database needs approval Q3 |
-| SEC-06 | Medium | No two-factor sign-in for company users | Needs your decision Q8 (about 3 days of code) |
 | SEC-09 | Medium | Database reachable from the internet (Vercel has no fixed IP) | Architecture limit; TLS, strong credentials, least-privilege role |
-| SEC-10 | Medium | No off-platform alerting; short provider log retention | In-app alerts built; off-platform needs email approval |
+| SEC-10 | Medium | No off-platform alerting; short provider log retention | Partly addressed (P9-24): outside GitHub monitor built, off until you turn it on; email alerts need Q2; log retention unchanged |
 | SEC-05 | Medium | Client IP behind Vercel unverified | Code ready; verify on staging |
 | SEC-08 | Medium | Runtime uses the migration owner role | Hash chain built; apply least-privilege role in production |
 | SEC-14 | Low | Personal data deletion not implemented | By design until the legal retention schedule |
@@ -93,4 +112,4 @@ See `docs/testing/test-results.md` for the real run of PR #44 (passed, failed, s
 | SEC-16 | Info | Backup encryption at rest not verified | Check provider documentation before the pilot |
 | SEC-17 | Info | No independent penetration test | Briefing ready; needs staging and Q14 |
 
-Fixed in Phase 9: SEC-02, SEC-04 (sandbox), SEC-07, SEC-11, SEC-12, SEC-13.
+Fixed in Phase 9: SEC-02, SEC-04 (sandbox), SEC-07, SEC-11, SEC-12, SEC-13, and SEC-06 (company two-step sign-in, Phase 9K, PR #45).

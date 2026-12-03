@@ -14,6 +14,7 @@
 | 9H | Production preparation without provisioning, mailbox adapter (not sending), sourcing-only pilot mode | Built (P9-20, P9-21, P9-22), PR #43 merged |
 | 9I | Browser and integration tests with honest counts | Section 16 browser journeys and a database-outage test, PR #44; results in `docs/testing/test-results.md` |
 | 9J | Re-audit, professional briefing packages, founder questionnaire, final deliverables | Done: [final/](final/README.md) (21 deliverables), PR #44 |
+| 9K | Company-user two-step sign-in (founder Q8), outside uptime monitor, focused verification, 12 final deliverables | Done: PR #45 (merged 6e9e1d2), PR #46; [final/README.md](final/README.md) |
 
 ## 9A / P0-01: suspended suppliers receive no payout
 

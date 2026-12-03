@@ -293,6 +293,48 @@ describe('Phase 9E partial shipments', () => {
     const c = (await b.client.post(`${buyerOrder(b, o.id)}/confirm-receipt`).expect(200)).body.data;
     expect(c.fulfilment.delivery_verification).toBe('BUYER_CONFIRMED');
   });
+  it('a damaged first part can be disputed before the rest leaves; the order is then held (Phase 9K check)', async () => {
+    const s = await seller();
+    const b = await buyer();
+    const o = await paidOrder(s, b);
+    const line = o.lines[0]!.id;
+    const d = (
+      await s.client
+        .post(`${sellerOrder(s, o.id)}/dispatch`, {
+          carrier: 'A',
+          items: [{ order_line_id: line, quantity: 40 }],
+        })
+        .expect(200)
+    ).body.data;
+    const first = d.fulfilment.shipments[0].id as string;
+    await s.client
+      .upload(`${sellerOrder(s, o.id)}/deliver`, {}, { name: 'pod1.pdf', content: SAMPLE_PDF })
+      .expect(200);
+    // 60 cartons have not left yet: the buyer can still raise a case about the first 40.
+    const dispute = (
+      await b.client
+        .post(`${buyerOrder(b, o.id)}/disputes`, {
+          type: 'DAMAGED',
+          reason: 'Cartons in the first part arrived crushed',
+          shipment_id: first,
+        })
+        .expect(201)
+    ).body.data;
+    expect(dispute.shipment_position).toBe(1);
+    // A second open case on the same order is refused.
+    await b.client
+      .post(`${buyerOrder(b, o.id)}/disputes`, {
+        type: 'DAMAGED',
+        reason: 'Second case on the same order',
+        shipment_id: first,
+      })
+      .expect(409);
+    // The open case holds the order: completion and payout cannot start while it is open.
+    const order = await prisma.order.findUniqueOrThrow({ where: { id: o.id } });
+    expect(order.state).toBe('PROCESSING');
+    expect(order.settlementState).not.toBe('ELIGIBLE');
+    expect(order.settlementState).not.toBe('PAID_OUT');
+  });
 });
 
 describe('Phase 9E return shipments in disputes', () => {

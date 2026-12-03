@@ -9,13 +9,13 @@ The scanner tests that need a real ClamAV daemon (`CLAMAV_TEST_URL`, 2 tests) ar
 | Configuration rules (unit) | `packages/config` | 1 | 31 |
 | Shared contracts (unit) | `packages/contracts` | 6 | 75 |
 | Malware scanning gateway (unit) | `packages/scanner` | 2 | 8 |
-| API unit and PostgreSQL integration | `apps/api` | 44 | 294 |
+| API unit and PostgreSQL integration | `apps/api` | 45 | 309 |
 | API platform-wide integration (run one at a time) | `apps/api` (serial config) | 3 | 11 |
 | Scheduler and email worker | `apps/worker` | 7 | 18 |
 | Web unit (formatting, i18n) | `apps/web` | 5 | 16 |
-| Browser end to end (Playwright) | `e2e` | 27 | 63 distinct scenarios, 252 browser-project runs |
+| Browser end to end (Playwright) | `e2e` | 28 | 65 distinct scenarios, 260 browser-project runs |
 | Screenshot captures (not tests of behaviour) | `e2e` | 6 | 19 |
-| **Total unit and integration** | | | **453** |
+| **Total unit and integration** | | | **468** |
 
 ## Configuration rules (unit) (31)
 
@@ -164,7 +164,7 @@ The scanner tests that need a real ClamAV daemon (`CLAMAV_TEST_URL`, 2 tests) ar
 - scanning gateway > answers 502 when clamd gives no verdict, and the client fails closed
 - gateway client > maps verdicts and refuses anything else
 
-## API unit and PostgreSQL integration (294)
+## API unit and PostgreSQL integration (309)
 
 **`apps/api/src/catalog/bulk-import.test.ts`** (6)
 
@@ -371,6 +371,20 @@ The scanner tests that need a real ClamAV daemon (`CLAMAV_TEST_URL`, 2 tests) ar
 - licence expiry and renewal (A08, T35) > expiry restricts trading, renewal approval restores it with the new licence
 - licence expiry and renewal (A08, T35) > sends one expiry reminder 30 days ahead
 
+**`apps/api/test/company-mfa.int.test.ts`** (11)
+
+- mandatory two-step sign-in for owners > a new owner without it is held at enrolment on every company endpoint, then works after enrolling
+- mandatory two-step sign-in for owners > a password-only sign-in sees nothing until the code; wrong and replayed codes are refused
+- mandatory two-step sign-in for owners > a recovery code signs in once, sends a notice, and the owner cannot turn two-step sign-in off
+- mandatory two-step sign-in for owners > a password reset does not skip the second step
+- roles, workspaces and optional members > changing a member to FINANCE makes it mandatory at once; no endpoint or workspace skips it
+- roles, workspaces and optional members > an optional member who turned it on must pass it at every sign-in
+- step-up for sensitive actions > team changes need a code from the last 10 minutes
+- step-up for sensitive actions > a member without two-step sign-in cannot perform a sensitive action even with the capability
+- recovery when the authenticator is lost > an owner resets a non-owner member; members are signed out; owners and other companies cannot be reset this way
+- recovery when the authenticator is lost > platform staff reset an owner only with two different people and the approver’s own code
+- recovery when the authenticator is lost > the requester cannot approve their own request, and staff targets are not reachable here
+
 **`apps/api/test/data-rights.int.test.ts`** (9)
 
 - C-19 company data export > owners download their own company data for 24 hours; others cannot
@@ -420,7 +434,7 @@ The scanner tests that need a real ClamAV daemon (`CLAMAV_TEST_URL`, 2 tests) ar
 - FD-03 proof of delivery review (P8-22) > an upheld proof changes nothing; suspicious proof can be held for review
 - FD-21 buyer monthly spend in AED > counts paid orders in the Dubai month, nets refunds and is scoped to the buyer
 
-**`apps/api/test/health.int.test.ts`** (12)
+**`apps/api/test/health.int.test.ts`** (15)
 
 - API health (real PostgreSQL + Redis) > GET /api/v1/health returns liveness in the success envelope
 - API health (real PostgreSQL + Redis) > GET /api/v1/health/ready reports database and redis up
@@ -431,6 +445,9 @@ The scanner tests that need a real ClamAV daemon (`CLAMAV_TEST_URL`, 2 tests) ar
 - API health (real PostgreSQL + Redis) > rejects malformed JSON with 400 in the error envelope
 - API readiness when dependencies are down > returns 503 not_ready and still serves liveness
 - API readiness on a cold start > reports redis up for concurrent first requests (no connect race)
+- outside monitor endpoint (Phase 9K) > is hidden without the token, or when no token is configured
+- outside monitor endpoint (Phase 9K) > answers with the overall state and only area names
+- database outage (section 16): the API stays up and fails safely > the outside monitor endpoint reports the database as failing (Phase 9K)
 - database outage (section 16): the API stays up and fails safely > liveness answers, readiness reports the database down with 503
 - database outage (section 16): the API stays up and fails safely > requests that need the database fail with an error envelope and no internals
 - database outage (section 16): the API stays up and fails safely > a provider webhook is not acknowledged, so the provider retries it later
@@ -465,11 +482,12 @@ The scanner tests that need a real ClamAV daemon (`CLAMAV_TEST_URL`, 2 tests) ar
 - Phase 8: supplier cancellation (C-07) > an unpaid order cannot be cancelled by the supplier through a refund
 - Phase 8: supplier return policy (C-11) > is shown at checkout and snapshotted on the order
 
-**`apps/api/test/partial-shipments.int.test.ts`** (4)
+**`apps/api/test/partial-shipments.int.test.ts`** (5)
 
 - Phase 9E production progress > the supplier posts stages with a photo; the buyer sees the timeline and is notified
 - Phase 9E partial shipments > ships in two parts; delivered and verified only when both arrive with proof
 - Phase 9E partial shipments > when one part arrives without proof the window waits for the buyer; two on the way need a choice
+- Phase 9E partial shipments > a damaged first part can be disputed before the rest leaves; the order is then held (Phase 9K check)
 - Phase 9E return shipments in disputes > support asks for the goods back, the buyer ships them, the supplier confirms receipt
 
 **`apps/api/test/policies.int.test.ts`** (5)
@@ -688,7 +706,7 @@ The scanner tests that need a real ClamAV daemon (`CLAMAV_TEST_URL`, 2 tests) ar
 - staging protection (C-20) > accepts only the configured credentials and fails closed without a password
 - staging protection (C-20) > leaves API routes to the API
 
-## Browser end to end (63 distinct scenarios, 252 browser-project runs)
+## Browser end to end (65 distinct scenarios, 260 browser-project runs)
 
 Projects: `chromium` (desktop), `mobile-360` (360 px Android-sized), `webkit` (desktop Safari engine) and `mobile-safari` (iPhone 13) in CI, plus `screenshots`. Some tests are skipped by design on some projects (for example desktop-only layouts); those skips are counted as skipped, never as passed.
 
@@ -735,6 +753,11 @@ Projects: `chromium` (desktop), `mobile-360` (360 px Android-sized), `webkit` (d
 - Phase 5: fulfilment, receipt, review, dispute, refund and payout through the labelled sandbox _(chromium, mobile-360, webkit, mobile-safari)_
 - Arabic cart and orders render right-to-left _(chromium, mobile-360, webkit, mobile-safari)_
 - a seller cannot open buyer checkout pages; outsiders get not found _(chromium, mobile-360, webkit, mobile-safari)_
+
+**`e2e/tests/company-mfa.spec.ts`** (2)
+
+- a new owner must set up two-step sign-in; later sign-ins need a code or a recovery code _(chromium, mobile-360, webkit, mobile-safari)_
+- an optional member turns it on; the owner resets it after a lost phone and the member is signed out _(chromium, mobile-360, webkit, mobile-safari)_
 
 **`e2e/tests/counteroffers.spec.ts`** (1)
 

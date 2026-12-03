@@ -13,7 +13,7 @@ and must be re-checked on the day of any decision.
 | --- | --- | --- | --- |
 | Web, API, scheduler entry | Vercel (founder's existing account) | Plan that permits commercial use and the cron frequency needed (to confirm; see `docs/phase-8/vercel-architecture.md`) | Already designed and documented in Phase 8 |
 | PostgreSQL 16 | Render PostgreSQL, **paid instance** (recommended pilot size 0.5 CPU, 1 GB, about USD 19 per month) | Paid: the free plan has no backups or recovery and is deleted after 30 days | Point-in-time recovery (section 3) |
-| Malware scanner | Render Docker web service running `packages/scanner` (1 CPU, 2 GB, about USD 25 per month, plus about USD 0.50 for a signature disk) | Paid | ClamAV needs about 1 GB of memory (measured: 1.04 GiB at idle with signatures loaded, section 6) |
+| Malware scanner | Render Docker web service running `packages/scanner` (1 CPU, 2 GB, USD 25 per month, plus an optional 1 GB signature disk at USD 0.25) | Paid | ClamAV needs about 1 GB of memory (measured: 1.04 GiB at idle with signatures loaded, section 6) |
 | Files | Vercel Blob, private store (as in staging) | Within the Vercel plan; confirm limits and storage location | Already implemented (`STORAGE_DRIVER=vercel-blob`) |
 | Email | Existing business mailbox (decision P9-21, `docs/phase-9/email-mailbox.md`) | No new platform | Prepared, not sending |
 
@@ -121,6 +121,10 @@ No real financial transaction is allowed until this drill has passed (founder de
 - The gateway image ran with clamd bound to 127.0.0.1:3310 and the gateway on 10000. `/healthz`
   answered `ok` once signatures loaded. EICAR was reported infected, a clean file clean, and a
   wrong token got 401. Memory at idle was 1.04 GiB.
+- Signature reload (Phase 9K check): ClamAV's default concurrent reload peaked at 2.06 GiB, above a
+  2 GB instance. The image now sets `ConcurrentDatabaseReload no`; the reload then stayed at
+  1.03 GiB and paused scans for about 12 seconds (inside the 30-second scan timeout, fail-closed).
+  Costs and sizes: `docs/phase-9/final/infrastructure-plan.md`.
 - Automated tests: `packages/scanner` (8, plus 2 that run only when `CLAMAV_TEST_URL` points at a
   real clamd) and `apps/api/src/files/scanner.service.test.ts` (3).
 
@@ -128,8 +132,8 @@ No real financial transaction is allowed until this drill has passed (founder de
 
 1. Generate a token of at least 32 random characters (a password manager can do this).
 2. In Render, create a **Docker web service** from this repository with Dockerfile path
-   `packages/scanner/Dockerfile`, 2 GB memory, a 2 GB disk mounted at `/var/lib/clamav` (keeps
-   signatures across restarts), health check path `/healthz`, and the secret `SCANNER_TOKEN`.
+   `packages/scanner/Dockerfile`, 2 GB memory, optionally a 1 GB disk mounted at `/var/lib/clamav`
+   (keeps signatures across restarts; signatures measured at 108 MB), health check path `/healthz`, and the secret `SCANNER_TOKEN`.
    First start downloads signatures and can take several minutes.
 3. In Vercel (API project, production only), set `FILE_SCANNER=live`,
    `CLAMAV_URL=https://<service>.onrender.com` and `CLAMAV_TOKEN` (same value).

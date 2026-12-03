@@ -10,4 +10,6 @@
 | Controlled sourcing pilot readiness | about 30% | **about 45%** | Sourcing-only mode, policy infrastructure, legal drafts, mailbox adapter, scanner code | Lawyer-approved terms, paid database and drill, scanner hosting, production email, pen test, staff |
 | Full commercial launch readiness | about 20% | **about 28%** | Financial integrity and operations completed in code | Provider, tax approval and documents, legal approvals, infrastructure spend, pen test, staff |
 
+**Update after Phase 9K (3 December, later the same day):** functional completeness moves from about 88% to **about 90%** because company two-step sign-in is built. **No other measure moves**: the outside monitor, the verification and the documents do not change what is deployed, approved or contracted. Sandbox about 97%, private staging about 85%, sourcing pilot about 45%, full commercial launch about 28%.
+
 **We do not claim commercial market readiness.** The application is close to functionally complete for its launch scope; what remains is mostly outside code.

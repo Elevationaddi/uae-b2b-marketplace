@@ -1,4 +1,29 @@
-# Test results (Phase 9I)
+# Test results (Phase 9I, updated for Phase 9K)
+
+## Phase 9K: CI run for PR #45 (company two-step sign-in, outside monitor)
+
+Run 47071421021 on commit c964725 (2026-12-03, 08:58 to 09:13 UTC): **passed**. Merged as 6e9e1d2.
+
+| Suite | Passed | Failed | Skipped |
+| --- | --- | --- | --- |
+| Configuration rules (unit) | 31 | 0 | 0 |
+| Shared contracts (unit) | 75 | 0 | 0 |
+| Malware scanning gateway (unit) | 8 | 0 | 2 (need a real ClamAV) |
+| API unit and PostgreSQL integration | 308 | 0 | 0 |
+| API platform-wide integration (serial) | 11 | 0 | 0 |
+| Web unit | 16 | 0 | 0 |
+| Scheduler and email worker | 18 | 0 | 0 |
+| **Unit and integration total** | **467** | **0** | **2** |
+| Browser end to end: 65 distinct scenarios (63 plus 2 for two-step sign-in), on chromium, mobile-360, webkit and mobile-safari, after a one-time sign-in setup project | 215 executions | 0 | 46 executions (by design: desktop-only or run-once journeys) |
+
+**Local runs before the PR (2026-12-03):** API integration suite 293 of 294 passed on the first run (the OpenAPI coverage test failed until the new routes were documented; fixed, then passed); `company-mfa.int.test.ts` 11 of 11 passed after one flaky replay assertion was made deterministic; targeted browser files on chromium 11 of 11 passed. Full local chromium run: 63 passed, 1 failed, 2 not run; mobile-360: 49 passed, 16 skipped, 1 failed. Both local failures came from data left over by earlier local runs ("This supplier already has a payout in this week's run" and "maximum number of addresses"), not from the change; the same tests passed in CI on a fresh database.
+
+**Phase 9 verification (PR #46):** one integration test added, "a damaged first part can be disputed before the rest leaves; the order is then held"; `partial-shipments.int.test.ts` 5 of 5 passed locally. Unit and integration total in the inventory is now 468. CI result of PR #46: recorded in `docs/IMPLEMENTATION_STATUS.md` once it has run.
+
+**Scanner measurement (no automated test, local Docker):** ClamAV 1.4 idle 1.03 to 1.14 GiB; default concurrent signature reload peaked at 2.06 GiB; with `ConcurrentDatabaseReload no` the reload stayed at 1.03 GiB and took about 12 seconds; EICAR reported infected and a clean file clean through the gateway.
+
+**Not tested anywhere (needs hosting or a provider):** live payments, email delivery from the mailbox, hosted scanning, production backups and restore drill, minute scheduling, the GitHub monitor and its notifications.
+
 
 **Date:** 2026-12-03. Counts below come from real runs only. The list of every test is in [test-inventory.md](test-inventory.md). A browser scenario that runs on four browser profiles is **one** functional scenario; its four runs are reported separately as executions.
 

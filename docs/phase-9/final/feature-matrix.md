@@ -34,7 +34,7 @@ Classification (founder section 17): **Launch** = mandatory for the first commer
 | Buyer dashboard and monthly spend | Built | Launch | |
 | Invoice and credit-note drafts | Draft documents | Launch (binding) | Binding documents need tax approval (F2) |
 | Company data download and closure request | Built | Launch | Browser test added |
-| Two-factor sign-in for company users | Not built | Launch (owners and finance) | Q8 decision; about 3 days |
+| Two-factor sign-in for company users | **Built** (P9-23, PR #45): mandatory for owners and finance, optional for others, step-up for sensitive actions, recovery procedure | Launch | – |
 | Corporate bank transfer payment | Not built | 3 months | Provider gap (C-23) |
 | Buyer approval workflow and spend limits | Not built | 3 months | Q9 |
 | Deposits and milestone payments for custom manufacturing | Not built | Optional | Q10; provider |
