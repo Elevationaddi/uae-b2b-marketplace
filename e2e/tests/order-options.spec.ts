@@ -1,13 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { buyerBase, ensureAddress, openSellerOrder, placePaidOrder } from './support/commerce';
 import { BUYER2 as BUYER, SELLER } from './support/fulfilment-journey';
-import { press, signIn } from './support/helpers';
+import { adminContext, createAdmin, enrolAdmin, press, signIn } from './support/helpers';
 
 /**
  * Order cancellations before dispatch, against the real stack and dev seed (fictional companies,
  * labelled sandbox payments): the buyer asks to cancel a ready-stock order (FD-09, P8-19) and the
  * supplier can no longer dispatch it; the supplier cancels another (C-07, P8-14). Both go to a
- * full refund that finance must approve; nothing is refunded automatically.
+ * full refund that finance must approve; nothing is refunded automatically. Also: per-emirate
+ * delivery and collection (C-10), checkout policy acceptance (P9-15), the supplier's monthly
+ * statement (P1-07, P9-9) and a labelled sandbox chargeback worked by finance (P9-6).
  */
 // These tests place real (sandbox) orders from one dedicated fictional buyer: they run one after
 // another, on desktop Chromium only, so no two of them share the buyer's cart at the same time.
@@ -132,4 +134,80 @@ test('per-emirate delivery fee and free buyer collection, chosen at checkout', a
   const delivery = page.getByTestId('order-delivery-method');
   await expect(delivery).toContainText('Collection in Dubai');
   await expect(delivery.getByTestId('collection-instructions')).toContainText('Gate 3');
+});
+
+test('checkout records policy acceptance; the sale shows on the supplier statement and CSV', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  await signIn(page, BUYER);
+  const orderNumber = await placePaidOrder(page);
+  // Phase 9F: the checkout policies (drafts, labelled as such) are accepted with the order.
+  await page.goto('/en/app/policies');
+  await expect(page.getByTestId('policy-history')).toContainText('Checkout or quote acceptance');
+
+  const ctx = await browser.newContext();
+  const sp = await ctx.newPage();
+  await signIn(sp, SELLER);
+  const me = await (await sp.request.get('/api/v1/me')).json();
+  const ws = me.data.workspaces.find((w: { kind: string }) => w.kind === 'SELLER');
+  await sp.goto(`/en/app/seller/${ws.id}/finance`);
+  const section = sp.locator('section', {
+    has: sp.getByRole('heading', { name: 'Monthly statements' }),
+  });
+  const statement = section.getByTestId('seller-statement');
+  await expect(statement.getByText('Ties to the ledger')).toBeVisible();
+  const sale = statement
+    .getByTestId('statement-lines')
+    .getByRole('row')
+    .filter({ hasText: orderNumber });
+  await expect(sale.first()).toContainText('Sale');
+  const csv = await sp.request.get(
+    (await section.getByRole('link', { name: 'Download CSV' }).getAttribute('href'))!,
+  );
+  expect(csv.status()).toBe(200);
+  expect(await csv.text()).toContain(orderNumber);
+  await ctx.close();
+});
+
+test('finance records a sandbox chargeback on a paid order, adds evidence and sees it won', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(180_000);
+  await signIn(page, BUYER);
+  const orderNumber = await placePaidOrder(page);
+  const orderId = page.url().match(/\/orders\/([0-9a-f-]{36})/)![1]!;
+
+  const ctx = await adminContext(browser);
+  const admin = await ctx.newPage();
+  await enrolAdmin(admin, createAdmin('FINANCE'));
+  await admin.goto('/en/admin/chargebacks');
+  const sim = admin.getByTestId('cb-simulate');
+  await sim.getByLabel('Order ID').fill(orderId);
+  await sim.getByLabel('Amount (fils)').fill('500');
+  await sim.getByLabel('Reason').selectOption('product_not_received');
+  await press(sim.getByRole('button', { name: 'Simulate a chargeback' }));
+  await expect(sim.getByText('Simulated notice queued.')).toBeVisible();
+
+  // The labelled sandbox notice goes through the same provider-event pipeline as a real one.
+  const row = admin.getByTestId('chargebacks').getByRole('row').filter({ hasText: orderNumber });
+  await expect(async () => {
+    await admin.reload();
+    await expect(row).toHaveCount(1, { timeout: 2_000 });
+  }).toPass({ timeout: 60_000 });
+  await expect(row).toContainText('Open');
+  await expect(row).toContainText('Goods not received');
+  await press(row.getByRole('button', { name: 'Evidence note' }));
+  const dialog = admin.getByRole('dialog');
+  await dialog.getByLabel('Evidence note').fill('Signed delivery note and dispatch photos sent.');
+  await press(dialog.getByRole('button', { name: 'Save' }));
+  await expect(row).toContainText('Signed delivery note and dispatch photos sent.');
+  await press(row.getByRole('button', { name: 'Simulate won' }));
+  await expect(async () => {
+    await admin.reload();
+    await expect(row).toContainText('Won', { timeout: 2_000 });
+  }).toPass({ timeout: 60_000 });
+  await ctx.close();
 });
