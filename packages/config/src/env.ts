@@ -22,7 +22,12 @@ export const STORAGE_DRIVERS = ['s3', 'vercel-blob'] as const;
 export const PAYMENT_MODES = ['disabled', 'mock', 'live'] as const;
 export const TRADING_MODES = ['marketplace', 'sourcing_only'] as const;
 /** catcher: rendered emails are stored for 7 days and shown to admins, never sent (staging). */
-export const EMAIL_PROVIDERS = ['disabled', 'smtp-dev', 'catcher', 'live'] as const;
+/**
+ * `mailbox` (founder Phase 9 section 13): SMTP submission through the Operator's existing business
+ * mailbox. Prepared, not sending: it needs MAILBOX_SMTP_URL, EMAIL_FROM and the explicit approval
+ * flag FEATURE_REAL_EMAIL=true, and staging refuses it.
+ */
+export const EMAIL_PROVIDERS = ['disabled', 'smtp-dev', 'catcher', 'live', 'mailbox'] as const;
 export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
 export const LOCALES = ['en', 'ar'] as const;
 export const FILE_SCANNERS = ['disabled', 'sandbox-eicar', 'live'] as const;
@@ -123,6 +128,10 @@ export const rawEnvSchema = z.object({
   EMAIL_API_KEY: optionalString,
   EMAIL_FROM: optionalString,
   SMTP_URL: optionalString,
+  /** smtps://user:password@host:465 or smtp://user:password@host:587 (STARTTLS is required). */
+  MAILBOX_SMTP_URL: optionalString,
+  /** Founder approval to send real email (founder: no real email until the method is approved). */
+  FEATURE_REAL_EMAIL: booleanFlag,
 
   FILE_SCANNER: z.enum(FILE_SCANNERS).default('disabled'),
   UPLOAD_MAX_BYTES: z.coerce
@@ -297,7 +306,7 @@ export function stagingIssues(env: RawEnv): string[] {
   if (env.NODE_ENV !== 'production') issues.push('APP_ENV=staging requires NODE_ENV=production');
   if (env.PAYMENT_MODE === 'live' || env.FEATURE_REAL_PAYMENTS)
     issues.push('staging never uses live payments (PAYMENT_MODE must be mock or disabled)');
-  if (env.EMAIL_PROVIDER === 'live')
+  if (env.EMAIL_PROVIDER === 'live' || env.EMAIL_PROVIDER === 'mailbox')
     issues.push('staging never sends email: use EMAIL_PROVIDER=catcher or disabled');
   if (env.EMAIL_PROVIDER === 'smtp-dev')
     issues.push('EMAIL_PROVIDER=smtp-dev needs a local mail catcher; use catcher in staging');
@@ -346,9 +355,9 @@ export function productionIssues(env: RawEnv): string[] {
       issues.push('EMAIL_API_KEY is required for EMAIL_PROVIDER=live');
     if (!env.EMAIL_FROM) issues.push('EMAIL_FROM is required for EMAIL_PROVIDER=live');
   }
-  if (env.EMAIL_PROVIDER !== 'live') {
+  if (env.EMAIL_PROVIDER !== 'live' && env.EMAIL_PROVIDER !== 'mailbox') {
     issues.push(
-      'EMAIL_PROVIDER=live is required in production (email verification is mandatory, A07)',
+      'EMAIL_PROVIDER=live or mailbox is required in production (email verification is mandatory, A07)',
     );
   }
   if (env.TAX_STANDARD_BPS === undefined) {
@@ -374,8 +383,35 @@ export function productionIssues(env: RawEnv): string[] {
 }
 
 /** Rules for every environment. */
+/** The mailbox adapter's URL must use TLS: implicit (smtps) or STARTTLS on submission (smtp). */
+export function mailboxUrlIssue(url: string | undefined): string | null {
+  if (!url) return 'MAILBOX_SMTP_URL is required for EMAIL_PROVIDER=mailbox';
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return 'MAILBOX_SMTP_URL is not a valid URL';
+  }
+  if (u.protocol !== 'smtps:' && u.protocol !== 'smtp:')
+    return 'MAILBOX_SMTP_URL must start with smtps:// or smtp://';
+  if (!u.hostname) return 'MAILBOX_SMTP_URL needs a host';
+  if (!u.username || !u.password) return 'MAILBOX_SMTP_URL needs the mailbox user and password';
+  return null;
+}
+
 function commonIssues(env: RawEnv): string[] {
   const issues: string[] = [];
+  if (env.EMAIL_PROVIDER === 'mailbox') {
+    const urlIssue = mailboxUrlIssue(env.MAILBOX_SMTP_URL);
+    if (urlIssue) issues.push(urlIssue);
+    if (!env.EMAIL_FROM) issues.push('EMAIL_FROM is required for EMAIL_PROVIDER=mailbox');
+    if (!env.FEATURE_REAL_EMAIL)
+      issues.push(
+        'EMAIL_PROVIDER=mailbox sends real email: it requires FEATURE_REAL_EMAIL=true (founder approval)',
+      );
+  }
+  if (env.FEATURE_REAL_EMAIL && env.EMAIL_PROVIDER !== 'mailbox' && env.EMAIL_PROVIDER !== 'live')
+    issues.push('FEATURE_REAL_EMAIL=true is only meaningful with EMAIL_PROVIDER=mailbox or live');
   if (env.PAYMENT_MODE === 'live' && env.NODE_ENV !== 'production') {
     issues.push(
       'PAYMENT_MODE=live is only permitted with NODE_ENV=production and approved launch gates',
@@ -468,6 +504,7 @@ export function describeEnv(env: AppEnv): Record<string, string | number | boole
     TRADING_MODE: env.TRADING_MODE,
     TRADING_ENABLED: env.TRADING_ENABLED,
     FEATURE_REAL_PAYMENTS: env.FEATURE_REAL_PAYMENTS,
+    FEATURE_REAL_EMAIL: env.FEATURE_REAL_EMAIL,
     FEATURE_SUBSCRIPTIONS: env.FEATURE_SUBSCRIPTIONS,
     FEATURE_MILESTONE_PAYMENTS: env.FEATURE_MILESTONE_PAYMENTS,
     sandbox: env.sandbox,

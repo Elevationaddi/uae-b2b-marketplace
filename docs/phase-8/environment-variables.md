@@ -72,9 +72,11 @@ Nothing is deployed. Staging waits for the founder's written authorisation (see 
 | `TRADING_MODE` | no | `marketplace` | `marketplace`, or `sourcing_only` for a sourcing pilot (founder decision) | `sourcing_only`: RFQs, quotes and messages only; quote selection creates no order or payment; production requires `PAYMENT_MODE=disabled` |
 | `PAYMENT_MODE` | no | `mock` (labelled sandbox) | `disabled` until live payments are approved | Staging refuses `live`; production refuses `mock` |
 | `PSP_API_KEY` / `PSP_WEBHOOK_SECRET` | **yes** | not set | only after Stripe Connect (or Mamo) and live payments are approved | Required when `PAYMENT_MODE=live` |
-| `EMAIL_PROVIDER` | no | `catcher` (stored 7 days, shown in the admin Staging mailbox, never sent) | `live` | Production requires `live` because email verification is mandatory |
+| `EMAIL_PROVIDER` | no | `catcher` (stored 7 days, shown in the admin Staging mailbox, never sent) | `mailbox` (existing business mailbox, P9-21) or `live` | Production requires `mailbox` or `live` because email verification is mandatory. Staging refuses both |
 | `EMAIL_API_KEY` | **yes** | not set | provider key, once the founder approves a production email route and a domain exists | No email platform is approved. The Resend adapter stays in the code, inactive and not required. Production email is a launch blocker |
-| `EMAIL_FROM` | no | not set | `no-reply@<domain>` | Required with `live` |
+| `EMAIL_FROM` | no | not set | `no-reply@<domain>` | Required with `live` and `mailbox`; with `mailbox` it must be the mailbox address or an alias it may send as |
+| `MAILBOX_SMTP_URL` | **yes** | not set | `smtps://user:app-password@host:465` or `smtp://…:587` | Only with `mailbox`. Credentials must be in the URL; plain `smtp://` always upgrades with STARTTLS. See [email-mailbox.md](../phase-9/email-mailbox.md) |
+| `FEATURE_REAL_EMAIL` | no | `false` (refused if true) | `true` only after the founder approves the mailbox | Required with `mailbox`; refused with any other provider |
 | `SMTP_URL` | no | not used | not used | Local Mailpit only (`smtp-dev`) |
 | `FILE_SCANNER` | no | `sandbox-eicar` (labelled; no real confidential uploads) | `live` | No live scanner exists yet (C-22, production blocker) |
 

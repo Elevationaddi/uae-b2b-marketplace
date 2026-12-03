@@ -298,3 +298,9 @@ No migration. `TRADING_MODE` (`marketplace` by default, or `sourcing_only`).
 - **Not decided:** whether the pilot runs, for how long and who may join are founder decisions; how to move from pilot to transactions (orders created later from awards) is not built.
 
 **Tests:** `apps/api/test/sourcing-pilot.int.test.ts` (2: status and product page announce the mode, checkout refused and no checkout rows; quote selection creates no order, checkout or deadline, audited, messaging still works); `packages/config/src/env.test.ts` (production refuses the mode with payments on).
+
+## 9H: business mailbox email adapter (decision P9-21, founder section 13)
+
+No migration. `EMAIL_PROVIDER=mailbox`, `MAILBOX_SMTP_URL`, `FEATURE_REAL_EMAIL`. Prepared, not sending: the configuration refuses the mailbox without the founder approval switch, staging refuses it, and no credentials exist anywhere. Checks the founder must make first (provider, authentication method, sending limits, SPF/DKIM/DMARC, sender address, privacy) and the setup steps are in [email-mailbox.md](email-mailbox.md).
+
+**Tests:** `apps/worker/test/mailbox.test.ts` (3, fake transport, no network); `packages/config/src/env.test.ts` (3 mailbox rules).

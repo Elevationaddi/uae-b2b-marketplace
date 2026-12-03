@@ -300,3 +300,45 @@ describe('parseEnv (staging profile, C-20)', () => {
     expect(issuesOf({ ...prod, EMAIL_PROVIDER: 'catcher' }).join()).toMatch(/mail catcher/);
   });
 });
+
+describe('business mailbox email (prepared, founder approval required)', () => {
+  const mailbox = {
+    ...prod,
+    EMAIL_PROVIDER: 'mailbox',
+    EMAIL_API_KEY: undefined as unknown as string,
+    EMAIL_FROM: 'noreply@company.example',
+    MAILBOX_SMTP_URL: 'smtp://noreply%40company.example:app-password-123@smtp.company.example:587',
+    FEATURE_REAL_EMAIL: 'true',
+  };
+
+  it('accepts a configured, approved mailbox in production', () => {
+    expect(issuesOf(clean(mailbox))).toEqual([]);
+  });
+
+  it('needs the approval flag, a valid URL and a sender address', () => {
+    const issues = (o: Record<string, string | undefined>) =>
+      issuesOf(clean({ ...mailbox, ...o })).join('\n');
+    expect(issues({ FEATURE_REAL_EMAIL: undefined })).toMatch(/FEATURE_REAL_EMAIL/);
+    expect(issues({ MAILBOX_SMTP_URL: undefined })).toMatch(/MAILBOX_SMTP_URL/);
+    expect(issues({ MAILBOX_SMTP_URL: 'http://smtp.company.example' })).toMatch(/MAILBOX_SMTP_URL/);
+    expect(issues({ MAILBOX_SMTP_URL: 'smtps://smtp.company.example:465' })).toMatch(
+      /MAILBOX_SMTP_URL/,
+    );
+    expect(issues({ EMAIL_FROM: undefined })).toMatch(/EMAIL_FROM/);
+  });
+
+  it('refuses the approval flag with another provider and refuses the mailbox in staging', () => {
+    expect(issuesOf({ ...dev, FEATURE_REAL_EMAIL: 'true' }).join()).toMatch(/FEATURE_REAL_EMAIL/);
+    expect(
+      issuesOf(
+        clean({
+          ...staging,
+          EMAIL_PROVIDER: 'mailbox',
+          EMAIL_FROM: 'noreply@company.example',
+          MAILBOX_SMTP_URL: mailbox.MAILBOX_SMTP_URL,
+          FEATURE_REAL_EMAIL: 'true',
+        }),
+      ).join(),
+    ).toMatch(/never sends email/);
+  });
+});
