@@ -14,6 +14,27 @@ const decisionAr: Record<string, string> = {
   REJECTED: 'تم رفض',
 };
 
+const mfaChangeEn: Record<string, string> = {
+  enabled: 'Two-step sign-in was turned on for your account. Other sessions were signed out.',
+  disabled: 'Two-step sign-in was turned off for your account.',
+  recovery_codes: 'New recovery codes were created for your account. The old codes no longer work.',
+  recovery_code_used: 'A recovery code was used to sign in to your account.',
+  reset_by_owner:
+    'Your company owner reset your two-step sign-in. You were signed out and must set up an authenticator again.',
+  reset_by_platform:
+    'Two platform staff members approved a reset of your two-step sign-in after checking your identity. You were signed out and must set up an authenticator again.',
+};
+const mfaChangeAr: Record<string, string> = {
+  enabled: 'تم تفعيل التحقق بخطوتين لحسابك وتسجيل الخروج من الجلسات الأخرى.',
+  disabled: 'تم إيقاف التحقق بخطوتين لحسابك.',
+  recovery_codes: 'تم إنشاء رموز استرداد جديدة لحسابك، ولم تعد الرموز القديمة صالحة.',
+  recovery_code_used: 'تم استخدام رمز استرداد لتسجيل الدخول إلى حسابك.',
+  reset_by_owner:
+    'أعاد مالك الشركة تعيين التحقق بخطوتين لحسابك. تم تسجيل خروجك ويجب إعداد تطبيق المصادقة من جديد.',
+  reset_by_platform:
+    'وافق موظفان في المنصة على إعادة تعيين التحقق بخطوتين بعد التحقق من هويتك. تم تسجيل خروجك ويجب إعداد تطبيق المصادقة من جديد.',
+};
+
 /**
  * Localised transactional email templates. No sensitive documents or details are included
  * (docs/11-integrations.md); links require authentication or carry a single-use token.
@@ -57,6 +78,16 @@ export const TEMPLATES: Record<EmailTemplate, { en: Render; ar: Render }> = {
     ar: (v, app) => ({
       subject: `${app}: تمت إعادة تعيين المصادقة الثنائية`,
       text: `مرحباً ${v.name}،\n\nوافق مسؤولان على إعادة تعيين المصادقة الثنائية لحسابك. تم تسجيل خروجك من جميع الجلسات ولم تعد رموز الاسترداد القديمة صالحة. سجّل الدخول بكلمة المرور وفعّل تطبيق مصادقة جديداً: ${v.login_url}\n\nإذا لم تطلب ذلك، أبلغ مسؤول الأمن فوراً.`,
+    }),
+  },
+  mfa_changed: {
+    en: (v, app) => ({
+      subject: `${app}: your two-step sign-in settings changed`,
+      text: `Hello ${v.name},\n\n${mfaChangeEn[v.change ?? ''] ?? 'Your two-step sign-in settings changed.'}\n\nIf this was not you, reset your password now from the sign-in page and contact support: ${v.login_url}`,
+    }),
+    ar: (v, app) => ({
+      subject: `${app}: تغيّرت إعدادات التحقق بخطوتين`,
+      text: `مرحباً ${v.name}،\n\n${mfaChangeAr[v.change ?? ''] ?? 'تغيّرت إعدادات التحقق بخطوتين لحسابك.'}\n\nإذا لم تقم بذلك، أعد تعيين كلمة المرور فوراً من صفحة تسجيل الدخول وتواصل مع الدعم: ${v.login_url}`,
     }),
   },
   login_failures: {

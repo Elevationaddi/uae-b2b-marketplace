@@ -309,6 +309,8 @@ model Session {
   expiresAt     DateTime     @map("expires_at") @db.Timestamptz(3)
   lastSeenAt    DateTime     @default(now()) @map("last_seen_at") @db.Timestamptz(3)
   mfaVerifiedAt DateTime?    @map("mfa_verified_at") @db.Timestamptz(3)
+  /// Phase 9K: last fresh TOTP confirmation (sign-in or step-up) for sensitive company actions.
+  mfaReauthAt   DateTime?    @map("mfa_reauth_at") @db.Timestamptz(3)
   revokedAt     DateTime?    @map("revoked_at") @db.Timestamptz(3)
   ip            String?
   userAgent     String?      @map("user_agent")
@@ -321,11 +323,16 @@ model Session {
 }
 
 /// Phase 9B: dual-controlled reset of a staff member's lost authenticator.
+/// Phase 9K: also company users (kind COMPANY), with the identity check recorded.
 model AdminMfaReset {
-  id             String    @id @default(uuid()) @db.Uuid
-  targetUserId   String    @map("target_user_id") @db.Uuid
-  requestedById  String    @map("requested_by_id") @db.Uuid
-  reason         String
+  id               String    @id @default(uuid()) @db.Uuid
+  /// STAFF (platform admin target) or COMPANY (company user target).
+  kind             String    @default("STAFF")
+  targetUserId     String    @map("target_user_id") @db.Uuid
+  requestedById    String    @map("requested_by_id") @db.Uuid
+  reason           String
+  /// COMPANY resets: how staff confirmed the person's identity and authority.
+  verificationNote String?   @map("verification_note")
   /// PENDING, APPROVED or REJECTED (an expired PENDING request is shown as expired).
   state          String    @default("PENDING")
   decidedById    String?   @map("decided_by_id") @db.Uuid

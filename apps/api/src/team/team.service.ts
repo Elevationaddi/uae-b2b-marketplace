@@ -67,6 +67,7 @@ export class TeamService {
       role: m.role,
       status: m.status,
       is_self: m.userId === user.id,
+      mfa_enabled: m.user.mfaEnabled,
       created_at: m.createdAt.toISOString(),
     }));
   }

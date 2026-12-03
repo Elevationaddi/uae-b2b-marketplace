@@ -24,6 +24,22 @@ fictional. Never reuse these credentials anywhere else.
 | `draft.owner@palm-office.test` | Palm Office (DRAFT) | Buyer · Owner |
 | `unverified@example.test` | none (email not verified) | — |
 
+**Two-step sign-in (Phase 9K).** It is mandatory for company owners and finance users, so the seeded ones have
+**fixed development TOTP secrets** (development seed only; the staging seed enrols nobody, so testers set up their own
+authenticator at first sign-in). Print the current code with `pnpm dev:totp <email>`. Other members can turn it on in
+Settings. Each code works once.
+
+| Email | Dev TOTP secret |
+|---|---|
+| `buyer.owner@falcon-trading.test` | `JBSWY3DPEHPK3PXPFALCONOW` |
+| `buyer.owner@sahara-hospitality.test` | `JBSWY3DPEHPK3PXPSAHARAOW` |
+| `seller.owner@desert-pack.test` | `JBSWY3DPEHPK3PXPDESERTOW` |
+| `seller.finance@desert-pack.test` | `JBSWY3DPEHPK3PXPDESERTFI` |
+| `dual.owner@oasis-textiles.test` | `JBSWY3DPEHPK3PXPOASISOWN` |
+| `draft.owner@palm-office.test` | `JBSWY3DPEHPK3PXPPALMOWNR` |
+| `seller.owner@gulf-weave.test` | `JBSWY3DPEHPK3PXPGULFOWNR` |
+| `seller.owner@emirates-pantry.test` | `JBSWY3DPEHPK3PXPPANTRYOW` |
+
 ## Marketplace data (Phase 2)
 The seed adds the 12 launch categories (A09) with subcategories and attributes, provisional restricted terms, three
 published storefronts (Desert Packaging, Gulf Weave Textiles, Emirates Pantry Foods) and sample listings, including one

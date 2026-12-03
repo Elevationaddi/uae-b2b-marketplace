@@ -27,7 +27,7 @@ export function normaliseRecoveryCode(code: string): string {
   return `${c.slice(0, 5)}-${c.slice(5)}`;
 }
 
-/** Admin TOTP MFA (A02). Secrets are encrypted at rest; recovery codes stored only as hashes. */
+/** TOTP MFA for admins (A02) and, from Phase 9K, company users. Secrets are encrypted at rest; recovery codes stored only as hashes. */
 @Injectable()
 export class MfaService {
   constructor(
@@ -39,13 +39,14 @@ export class MfaService {
   async startEnrolment(
     userId: string,
     email: string,
+    issuer = `${this.env.APP_NAME} Admin`,
   ): Promise<{ otpauth_url: string; secret: string; qr_svg: string }> {
     const secret = authenticator.generateSecret(20); // 160-bit secret
     await this.prisma.user.update({
       where: { id: userId },
       data: { mfaSecretEnc: encryptSecret(secret, this.env.MFA_ENCRYPTION_KEY), mfaEnabled: false },
     });
-    const otpauth = authenticator.keyuri(email, `${this.env.APP_NAME} Admin`, secret);
+    const otpauth = authenticator.keyuri(email, issuer, secret);
     const qr = await QRCode.toString(otpauth, {
       type: 'svg',
       margin: 1,

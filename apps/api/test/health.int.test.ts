@@ -128,6 +128,42 @@ describe('API readiness on a cold start', () => {
   });
 });
 
+const MONITOR = 'monitor-token-for-tests-0123456789abcdef';
+
+describe('outside monitor endpoint (Phase 9K)', () => {
+  let app: INestApplication;
+  let bare: INestApplication;
+  beforeAll(async () => {
+    app = await createApp(testEnv({ MONITOR_TOKEN: MONITOR }), { bufferLogs: false });
+    bare = await createApp(testEnv(), { bufferLogs: false });
+  }, 60_000);
+  afterAll(async () => {
+    await app?.close();
+    await bare?.close();
+  });
+
+  it('is hidden without the token, or when no token is configured', async () => {
+    await request(app.getHttpServer()).get('/api/v1/health/monitor').expect(404);
+    await request(app.getHttpServer())
+      .get('/api/v1/health/monitor')
+      .set('x-monitor-token', 'wrong-token-wrong-token-wrong-token')
+      .expect(404);
+    await request(bare.getHttpServer())
+      .get('/api/v1/health/monitor')
+      .set('x-monitor-token', MONITOR)
+      .expect(404);
+  });
+
+  it('answers with the overall state and only area names', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/health/monitor')
+      .set('x-monitor-token', MONITOR);
+    expect([200, 503]).toContain(res.status);
+    expect(res.body.data.status).toBe(res.status === 200 ? 'ok' : 'alert');
+    for (const f of res.body.data.failing as string[]) expect(f).toMatch(/^[a-z_]+$/);
+  });
+});
+
 describe('database outage (section 16): the API stays up and fails safely', () => {
   let app: INestApplication;
 
@@ -136,12 +172,21 @@ describe('database outage (section 16): the API stays up and fails safely', () =
     const url = new URL(process.env.DATABASE_URL!);
     url.port = '1';
     url.searchParams.set('connect_timeout', '1');
-    app = await createApp(testEnv({ DATABASE_URL: url.toString(), REDIS_URL: '' }), {
-      bufferLogs: false,
-    });
+    app = await createApp(
+      testEnv({ DATABASE_URL: url.toString(), REDIS_URL: '', MONITOR_TOKEN: MONITOR }),
+      { bufferLogs: false },
+    );
   }, 60_000);
   afterAll(async () => {
     await app?.close();
+  });
+
+  it('the outside monitor endpoint reports the database as failing (Phase 9K)', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/health/monitor')
+      .set('x-monitor-token', MONITOR)
+      .expect(503);
+    expect(res.body.data).toMatchObject({ status: 'alert', failing: ['database'] });
   });
 
   it('liveness answers, readiness reports the database down with 503', async () => {

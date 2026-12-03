@@ -1,0 +1,61 @@
+name: Uptime monitor (outside the application)
+
+# Phase 9K, founder message of 2026-12-03 section 12: alerts must be detectable even when the
+# application or its database is down. GitHub is an approved platform and runs this check from
+# outside Vercel and Render. A failed run makes GitHub notify the repository's workflow watchers
+# (by default the person who last edited this schedule) by email and in the GitHub app.
+#
+# Inactive until the founder turns it on: it does nothing (the job is skipped and uses no Actions
+# minutes) while the repository variable MONITOR_URL is not set. To turn it on, in the GitHub
+# repository settings (never in chat or in a file):
+#   - variable MONITOR_URL: the API origin, for example https://api.example.ae
+#   - secret   MONITOR_TOKEN: the same value as the API's MONITOR_TOKEN (32+ random characters)
+#   - staging only: secrets STAGING_BASIC_USER and STAGING_BASIC_PASSWORD (staging access password)
+# Hourly runs use about 720 Actions minutes a month of the plan's included minutes.
+# See docs/operations/monitoring.md.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: ${{ vars.MONITOR_URL != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Liveness, readiness and critical health checks
+        env:
+          MONITOR_URL: ${{ vars.MONITOR_URL }}
+          MONITOR_TOKEN: ${{ secrets.MONITOR_TOKEN }}
+          BASIC_USER: ${{ secrets.STAGING_BASIC_USER }}
+          BASIC_PASSWORD: ${{ secrets.STAGING_BASIC_PASSWORD }}
+        run: |
+          set -u
+          auth=()
+          if [ -n "${BASIC_PASSWORD}" ]; then auth=(-u "${BASIC_USER}:${BASIC_PASSWORD}"); fi
+          check() {
+            # Three attempts a minute apart, so one slow cold start is not reported as an outage.
+            for i in 1 2 3; do
+              code=$(curl -s -o /tmp/body.json -w '%{http_code}' --max-time 20 "${auth[@]}" "$@") || code=000
+              if [ "$code" = "200" ]; then return 0; fi
+              echo "attempt $i: HTTP $code $(head -c 300 /tmp/body.json 2>/dev/null)"
+              [ "$i" -lt 3 ] && sleep 60
+            done
+            return 1
+          }
+          failed=0
+          check "${MONITOR_URL}/api/v1/health" || { echo "::error::API not responding (liveness)"; failed=1; }
+          check "${MONITOR_URL}/api/v1/health/ready" || { echo "::error::API not ready (database or rate-limit store down)"; failed=1; }
+          if [ -n "${MONITOR_TOKEN}" ]; then
+            check -H "x-monitor-token: ${MONITOR_TOKEN}" "${MONITOR_URL}/api/v1/health/monitor" \
+              || { echo "::error::Critical health check failing (for example the scheduler heartbeat)"; failed=1; }
+          fi
+          exit $failed

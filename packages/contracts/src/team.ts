@@ -9,6 +9,8 @@ export const memberItem = z.object({
   role: z.enum(MEMBERSHIP_ROLES),
   status: z.enum(['ACTIVE', 'REVOKED']),
   is_self: z.boolean(),
+  /** Phase 9K: whether the member has two-step sign-in turned on. */
+  mfa_enabled: z.boolean(),
   created_at: isoDateTime,
 });
 

@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { AppEnv } from '@app/config';
+import { MFA_REQUIRED_ROLES } from '@app/contracts';
 import type { PrismaClient, Session, SessionScope, User } from '@app/db';
 import { randomToken, sha256 } from '../common/crypto';
 import { APP_ENV, PRISMA } from '../infra/tokens';
@@ -91,6 +92,39 @@ export class SessionService {
       },
     });
     return token;
+  }
+
+  /**
+   * Phase 9K: a company user passed the second step. Rotates the token (session fixation
+   * defence) and records both the sign-in verification and a fresh step-up confirmation.
+   */
+  async rotateCompanyAfterMfa(sessionId: string): Promise<string> {
+    const token = randomToken();
+    const now = new Date();
+    await this.prisma.session.update({
+      where: { id: sessionId },
+      data: { tokenHash: sha256(token), mfaVerifiedAt: now, mfaReauthAt: now, lastSeenAt: now },
+    });
+    return token;
+  }
+
+  /** Phase 9K: a fresh TOTP confirmation for sensitive actions (step-up reauthentication). */
+  async markReauth(sessionId: string): Promise<Date> {
+    const now = new Date();
+    await this.prisma.session.update({ where: { id: sessionId }, data: { mfaReauthAt: now } });
+    return now;
+  }
+
+  /**
+   * Phase 9K: does any active membership of this user (in any company or workspace) carry a
+   * role for which two-step sign-in is mandatory? Checked on every request, so a role change or
+   * a workspace switch cannot skip it.
+   */
+  async mfaRequiredByRole(userId: string): Promise<boolean> {
+    const n = await this.prisma.membership.count({
+      where: { userId, status: 'ACTIVE', role: { in: [...MFA_REQUIRED_ROLES] } },
+    });
+    return n > 0;
   }
 
   async revoke(sessionId: string): Promise<void> {

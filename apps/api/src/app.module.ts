@@ -13,6 +13,8 @@ import { AdminService } from './admin/admin.service';
 import { StaffService } from './admin/staff.service';
 import { MfaService } from './admin/mfa.service';
 import { AuthController } from './auth/auth.controller';
+import { CompanyMfaController } from './auth/company-mfa.controller';
+import { CompanyMfaService } from './auth/company-mfa.service';
 import { AuthService } from './auth/auth.service';
 import { AdminAuthGuard, CompanyAuthGuard } from './auth/guards';
 import { PasswordService } from './auth/password.service';
@@ -173,6 +175,7 @@ export class AppModule implements NestModule {
       controllers: [
         HealthController,
         AuthController,
+        CompanyMfaController,
         CompaniesController,
         TeamController,
         AdminAuthController,
@@ -238,6 +241,7 @@ export class AppModule implements NestModule {
         CompaniesService,
         TeamService,
         MfaService,
+        CompanyMfaService,
         AdminService,
         StaffService,
         MediaService,

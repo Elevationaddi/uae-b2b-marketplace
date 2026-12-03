@@ -4,13 +4,14 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   useSyncExternalStore,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
 } from 'react';
-import type { ApiError } from '@/lib/client';
+import { api, type ApiError } from '@/lib/client';
 import { errorText, fieldText, useApp, useT } from './app-context';
 
 const noop = () => () => undefined;
@@ -198,12 +199,57 @@ export function Alert({
 }
 
 /** Error from the API, translated, with the support reference. */
+/**
+ * Phase 9K: a sensitive action answered "confirm it is you". Takes a fresh authenticator code
+ * (POST /me/mfa/reauth, valid 10 minutes); the person then repeats the action.
+ */
+function ReauthInline() {
+  const t = useT();
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<'idle' | 'ok' | 'invalid'>('idle');
+  // Not a <form>: this can render inside a dialog's form, and forms cannot nest.
+  async function submit() {
+    setBusy(true);
+    const r = await api('/me/mfa/reauth', { method: 'POST', body: { code } });
+    setBusy(false);
+    setState(r.ok ? 'ok' : 'invalid');
+    if (r.ok) setCode('');
+  }
+  if (state === 'ok') return <p role="status">{t('mfa.reauth_ok')}</p>;
+  return (
+    <div className="form" role="group" aria-label={t('mfa.reauth_title')}>
+      <p>{t('mfa.reauth_intro')}</p>
+      <Field
+        label={t('mfa.code')}
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        maxLength={6}
+        dir="ltr"
+        value={code}
+        onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+        error={state === 'invalid' ? t('error.auth.mfa_code_invalid') : undefined}
+        required
+      />
+      <Button type="button" busy={busy} onClick={submit}>
+        {t('mfa.reauth_submit')}
+      </Button>
+    </div>
+  );
+}
+
 export function ApiErrorAlert({ error, onRetry }: { error: ApiError; onRetry?: () => void }) {
   const { locale } = useApp();
   const t = useT();
   return (
     <Alert kind="error" title={t('common.error_title')}>
       <p>{errorText(locale, error)}</p>
+      {error.messageKey === 'auth.reauth_required' ? <ReauthInline /> : null}
+      {error.messageKey === 'auth.mfa_enrolment_required' ? (
+        <p>
+          <Link href={`/${locale}/app/settings`}>{t('mfa.enrol_link')}</Link>
+        </p>
+      ) : null}
       {error.requestId ? (
         <p className="muted">
           {t('common.reference')}: <code>{error.requestId}</code>

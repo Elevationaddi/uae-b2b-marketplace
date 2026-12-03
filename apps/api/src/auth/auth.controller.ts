@@ -32,7 +32,13 @@ import { parse } from '../common/validation';
 import { APP_ENV, PRISMA } from '../infra/tokens';
 import { AuthService } from './auth.service';
 import { cookieName, cookieOptions } from './cookies';
-import { AllowUnverifiedEmail, Auth, CompanyAuthGuard, type AuthContext } from './guards';
+import {
+  AllowPendingMfa,
+  AllowUnverifiedEmail,
+  Auth,
+  CompanyAuthGuard,
+  type AuthContext,
+} from './guards';
 import { buildMe } from './me.builder';
 import { SessionService } from './session.service';
 import { Pausable } from '../platform/pausable';
@@ -110,13 +116,14 @@ export class AuthController {
     );
     // Rotate the CSRF token on login.
     res.cookie(cookieName(this.env, 'csrf'), randomToken(), cookieOptions(this.env, 'csrf'));
-    return ok(await buildMe(this.prisma, user));
+    return ok(await buildMe(this.prisma, user, null));
   }
 
   @Post('auth/logout')
   @HttpCode(200)
   @UseGuards(CompanyAuthGuard)
   @AllowUnverifiedEmail()
+  @AllowPendingMfa()
   async logout(
     @Auth() a: AuthContext,
     @Req() req: Request,
@@ -154,8 +161,9 @@ export class AuthController {
   @Get('me')
   @UseGuards(CompanyAuthGuard)
   @AllowUnverifiedEmail()
+  @AllowPendingMfa()
   async me(@Auth() a: AuthContext) {
-    return ok(await buildMe(this.prisma, a.user));
+    return ok(await buildMe(this.prisma, a.user, a.session));
   }
 
   @Patch('me')
@@ -170,7 +178,7 @@ export class AuthController {
         ...(input.locale ? { locale: input.locale } : {}),
       },
     });
-    return ok(await buildMe(this.prisma, user));
+    return ok(await buildMe(this.prisma, user, a.session));
   }
 
   @Get('me/sessions')

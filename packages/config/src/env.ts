@@ -91,6 +91,11 @@ export const rawEnvSchema = z.object({
    * must present to run background tasks. Unset: the cron endpoint refuses every request.
    */
   CRON_SECRET: z.string().optional(),
+  /**
+   * Phase 9K: secret an outside monitor (the GitHub Actions uptime workflow) sends in the
+   * `X-Monitor-Token` header to read GET /api/v1/health/monitor. Unset: that endpoint answers 404.
+   */
+  MONITOR_TOKEN: z.string().optional(),
   /** 32-byte key, base64, used to encrypt admin TOTP secrets at rest (AES-256-GCM). */
   MFA_ENCRYPTION_KEY: z.string().refine((v) => Buffer.from(v, 'base64').length === 32, {
     message: 'must be 32 bytes, base64 encoded',
@@ -284,6 +289,9 @@ function deployedIssues(env: RawEnv): string[] {
   const issues: string[] = [];
   if (env.CRON_SECRET !== undefined && isWeakSecret(env.CRON_SECRET, 32)) {
     issues.push('CRON_SECRET must be a random value of at least 32 characters');
+  }
+  if (env.MONITOR_TOKEN !== undefined && isWeakSecret(env.MONITOR_TOKEN, 32)) {
+    issues.push('MONITOR_TOKEN must be a random value of at least 32 characters');
   }
   if (isWeakSecret(env.SESSION_SECRET, 32)) {
     issues.push('SESSION_SECRET must be at least 32 characters and not a placeholder');

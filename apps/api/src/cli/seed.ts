@@ -27,7 +27,7 @@ import { StorageService } from '../files/storage.service';
 
 import { importPolicyDrafts } from '../legal/policy-drafts';
 import { seedCatalog, type PutObject } from './seed-catalog';
-import { DEV_ADMIN_TOTP, DEV_PASSWORD } from './seed-secrets';
+import { DEV_ADMIN_TOTP, DEV_COMPANY_TOTP, DEV_PASSWORD } from './seed-secrets';
 
 const file = resolve(__dirname, '../../../../.env');
 if (process.env.NODE_ENV !== 'production' && existsSync(file)) process.loadEnvFile(file);
@@ -340,6 +340,8 @@ async function main() {
   // Staging: no seeded admin accounts (published development TOTP secrets must never reach a
   // deployed environment). The first admin is created with `admin:create`.
   if (!staging) await seedDevAdmins(prisma, hash);
+  // Phase 9K: seeded owners and finance users have two-step sign-in on (development only).
+  if (!staging) await seedDevCompanyMfa(prisma);
 
   const owners: Record<string, string> = {
     'DEV-200002': 'seller.owner@desert-pack.test',
@@ -360,6 +362,15 @@ async function main() {
       : '[seed] Development data ready. Accounts are listed in docs/TEST_ACCOUNTS.md.',
   );
   await prisma.$disconnect();
+}
+
+async function seedDevCompanyMfa(prisma: PrismaClient) {
+  for (const [email, secret] of Object.entries(DEV_COMPANY_TOTP)) {
+    await prisma.user.updateMany({
+      where: { email, mfaEnabled: false },
+      data: { mfaEnabled: true, mfaSecretEnc: encryptSecret(secret, env.MFA_ENCRYPTION_KEY) },
+    });
+  }
 }
 
 async function seedDevAdmins(prisma: PrismaClient, hash: string) {

@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { emailedLink, PASSWORD, press, relative, signIn, uniqueEmail } from './support/helpers';
+import {
+  emailedLink,
+  PASSWORD,
+  press,
+  relative,
+  signIn,
+  stepUp,
+  uniqueEmail,
+} from './support/helpers';
 
 test('owner invites a teammate who registers, verifies and joins with the assigned role', async ({
   page,
@@ -9,6 +17,7 @@ test('owner invites a teammate who registers, verifies and joins with the assign
   const invitee = uniqueEmail('invitee');
 
   await signIn(page, 'buyer.owner@falcon-trading.test');
+  await stepUp(page, 'buyer.owner@falcon-trading.test'); // Phase 9K: team changes are sensitive.
   await page.getByRole('link', { name: 'Team' }).filter({ visible: true }).click();
   await page.getByLabel('Email').fill(invitee);
   await page.getByLabel('Role', { exact: true }).selectOption('PROCUREMENT');
@@ -50,6 +59,7 @@ test('owner invites a teammate who registers, verifies and joins with the assign
 
 test('the last owner cannot be demoted', async ({ page }) => {
   await signIn(page, 'draft.owner@palm-office.test');
+  await stepUp(page, 'draft.owner@palm-office.test');
   await page.getByRole('link', { name: 'Team' }).filter({ visible: true }).click();
   const row = page.getByRole('row').filter({ hasText: 'draft.owner@palm-office.test' });
   await row.getByRole('combobox').selectOption('VIEWER');

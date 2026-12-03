@@ -7,6 +7,7 @@ import {
   PASSWORD,
   samplePdf,
   signIn,
+  enrolCompanyMfa,
   unique,
   uniqueEmail,
   press,
@@ -53,6 +54,8 @@ test('company verification journey end to end', async ({ page, browser }, testIn
     await page.getByLabel('Company contact email').fill(email);
     await page.getByLabel('Company contact phone').fill('+971501234567');
     await press(page.getByRole('button', { name: 'Register company' }));
+    // Phase 9K: the new owner must set up two-step sign-in before seeing the company.
+    await enrolCompanyMfa(page);
     await expect(page.getByRole('heading', { name: companyName })).toBeVisible();
   });
 

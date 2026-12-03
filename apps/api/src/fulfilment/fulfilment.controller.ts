@@ -58,6 +58,7 @@ import {
   CompanyAuthGuard,
   RequireAdmin,
   type AuthContext,
+  SensitiveAction,
 } from '../auth/guards';
 import { RateLimitService } from '../common/rate-limit.service';
 import { requestMeta } from '../common/request-context';
@@ -98,6 +99,7 @@ export class SellerFulfilmentController {
 
   /** C-07: cancel a paid, undispatched order; a full refund goes to finance for approval. */
   @Post('orders/:id/cancel')
+  @SensitiveAction()
   @HttpCode(200)
   async cancel(
     @Auth() a: AuthContext,

@@ -57,7 +57,14 @@ export const meResponse = z.object({
     locale,
     email_verified: z.boolean(),
   }),
+  /** Empty until the second sign-in step is done when two-step sign-in applies (Phase 9K). */
   workspaces: z.array(meWorkspace),
+  /** Phase 9K: two-step sign-in state for this user and session. */
+  mfa: z.object({
+    enabled: z.boolean(),
+    required: z.boolean(),
+    verified: z.boolean(),
+  }),
   /** Companies the user created that have no workspace membership issue; drives onboarding. */
   can_create_company: z.boolean(),
 });

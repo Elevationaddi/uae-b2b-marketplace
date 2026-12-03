@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { api } from './support/api';
-import { adminContext, createAdmin, enrolAdmin, press, signIn } from './support/helpers';
+import { adminContext, createAdmin, enrolAdmin, press, signIn, stepUp } from './support/helpers';
 
 /**
  * C-19 company data rights (P8-24): an owner downloads the company's data and asks to close the
@@ -22,6 +22,8 @@ test('owner exports company data and asks to close; compliance holds and decline
   await signIn(page, 'draft.owner@palm-office.test');
   const me = await api<{ workspaces: { company: { id: string } }[] }>(page, 'GET', '/me');
   const companyId = me.workspaces[0]!.company.id;
+  // Phase 9K: data rights are sensitive actions (fresh two-step confirmation).
+  await stepUp(page, 'draft.owner@palm-office.test');
   await page.goto(`/en/app/company/${companyId}`);
   const card = page.getByTestId('data-rights');
   await expect(card.getByRole('heading', { name: 'Company data and closure' })).toBeVisible();
